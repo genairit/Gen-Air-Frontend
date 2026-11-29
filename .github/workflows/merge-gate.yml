@@ -16,6 +16,6 @@ concurrency:
 jobs:
   e2e:
     name: End-to-end
-    uses: genairit/Gen-Air-Automation/.github/workflows/e2e.yml@fbdd619c9d06a27e593d38422405bc43afcdc955
+    uses: genairit/Gen-Air-Automation/.github/workflows/e2e.yml@d2d3f9723fd43889fd5bc5ee6a70c9943452adc6
     with:
-      automation-ref: fbdd619c9d06a27e593d38422405bc43afcdc955
+      automation-ref: d2d3f9723fd43889fd5bc5ee6a70c9943452adc6
