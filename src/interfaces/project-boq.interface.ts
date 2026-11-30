@@ -9,6 +9,7 @@ export interface IBoqMaterial {
   name: string;
   unit: string;
   category: string;
+  unitCost: string | null;
   specification: string | null;
 }
 export interface IBoqLine {
@@ -36,6 +37,7 @@ export interface IBoqLine {
   materialSpecification: string | null;
 }
 export interface IProjectBoq {
+  id: string | null;
   revision: number;
   projectId: string;
   lines: IBoqLine[];
@@ -83,5 +85,56 @@ export interface IBoqLineAdd extends IBoqLineEdit {
 export interface IProjectBoqSummary {
   id: string;
   name: string;
+  revision: number;
+  lineCount: number;
+  updatedAt: string;
   estimatedTotal: string;
+  createdByName: string | null;
+}
+
+export interface IPurchaseBillDraftLine {
+  key: string;
+  notes: string;
+  id: string | null;
+  materialId: string;
+  systemTitle: string;
+  materialCode: string;
+  materialName: string;
+  materialUnit: string;
+  componentTitle: string;
+  requiredQuantity: string;
+  estimatedUnitCost: string;
+}
+
+export interface IPurchaseBillJennyLine {
+  notes: string;
+  materialId: string;
+  systemTitle: string;
+  materialCode: string;
+  materialName: string;
+  materialUnit: string;
+  componentTitle: string;
+  requiredQuantity: string | null;
+  estimatedUnitCost: string | null;
+}
+
+export interface IPurchaseBillJennyDraft {
+  message: string;
+  lines: IPurchaseBillJennyLine[];
+  unmappedCatalogueItems: string[];
+}
+
+export interface IPurchaseBillSaveLine {
+  notes: string;
+  id: string | null;
+  materialId: string;
+  systemTitle: string;
+  componentTitle: string;
+  requiredQuantity: string;
+  estimatedUnitCost: string | null;
+}
+
+export interface IPurchaseBillExport {
+  fileUrl: string;
+  fileName: string;
 }
