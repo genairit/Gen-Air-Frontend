@@ -1,70 +1,108 @@
 import type { FC } from "react";
-import { generatePath, useNavigate } from "react-router-dom";
-import { useSessionUser } from "../../../store/session.store";
-import { ROUTE_PATHS } from "../../../constants/routes.constant";
-import { PERMISSIONS } from "../../../constants/permission.constant";
-import { hasPermission } from "../../../utilities/permission.utility";
-import PurchaseBillDelete from "../../project-boq/components/PurchaseBillDelete";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import Card from "../../../components/Card/Card";
 import { usePageStyles } from "../../page.style";
 import Button from "../../../components/Button/Button";
+import { useStyles } from "./ProjectQuotationCard.style";
+import { useNavigate, generatePath } from "react-router-dom";
+import badgeStyles from "../../quotations/quotation.module.css";
+import { ROUTE_PATHS } from "../../../constants/routes.constant";
+import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
+import { formatRelativeTime } from "../../../utilities/date.utility";
+import { quotationMoney } from "../../../utilities/quotation.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
-import { formatBoqEstimate } from "../../../utilities/project-boq.utility";
-import { usePurchaseDocumentStyles } from "./ProjectPurchaseDocuments.style";
+import { purchaseBillStatus } from "../../../utilities/project-purchase.utility";
 import { PROJECT_PURCHASE_COPY } from "../../../constants/project-purchase.constant";
+import { PROJECT_QUOTATIONS_COPY } from "../../../constants/quotation-sharing.constant";
+import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { useProjectBoqDocumentsQuery } from "../../../hooks/queries/project-boq.query";
 
-const ProjectPurchaseDocuments: FC<{ projectId: string }> = ({ projectId }) => {
-  const styles = usePageStyles();
-  const documentStyles = usePurchaseDocumentStyles();
+interface IProjectPurchaseDocumentsProps {
+  projectId: string;
+}
+
+const ProjectPurchaseDocuments: FC<IProjectPurchaseDocumentsProps> = ({ projectId }) => {
+  const styles = useStyles();
+  const page = usePageStyles();
   const navigate = useNavigate();
-  const canManage = hasPermission(useSessionUser(), PERMISSIONS.PROJECT_BOQ_MANAGE);
   const query = useProjectBoqDocumentsQuery(projectId);
-  const retry = async () => {
+  const bills = query.data ?? [];
+  const isEmpty = query.isSuccess && bills.length === 0;
+  const openBill = (): void => {
+    navigate(generatePath(ROUTE_PATHS.PROJECT_BOQ, { projectId }));
+  };
+  const retry = async (): Promise<void> => {
     await query.refetch();
   };
 
   return (
-    <Box sx={styles.stack({ gap: "12px" })}>
+    <Box component="section" aria-label={PROJECT_PURCHASE_COPY.TITLE} sx={page.stack({ gap: "12px" })}>
       {query.isPending && <LoadingState label={PROJECT_PURCHASE_COPY.LOADING} />}
       {query.isError && (
-        <Box>
+        <Box sx={page.row({ gap: "8px" })}>
           <InlineError message={getApiErrorMessage(query.error)} />
-          <Button size="compact" onClick={retry} text={PROJECT_PURCHASE_COPY.RETRY} />
+          <Button
+            size="compact"
+            onClick={retry}
+            variant={BUTTON_VARIANTS.NEUTRAL}
+            text={PROJECT_PURCHASE_COPY.RETRY}
+          />
         </Box>
       )}
-      {query.isSuccess && query.data.length === 0 && (
-        <Typography sx={styles.caption}>{PROJECT_PURCHASE_COPY.EMPTY}</Typography>
+      {isEmpty && (
+        <Box role="status" sx={page.caption}>
+          {PROJECT_PURCHASE_COPY.EMPTY}
+        </Box>
       )}
-      <Box
-        component="section"
-        aria-label={PROJECT_PURCHASE_COPY.TITLE}
-        sx={styles.grid({ minColumnWidth: 280, gap: "16px" })}
-      >
-        {(query.data ?? []).map(document => (
-          <Card key={document.id}>
-            <Typography component="h3" sx={documentStyles.name}>
-              {document.name}
-            </Typography>
-            <Typography sx={styles.caption}>
-              {PROJECT_PURCHASE_COPY.COST} ·{" "}
-              <Box component="bdi">{formatBoqEstimate(document.estimatedTotal)}</Box>
-            </Typography>
-            <Box sx={styles.row({ gap: "8px" })}>
-              <Button
-                size="compact"
-                text={PROJECT_PURCHASE_COPY.OPEN}
-                onClick={() => navigate(generatePath(ROUTE_PATHS.PROJECT_BOQ, { projectId }))}
-              />
-              {canManage && <PurchaseBillDelete projectId={projectId} />}
-            </Box>
-          </Card>
-        ))}
-      </Box>
+      {bills.length > 0 && (
+        <Box sx={styles.grid}>
+          {bills.map(bill => {
+            const status = purchaseBillStatus(bill);
+
+            return (
+              <Card
+                gap="12px"
+                key={bill.id}
+                sx={styles.card}
+                onClick={openBill}
+                depth={SURFACE_DEPTHS.FLAT}
+                ariaLabel={PROJECT_PURCHASE_COPY.CARD_LABEL(bill.name, status.label)}
+              >
+                <Box sx={styles.header}>
+                  <Box sx={styles.identity}>
+                    <Box component="bdi" sx={styles.number}>
+                      {bill.name}
+                    </Box>
+                    {bill.createdByName && (
+                      <Box component="bdi" sx={styles.customer}>
+                        {bill.createdByName}
+                      </Box>
+                    )}
+                    <Box component="span" sx={styles.customer}>
+                      {PROJECT_PURCHASE_COPY.LINES(bill.lineCount)}
+                    </Box>
+                  </Box>
+                  <Box component="span" className={badgeStyles.badge} data-status={status.status}>
+                    {status.label}
+                  </Box>
+                </Box>
+                <Box sx={styles.footer}>
+                  <Box component="bdi" sx={styles.amount}>
+                    {quotationMoney(bill.estimatedTotal)}
+                  </Box>
+                  <Box component="time" sx={styles.updated} dateTime={bill.updatedAt}>
+                    {PROJECT_QUOTATIONS_COPY.UPDATED} {formatRelativeTime(bill.updatedAt)}
+                  </Box>
+                </Box>
+              </Card>
+            );
+          })}
+        </Box>
+      )}
     </Box>
   );
 };
+
 export default ProjectPurchaseDocuments;
