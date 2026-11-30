@@ -20,7 +20,7 @@ import { SEARCH_DEBOUNCE_MS } from "../../../constants/search.constant";
 import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import { projectBoqService } from "../../../services/project-boq.service";
 import { validateDecimal, validateFreeText } from "../../../utilities/validators";
-import { isValidPurchaseBillLine } from "../../../utilities/purchase-bill-draft.utility";
+import { toNumberText, isValidPurchaseBillLine } from "../../../utilities/purchase-bill-draft.utility";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 import { PURCHASE_BILL_COPY, PURCHASE_BILL_LIMITS } from "../../../constants/project-boq.constant";
 
@@ -76,6 +76,7 @@ const PurchaseBillLine: FC<IPurchaseBillLineProps> = ({
       materialCode: material.code,
       materialName: material.name,
       materialUnit: material.unit,
+      estimatedUnitCost: line.estimatedUnitCost || toNumberText(material.unitCost),
     });
   };
 
