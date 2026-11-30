@@ -85,3 +85,50 @@ export interface IProjectBoqSummary {
   name: string;
   estimatedTotal: string;
 }
+
+export interface IPurchaseBillDraftLine {
+  key: string;
+  notes: string;
+  id: string | null;
+  materialId: string;
+  systemTitle: string;
+  materialCode: string;
+  materialName: string;
+  materialUnit: string;
+  componentTitle: string;
+  requiredQuantity: string;
+  estimatedUnitCost: string;
+}
+
+export interface IPurchaseBillJennyLine {
+  notes: string;
+  materialId: string;
+  systemTitle: string;
+  materialCode: string;
+  materialName: string;
+  materialUnit: string;
+  componentTitle: string;
+  requiredQuantity: string | null;
+  estimatedUnitCost: string | null;
+}
+
+export interface IPurchaseBillJennyDraft {
+  message: string;
+  lines: IPurchaseBillJennyLine[];
+  unmappedCatalogueItems: string[];
+}
+
+export interface IPurchaseBillSaveLine {
+  notes: string;
+  id: string | null;
+  materialId: string;
+  systemTitle: string;
+  componentTitle: string;
+  requiredQuantity: string;
+  estimatedUnitCost: string | null;
+}
+
+export interface IPurchaseBillExport {
+  fileUrl: string;
+  fileName: string;
+}

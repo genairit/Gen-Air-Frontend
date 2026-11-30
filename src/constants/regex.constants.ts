@@ -10,6 +10,7 @@ export const REGEX_SANITIZATION = {
 
 export const REGEX_VALIDATION = {
   DIGITS_ONLY: /^\d+$/,
+  DECIMAL: /^\d+(?:\.\d+)?$/,
   EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   ISRAELI_PHONE_NUMBER: /^(05)([0-578])([0-9]{7})$/,
   FLEXIBLE_HEBREW_NAME: /^[\u05D0-\u05EA'-]+( [\u05D0-\u05EA'-]+)*$/, // Flexible Hebrew name: allows Hebrew letters, apostrophes, and hyphens anywhere
