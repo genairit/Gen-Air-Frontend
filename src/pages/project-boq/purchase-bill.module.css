@@ -1,0 +1,35 @@
+@media (min-width: 1200px) {
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+.editorTable {
+  min-width: 980px;
+  table-layout: fixed;
+}
+.editorTable > thead > tr > th:nth-child(1) {
+  width: 230px;
+}
+.editorTable > thead > tr > th:nth-child(2),
+.editorTable > thead > tr > th:nth-child(3) {
+  width: 150px;
+}
+.editorTable > thead > tr > th:nth-child(4),
+.editorTable > thead > tr > th:nth-child(5) {
+  width: 110px;
+}
+.editorTable > thead > tr > th:nth-child(7) {
+  width: 56px;
+}
+.invalidRow > td:first-child {
+  box-shadow: inset -3px 0 0 #f59e0b;
+}
+.status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.missing {
+  color: #b45309;
+}

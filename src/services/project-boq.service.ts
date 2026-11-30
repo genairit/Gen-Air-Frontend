@@ -7,6 +7,9 @@ import type {
   IBoqMaterial,
   IBoqRevision,
   IProjectBoqSummary,
+  IPurchaseBillExport,
+  IPurchaseBillSaveLine,
+  IPurchaseBillJennyDraft,
 } from "../interfaces/project-boq.interface";
 
 import { httpClient } from "./http-client.service";
@@ -64,6 +67,29 @@ export const projectBoqService = {
   },
   async addLine(projectId: string, input: IBoqLineAdd): Promise<IProjectBoq> {
     const response = await httpClient.post<IProjectBoq>(`${path(projectId)}/lines`, input);
+    return response.data;
+  },
+  async replaceLines(
+    projectId: string,
+    expectedRevision: number,
+    lines: IPurchaseBillSaveLine[],
+  ): Promise<IProjectBoq> {
+    const response = await httpClient.put<IProjectBoq>(`${path(projectId)}/lines`, {
+      expectedRevision,
+      lines,
+    });
+    return response.data;
+  },
+  async jennyDraft(projectId: string): Promise<IPurchaseBillJennyDraft> {
+    const response = await httpClient.post<IPurchaseBillJennyDraft>(
+      `${path(projectId)}/jenny-draft`,
+    );
+    return response.data;
+  },
+  async exportToDrive(projectId: string, revision: number): Promise<IPurchaseBillExport> {
+    const response = await httpClient.post<IPurchaseBillExport>(`${path(projectId)}/export`, {
+      revision,
+    });
     return response.data;
   },
 };
