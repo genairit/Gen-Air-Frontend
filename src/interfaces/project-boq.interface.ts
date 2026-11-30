@@ -36,6 +36,7 @@ export interface IBoqLine {
   materialSpecification: string | null;
 }
 export interface IProjectBoq {
+  id: string | null;
   revision: number;
   projectId: string;
   lines: IBoqLine[];

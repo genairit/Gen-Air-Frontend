@@ -21,6 +21,7 @@ import Tabs from "../../../components/Tabs/Tabs";
 import PurchaseBillTable from "./PurchaseBillTable";
 import PurchaseBillJenny from "./PurchaseBillJenny";
 import Button from "../../../components/Button/Button";
+import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import purchaseStyles from "../purchase-bill.module.css";
 import { useState, type FC, type ReactNode } from "react";
 import PurchaseBillDocument from "./PurchaseBillDocument";
@@ -29,13 +30,15 @@ import styles from "../../engineering-estimates/estimate-document.module.css";
 import EstimateDraftNavigation from "../../engineering-estimates/components/EstimateDraftNavigation";
 
 interface IPurchaseBillEditorProps {
-  busy: boolean;
+  saving: boolean;
   canEdit: boolean;
   boq: IProjectBoq;
+  exporting: boolean;
+  canExport: boolean;
   projectId: string;
-  saveLabel: string;
+  feedback: ReactNode;
   projectName: string;
-  saveFeedback: ReactNode;
+  onExport: () => void;
   onSave: (lines: IPurchaseBillDraftLine[]) => void;
 }
 
@@ -43,14 +46,16 @@ const panelClass = (panel: string, current: string): string =>
   panel === current ? "" : styles.hidden;
 
 const PurchaseBillEditor: FC<IPurchaseBillEditorProps> = ({
-  busy,
   boq,
+  saving,
   canEdit,
+  feedback,
+  exporting,
+  canExport,
   projectId,
-  saveLabel,
   projectName,
-  saveFeedback,
   onSave,
+  onExport,
 }) => {
   const saved = toPurchaseBillDraft(boq.lines);
   const [panel, setPanel] = useState<string>(ESTIMATE_DOCUMENT_PANEL.EDITOR);
@@ -59,7 +64,10 @@ const PurchaseBillEditor: FC<IPurchaseBillEditorProps> = ({
   const valid = isValidPurchaseBill(lines);
   const hasLines = lines.length > 0;
   const statusText = dirty ? PURCHASE_BILL_COPY.DIRTY : PURCHASE_BILL_COPY.CLEAN;
-  const canSave = valid && hasLines && !busy && (dirty || boq.revision > 0);
+  const busy = saving || exporting;
+  const canSave = valid && dirty && !busy;
+  const hasSavedLines = boq.revision > 0 && boq.lines.length > 0;
+  const canStartExport = hasSavedLines && !dirty && !busy;
 
   const fillFromJenny = (draft: IPurchaseBillJennyDraft): void => {
     if (draft.lines.length === 0) {
@@ -77,21 +85,35 @@ const PurchaseBillEditor: FC<IPurchaseBillEditorProps> = ({
     <Box component="section" sx={{ display: "grid", gap: "12px" }}>
       <Box component="div" className={purchaseStyles.status}>
         <Button
-          text={saveLabel}
-          isLoading={busy}
+          isLoading={saving}
           disabled={!canSave}
+          text={PURCHASE_BILL_COPY.SAVE}
           onClick={() => onSave(lines)}
         />
+        {canExport && (
+          <Button
+            onClick={onExport}
+            isLoading={exporting}
+            disabled={!canStartExport}
+            variant={BUTTON_VARIANTS.SECONDARY}
+            text={exporting ? PURCHASE_BILL_COPY.EXPORTING : PURCHASE_BILL_COPY.EXPORT}
+          />
+        )}
         <Box role="status" component="span">
           {statusText}
         </Box>
+        {canExport && dirty && (
+          <Box role="note" component="span">
+            {PURCHASE_BILL_COPY.EXPORT_SAVE_FIRST}
+          </Box>
+        )}
         {!valid && (
           <Box role="alert" component="span" className={purchaseStyles.missing}>
             {PURCHASE_BILL_COPY.INVALID}
           </Box>
         )}
       </Box>
-      {saveFeedback}
+      {feedback}
       <EstimateDraftNavigation pending={dirty} />
       <Box component="div" className={styles.mobileTabs}>
         <Tabs

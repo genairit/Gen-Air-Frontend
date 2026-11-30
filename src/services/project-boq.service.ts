@@ -92,4 +92,11 @@ export const projectBoqService = {
     });
     return response.data;
   },
+  async create(projectId: string): Promise<IProjectBoq> {
+    const response = await httpClient.post<IProjectBoq>(path(projectId));
+    return response.data;
+  },
+  async remove(projectId: string): Promise<void> {
+    await httpClient.delete(path(projectId));
+  },
 };
