@@ -1,354 +1,119 @@
 import {
-  PROJECT_BOQ_REVIEW,
-  PROJECT_BOQ_COST_PATTERN,
-  PROJECT_BOQ_QUANTITY_PATTERN,
-} from "../../constants/project-boq.constant";
+  useSavePurchaseBillMutation,
+  useExportPurchaseBillMutation,
+} from "../../hooks/mutations/project-boq.mutation";
 
-import { useState } from "react";
-import { useParams } from "react-router-dom";
-import Card from "../../components/Card/Card";
 import { usePageStyles } from "../page.style";
-import { Box, Typography } from "@mui/material";
+import { Box, Link, Typography } from "@mui/material";
 import PurchaseWorkspace from "./PurchaseWorkspace";
-import Button from "../../components/Button/Button";
-import { useSessionUser } from "../../store/session.store";
-import TextField from "../../components/TextField/TextField";
-import DetailTile from "../../components/DetailTile/DetailTile";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSessionUser } from "../../store/session.store";
 import { PERMISSIONS } from "../../constants/permission.constant";
+import PurchaseBillDelete from "./components/PurchaseBillDelete";
 import InlineError from "../../components/InlineError/InlineError";
 import { hasPermission } from "../../utilities/permission.utility";
+import { buildProjectTabPath } from "../../utilities/route.utility";
 import { useProjectQuery } from "../../hooks/queries/project.query";
-import Autocomplete from "../../components/Autocomplete/Autocomplete";
+import PurchaseBillEditor from "./components/PurchaseBillEditor";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import { projectBoqService } from "../../services/project-boq.service";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
-import { formatPurchaseQuantity } from "../../utilities/purchase-record.utility";
-import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
-import type { IBoqLineEdit, IBoqPreview } from "../../interfaces/project-boq.interface";
+import { PROJECT_TABS } from "../../constants/project-workspace.constant";
+import type { IBoqLineEdit } from "../../interfaces/project-boq.interface";
+import { useEstimateStyles } from "../engineering-estimates/engineering-estimates.style";
+import { PURCHASE_BILL_COPY, PURCHASE_BILL_QUERY_KEYS } from "../../constants/project-boq.constant";
 
 const ProjectBoqPage = () => {
   const { projectId = "" } = useParams();
   const styles = usePageStyles();
-  const canManage = hasPermission(useSessionUser(), PERMISSIONS.PROJECT_BOQ_MANAGE);
+  const estimateStyles = useEstimateStyles();
+  const user = useSessionUser();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const key = ["project-boq", projectId];
+  const canManage = hasPermission(user, PERMISSIONS.PROJECT_BOQ_MANAGE);
+  const canExport = canManage && hasPermission(user, PERMISSIONS.DRIVE_UPLOAD);
   const project = useProjectQuery(projectId);
   const boq = useQuery({
-    queryKey: key,
+    queryKey: PURCHASE_BILL_QUERY_KEYS.BILL(projectId),
     queryFn: () => projectBoqService.get(projectId),
     enabled: projectId.length > 0,
   });
-  const sources = useQuery({
-    queryKey: ["project-boq-sources", projectId],
-    queryFn: () => projectBoqService.sources(projectId),
-    enabled: projectId.length > 0,
-  });
-  const [sourceId, setSourceId] = useState("");
-  const [preview, setPreview] = useState<IBoqPreview | null>(null);
-  const [historyRevision, setHistoryRevision] = useState(0);
-  const history = useQuery({
-    queryKey: ["project-boq-revision", projectId, historyRevision],
-    queryFn: () => projectBoqService.revision(projectId, historyRevision),
-    enabled: historyRevision > 0,
-  });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [materialSearch, setMaterialSearch] = useState("");
-  const materials = useQuery({
-    queryKey: ["project-boq-materials", materialSearch],
-    queryFn: () => projectBoqService.materials(materialSearch),
-    enabled: canManage,
-  });
-  const [selectedMaterial, setSelectedMaterial] = useState("");
-  const [systemTitle, setSystemTitle] = useState("");
-  const [componentTitle, setComponentTitle] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [cost, setCost] = useState("");
-  const [notes, setNotes] = useState("");
+  const save = useSavePurchaseBillMutation(projectId);
+  const exportBill = useExportPurchaseBillMutation(projectId);
   const current = boq.data;
-  const update = async (lineId: string, edit: IBoqLineEdit) => {
+  const projectName = project.data?.name ?? "";
+
+  const updateLine = async (lineId: string, edit: IBoqLineEdit): Promise<void> => {
     const updated = await projectBoqService.updateLine(projectId, lineId, edit);
-    queryClient.setQueryData(key, updated);
-    await queryClient.invalidateQueries({ queryKey: ["purchase-workspace", projectId] });
-    setPreview(null);
+    queryClient.setQueryData(PURCHASE_BILL_QUERY_KEYS.BILL(projectId), updated);
+    await queryClient.invalidateQueries({ queryKey: PURCHASE_BILL_QUERY_KEYS.WORKSPACE(projectId) });
   };
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true);
-    setError("");
-    try {
-      await action();
-    } catch (cause) {
-      setError(getApiErrorMessage(cause));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const loadPreview = () =>
-    run(async () => {
-      setPreview(await projectBoqService.preview(projectId, sourceId));
-    });
-  const generate = () =>
-    run(async () => {
-      if (!preview || !current) return;
-      const updated = await projectBoqService.generate(projectId, preview, current.revision);
-      queryClient.setQueryData(key, updated);
-      await queryClient.invalidateQueries({ queryKey: ["purchase-workspace", projectId] });
-      setPreview(null);
-    });
-  const addMaterial = () =>
-    run(async () => {
-      if (!current) return;
-      const material = materials.data?.find(
-        item => `${item.code} · ${item.name}` === selectedMaterial,
-      );
-      if (!material) return;
-      const updated = await projectBoqService.addLine(projectId, {
-        expectedRevision: current.revision,
-        materialId: material.id,
-        systemTitle,
-        componentTitle,
-        requiredQuantity: quantity,
-        estimatedUnitCost: cost || null,
-        reviewState: PROJECT_BOQ_REVIEW.CONFIRMED,
-        notes,
-      });
-      queryClient.setQueryData(key, updated);
-      await queryClient.invalidateQueries({ queryKey: ["purchase-workspace", projectId] });
-      setPreview(null);
-      setSelectedMaterial("");
-      setQuantity("");
-      setCost("");
-      setNotes("");
-    });
-  if (boq.isPending || project.isPending) return <LoadingState />;
-  if (boq.error || project.error || !current)
+
+  const backToProject = () =>
+    navigate(buildProjectTabPath(projectId, PROJECT_TABS.purchase.id), { replace: true });
+
+  const feedback = (
+    <>
+      {save.isError && <InlineError message={getApiErrorMessage(save.error)} />}
+      {save.isSuccess && <Typography role="status">{PURCHASE_BILL_COPY.SAVED}</Typography>}
+      {exportBill.isError && <InlineError message={getApiErrorMessage(exportBill.error)} />}
+      {exportBill.isSuccess && (
+        <Typography role="status">
+          {PURCHASE_BILL_COPY.EXPORTED}
+          {" · "}
+          <Link href={exportBill.data.fileUrl} target="_blank" rel="noopener noreferrer">
+            {PURCHASE_BILL_COPY.OPEN_FILE}
+          </Link>
+        </Typography>
+      )}
+    </>
+  );
+
+  if (boq.isPending || project.isPending) {
+    return <LoadingState />;
+  }
+
+  if (boq.error || project.error || !current) {
     return <InlineError message={getApiErrorMessage(boq.error ?? project.error)} />;
+  }
+
   return (
     <Box sx={styles.page}>
       <Box sx={styles.header}>
-        <Box sx={styles.headerText}>
-          <Typography component="h1" sx={styles.heading}>
-            כתב רכש · {project.data?.name}
-          </Typography>
-          <Typography sx={styles.description}>
-            כמויות חומר נדרשות ועלות קנייה משוערת. גרסה {current.revision}.
-          </Typography>
-        </Box>
+        <Typography component="h1" sx={estimateStyles.title}>
+          {PURCHASE_BILL_COPY.TITLE} · {projectName}
+        </Typography>
+        {canManage && current.id && (
+          <Box sx={estimateStyles.headerActions}>
+            <PurchaseBillDelete projectId={projectId} onDeleted={backToProject} />
+          </Box>
+        )}
       </Box>
-      <Card>
-        <Box sx={styles.grid({ minColumnWidth: 220 })}>
-          <DetailTile
-            label="מקור התכנון"
-            value={
-              current.sourceQuotationNumber
-                ? `הצעה ${current.sourceQuotationNumber} · גרסה ${current.sourceQuotationVersion}`
-                : "טרם נבחרה הצעה"
-            }
-          />
-          <DetailTile
-            label="עלות משוערת חלקית"
-            value={`₪${Number(current.estimatedTotal).toLocaleString("he-IL")}`}
-            note={`${current.missingCostCount} שורות ללא עלות · ${current.unresolvedCount} שורות דורשות בדיקה`}
-          />
-        </Box>
-      </Card>
+      <PurchaseBillEditor
+        boq={current}
+        feedback={feedback}
+        canEdit={canManage}
+        canExport={canExport}
+        projectId={projectId}
+        key={current.revision}
+        saving={save.isPending}
+        projectName={projectName}
+        exporting={exportBill.isPending}
+        onExport={() => exportBill.mutate(current.revision)}
+        onSave={lines => {
+          exportBill.reset();
+          save.mutate({ revision: current.revision, lines });
+        }}
+      />
       <PurchaseWorkspace
         projectId={projectId}
         canManageBoq={canManage}
-        onUpdateBoqLine={update}
+        onUpdateBoqLine={updateLine}
         boqRevision={current.revision}
       />
-      {canManage && (
-        <Card>
-          <Typography component="h2" sx={{ fontWeight: 700 }}>
-            הפקת כתב רכש מהצעה מאושרת
-          </Typography>
-          <Typography variant="body2">
-            בחרו הצעה אחת המקושרת לפרויקט. דירות אינן מצורפות אוטומטית.
-          </Typography>
-          <Box sx={styles.row({ gap: "12px" })}>
-            <Autocomplete
-              isAutocomplete={false}
-              title="הצעת מחיר מאושרת"
-              value={sourceId || null}
-              isLoading={sources.isPending}
-              placeholder="בחר הצעה מאושרת"
-              onChange={value => {
-                setSourceId(value ?? "");
-                setPreview(null);
-              }}
-              items={(sources.data ?? []).map(source => ({
-                value: source.id,
-                label: `${source.number} · גרסה ${source.version}`,
-              }))}
-            />
-            <Button
-              isLoading={busy}
-              text="הצג שינויים"
-              onClick={loadPreview}
-              disabled={!sourceId || busy}
-            />
-          </Box>
-          {sources.isSuccess && sources.data.length === 0 && (
-            <Typography>אין הצעה מאושרת המקושרת ישירות לפרויקט.</Typography>
-          )}
-          {preview && (
-            <Box sx={styles.stack({ gap: "8px" })}>
-              <Typography sx={{ fontWeight: 700 }}>
-                תצוגת שינויים: {preview.added.length} נוספו · {preview.changed.length} השתנו ·{" "}
-                {preview.removed.length} יוסרו
-              </Typography>
-              <Typography>
-                {preview.lines.length} שורות חומר מוצעות · {preview.includedCount} חומרים כלולים
-                בפריט אחר
-              </Typography>
-              {preview.added.map(key => {
-                const line = preview.lines.find(candidate => candidate.sourceKey === key);
-                return (
-                  <Typography key={`added:${key}`}>
-                    נוסף: {line?.materialName ?? key} ·{" "}
-                    {line?.requiredQuantity
-                      ? formatPurchaseQuantity(line.requiredQuantity)
-                      : "כמות לבדיקה"}{" "}
-                    {line?.materialUnit}
-                  </Typography>
-                );
-              })}
-              {preview.changed.map(key => {
-                const line = preview.lines.find(candidate => candidate.sourceKey === key);
-                return (
-                  <Typography key={`changed:${key}`}>
-                    השתנה: {line?.materialName ?? key} ·{" "}
-                    {line?.requiredQuantity
-                      ? formatPurchaseQuantity(line.requiredQuantity)
-                      : "כמות לבדיקה"}{" "}
-                    {line?.materialUnit}
-                  </Typography>
-                );
-              })}
-              {preview.removed.map(key => {
-                const line = current.lines.find(candidate => candidate.sourceKey === key);
-                return (
-                  <Typography key={`removed:${key}`}>
-                    יוסר: {line?.materialName ?? key} ·{" "}
-                    {line?.requiredQuantity
-                      ? formatPurchaseQuantity(line.requiredQuantity)
-                      : "ללא כמות"}{" "}
-                    {line?.materialUnit}
-                  </Typography>
-                );
-              })}
-              {preview.unmappedCatalogueItems.length > 0 && (
-                <Typography color="warning.main">
-                  פריטי קטלוג ללא פירוט חומרים: {preview.unmappedCatalogueItems.join(", ")}
-                </Typography>
-              )}
-              {preview.removed.length > 0 && (
-                <Typography color="warning.main">
-                  שורות שהוסרו יישמרו בהיסטוריית הגרסאות.
-                </Typography>
-              )}
-              <Button
-                disabled={busy}
-                isLoading={busy}
-                onClick={generate}
-                text={current.revision ? "עדכן כתב רכש" : "צור כתב רכש"}
-              />
-            </Box>
-          )}
-        </Card>
-      )}
-      {error && <InlineError message={error} />}
-      {canManage && current.revision > 0 && (
-        <Card>
-          <Typography component="h2" sx={{ fontWeight: 700 }}>
-            הוסף חומר מאושר
-          </Typography>
-          <Box sx={styles.grid({ minColumnWidth: 190, gap: "12px" })}>
-            <Autocomplete
-              title="חומר"
-              value={selectedMaterial}
-              onSearch={setMaterialSearch}
-              onChange={value => setSelectedMaterial(value ?? "")}
-              options={(materials.data ?? []).map(item => `${item.code} · ${item.name}`)}
-            />
-            <TextField
-              title="מערכת"
-              value={systemTitle}
-              type={FIELD_TYPES.TEXT}
-              onChange={setSystemTitle}
-            />
-            <TextField
-              title="רכיב"
-              value={componentTitle}
-              type={FIELD_TYPES.TEXT}
-              onChange={setComponentTitle}
-            />
-            <TextField
-              value={quantity}
-              title="כמות נדרשת"
-              onChange={setQuantity}
-              type={FIELD_TYPES.NUMBER}
-            />
-            <TextField
-              value={cost}
-              onChange={setCost}
-              type={FIELD_TYPES.NUMBER}
-              title="עלות יחידה משוערת ₪"
-            />
-            <TextField title="הערה" value={notes} onChange={setNotes} type={FIELD_TYPES.TEXT} />
-          </Box>
-          <Button
-            text="הוסף חומר"
-            isLoading={busy}
-            onClick={addMaterial}
-            disabled={
-              !selectedMaterial ||
-              !systemTitle.trim() ||
-              !componentTitle.trim() ||
-              !PROJECT_BOQ_QUANTITY_PATTERN.test(quantity) ||
-              (cost !== "" && !PROJECT_BOQ_COST_PATTERN.test(cost)) ||
-              busy
-            }
-          />
-        </Card>
-      )}
-      {current.revision > 0 && (
-        <Card>
-          <Typography component="h2" sx={{ fontWeight: 700 }}>
-            גרסאות כתב הרכש
-          </Typography>
-          <Autocomplete
-            title="גרסת כתב רכש"
-            isAutocomplete={false}
-            placeholder="בחר גרסה לצפייה"
-            value={historyRevision ? String(historyRevision) : null}
-            onChange={value => setHistoryRevision(value ? Number(value) : 0)}
-            items={Array.from({ length: current.revision }, (_, index) => index + 1)
-              .reverse()
-              .map(revision => ({ value: String(revision), label: `גרסה ${revision}` }))}
-          />
-          {history.isFetching && <LoadingState />}
-          {history.error && <InlineError message={getApiErrorMessage(history.error)} />}
-          {history.data && (
-            <Box sx={{ overflowX: "auto" }}>
-              <Typography variant="caption">
-                תיעוד מ־{new Date(history.data.createdAt).toLocaleString("he-IL")} ·{" "}
-                {history.data.lines.length} שורות
-              </Typography>
-              {history.data.lines.map(line => (
-                <Typography key={line.id}>
-                  {line.systemTitle} · {line.componentTitle} · {line.materialCode} ·{" "}
-                  {formatPurchaseQuantity(line.requiredQuantity)} {line.materialUnit} ·{" "}
-                  {line.estimatedUnitCost ?? "אין עלות"} ₪ ליחידה
-                </Typography>
-              ))}
-            </Box>
-          )}
-        </Card>
-      )}
     </Box>
   );
 };
+
 export default ProjectBoqPage;
