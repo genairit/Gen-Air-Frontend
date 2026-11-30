@@ -15,13 +15,14 @@ export const PURCHASE_BILL_LIMITS = {
 } as const;
 export const PURCHASE_BILL_COPY = {
   TITLE: "כתב רכש",
-  SAVE: "שמירה וייצוא ל-Drive",
-  SAVE_ONLY: "שמירה",
+  SAVE: "שמירה",
+  EXPORT: "ייצוא ל-Drive",
+  EXPORTING: "מייצא…",
+  EXPORT_SAVE_FIRST: "יש לשמור את השינויים לפני הייצוא ל-Drive.",
   SAVING: "שומר…",
   SAVED: "כתב הרכש נשמר",
   EXPORTED: "כתב הרכש נשמר בתיקיית כתבי רכש בפרויקט ב-Drive",
   OPEN_FILE: "פתיחת הקובץ (בחלון חדש)",
-  EXPORT_FAILED: "כתב הרכש נשמר, אך הייצוא ל-Drive נכשל:",
   DIRTY: "שינויים שטרם נשמרו",
   CLEAN: "כל השינויים נשמרו",
   INVALID: "יש להשלים חומר, מערכת, רכיב וכמות בכל שורה לפני השמירה.",
@@ -59,4 +60,8 @@ export const PURCHASE_BILL_JENNY_COPY = {
   UNMAPPED: (skus: string) => `לפריטים הבאים אין פירוט חומרים בקטלוג: ${skus}`,
   CLOSE: "חזרה לטבלה",
   RETRY: "נסו שוב",
+} as const;
+export const PURCHASE_BILL_QUERY_KEYS = {
+  BILL: (projectId: string) => ["project-boq", projectId],
+  WORKSPACE: (projectId: string) => ["purchase-workspace", projectId],
 } as const;

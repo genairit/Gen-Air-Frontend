@@ -4,4 +4,13 @@ export const PROJECT_PURCHASE_COPY = {
   LOADING: "טוען כתבי רכש...",
   COST: "עלות משוערת",
   RETRY: "נסה שוב",
+  OPEN: "פתיחה",
+  CREATE: "יצירת כתב רכש",
+  CREATING: "יוצר כתב רכש…",
+  DELETE: "מחיקת כתב רכש",
+  DELETE_TITLE: "מחיקת כתב רכש",
+  DELETE_CONFIRM: "מחיקה",
+  DELETING: "מוחק…",
+  DELETE_CANCEL: "חזרה",
+  DELETE_BODY: "למחוק את כתב הרכש? השורות לא יוצגו יותר, אך היסטוריית הגרסאות נשמרת. אי אפשר למחוק כתב רכש עם בקשות או הזמנות רכש פעילות.",
 } as const;

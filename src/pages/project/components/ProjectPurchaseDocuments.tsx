@@ -1,4 +1,10 @@
 import type { FC } from "react";
+import { generatePath, useNavigate } from "react-router-dom";
+import { useSessionUser } from "../../../store/session.store";
+import { ROUTE_PATHS } from "../../../constants/routes.constant";
+import { PERMISSIONS } from "../../../constants/permission.constant";
+import { hasPermission } from "../../../utilities/permission.utility";
+import PurchaseBillDelete from "../../project-boq/components/PurchaseBillDelete";
 import { Box, Typography } from "@mui/material";
 import Card from "../../../components/Card/Card";
 import { usePageStyles } from "../../page.style";
@@ -14,6 +20,8 @@ import { useProjectBoqDocumentsQuery } from "../../../hooks/queries/project-boq.
 const ProjectPurchaseDocuments: FC<{ projectId: string }> = ({ projectId }) => {
   const styles = usePageStyles();
   const documentStyles = usePurchaseDocumentStyles();
+  const navigate = useNavigate();
+  const canManage = hasPermission(useSessionUser(), PERMISSIONS.PROJECT_BOQ_MANAGE);
   const query = useProjectBoqDocumentsQuery(projectId);
   const retry = async () => {
     await query.refetch();
@@ -45,6 +53,14 @@ const ProjectPurchaseDocuments: FC<{ projectId: string }> = ({ projectId }) => {
               {PROJECT_PURCHASE_COPY.COST} ·{" "}
               <Box component="bdi">{formatBoqEstimate(document.estimatedTotal)}</Box>
             </Typography>
+            <Box sx={styles.row({ gap: "8px" })}>
+              <Button
+                size="compact"
+                text={PROJECT_PURCHASE_COPY.OPEN}
+                onClick={() => navigate(generatePath(ROUTE_PATHS.PROJECT_BOQ, { projectId }))}
+              />
+              {canManage && <PurchaseBillDelete projectId={projectId} />}
+            </Box>
           </Card>
         ))}
       </Box>

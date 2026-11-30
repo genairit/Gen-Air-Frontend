@@ -13,6 +13,9 @@ import { PROJECT_TABS, PROJECT_TAB_PARAM } from "../constants/project-workspace.
 export const buildProjectPath = (projectId: string) =>
   generatePath(ROUTE_PATHS.PROJECT, { projectId });
 
+export const buildProjectTabPath = (projectId: string, tab: string) =>
+  `${buildProjectPath(projectId)}?${new URLSearchParams({ [PROJECT_TAB_PARAM]: tab })}`;
+
 export const buildEditProjectPath = (projectId: string) =>
   generatePath(ROUTE_PATHS.EDIT_PROJECT, { projectId });
 
