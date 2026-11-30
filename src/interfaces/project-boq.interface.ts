@@ -9,6 +9,7 @@ export interface IBoqMaterial {
   name: string;
   unit: string;
   category: string;
+  unitCost: string | null;
   specification: string | null;
 }
 export interface IBoqLine {

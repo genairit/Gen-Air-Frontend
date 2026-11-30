@@ -28,7 +28,7 @@ export const newPurchaseBillLine = (): IPurchaseBillDraftLine => ({
   notes: "",
 });
 
-const toNumberText = (value: string | null): string =>
+export const toNumberText = (value: string | null): string =>
   value === null ? "" : String(Number(value));
 
 export const toPurchaseBillDraft = (lines: IBoqLine[]): IPurchaseBillDraftLine[] =>
