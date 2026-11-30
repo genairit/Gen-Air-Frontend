@@ -84,7 +84,11 @@ export interface IBoqLineAdd extends IBoqLineEdit {
 export interface IProjectBoqSummary {
   id: string;
   name: string;
+  revision: number;
+  lineCount: number;
+  updatedAt: string;
   estimatedTotal: string;
+  createdByName: string | null;
 }
 
 export interface IPurchaseBillDraftLine {
