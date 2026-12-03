@@ -1,10 +1,10 @@
 import type { FC } from "react";
 import { Box } from "@mui/material";
-import { useNavigate } from "react-router-dom";
 import Card from "../../../components/Card/Card";
 import { usePageStyles } from "../../page.style";
 import Button from "../../../components/Button/Button";
 import { useStyles } from "./ProjectQuotationCard.style";
+import { useLocation, useNavigate } from "react-router-dom";
 import badgeStyles from "../../quotations/quotation.module.css";
 import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 import { formatRelativeTime } from "../../../utilities/date.utility";
@@ -15,8 +15,11 @@ import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { useEstimatesQuery } from "../../../hooks/engineering-estimate.hook";
 import { PROJECT_QUOTATIONS_COPY } from "../../../constants/quotation-sharing.constant";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
-import { buildEstimateDetailPath } from "../../../utilities/engineering-estimate.utility";
 import { ESTIMATE_STATUS_LABELS } from "../../../constants/engineering-estimate.constant";
+import {
+  buildEstimateDetailPath,
+  estimateOrigin,
+} from "../../../utilities/engineering-estimate.utility";
 
 interface IProjectEstimatesPanelProps {
   projectId: string;
@@ -26,6 +29,7 @@ const ProjectEstimatesPanel: FC<IProjectEstimatesPanelProps> = ({ projectId }) =
   const styles = useStyles();
   const page = usePageStyles();
   const navigate = useNavigate();
+  const location = useLocation();
   const list = useEstimatesQuery(projectId);
   const estimates = list.data?.pages.flatMap(page => page.items) ?? [];
 
@@ -66,8 +70,12 @@ const ProjectEstimatesPanel: FC<IProjectEstimatesPanelProps> = ({ projectId }) =
               sx={styles.card}
               key={estimate.id}
               depth={SURFACE_DEPTHS.FLAT}
-              onClick={() => navigate(buildEstimateDetailPath(estimate.id))}
               ariaLabel={`${estimate.name} · ${ESTIMATE_STATUS_LABELS[estimate.status]}`}
+              onClick={() =>
+                navigate(buildEstimateDetailPath(estimate.id), {
+                  state: estimateOrigin(location, projectId),
+                })
+              }
             >
               <Box sx={styles.header}>
                 <Box sx={styles.identity}>

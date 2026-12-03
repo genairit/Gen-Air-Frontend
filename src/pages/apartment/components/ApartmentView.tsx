@@ -17,10 +17,12 @@ import ProjectDriveCard from "../../project/components/ProjectDriveCard";
 import ProjectTasksCard from "../../project/components/ProjectTasksCard";
 import { PROJECT_TABS } from "../../../constants/project-workspace.constant";
 import ProjectTimelineCard from "../../project/components/ProjectTimelineCard";
+import EngineeringFilePanel from "../../project/components/EngineeringFilePanel";
 import ProjectContacts from "../../../components/ProjectContacts/ProjectContacts";
 import ProjectEstimatesPanel from "../../project/components/ProjectEstimatesPanel";
 import ProjectQuotationsCard from "../../project/components/ProjectQuotationsCard";
 import ProjectWorkspace from "../../../components/ProjectWorkspace/ProjectWorkspace";
+import EngineeringDrawingPanel from "../../project/components/EngineeringDrawingPanel";
 import type { IApiProject, IApiProjectStage } from "../../../interfaces/api.interface";
 import ProjectPurchaseDocuments from "../../project/components/ProjectPurchaseDocuments";
 import ProjectPeoplePanel from "../../../components/ProjectPeoplePanel/ProjectPeoplePanel";
@@ -58,7 +60,33 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
       </Box>
     </ProjectHeaderDetails>
   );
+  const canDraw =
+    canReadDrive &&
+    hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_READ) &&
+    hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
+  const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
+  const constraints = apartment.hasGeneralLightingCeilingLowering
+    ? `הנמכת תקרה לתאורה כללית: ${apartment.generalLightingCeilingLoweringHeight ?? "גובה לא צוין"}`
+    : undefined;
   const panels = [
+    ...(canReadFile
+      ? [
+          {
+            id: "engineering",
+            label: "תיק טיפול",
+            content: <EngineeringFilePanel canDraw={canDraw} projectId={apartment.id} />,
+          },
+        ]
+      : []),
+    ...(canDraw
+      ? [
+          {
+            id: "drawings",
+            label: "תוכניות הנדסה",
+            content: <EngineeringDrawingPanel projectId={apartment.id} constraints={constraints} />,
+          },
+        ]
+      : []),
     ...(canReadTasks
       ? [
           {
@@ -133,7 +161,9 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
   return (
     <ProjectWorkspace
       panels={panels}
-      defaultTab={canReadTasks ? PROJECT_TABS.tasks.id : PROJECT_TABS.people.id}
+      defaultTab={
+        canReadFile ? "engineering" : canReadTasks ? PROJECT_TABS.tasks.id : PROJECT_TABS.people.id
+      }
       header={
         <ApartmentHeaderCard stages={stages} building={building} apartment={apartment}>
           {headerDetails}

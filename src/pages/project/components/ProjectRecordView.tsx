@@ -8,9 +8,11 @@ import ProjectPageHeader from "./ProjectPageHeader";
 import ProjectIntakeCard from "./ProjectIntakeCard";
 import ProjectTimelineCard from "./ProjectTimelineCard";
 import ProjectCustomerCard from "./ProjectCustomerCard";
+import EngineeringFilePanel from "./EngineeringFilePanel";
 import ProjectEstimatesPanel from "./ProjectEstimatesPanel";
 import ProjectQuotationsCard from "./ProjectQuotationsCard";
 import { useSessionUser } from "../../../store/session.store";
+import EngineeringDrawingPanel from "./EngineeringDrawingPanel";
 import ProjectPurchaseDocuments from "./ProjectPurchaseDocuments";
 import BuildingInheritedCard from "./building/BuildingInheritedCard";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -68,7 +70,33 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
       </>
     </ProjectHeaderDetails>
   );
+  const canDraw =
+    canReadDrive &&
+    hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_READ) &&
+    hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
+  const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
+  const constraints = project.hasGeneralLightingCeilingLowering
+    ? `הנמכת תקרה לתאורה כללית: ${project.generalLightingCeilingLoweringHeight ?? "גובה לא צוין"}`
+    : undefined;
   const panels = [
+    ...(canReadFile
+      ? [
+          {
+            id: "engineering",
+            label: "תיק טיפול",
+            content: <EngineeringFilePanel canDraw={canDraw} projectId={project.id} />,
+          },
+        ]
+      : []),
+    ...(canDraw
+      ? [
+          {
+            id: "drawings",
+            label: "תוכניות הנדסה",
+            content: <EngineeringDrawingPanel projectId={project.id} constraints={constraints} />,
+          },
+        ]
+      : []),
     ...(canReadTasks
       ? [
           {
@@ -145,8 +173,10 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
   return (
     <ProjectWorkspace
       panels={panels}
-      defaultTab={canReadTasks ? PROJECT_TABS.tasks.id : PROJECT_TABS.people.id}
       header={<ProjectPageHeader project={project}>{headerDetails}</ProjectPageHeader>}
+      defaultTab={
+        canReadFile ? "engineering" : canReadTasks ? PROJECT_TABS.tasks.id : PROJECT_TABS.people.id
+      }
     />
   );
 };

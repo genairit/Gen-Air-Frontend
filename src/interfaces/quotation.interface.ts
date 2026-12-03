@@ -132,6 +132,7 @@ export interface IQuotation {
   lifecycleHistory?: IQuotationLifecycleEvent[];
   cancellationHistory: IQuotationCancellation[];
   primaryProject?: IQuotationPrimaryProject | null;
+  apartmentOfferType?: "standard" | "upgrade" | null;
   cancelledFromStatus: TQuotationRestorableStatus | null;
   totals: {
     vat: string;
@@ -166,6 +167,7 @@ export interface IProjectQuotation extends IQuotation {
   sharedFromCode: string | null;
   sharedApartmentNumbers: string[];
   projectRole: TQuotationProjectRole;
+  customerState?: "waiting" | "accepted" | null;
 }
 export interface IProjectQuotationPage {
   total: number;
@@ -274,6 +276,7 @@ export interface IQuotationSavePayload extends Pick<
   | "paymentSchedule"
   | "discountPercent"
   | "targetPretaxAmount"
+  | "apartmentOfferType"
   | "internalNotes"
 > {
   sections: IQuotationSaveSection[];

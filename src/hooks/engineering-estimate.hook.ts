@@ -42,9 +42,13 @@ export const useCreateEstimate = () => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: engineeringEstimateService.create,
-    onSuccess: async (estimate): Promise<void> => {
+    onSuccess: (estimate): void => {
       client.setQueryData(detailKey(estimate.id), estimate);
-      await client.invalidateQueries({ queryKey: listKey });
+      client.setQueryData(["estimate-preview", { areas: estimate.areas, scope: estimate.scope }], {
+        lines: estimate.lines,
+        subtotal: estimate.subtotal,
+      });
+      void client.invalidateQueries({ queryKey: listKey });
     },
   });
 };

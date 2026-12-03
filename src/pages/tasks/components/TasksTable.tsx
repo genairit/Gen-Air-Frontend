@@ -15,24 +15,26 @@ import {
   TASK_SORTS,
   TASK_SORT_COPY,
   TASK_SORT_OPTIONS,
-  type TaskSortType,
 } from "../../../constants/task-sort.constant";
 
-import { type FC, useState } from "react";
+import { type FC } from "react";
 import TaskMobileRow from "./TaskMobileRow";
 import { useStyles } from "./TasksTable.style";
-import { useNavigate } from "react-router-dom";
 import { usePageStyles } from "../../page.style";
 import Tabs from "../../../components/Tabs/Tabs";
 import Card from "../../../components/Card/Card";
 import { Box, useMediaQuery } from "@mui/material";
 import Button from "../../../components/Button/Button";
+import { useSessionUser } from "../../../store/session.store";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import TextField from "../../../components/TextField/TextField";
 import DataTable from "../../../components/DataTable/DataTable";
-import { buildTaskPath } from "../../../utilities/route.utility";
 import { toTaskSort } from "../../../utilities/task-sort.utility";
 import type { IApiTask } from "../../../interfaces/task.interface";
+import { buildQueueRowPath } from "../../../utilities/task.utility";
+import { isTaskStatus } from "../../../utilities/guards/task.guard";
+import { PERMISSIONS } from "../../../constants/permission.constant";
+import { hasPermission } from "../../../utilities/permission.utility";
 import SelectField from "../../../components/SelectField/SelectField";
 import { useScrollReached } from "../../../hooks/scroll-reached.hook";
 import InlineError from "../../../components/InlineError/InlineError";
@@ -42,6 +44,7 @@ import { MOBILE_LAYOUT_QUERY } from "../../../constants/layout.constant";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { retryTaskQueriesAction } from "../../../actions/task-query.action";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useClaimTaskMutation } from "../../../hooks/mutations/task.mutation";
 import { buildTaskColumns, TASK_TABLE_MIN_WIDTH } from "../columns/task-columns";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
@@ -60,9 +63,25 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
   const tableStyles = useStyles();
   const navigate = useNavigate();
   const isMobile = useMediaQuery(MOBILE_LAYOUT_QUERY);
-  const [search, setSearch] = useState("");
-  const [filterId, setFilterId] = useState<string>(TASK_FILTER_IDS.ALL);
-  const [sort, setSort] = useState<TaskSortType>(TASK_SORTS.DEFAULT);
+  const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const rawFilter = params.get("filter");
+  const filterId =
+    isTaskStatus(rawFilter) || rawFilter === TASK_FILTER_IDS.URGENT
+      ? rawFilter
+      : TASK_FILTER_IDS.ALL;
+  const sort = toTaskSort(params.get("sort") ?? "");
+  const setParam = (key: string, value: string, defaultValue = "") =>
+    setParams(
+      previous => {
+        const next = new URLSearchParams(previous);
+        if (value === defaultValue) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const query = toSortedTaskQuery({ filterId, search: debouncedSearch, sort });
   const tasksQuery = useMyTasksQuery(query);
@@ -87,7 +106,17 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
     rootMargin: TASK_SCROLL_ROOT_MARGIN,
   });
 
-  const openTask = (task: IApiTask) => navigate(buildTaskPath(task.id));
+  const user = useSessionUser();
+  const file = hasPermission(user, PERMISSIONS.PROJECTS_READ);
+  const drawings =
+    file &&
+    hasPermission(user, PERMISSIONS.EXECUTION_PLANS_READ) &&
+    hasPermission(user, PERMISSIONS.DRIVE_READ);
+  const getPath = (task: IApiTask) => buildQueueRowPath(task, { file, drawings });
+  const openTask = (task: IApiTask) =>
+    navigate(getPath(task), {
+      state: { taskQueueReturnTo: location.pathname + location.search },
+    });
 
   const claimTask = (task: IApiTask) => claimMutation.mutate(task.id);
 
@@ -98,6 +127,7 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
     });
 
   const columns = buildTaskColumns({
+    getPath,
     canClaim,
     onEdit,
     onClaim: claimTask,
@@ -110,9 +140,9 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
           <TextField
             compact
             value={search}
-            onChange={setSearch}
             type={FIELD_TYPES.SEARCH}
             startIcon={ICON_NAMES.SEARCH}
+            onChange={value => setParam("q", value)}
             placeholder={TASKS_PAGE_COPY.SEARCH_PLACEHOLDER}
             slotProps={{ htmlInput: { "aria-label": TASKS_PAGE_COPY.SEARCH_LABEL } }}
           />
@@ -123,7 +153,7 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
             value={sort}
             items={TASK_SORT_OPTIONS}
             ariaLabel={TASK_SORT_COPY.LABEL}
-            onChange={event => setSort(toTaskSort(event.target.value))}
+            onChange={event => setParam("sort", toTaskSort(event.target.value), TASK_SORTS.DEFAULT)}
           />
         </Box>
       </Box>
@@ -131,8 +161,8 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
         <Tabs
           items={tabs}
           activeId={filterId}
-          onChange={setFilterId}
           ariaLabel={TASKS_PAGE_COPY.FILTER_LABEL}
+          onChange={value => setParam("filter", value, TASK_FILTER_IDS.ALL)}
         />
       </Box>
       {hasError && <InlineError message={errorMessage} />}

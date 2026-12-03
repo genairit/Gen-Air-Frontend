@@ -1,0 +1,27 @@
+import { QUERY_ROOTS } from "../constants/query-key.constant";
+import type { TaskType } from "../constants/task-type.constant";
+import type { ICaseItem } from "../interfaces/engineering-file.interface";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { engineeringFileService } from "../services/engineering-file.service";
+
+export const engineeringFileKey = (projectId: string) => ["engineering-file", projectId];
+export const useEngineeringFile = (projectId: string) => {
+  const client = useQueryClient();
+  const queryKey = engineeringFileKey(projectId);
+  const summary = useQuery({ queryKey, queryFn: () => engineeringFileService.get(projectId) });
+  const start = useMutation({
+    mutationFn: (type: TaskType) => engineeringFileService.start(projectId, type),
+    onSuccess: () =>
+      Promise.all(
+        [queryKey, [QUERY_ROOTS.TASKS], [QUERY_ROOTS.TASK_COUNTS]].map(key =>
+          client.invalidateQueries({ queryKey: key }),
+        ),
+      ),
+  });
+  const checklist = useMutation({
+    mutationFn: ({ taskId, item }: { taskId: string; item: ICaseItem }) =>
+      engineeringFileService.putItem(projectId, taskId, item),
+    onSuccess: () => client.invalidateQueries({ queryKey }),
+  });
+  return { summary, start, checklist };
+};

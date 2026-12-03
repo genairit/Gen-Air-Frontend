@@ -61,7 +61,7 @@ const TaskDetailsCard: FC<ITaskDetailsCardProps> = ({
   const linkKind = getTaskLinkKind(task);
   const linkPath = buildTaskLinkPath(task);
   const projectCustomer = getTaskProjectCustomer(task);
-  const isProtected = task.taskType !== TASK_TYPES.GENERAL;
+  const isProtected = task.taskType !== TASK_TYPES.GENERAL || task.isCaseGeneral === true;
   return (
     <Card gap="18px">
       <CardHeader

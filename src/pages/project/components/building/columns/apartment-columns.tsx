@@ -1,3 +1,4 @@
+import { Box } from "@mui/material";
 import ApartmentStageChip from "../ApartmentStageChip";
 import ApartmentUnitCell from "./cells/ApartmentUnitCell";
 import ApartmentSelectCell from "./cells/ApartmentSelectCell";
@@ -10,8 +11,11 @@ import type { IApiProject, IApiProjectStage } from "../../../../../interfaces/ap
 
 export const APARTMENT_TABLE_MIN_WIDTH = 720;
 
+type ApartmentProgress = ReadonlyMap<string, string>;
+
 interface IApartmentColumnsOptions {
   stages: IApiProjectStage[];
+  progress?: ApartmentProgress;
   selection: IApartmentSelection | null;
 }
 
@@ -35,7 +39,10 @@ const buildSelectColumn = (selection: IApartmentSelection): IDataTableColumn<IAp
   ),
 });
 
-const buildDetailColumns = (stages: IApiProjectStage[]): IDataTableColumn<IApiProject>[] => [
+const buildDetailColumns = (
+  stages: IApiProjectStage[],
+  progress?: ApartmentProgress,
+): IDataTableColumn<IApiProject>[] => [
   {
     id: "apartment",
     track: "minmax(140px, 1fr)",
@@ -52,12 +59,25 @@ const buildDetailColumns = (stages: IApiProjectStage[]): IDataTableColumn<IApiPr
     id: "stage",
     track: "minmax(150px, 1fr)",
     header: APARTMENT_TABLE_HEADERS.STAGE,
-    render: apartment => <ApartmentStageChip stages={stages} apartment={apartment} />,
+    render: apartment => (
+      <>
+        <ApartmentStageChip stages={stages} apartment={apartment} />
+        {progress?.has(apartment.id) && (
+          <Box component="small" sx={{ display: "block" }}>
+            הנדסה · {progress.get(apartment.id)}
+          </Box>
+        )}
+      </>
+    ),
   },
 ];
 
-export const buildApartmentColumns = ({ stages, selection }: IApartmentColumnsOptions) => {
-  const detailColumns = buildDetailColumns(stages);
+export const buildApartmentColumns = ({
+  stages,
+  selection,
+  progress,
+}: IApartmentColumnsOptions) => {
+  const detailColumns = buildDetailColumns(stages, progress);
 
   if (!selection) {
     return detailColumns;

@@ -5,8 +5,8 @@ import {
 
 import type {
   IEstimatePage,
-  IEstimateExport,
   TEstimatePatch,
+  IEstimateExport,
   IEstimateCreate,
   IEstimateSample,
   IEstimatePreview,
@@ -50,6 +50,9 @@ export const engineeringEstimateService = {
   },
   patch: async (id: string, input: TEstimatePatch): Promise<void> => {
     await httpClient.patch(detail(id), input);
+  },
+  advance: async (id: string, version: number, nextStep: number): Promise<void> => {
+    await httpClient.post(`${detail(id)}/preparation`, { version, nextStep });
   },
   upload: async (id: string, version: number, file: File, marked: boolean): Promise<void> => {
     const data = new FormData();

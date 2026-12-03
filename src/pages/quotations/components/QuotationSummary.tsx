@@ -21,6 +21,7 @@ interface IQuotationSummaryProps {
   blocked: boolean;
   disabled: boolean;
   canApprove: boolean;
+  canSubmit?: boolean;
   quotation: IQuotation;
   canResubmit?: boolean;
   showWarnings?: boolean;
@@ -35,6 +36,7 @@ const QuotationSummary: FC<IQuotationSummaryProps> = ({
   quotation,
   disabled,
   canApprove,
+  canSubmit = canApprove,
   blocked,
   showWarnings = true,
   canResubmit = false,
@@ -116,15 +118,15 @@ const QuotationSummary: FC<IQuotationSummaryProps> = ({
         {canResubmit && onResubmit && (
           <Button disabled={blocked} onClick={onResubmit} text="שליחה מחדש לבדיקה" />
         )}
+        {canSubmit && isDraft && !canResubmit && (
+          <Button
+            disabled={blocked}
+            text="סיימתי, לבדיקה"
+            onClick={() => onTransition(QUOTATION_STATUS.REVIEW)}
+          />
+        )}
         {canApprove && !isCancelled && (
           <Box component="div" className={styles.stack}>
-            {isDraft && !canResubmit && (
-              <Button
-                disabled={blocked}
-                text="סיימתי, לבדיקה"
-                onClick={() => onTransition(QUOTATION_STATUS.REVIEW)}
-              />
-            )}{" "}
             {isReview && (
               <>
                 <Button

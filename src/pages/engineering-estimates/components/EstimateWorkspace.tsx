@@ -18,6 +18,7 @@ import type {
 
 import { createPortal } from "react-dom";
 import { Box, Typography } from "@mui/material";
+import EstimateOutputs from "./EstimateOutputs";
 import Chip from "../../../components/Chip/Chip";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
@@ -29,11 +30,14 @@ import Button from "../../../components/Button/Button";
 import EstimateDriveExport from "./EstimateDriveExport";
 import EstimateProjectPicker from "./EstimateProjectPicker";
 import { TAB_MODES } from "../../../constants/tabs.constant";
+import { useSessionUser } from "../../../store/session.store";
 import { CHIP_SIZES } from "../../../constants/chip.constant";
 import EstimateDraftNavigation from "./EstimateDraftNavigation";
 import TextField from "../../../components/TextField/TextField";
 import { useState, useEffect, useContext, type FC } from "react";
 import { useEstimateStyles } from "../engineering-estimates.style";
+import { PERMISSIONS } from "../../../constants/permission.constant";
+import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import { validEstimateDraft } from "../../../utilities/estimate-draft.utility";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
@@ -44,40 +48,49 @@ import { WorkspaceToolbarContext } from "../../../components/ProjectWorkspace/Wo
 
 interface IEstimateWorkspaceProps {
   canEdit: boolean;
+  initialEditing?: boolean;
   canExportToDrive: boolean;
   estimate: IEngineeringEstimate;
-  onEditingChange: (editing: boolean) => void;
+  onDirtyChange: (dirty: boolean) => void;
 }
 
 const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
   estimate,
+  initialEditing = false,
   canEdit,
   canExportToDrive,
-  onEditingChange,
+  onDirtyChange,
 }) => {
-  useEffect(() => () => onEditingChange(false), [onEditingChange]);
+  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
+  const user = useSessionUser();
   const styles = usePageStyles();
   const estimateStyles = useEstimateStyles();
   const toolbar = useContext(WorkspaceToolbarContext);
   const [activeTab, setActiveTab] = useState<string>(ESTIMATE_WORKSPACE_TAB.QUANTITIES);
   const [draft, setDraft] = useState(estimate);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(initialEditing);
+  const [baseline, setBaseline] = useState(estimate);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const command = useEstimateCommand(estimate.id);
   const busy = command.isPending;
   const run = command.mutate;
-  const dirty = editing && JSON.stringify(draft) !== JSON.stringify(estimate);
+  const dirty = editing && JSON.stringify(draft) !== JSON.stringify(baseline);
+  if (editing && !dirty && baseline !== estimate) {
+    setBaseline(estimate);
+    setDraft(estimate);
+  }
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
   const valid = Boolean(draft.name.trim()) && validEstimateDraft(draft.areas);
   const shown = editing ? draft : estimate;
   const startEditing = (): void => {
+    setBaseline(estimate);
     setDraft(estimate);
     setEditing(true);
-    onEditingChange(true);
   };
   const finishEditing = (): void => {
     setEditing(false);
     setConfirmCancel(false);
-    onEditingChange(false);
+    onDirtyChange(false);
   };
   const cancel = (): void => {
     if (dirty) {
@@ -116,6 +129,19 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
         estimate={shown}
         canEdit={canEdit && editing}
         onChange={(areas): void => patch({ areas })}
+      />
+    ),
+    [ESTIMATE_WORKSPACE_TAB.WORKFLOW]: (
+      <EstimateOutputs
+        run={run}
+        canEdit={canEdit}
+        estimate={estimate}
+        busy={busy || dirty}
+        canBrowse={hasPermission(user, PERMISSIONS.DRIVE_READ)}
+        canReadQuotation={hasPermission(user, PERMISSIONS.QUOTATIONS_READ)}
+        canCreateQuotation={hasPermission(user, PERMISSIONS.QUOTATIONS_CREATE)}
+        canExportQuotation={hasPermission(user, PERMISSIONS.QUOTATIONS_EXPORT)}
+        canApprove={hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_APPROVE)}
       />
     ),
     [ESTIMATE_WORKSPACE_TAB.QUESTIONS]: (
@@ -160,6 +186,7 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
                   value={draft.name}
                   title="שם כתב הכמויות"
                   type={FIELD_TYPES.TEXT}
+                  autoFocus={initialEditing}
                   onChange={name => patch({ name })}
                   maxLength={ESTIMATE_NAME_MAX_LENGTH}
                 />
@@ -184,7 +211,7 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
         <EstimateDriveExport
           busy={busy}
           id={estimate.id}
-          disabled={editing}
+          disabled={dirty}
           key={estimate.version}
           version={estimate.version}
           projectId={estimate.projectId}
@@ -223,18 +250,16 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
         </Typography>
       )}
       <EstimateDraftNavigation pending={dirty} />
-      {editing && (
-        <Tabs
-          activeId={activeTab}
-          mode={TAB_MODES.FILTER}
-          onChange={setActiveTab}
-          ariaLabel="תצוגת כתב הכמויות"
-          items={ESTIMATE_WORKSPACE_TABS}
-        />
-      )}
+      <Tabs
+        activeId={activeTab}
+        mode={TAB_MODES.FILTER}
+        onChange={setActiveTab}
+        ariaLabel="תצוגת כתב הכמויות"
+        items={ESTIMATE_WORKSPACE_TABS}
+      />
       {busy && <Typography role="status">מעדכן את כתב הכמויות…</Typography>}
       {command.isError && <InlineError message={getEstimateCommandErrorMessage(command.error)} />}
-      {panels[editing ? activeTab : ESTIMATE_WORKSPACE_TAB.QUANTITIES]}
+      {panels[activeTab]}
     </Box>
   );
 };

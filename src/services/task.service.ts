@@ -1,5 +1,6 @@
 import type {
   ITaskQuery,
+  ITaskFollowUpInput,
   ICreateTaskPayload,
   TUpdateTaskPayload,
 } from "../interfaces/task.interface";
@@ -109,6 +110,12 @@ class TaskService {
     const endpoint = API_ENDPOINTS.taskStatus(taskId);
     const response = await httpClient.patch<unknown>(endpoint, { status });
 
+    return ensureResponse(endpoint, response.data, isApiTask);
+  }
+
+  async updateFollowUp(taskId: string, payload: ITaskFollowUpInput) {
+    const endpoint = API_ENDPOINTS.taskFollowUp(taskId);
+    const response = await httpClient.patch<unknown>(endpoint, payload);
     return ensureResponse(endpoint, response.data, isApiTask);
   }
 

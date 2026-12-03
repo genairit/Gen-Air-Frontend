@@ -86,6 +86,11 @@ export const isEngineeringEstimate = (value: unknown): value is IEngineeringEsti
   isRecord(value) &&
   hasStringFields(value, ["id", "name", "subtotal"]) &&
   typeof value.version === "number" &&
+  (value.preparationStep === undefined ||
+    (typeof value.preparationStep === "number" &&
+      Number.isInteger(value.preparationStep) &&
+      value.preparationStep >= 1 &&
+      value.preparationStep <= 5)) &&
   isString(value.setupStep) &&
   Object.values(ESTIMATE_SETUP).some(step => step === value.setupStep) &&
   isString(value.scope) &&

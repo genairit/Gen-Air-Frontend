@@ -93,7 +93,7 @@ const cancelledQuotation = (initial: IQuotation): IQuotation => ({
 const documentContext = (quotation: IQuotation): IQuotationDocumentContext => {
   const party = { name: "Customer", address: null, city: null, email: null, phone: null };
   return {
-    title: quotation.status === QUOTATION_STATUS.APPROVED ? "הזמנה" : "הצעת מחיר",
+    title: "הצעת מחיר",
     printDate: quotation.date,
     issuerName: "Engineer",
     company: { ...party, name: "GENAIR", businessNumber: "1234", vatFileNumber: "9876" },
@@ -137,6 +137,8 @@ const mountQuotation = async (initial: IQuotation, user: IApiAuthorizedUser | nu
         const saved = client.getQueryData<IQuotation>(QUOTATION_DETAIL_KEY(initial.id)) ?? initial;
         return { data: documentContext(saved) };
       }
+      if (url.endsWith("/customer-deliveries") || url.endsWith("/customer-delivery-attempts"))
+        return { data: [] };
       return get(url, config);
     },
   );
@@ -273,7 +275,7 @@ const restorableStatuses: TQuotationRestorableStatus[] = [
 ];
 for (const status of restorableStatuses) {
   test(`cancel/restore confirmations preserve ${status} until accepted and refresh caches`, async () => {
-    const noun = status === QUOTATION_STATUS.APPROVED ? "הזמנה" : "הצעה";
+    const noun = "הצעה";
     const initial = { ...quotationFixture(), status };
     const cancelled = { ...cancelledQuotation(initial), cancelledFromStatus: status };
     const restored = {
@@ -628,11 +630,7 @@ for (const status of [QUOTATION_STATUS.REVIEW, QUOTATION_STATUS.APPROVED]) {
         pending.promise = view.popup().props.buttons.primary.onClick();
       });
       assert.equal(view.popup().props.closeDisabled, true);
-      assert.equal(
-        view.requiredButton("ביטול " + (status === QUOTATION_STATUS.APPROVED ? "הזמנה" : "הצעה"))
-          .disabled,
-        true,
-      );
+      assert.equal(view.requiredButton("ביטול הצעה").disabled, true);
       await act(async (): Promise<void> => {
         await view.popup().props.buttons.primary.onClick();
       });

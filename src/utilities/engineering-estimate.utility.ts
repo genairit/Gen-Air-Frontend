@@ -17,8 +17,9 @@ import type {
   EstimateDistributionType,
 } from "../interfaces/engineering-estimate.interface";
 
-import { buildProjectPath } from "./route.utility";
+import type { Location } from "react-router-dom";
 import { ROUTE_PATHS } from "../constants/routes.constant";
+import { buildProjectPath, buildApartmentPath } from "./route.utility";
 import { PROJECT_TAB_PARAM, PROJECT_TABS } from "../constants/project-workspace.constant";
 
 export const isEstimateScope = (value: string): value is EstimateScopeType =>
@@ -95,5 +96,20 @@ export const buildEstimateDetailPath = (estimateId: string): string =>
 export const buildEstimateCreatePath = (projectId: string): string =>
   `${ROUTE_PATHS.ENGINEERING_ESTIMATES}?${new URLSearchParams({ [ESTIMATE_CREATE_PROJECT_PARAM]: projectId })}`;
 
-export const buildProjectEstimatesPath = (projectId: string): string =>
-  `${buildProjectPath(projectId)}?${new URLSearchParams({ [PROJECT_TAB_PARAM]: PROJECT_TABS.estimates.id })}`;
+export const buildProjectEstimatesPath = (
+  projectId: string,
+  buildingId?: string | null,
+): string => {
+  const path = buildingId ? buildApartmentPath(buildingId, projectId) : buildProjectPath(projectId);
+  return `${path}?${new URLSearchParams({ [PROJECT_TAB_PARAM]: PROJECT_TABS.estimates.id })}`;
+};
+
+export const estimateOrigin = (location: Location, projectId: string) => {
+  const query = new URLSearchParams(location.search);
+  query.set(PROJECT_TAB_PARAM, PROJECT_TABS.estimates.id);
+  return {
+    estimateProject: projectId,
+    returnPath: `${location.pathname}?${query}`,
+    buildingSearch: location.state?.buildingSearch,
+  };
+};

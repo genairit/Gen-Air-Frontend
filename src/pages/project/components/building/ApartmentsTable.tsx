@@ -9,16 +9,20 @@ import {
 } from "../../../../constants/apartment.constant";
 
 import { type FC } from "react";
+import { useQueries } from "@tanstack/react-query";
 import { Box, useMediaQuery } from "@mui/material";
 import { usePageStyles } from "../../../page.style";
 import Card from "../../../../components/Card/Card";
 import ApartmentMobileRow from "./ApartmentMobileRow";
 import { useLocation, useNavigate } from "react-router-dom";
 import ApartmentSelectionBar from "./ApartmentSelectionBar";
+import { useSessionUser } from "../../../../store/session.store";
 import { ICON_NAMES } from "../../../../constants/icon.constant";
 import TextField from "../../../../components/TextField/TextField";
 import DataTable from "../../../../components/DataTable/DataTable";
 import { useIdSelection } from "../../../../hooks/id-selection.hook";
+import { PERMISSIONS } from "../../../../constants/permission.constant";
+import { hasPermission } from "../../../../utilities/permission.utility";
 import { useScrollReached } from "../../../../hooks/scroll-reached.hook";
 import { buildApartmentPath } from "../../../../utilities/route.utility";
 import InlineError from "../../../../components/InlineError/InlineError";
@@ -27,7 +31,9 @@ import { useDebouncedValue } from "../../../../hooks/debounced-value.hook";
 import { MOBILE_LAYOUT_QUERY } from "../../../../constants/layout.constant";
 import LoadingState from "../../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../../utilities/api-error.utility";
+import { CASE_MILESTONES } from "../../../../constants/engineering-file.constant";
 import { useApartmentPagesQuery } from "../../../../hooks/queries/apartment.query";
+import { engineeringFileService } from "../../../../services/engineering-file.service";
 import { useProjectWorkspaceQuery } from "../../../../hooks/project-workspace-query.hook";
 import type { IApiProject, IApiProjectStage } from "../../../../interfaces/api.interface";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
@@ -54,6 +60,24 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
   const apartmentsQuery = useApartmentPagesQuery(buildingId, { search: debouncedSearch, stageId });
 
   const pages = apartmentsQuery.data?.pages ?? [];
+  const user = useSessionUser();
+  const showProgress =
+    hasPermission(user, PERMISSIONS.TASKS_READ) && hasPermission(user, PERMISSIONS.PROJECTS_READ);
+  const progressPages = useQueries({
+    queries: pages.map(page => {
+      const ids = page.items.map(getApartmentId);
+      return {
+        queryKey: ["engineering-apartments", buildingId, ids],
+        enabled: showProgress && ids.length > 0,
+        queryFn: () => engineeringFileService.apartmentProgress(buildingId, ids),
+      };
+    }),
+  });
+  const progress = new Map(
+    progressPages.flatMap(
+      page => page.data?.map(row => [row.id, CASE_MILESTONES[row.milestone]] as const) ?? [],
+    ),
+  );
   const apartments = pages.flatMap(page => page.items);
   const total = pages[0]?.total ?? 0;
   const selection = useIdSelection(apartments.map(getApartmentId));
@@ -68,7 +92,7 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
     onReach: apartmentsQuery.fetchNextPage,
   });
 
-  const columns = buildApartmentColumns({ stages, selection });
+  const columns = buildApartmentColumns({ stages, selection, progress });
   const openApartment = (apartment: IApiProject) =>
     navigate(buildApartmentPath(buildingId, apartment.id), {
       state: { buildingSearch: location.search },
@@ -133,6 +157,7 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
             key={apartment.id}
             apartment={apartment}
             onOpen={openApartment}
+            progress={progress.get(apartment.id)}
           />
         ))}
         {footer}
