@@ -75,8 +75,16 @@ export function ArchitectAnalysisContent({
         <Link to={`${buildProjectPath(projectId)}?${PROJECT_TAB_PARAM}=${PROJECT_TABS.files.id}`}>
           לקובצי האדריכל בתיק
         </Link>
+      ) : (query.data.commercialLinks?.length ?? 0) > 1 ? (
+        query.data.commercialLinks?.map(link => (
+          <Link key={link.quotationId} to={buildQuotationPath(link.quotationId)}>
+            פתיחת טיוטת הצעת המחיר · {link.name}
+          </Link>
+        ))
       ) : (
-        <Link to={buildQuotationPath(query.data.quotationId)}>פתיחת טיוטת הצעת המחיר</Link>
+        query.data.quotationId && (
+          <Link to={buildQuotationPath(query.data.quotationId)}>פתיחת טיוטת הצעת המחיר</Link>
+        )
       )}
       {retry.isError && <InlineError message={getApiErrorMessage(retry.error)} />}
     </Box>

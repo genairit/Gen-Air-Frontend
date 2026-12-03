@@ -3,8 +3,10 @@ import { QUERY_KEYS } from "../constants/query-key.constant";
 import { httpClient } from "../services/http-client.service";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { QUOTATION_SHARING_KEYS } from "../constants/quotation-sharing.constant";
+import type { IExpectedCommercialSheet } from "../interfaces/drive-file.interface";
 
 export const ARCHITECT_ANALYSIS_STATUS_LABEL = {
+  waiting_for_files: "ממתינה לקבלת תוכניות והיקף עבודה",
   idle: "תוכניות קודמות מוכנות לקריאה",
   queued: "התוכניות בתור לקריאה",
   running: "קורא תוכניות ומחשב הצעת מחיר…",
@@ -18,7 +20,9 @@ interface IAnalysisStatus {
   questions: string[];
   quotationId: string;
   commercialCosting?: boolean;
+  expectedSheets?: IExpectedCommercialSheet[];
   state: keyof typeof ARCHITECT_ANALYSIS_STATUS_LABEL;
+  commercialLinks?: { name: string; quotationId: string }[];
   commercialSheets?: { expected: number; received: number };
 }
 
@@ -33,7 +37,9 @@ export const useArchitectAnalysis = (projectId: string) => {
     },
     refetchInterval: query => {
       const state = query.state.data?.state;
-      return state === "queued" || state === "running" ? 4000 : false;
+      return state === "queued" || state === "running" || state === "waiting_for_files"
+        ? 4000
+        : false;
     },
   });
   const retry = useMutation({
@@ -44,7 +50,14 @@ export const useArchitectAnalysis = (projectId: string) => {
   });
   const state = query.data?.state;
   useEffect(() => {
-    if (!state || state === "idle" || state === "queued" || state === "running") return;
+    if (
+      !state ||
+      state === "idle" ||
+      state === "waiting_for_files" ||
+      state === "queued" ||
+      state === "running"
+    )
+      return;
     void client.invalidateQueries({
       queryKey: QUOTATION_SHARING_KEYS.projectQuotations(projectId),
     });

@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import Button from "../../../components/Button/Button";
 import { useSessionUser } from "../../../store/session.store";
+import CommercialExpectedSheets from "./CommercialExpectedSheets";
 import { useJennyDialog } from "../../../hooks/jenny-dialog.hook";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import { ArchitectAnalysisContent } from "./ArchitectAnalysisStatus";
@@ -32,6 +33,7 @@ export default function ArchitectQuotationJenny({
 }: IArchitectQuotationJennyProps) {
   const user = useSessionUser();
   const canReadCosting = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
+  const canEditSheets = canReadCosting && hasPermission(user, PERMISSIONS.PROJECTS_UPDATE);
   const focusRef = useRef<HTMLDivElement | null>(null);
   const [recoveredUpload, setRecoveredUpload] = useState<TArchitectUploadResult | null>(null);
   const analysis = useArchitectAnalysis(projectId);
@@ -87,6 +89,14 @@ export default function ArchitectQuotationJenny({
         )}
         {!pending && !analysis.query.isError && !analysis.query.data && (
           <Box role="status">ממתינה לעדכון על קריאת התוכניות…</Box>
+        )}
+        {!pending && canEditSheets && analysis.query.data?.expectedSheets && (
+          <Box sx={{ mt: 2 }}>
+            <CommercialExpectedSheets
+              projectId={projectId}
+              expectedSheets={analysis.query.data.expectedSheets}
+            />
+          </Box>
         )}
         {!pending && canReadCosting && analysis.query.data?.commercialCosting && (
           <Box sx={{ mt: 2 }}>

@@ -136,3 +136,28 @@ export const downloadCommercialCostingAction = async (projectId: string): Promis
   context.assertCurrent();
   FileDownloadManager.download(response.data, "commercial-costing.xlsx");
 };
+
+export const saveCommercialExpectedSheetsAction = async ({
+  projectId,
+  text,
+}: {
+  projectId: string;
+  text: string;
+}): Promise<void> => {
+  const context = new AuthorizationContext();
+  const sheets = text
+    .split("\n")
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => {
+      const [number, revision = "", ...extra] = line.split("|").map(part => part.trim());
+      if (!number || extra.length) throw new Error("הזינו מספר גיליון ומהדורה אחת בכל שורה.");
+      return { number, revision };
+    });
+  await httpClient.put(`/quotation/project/${projectId}/architect-analysis/expected-sheets`, {
+    sheets,
+  });
+  context.assertCurrent();
+  await refreshProjectQuotation(projectId);
+  context.assertCurrent();
+};

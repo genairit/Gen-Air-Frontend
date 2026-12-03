@@ -19,3 +19,8 @@ export interface IArchitectDraftInput {
 
 export type TArchitectUploadResult =
   { state: "queued" } | { state: "pending"; input: IArchitectDraftInput };
+
+export interface IExpectedCommercialSheet {
+  number: string;
+  revision: string;
+}
