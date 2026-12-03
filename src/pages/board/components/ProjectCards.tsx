@@ -126,7 +126,7 @@ const ProjectCards = ({
       <ScrollingList>
         <Box sx={styles.groups}>
           {list.isError && !list.isFetchNextPageError && (
-            <Box role="alert">
+            <Box>
               <InlineError message={getApiErrorMessage(list.error)} />
               <Button
                 text="נסו שוב"
