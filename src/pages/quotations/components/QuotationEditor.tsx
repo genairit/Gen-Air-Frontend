@@ -69,6 +69,7 @@ import QuotationApartmentSharingCard from "./sharing/QuotationApartmentSharingCa
 import { quotationCustomerKey } from "../../../constants/quotation-customer.constant";
 import { validateQuotationReason } from "../../../utilities/quotation-reason.utility";
 import { QUOTATION_LIFECYCLE_BUTTON_SX } from "../../../constants/quotation.constant";
+import ArchitectAnalysisStatus from "../../project/components/ArchitectAnalysisStatus";
 import { QUOTATION_SHARING_COPY } from "../../../constants/quotation-sharing.constant";
 import { quotationSaveLabel } from "../../../utilities/quotation-presentation.utility";
 import { quotationCustomerService } from "../../../services/quotation-customer.service";
@@ -623,6 +624,14 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
             ההצעה נעולה לעריכה או שאין הרשאת עדכון.
           </Box>
         )}
+        {initial.primaryProject?.automaticQuotation &&
+          hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && (
+            <ArchitectAnalysisStatus
+              canRetry={false}
+              quotationId={initial.id}
+              projectId={initial.primaryProject.id}
+            />
+          )}
       </Card>
       <QuotationWorkspace
         onChange={update}

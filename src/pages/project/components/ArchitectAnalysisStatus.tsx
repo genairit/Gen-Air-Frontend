@@ -6,10 +6,11 @@ import CardHeader from "../../../components/CardHeader/CardHeader";
 import { QUERY_KEYS } from "../../../constants/query-key.constant";
 import { httpClient } from "../../../services/http-client.service";
 import InlineError from "../../../components/InlineError/InlineError";
-import { buildQuotationPath } from "../../../utilities/route.utility";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { QUOTATION_SHARING_KEYS } from "../../../constants/quotation-sharing.constant";
+import { buildProjectPath, buildQuotationPath } from "../../../utilities/route.utility";
+import { PROJECT_TABS, PROJECT_TAB_PARAM } from "../../../constants/project-workspace.constant";
 
 const STATUS_LABEL = {
   idle: "תוכניות קודמות מוכנות לקריאה",
@@ -30,9 +31,11 @@ interface IAnalysisStatus {
 export default function ArchitectAnalysisStatus({
   projectId,
   canRetry,
+  quotationId,
 }: {
   projectId: string;
   canRetry: boolean;
+  quotationId?: string;
 }) {
   const client = useQueryClient();
   const endpoint = `/quotation/project/${projectId}/architect-analysis`;
@@ -63,7 +66,7 @@ export default function ArchitectAnalysisStatus({
   }, [state, client, projectId]);
 
   if (query.isError) return <InlineError message={getApiErrorMessage(query.error)} />;
-  if (!query.data) return null;
+  if (!query.data || (quotationId && query.data.quotationId !== quotationId)) return null;
   const allowRetry =
     canRetry && (state === "idle" || state === "failed" || state === "needs_information");
 
@@ -91,7 +94,11 @@ export default function ArchitectAnalysisStatus({
           ))}
         </Box>
       )}
-      {query.data.quotationId && (
+      {quotationId ? (
+        <Link to={`${buildProjectPath(projectId)}?${PROJECT_TAB_PARAM}=${PROJECT_TABS.files.id}`}>
+          לקובצי האדריכל בפרויקט
+        </Link>
+      ) : (
         <Link to={buildQuotationPath(query.data.quotationId)}>פתיחת טיוטת הצעת המחיר</Link>
       )}
       {retry.isError && <InlineError message={getApiErrorMessage(retry.error)} />}
