@@ -44,8 +44,8 @@ const ProjectHeader: FC<IProjectHeaderProps> = ({
 
   return (
     <Card
-      gap={compact ? "4px 10px" : "10px"}
-      padding={compact ? "8px 12px" : "12px 16px"}
+      gap={compact ? "8px 12px" : "10px"}
+      padding={compact ? "10px 14px" : "12px 16px"}
       depth={compact ? SURFACE_DEPTHS.FLAT : SURFACE_DEPTHS.RAISED}
       sx={compact ? [styles.card, styles.compactCard] : styles.card}
     >

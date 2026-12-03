@@ -6,13 +6,13 @@ const { palette, glass, radius } = theme;
 export const useStyles = () =>
   createStyles({
     sidebar: {
-      gap: "20px",
+      gap: "24px",
       width: 200,
       minHeight: 0,
       display: "flex",
       overflowY: "auto",
       flexShrink: 0,
-      padding: "16px 10px 10px",
+      padding: "20px 12px 12px",
       flexDirection: "column",
       color: palette.charcoal,
       borderRadius: radius.card,
@@ -25,7 +25,7 @@ export const useStyles = () =>
       justifyContent: "center",
     },
     navigation: {
-      gap: "4px",
+      gap: "6px",
       display: "flex",
       flexDirection: "column",
     },

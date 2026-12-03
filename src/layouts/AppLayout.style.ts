@@ -21,12 +21,12 @@ export const useStyles = () =>
     },
     sidebarSlot: {
       top: 0,
-      width: 212,
+      width: 224,
       flexShrink: 0,
       height: "100vh",
       position: "sticky",
-      paddingBlock: "12px",
-      paddingInlineStart: "12px",
+      paddingBlock: "18px",
+      paddingInlineStart: "16px",
       [`@media ${MOBILE_LAYOUT_QUERY}`]: { display: "none" },
     },
     sidebar: {
@@ -39,23 +39,24 @@ export const useStyles = () =>
       [WORKSPACE_DESKTOP]: {
         "&:has(> [data-project-workspace])": {
           height: "100dvh",
-          gap: "12px",
-          paddingBottom: "18px",
+          gap: "18px",
+          paddingBottom: "22px",
           "&:has(> [data-project-jenny])": {
             paddingBottom: `${JENNY_LAUNCHER_BOTTOM_PX.DESKTOP + JENNY_LAUNCHER_SIZE_PX + 8}px`,
           },
         },
       },
       minWidth: 0,
-      gap: "16px",
+      gap: "22px",
       display: "flex",
       flexDirection: "column",
-      padding: `12px 16px ${MAIN_BOTTOM_PADDING_PX.DESKTOP}px`,
+      padding: `18px 22px ${MAIN_BOTTOM_PADDING_PX.DESKTOP}px`,
       [`@media ${MOBILE_LAYOUT_QUERY}`]: {
         "&:has(> [data-project-jenny])": {
           paddingBottom: `calc(${JENNY_LAUNCHER_BOTTOM_PX.MOBILE + JENNY_LAUNCHER_SIZE_PX + 8}px + env(safe-area-inset-bottom))`,
         },
-        padding: `10px 12px calc(${MAIN_BOTTOM_PADDING_PX.MOBILE}px + env(safe-area-inset-bottom))`,
+        gap: "16px",
+        padding: `12px 14px calc(${MAIN_BOTTOM_PADDING_PX.MOBILE}px + env(safe-area-inset-bottom))`,
       },
     },
     mobileNavigation: {

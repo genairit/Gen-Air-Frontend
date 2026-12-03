@@ -16,4 +16,4 @@ export const MAIN_BOTTOM_PADDING_PX = {
   MOBILE: MOBILE_NAV_TOP_PX + FLOATING_CONTROL_CLEARANCE_PX,
 } as const;
 
-export const PAGE_STACK_GAP_PX = 16;
+export const PAGE_STACK_GAP_PX = 24;

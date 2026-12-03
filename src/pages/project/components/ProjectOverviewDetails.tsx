@@ -116,7 +116,7 @@ const ProjectOverviewDetails = ({
     .slice(0, 3);
 
   return (
-    <Card gap="8px" padding="10px 12px" depth={SURFACE_DEPTHS.FLAT}>
+    <Card gap="12px" padding="12px 14px" depth={SURFACE_DEPTHS.FLAT}>
       <Box aria-label="פרטים" component="section">
         <Box sx={sectionHeader}>
           <Box sx={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "2px 8px" }}>
@@ -144,7 +144,7 @@ const ProjectOverviewDetails = ({
             .map(({ label, value, full }) => (
               <Box
                 key={label}
-                sx={{ ...line, py: "5px", borderBlockEnd: divider, "&:last-child": { border: 0 } }}
+                sx={{ ...line, py: "6px", borderBlockEnd: divider, "&:last-child": { border: 0 } }}
               >
                 <Box component="dt" sx={labelStyle}>
                   {label}

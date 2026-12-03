@@ -25,7 +25,7 @@ const table = {
   "& th, & td": {
     textAlign: "start",
     borderBlockEnd: `1px solid ${theme.palette.divider}`,
-    padding: "7px 6px",
+    padding: "9px 8px",
     overflowWrap: "anywhere",
   },
   "& thead th": { color: theme.palette.textMuted, fontSize: "0.8rem" },
@@ -51,7 +51,7 @@ const table = {
       minWidth: 0,
       gridTemplateColumns: "minmax(0, 1fr) auto",
       gap: "2px 8px",
-      paddingBlock: "6px",
+      paddingBlock: "8px",
       borderBlockEnd: `1px solid ${theme.palette.divider}`,
     },
     "& tbody tr:last-child": { border: 0 },
@@ -63,7 +63,7 @@ const table = {
 };
 
 const ProjectOverviewTable = ({ rows }: { rows: IProjectOverviewRow[] }) => (
-  <Card gap="6px" padding="12px" ariaLabel="מה יש בפרויקט" depth={SURFACE_DEPTHS.FLAT}>
+  <Card gap="8px" padding="14px" ariaLabel="מה יש בפרויקט" depth={SURFACE_DEPTHS.FLAT}>
     <Box component="h3" sx={{ m: 0, fontSize: "1rem" }}>
       מה יש בפרויקט
     </Box>

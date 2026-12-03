@@ -1,7 +1,7 @@
 import { createStyles } from "../../../create-styles";
 
 const row = {
-  gap: "8px",
+  gap: "10px",
   minWidth: 0,
   display: "flex",
   flexWrap: "wrap",
