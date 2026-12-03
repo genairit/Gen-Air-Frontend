@@ -4,6 +4,7 @@ import {
   selectSharedDocumentAction,
   trashProjectDriveFileAction,
   provisionProjectDriveAction,
+  retryProjectArchitectDraftAction,
   completeProjectDriveTemplateAction,
 } from "../../actions/drive.action";
 
@@ -33,6 +34,9 @@ export const useDeleteProjectMutation = () => useMutation({ mutationFn: deletePr
 
 export const useUploadProjectFilesMutation = () =>
   useMutation({ mutationFn: uploadProjectFilesAction });
+
+export const useRetryArchitectDraftMutation = () =>
+  useMutation({ mutationFn: retryProjectArchitectDraftAction });
 
 export const useProvisionProjectDriveMutation = () =>
   useMutation({ mutationFn: provisionProjectDriveAction });

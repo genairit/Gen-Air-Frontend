@@ -24,6 +24,7 @@ import { buildQuotationPath, buildProjectPath } from "../../../utilities/route.u
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { engineeringEstimateService } from "../../../services/engineering-estimate.service";
 import { QUOTATION_DETAIL_KEY, QUOTATION_STATUS } from "../../../constants/quotation.constant";
+import { approveEngineeringEstimateAction } from "../../../actions/engineering-estimate.action";
 
 interface IEstimateOutputsProps {
   busy: boolean;
@@ -253,7 +254,7 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
               disabled={busy || missingPrice || questionsOpen}
               onClick={(): void =>
                 run((): Promise<void> =>
-                  engineeringEstimateService.approve(estimate.id, estimate.version),
+                  approveEngineeringEstimateAction(estimate.id, estimate.version),
                 )
               }
             />
