@@ -4,7 +4,6 @@ import ProjectJourney from "./ProjectJourney";
 import ProjectOverview from "./ProjectOverview";
 import ProjectTeamCard from "./ProjectTeamCard";
 import { usePageStyles } from "../../page.style";
-import ProjectTasksCard from "./ProjectTasksCard";
 import ProjectPageHeader from "./ProjectPageHeader";
 import ProjectIntakeCard from "./ProjectIntakeCard";
 import ProjectTimelineCard from "./ProjectTimelineCard";
@@ -105,14 +104,6 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
           {
             ...PROJECT_TABS.orders,
             content: <ProjectQuotationsCard orders projectId={project.id} />,
-          },
-        ]
-      : []),
-    ...(canReadTasks
-      ? [
-          {
-            ...PROJECT_TABS.tasks,
-            content: <ProjectTasksCard key={project.id} project={project} />,
           },
         ]
       : []),

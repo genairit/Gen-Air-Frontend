@@ -46,7 +46,7 @@ export const useStyles = () =>
       alignItems: "center",
       justifyContent: "space-between",
       color: isUrgent ? palette.white : palette.charcoal,
-      backgroundColor: isUrgent ? palette.charcoal : palette.iceWhite,
+      backgroundColor: isUrgent ? palette.raisedDark : palette.iceWhite,
     }),
     urgencyText: {
       gap: "4px",
@@ -97,7 +97,7 @@ export const useStyles = () =>
       fontSize: 15,
       fontWeight: 700,
       textDecoration: "none",
-      color: palette.primary,
+      color: palette.link,
     },
     value: {
       fontSize: 15,

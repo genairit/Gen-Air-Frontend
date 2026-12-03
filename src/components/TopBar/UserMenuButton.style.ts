@@ -13,7 +13,7 @@ export const useStyles = () =>
       borderRadius: radius.badge,
       color: palette.charcoal,
       border: `1px solid ${glass.border}`,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
     },
     chevron: {
       fontSize: 11,
@@ -33,7 +33,7 @@ export const useStyles = () =>
       whiteSpace: "nowrap",
     },
     selectedCheck: {
-      color: palette.primary,
+      color: palette.link,
     },
     error: {
       px: 2,

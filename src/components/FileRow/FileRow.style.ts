@@ -48,7 +48,7 @@ export const useStyles = () =>
       borderRadius: theme.radius.pill,
       border: `1px solid ${theme.glass.border}`,
       boxShadow: theme.glass.shadowSmall,
-      backgroundColor: theme.palette.white,
+      backgroundColor: theme.palette.surface,
       "&:hover": { textDecoration: "underline" },
     },
   });

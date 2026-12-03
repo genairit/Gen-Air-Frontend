@@ -13,7 +13,12 @@ const BrandLogo: FC<IBrandLogoProps> = ({ width, alt = BRAND.TITLE }) => (
     alt={alt}
     component="img"
     src={genairLogo}
-    sx={{ width, height: "auto", display: "block" }}
+    sx={{
+      width,
+      height: "auto",
+      display: "block",
+      "[data-color-mode='dark'] &": { backgroundColor: "#fff", borderRadius: "8px" },
+    }}
   />
 );
 

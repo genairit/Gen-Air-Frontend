@@ -28,20 +28,23 @@ import { getUploadAccept, getUploadDescription } from "../../../utilities/drive-
 
 interface IProjectDriveUploadProps {
   projectId: string;
+  defaultFolder?: IDriveFolderLocation;
 }
 
-const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId }) => {
+const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId, defaultFolder }) => {
   const styles = usePageStyles();
   const user = useSessionUser();
   const canUpload = hasPermission(user, PERMISSIONS.DRIVE_UPLOAD);
-  const [path, setPath] = useState<IDriveFolderLocation[]>([ROOT_DRIVE_LOCATION]);
+  const [selectedPath, setSelectedPath] = useState<IDriveFolderLocation[] | null>(null);
+  const path =
+    selectedPath ?? (defaultFolder ? [ROOT_DRIVE_LOCATION, defaultFolder] : [ROOT_DRIVE_LOCATION]);
   const [isChoosing, setIsChoosing] = useState(false);
   const uploadMutation = useUploadProjectFilesMutation();
   const uploadPolicy = useDriveUploadPolicyQuery();
   const location = path.at(-1) ?? ROOT_DRIVE_LOCATION;
   const destinationLabel = `${DRIVE_FILE_COPY.UPLOAD_DESTINATION}: ${path.map(folder => folder.name).join(" / ")}`;
   const chooseFolder = (selectedPath: IDriveFolderLocation[]) => {
-    setPath(selectedPath);
+    setSelectedPath(selectedPath);
     setIsChoosing(false);
   };
   const uploadFiles = (files: File[]) => {

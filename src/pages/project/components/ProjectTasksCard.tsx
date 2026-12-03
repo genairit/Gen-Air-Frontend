@@ -13,6 +13,8 @@ import Button from "../../../components/Button/Button";
 import { theme } from "../../../constants/theme.constants";
 import { useSessionUser } from "../../../store/session.store";
 import { buildTaskPath } from "../../../utilities/route.utility";
+import NextPage from "../../../components/ScrollingList/NextPage";
+import CardHeader from "../../../components/CardHeader/CardHeader";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import ChoiceMenu from "../../../components/ChoiceMenu/ChoiceMenu";
 import type { IApiTask } from "../../../interfaces/task.interface";
@@ -110,7 +112,11 @@ const ProjectTasksCard: FC<IProjectTasksCardProps> = ({ project }) => {
 
   return (
     <Card gap="4px" ariaLabel={PROJECT_TASKS_COPY.TITLE}>
-      {action && (toolbar ? createPortal(action, toolbar) : <Box sx={styles.endRow}>{action}</Box>)}
+      {toolbar ? (
+        action && createPortal(action, toolbar)
+      ) : (
+        <CardHeader action={action} title={PROJECT_TASKS_COPY.TITLE} />
+      )}
       {isManager && creatingType !== null && (
         <TaskFormPopup
           mode="create"
@@ -179,6 +185,7 @@ const ProjectTasksCard: FC<IProjectTasksCardProps> = ({ project }) => {
           </Box>
         </Card>
       ))}
+      <NextPage query={tasksQuery} />
       {isEmpty && (
         <Box component="span" sx={styles.caption}>
           {PROJECT_TASKS_COPY.EMPTY}

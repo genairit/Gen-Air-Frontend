@@ -1,6 +1,9 @@
 import { Box } from "@mui/material";
-import type { ReactNode } from "react";
+import Button from "../Button/Button";
+import { type ReactNode, useState } from "react";
+import GenericPopup from "../GenericPopup/GenericPopup";
 import { useStyles } from "./ProjectHeaderDetails.style";
+import { BUTTON_SIZES, BUTTON_VARIANTS } from "../Button/constants/button.constants";
 
 interface IProjectHeaderDetailsProps {
   children: ReactNode;
@@ -9,15 +12,31 @@ interface IProjectHeaderDetailsProps {
 
 const ProjectHeaderDetails = ({ children, journey }: IProjectHeaderDetailsProps) => {
   const styles = useStyles();
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
   return (
     <Box sx={styles.section}>
       {journey}
-      <Box component="details" sx={styles.disclosure}>
-        <Box sx={styles.toggle} component="summary">
-          פרטים נוספים
-        </Box>
-        <Box sx={styles.content}>{children}</Box>
-      </Box>
+      <Button
+        sx={styles.toggle}
+        text="פרטים נוספים"
+        size={BUTTON_SIZES.COMPACT}
+        onClick={() => setOpen(true)}
+        variant={BUTTON_VARIANTS.NEUTRAL}
+      />
+      {open && (
+        <GenericPopup
+          open
+          maxWidth="lg"
+          align="start"
+          onClose={close}
+          title="פרטים נוספים"
+          closeAfterAction={false}
+          content={<Box sx={styles.content}>{children}</Box>}
+          buttons={{ primary: { text: "סגירה", onClick: close } }}
+        />
+      )}
     </Box>
   );
 };

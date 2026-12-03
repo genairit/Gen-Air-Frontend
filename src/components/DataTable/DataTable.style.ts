@@ -40,17 +40,21 @@ export const getTableRowSurfaceStyle = ({
 
 export const useStyles = () =>
   createStyles({
+    fittedCard: { maxHeight: "100%", minHeight: 0 },
     toolbar: {
+      flexShrink: 0,
       zIndex: 2,
       position: "relative",
     },
     scroller: ({ maxHeight = "none" }: { maxHeight?: string }) => ({
       maxHeight,
+      minHeight: 0,
       gap: "0px",
       padding: "4px",
       display: "flex",
-      overflowX: "auto",
+      overflow: "auto",
       flexDirection: "column",
+      "& > *": { flexShrink: 0 },
     }),
     header: (options: IGridStyleOptions) => ({
       ...createGridRow(options),

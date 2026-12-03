@@ -19,7 +19,7 @@ export const useStyles = () =>
       placeItems: "center",
     },
     spinner: {
-      color: theme.palette.primary,
+      color: theme.palette.link,
     },
     label: MUTED_CAPTION,
   });

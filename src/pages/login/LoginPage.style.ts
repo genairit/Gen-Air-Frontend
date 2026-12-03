@@ -39,7 +39,7 @@ export const useStyles = () =>
     link: {
       fontSize: 13,
       fontWeight: 600,
-      color: palette.primary,
+      color: palette.link,
       textDecoration: "none",
       "&:hover": { textDecoration: "underline" },
     },

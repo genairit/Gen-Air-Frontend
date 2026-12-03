@@ -13,7 +13,7 @@ const STRIP_STYLE: TTabsStyle = {
   gap: "6px",
   padding: "6px",
   borderRadius: radius.pill,
-  backgroundColor: palette.white,
+  backgroundColor: palette.surface,
   boxShadow: glass.edge,
 };
 
@@ -48,7 +48,7 @@ const TAB_BY_VARIANT: Record<TabsVariantType, TTabsStyle> = {
     fontSize: 13,
     borderRadius: 0,
     borderBlockEnd: "2px solid transparent",
-    "&[aria-selected=true]": { color: palette.primary, borderBlockEndColor: palette.primary },
+    "&[aria-selected=true]": { color: palette.link, borderBlockEndColor: palette.primary },
     "&:hover": { backgroundColor: palette.iceWhite },
   },
   status: { flex: "1 1 auto", minHeight: 40, padding: "0 16px", fontSize: 14 },

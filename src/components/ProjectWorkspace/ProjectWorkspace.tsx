@@ -8,6 +8,7 @@ import {
 import Card from "../Card/Card";
 import Tabs from "../Tabs/Tabs";
 import { Box } from "@mui/material";
+import CardHeader from "../CardHeader/CardHeader";
 import { useStyles } from "./ProjectWorkspace.style";
 import { useId, useState, useEffect, type ReactNode } from "react";
 import type { ITabItem } from "../../interfaces/tab-item.interface";
@@ -38,26 +39,32 @@ const WorkspacePanel = ({
   keepMounted,
   prefix,
   toolbar,
+  projectLayout,
 }: {
   panel: IPanel;
   active: boolean;
   keepMounted: boolean;
   prefix: string;
   toolbar: HTMLElement | null;
+  projectLayout: boolean;
 }) => {
   const styles = useStyles();
   const [visited, setVisited] = useState(active);
   if (active && !visited) setVisited(true);
+  const showHeading = projectLayout && Boolean(panel.action);
   return (
     <Box
       tabIndex={0}
       role="tabpanel"
       hidden={!active}
-      sx={styles.panel}
       data-project-panel={panel.id}
       id={`${prefix}-panel-${panel.id}`}
       aria-labelledby={`${prefix}-tab-${panel.id}`}
+      sx={showHeading ? [styles.panel, styles.titledPanel] : styles.panel}
     >
+      {active && showHeading && (
+        <CardHeader titleElement="h2" title={panel.label} action={panel.action} />
+      )}
       <WorkspaceToolbarContext.Provider value={active ? toolbar : null}>
         {(keepMounted || active || visited) && panel.content}
       </WorkspaceToolbarContext.Provider>
@@ -123,12 +130,14 @@ const ProjectWorkspace = ({
       {header}
       {projectLayout && tabs}
       <Card gap="4px" padding="8px" sx={projectLayout ? styles.projectSurface : styles.surface}>
-        <Box sx={styles.toolbar} data-panel-action={panelActionAttribute}>
-          {!projectLayout && tabs}
-          <Box ref={setToolbar} sx={styles.actions}>
-            {activePanel?.action}
+        {!projectLayout && (
+          <Box sx={styles.toolbar} data-panel-action={panelActionAttribute}>
+            {tabs}
+            <Box ref={setToolbar} sx={styles.actions}>
+              {activePanel?.action}
+            </Box>
           </Box>
-        </Box>
+        )}
         {panels.map(panel => (
           <WorkspacePanel
             panel={panel}
@@ -136,6 +145,7 @@ const ProjectWorkspace = ({
             prefix={prefix}
             toolbar={toolbar}
             keepMounted={keepMounted}
+            projectLayout={projectLayout}
             active={panel.id === selected}
           />
         ))}

@@ -19,6 +19,6 @@ export const supplierAgreementStyles = {
   actions: { display: "flex", gap: "8px", flexWrap: "wrap" },
   disclosure: {
     minWidth: 0,
-    "& summary": { cursor: "pointer", color: theme.palette.primary, fontWeight: 600 },
+    "& summary": { cursor: "pointer", color: theme.palette.link, fontWeight: 600 },
   },
 } as const;

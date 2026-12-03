@@ -24,7 +24,7 @@ export const useStyles = () =>
       flexShrink: 0,
       width: ICON_TILE_DIMENSIONS[size].tile,
       height: ICON_TILE_DIMENSIONS[size].tile,
-      backgroundColor: theme.palette.white,
+      backgroundColor: theme.palette.surface,
       border: `1px solid ${theme.glass.border}`,
       borderRadius: ICON_TILE_DIMENSIONS[size].radius,
       boxShadow: SHADOW_BY_SURFACE_DEPTH[depth],

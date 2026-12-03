@@ -37,7 +37,7 @@ export const useStyles = () =>
       fontFamily: font.mono,
       color: palette.iceWhite,
       borderRadius: radius.badge,
-      backgroundColor: palette.charcoal,
+      backgroundColor: palette.raisedDark,
     },
     details: {
       flex: 1,

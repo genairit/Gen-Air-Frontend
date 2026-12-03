@@ -5,7 +5,7 @@ import { CENTERED_FLEX } from "../../styles/templates.style";
 const { palette } = theme;
 
 const ACTIVE_ITEM_STYLE = {
-  color: palette.primary,
+  color: palette.link,
   backgroundColor: palette.airBlue,
 };
 

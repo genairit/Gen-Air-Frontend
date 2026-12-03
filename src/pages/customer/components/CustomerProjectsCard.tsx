@@ -78,10 +78,6 @@ const CustomerProjectsCard: FC<ICustomerProjectsCardProps> = ({ customerId }) =>
   const total = countInStageFilter(firstPage?.counts ?? null, stageId);
   const tabs = toStageTiles(stages, firstPage?.counts ?? null);
   const footerLabel = formatVisibleProjects({ visible: projects.length, total });
-  const showLoadMoreButton = projectsQuery.hasNextPage && !projectsQuery.isFetchingNextPage;
-  const loadMore = async () => {
-    await projectsQuery.fetchNextPage();
-  };
   const loadMoreRef = useScrollReached({
     root: scrollRoot,
     isEnabled: canLoadMore,
@@ -160,13 +156,6 @@ const CustomerProjectsCard: FC<ICustomerProjectsCardProps> = ({ customerId }) =>
     <Box ref={loadMoreRef} sx={styles.sentinel}>
       {projectsQuery.isFetchingNextPage && (
         <LoadingState label={CUSTOMER_PROJECT_COPY.LOADING_MORE} />
-      )}
-      {showLoadMoreButton && (
-        <Button
-          onClick={loadMore}
-          text={CUSTOMER_PROJECT_COPY.MORE}
-          variant={BUTTON_VARIANTS.NEUTRAL}
-        />
       )}
     </Box>
   );

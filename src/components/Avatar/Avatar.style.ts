@@ -8,7 +8,7 @@ const { palette, radius } = theme;
 
 const COLORS_BY_TONE: Record<AvatarToneType, { color: string; backgroundColor: string }> = {
   air: { color: palette.charcoal, backgroundColor: palette.airBlue },
-  charcoal: { color: palette.white, backgroundColor: palette.charcoal },
+  charcoal: { color: palette.white, backgroundColor: palette.raisedDark },
 };
 
 interface IAvatarStyleOptions {

@@ -3,11 +3,6 @@ import {
   formatVisibleApartments,
 } from "../../../../utilities/apartment.utility";
 
-import {
-  BUILDING_PAGE_COPY,
-  APARTMENT_SCROLL_ROOT_MARGIN,
-} from "../../../../constants/apartment.constant";
-
 import { type FC } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { Box, useMediaQuery } from "@mui/material";
@@ -20,10 +15,10 @@ import { useSessionUser } from "../../../../store/session.store";
 import { ICON_NAMES } from "../../../../constants/icon.constant";
 import TextField from "../../../../components/TextField/TextField";
 import DataTable from "../../../../components/DataTable/DataTable";
+import NextPage from "../../../../components/ScrollingList/NextPage";
 import { useIdSelection } from "../../../../hooks/id-selection.hook";
 import { PERMISSIONS } from "../../../../constants/permission.constant";
 import { hasPermission } from "../../../../utilities/permission.utility";
-import { useScrollReached } from "../../../../hooks/scroll-reached.hook";
 import { buildApartmentPath } from "../../../../utilities/route.utility";
 import InlineError from "../../../../components/InlineError/InlineError";
 import { SEARCH_DEBOUNCE_MS } from "../../../../constants/search.constant";
@@ -31,6 +26,7 @@ import { useDebouncedValue } from "../../../../hooks/debounced-value.hook";
 import { MOBILE_LAYOUT_QUERY } from "../../../../constants/layout.constant";
 import LoadingState from "../../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../../utilities/api-error.utility";
+import { BUILDING_PAGE_COPY } from "../../../../constants/apartment.constant";
 import { CASE_MILESTONES } from "../../../../constants/engineering-file.constant";
 import { useApartmentPagesQuery } from "../../../../hooks/queries/apartment.query";
 import { engineeringFileService } from "../../../../services/engineering-file.service";
@@ -84,13 +80,6 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
   const hasSelection = selection.selectedIds.length > 0;
   const isFiltered = Boolean(debouncedSearch.trim()) || stageId !== null;
   const isEmpty = apartmentsQuery.isSuccess && apartments.length === 0;
-  const canLoadMore = apartmentsQuery.hasNextPage && !apartmentsQuery.isFetchingNextPage;
-
-  const loadMoreRef = useScrollReached({
-    isEnabled: canLoadMore,
-    rootMargin: APARTMENT_SCROLL_ROOT_MARGIN,
-    onReach: apartmentsQuery.fetchNextPage,
-  });
 
   const columns = buildApartmentColumns({ stages, selection, progress });
   const openApartment = (apartment: IApiProject) =>
@@ -137,10 +126,7 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
   );
 
   const footer = (
-    <Box ref={loadMoreRef} sx={styles.stack({ gap: "8px" })}>
-      {apartmentsQuery.isFetchingNextPage && (
-        <LoadingState label={BUILDING_PAGE_COPY.LOADING_MORE} />
-      )}
+    <Box sx={styles.stack({ gap: "8px" })}>
       <Box component="span" sx={styles.caption}>
         {formatVisibleApartments({ visible: apartments.length, total })}
       </Box>
@@ -160,6 +146,7 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
             progress={progress.get(apartment.id)}
           />
         ))}
+        <NextPage query={apartmentsQuery} />
         {footer}
       </Card>
     );
@@ -174,6 +161,7 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
       getRowId={getApartmentId}
       onRowClick={openApartment}
       minWidth={APARTMENT_TABLE_MIN_WIDTH}
+      endAdornment={<NextPage query={apartmentsQuery} />}
     />
   );
 };

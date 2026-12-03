@@ -13,6 +13,7 @@ interface IDataTableProps<TRow> {
   footer?: ReactNode;
   toolbar?: ReactNode;
   actionTrack?: string;
+  fitViewport?: boolean;
   scrollMaxHeight?: string;
   endAdornment?: ReactNode;
   getRowId: (row: TRow) => string;
@@ -38,6 +39,7 @@ const DataTable = <TRow,>({
   onRowClick,
   minWidth = 700,
   padding = "24px",
+  fitViewport = false,
   scrollerRef,
   endAdornment,
   scrollMaxHeight,
@@ -49,11 +51,20 @@ const DataTable = <TRow,>({
   const gridTemplate = renderRowAction
     ? `${getGridTemplate(columns)} ${actionTrack}`
     : getGridTemplate(columns);
-  const headerStyles = styles.header({ minWidth, gridTemplate, isSticky: scrollMaxHeight != null });
+  const headerStyles = styles.header({
+    minWidth,
+    gridTemplate,
+    isSticky: fitViewport || scrollMaxHeight != null,
+  });
   const scrollerStyles = styles.scroller({ maxHeight: scrollMaxHeight });
 
   return (
-    <Card gap="16px" padding={padding} ariaLabel={ariaLabel}>
+    <Card
+      gap="16px"
+      padding={padding}
+      ariaLabel={ariaLabel}
+      sx={fitViewport ? styles.fittedCard : undefined}
+    >
       {toolbar && <Box sx={styles.toolbar}>{toolbar}</Box>}
       <Box ref={scrollerRef} sx={scrollerStyles}>
         <Box role="row" sx={headerStyles}>

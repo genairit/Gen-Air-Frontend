@@ -1,35 +1,30 @@
-import type { FC } from "react";
 import { Box } from "@mui/material";
 import PasswordCard from "./PasswordCard";
 import { usePageStyles } from "../../page.style";
-import StatusStagesCard from "./StatusStagesCard";
-import { SETTINGS_COPY } from "../../../constants/settings.constant";
-import type { IStatusStage } from "../../../interfaces/project.interface";
+import Card from "../../../components/Card/Card";
+import Tabs from "../../../components/Tabs/Tabs";
+import CardHeader from "../../../components/CardHeader/CardHeader";
+import { useColorMode } from "../../../context/color-mode.context";
+import { SETTINGS_COPY, COLOR_MODE_ITEMS } from "../../../constants/settings.constant";
 
-interface ISettingsContentProps {
-  stages: IStatusStage[];
-  canReadStages: boolean;
-}
-const SettingsContent: FC<ISettingsContentProps> = ({ stages, canReadStages }) => {
+const SettingsContent = () => {
   const styles = usePageStyles();
+  const { mode, setMode } = useColorMode();
+
   return (
     <Box sx={styles.page}>
-      <Box sx={styles.header}>
-        <Box sx={styles.headerText}>
-          <Box component="h1" sx={styles.heading}>
-            {SETTINGS_COPY.TITLE}
-          </Box>
-          <Box component="span" sx={styles.description}>
-            {SETTINGS_COPY.DESCRIPTION}
-          </Box>
+      <Card>
+        <CardHeader title={SETTINGS_COPY.APPEARANCE} />
+        <Box sx={styles.row({})}>
+          <Tabs
+            activeId={mode}
+            items={COLOR_MODE_ITEMS}
+            ariaLabel={SETTINGS_COPY.APPEARANCE}
+            onChange={value => setMode(value === "dark" ? "dark" : "light")}
+          />
         </Box>
-      </Box>
-      <Box sx={styles.grid({ minColumnWidth: 400 })}>
-        {canReadStages && <StatusStagesCard stages={stages} />}
-        <Box sx={styles.stack({})}>
-          <PasswordCard />
-        </Box>
-      </Box>
+      </Card>
+      <PasswordCard />
     </Box>
   );
 };

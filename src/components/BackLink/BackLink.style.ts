@@ -15,7 +15,7 @@ export const useStyles = () =>
       borderRadius: theme.radius.badge,
       height: theme.controlHeight.compact,
       border: `1px solid ${theme.glass.border}`,
-      backgroundColor: theme.palette.white,
+      backgroundColor: theme.palette.surface,
       transition: "transform 0.18s ease, box-shadow 0.18s ease",
       "&:focus-visible": { outline: `2px solid ${theme.palette.primary}`, outlineOffset: 2 },
       "@media (hover: hover)": { "&:hover": { transform: "translateY(-1px)" } },

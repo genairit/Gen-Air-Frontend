@@ -71,6 +71,7 @@ export const useStyles = () => ({
     ...(size === "compact" && {
       "@media (pointer: fine)": {
         height: 36,
+        minHeight: 36,
         ...(shape === BUTTON_SHAPES.CIRCLE && {
           width: 36,
           minWidth: 36,

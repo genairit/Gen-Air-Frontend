@@ -5,6 +5,7 @@ import Button from "../../../components/Button/Button";
 import { useStyles } from "./ProjectQuotationCard.style";
 import ProjectQuotationCard from "./ProjectQuotationCard";
 import { useLocation, useNavigate } from "react-router-dom";
+import NextPage from "../../../components/ScrollingList/NextPage";
 import InlineError from "../../../components/InlineError/InlineError";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { projectQuotationOrigin } from "../../../utilities/route.utility";
@@ -38,10 +39,6 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId, ord
     await quotationsQuery.refetch();
   };
 
-  const loadMore = async () => {
-    await quotationsQuery.fetchNextPage();
-  };
-
   return (
     <Box
       component="section"
@@ -49,7 +46,7 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId, ord
       aria-label={orders ? "הזמנות" : PROJECT_QUOTATIONS_COPY.TITLE}
     >
       {quotationsQuery.isPending && <LoadingState label={PROJECT_QUOTATIONS_COPY.LOADING} />}
-      {quotationsQuery.isError && (
+      {quotationsQuery.isError && !quotationsQuery.isFetchNextPageError && (
         <>
           <InlineError message={getApiErrorMessage(quotationsQuery.error)} />
           <Button
@@ -59,14 +56,12 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId, ord
           />
         </>
       )}
+      {quotationsQuery.isFetchNextPageError && (
+        <InlineError message={getApiErrorMessage(quotationsQuery.error)} />
+      )}
       {isEmpty && (
         <Box component="span" sx={page.caption}>
           {orders ? "אין עדיין הצעות שאושרו על ידי הלקוח" : PROJECT_QUOTATIONS_COPY.EMPTY}
-        </Box>
-      )}
-      {quotationsQuery.isSuccess && quotations.length === 0 && quotationsQuery.hasNextPage && (
-        <Box component="span" sx={page.caption}>
-          {orders ? "בדקו בעמוד הבא להזמנות נוספות" : "בדקו בעמוד הבא להצעות נוספות"}
         </Box>
       )}
       {quotations.length > 0 && (
@@ -80,14 +75,7 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId, ord
           ))}
         </Box>
       )}
-      {quotationsQuery.hasNextPage && (
-        <Button
-          onClick={loadMore}
-          variant={BUTTON_VARIANTS.NEUTRAL}
-          text={PROJECT_QUOTATIONS_COPY.LOAD_MORE}
-          isLoading={quotationsQuery.isFetchingNextPage}
-        />
-      )}
+      <NextPage query={quotationsQuery} />
     </Box>
   );
 };

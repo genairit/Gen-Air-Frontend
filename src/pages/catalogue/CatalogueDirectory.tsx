@@ -12,6 +12,7 @@ import ChoiceRow from "../../components/ChoiceRow/ChoiceRow";
 import DataTable from "../../components/DataTable/DataTable";
 import TextField from "../../components/TextField/TextField";
 import CatalogueArchiveDialog from "./CatalogueArchiveDialog";
+import NextPage from "../../components/ScrollingList/NextPage";
 import InlineError from "../../components/InlineError/InlineError";
 import { useCatalogueDirectory } from "../../hooks/catalogue.hook";
 import { SEARCH_DEBOUNCE_MS } from "../../constants/search.constant";
@@ -20,6 +21,7 @@ import { CATALOGUE_STATUS } from "../../constants/quotation.constant";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import { MOBILE_LAYOUT_QUERY } from "../../constants/layout.constant";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
+import ScrollingList from "../../components/ScrollingList/ScrollingList";
 import type { ICatalogueItem } from "../../interfaces/quotation.interface";
 import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
 import { cataloguePrice, catalogueCapacity, catalogueRowLabel } from "./catalogue-display.utility";
@@ -33,7 +35,6 @@ interface ICatalogueDirectoryProps {
 
 const SEARCH_LABEL = "חיפוש לפי מק״ט, תיאור או BTU";
 const LIST_LABEL = "רשימת פריטי קטלוג";
-const TABLE_SCROLL_MAX_HEIGHT = "max(360px, calc(100vh - 380px))";
 
 const CatalogueDirectory = ({ canManage, onOpen, onRemoved }: ICatalogueDirectoryProps) => {
   const page = usePageStyles();
@@ -117,44 +118,37 @@ const CatalogueDirectory = ({ canManage, onOpen, onRemoved }: ICatalogueDirector
       <Box role="status" component="span" sx={page.caption}>
         {query.hasNextPage ? `מוצגים ${rows.length} פריטים עד כה` : `מוצגים ${rows.length} פריטים`}
       </Box>
-      {query.hasNextPage && (
-        <Button
-          text="טענו עוד"
-          disabled={query.isFetchingNextPage}
-          isLoading={query.isFetchingNextPage}
-          onClick={async () => {
-            await query.fetchNextPage();
-          }}
-        />
-      )}
     </Box>
   );
 
   if (isMobile) {
     return (
-      <Card ariaLabel={LIST_LABEL}>
+      <Card ariaLabel={LIST_LABEL} sx={{ maxHeight: "100%", minHeight: 0 }}>
         {toolbar}
-        {rows.map(item => (
-          <Box key={item.id} sx={styles.mobileRowWrapper}>
-            <ChoiceRow
-              sx={styles.mobileRow}
-              data-row-id={item.id}
-              onClick={() => onOpen(item)}
-              aria-label={catalogueRowLabel(item)}
-            >
-              <CatalogueItemName item={item} />
-              <Box component="bdi">{item.sku}</Box>
-              <Box component="span" sx={styles.mobileMetadata}>
-                <Box component="bdi">{catalogueCapacity(item.capacityBtu)}</Box>
-                <Box component="strong">
-                  <Box component="bdi">{cataloguePrice(item.price)}</Box>
+        <ScrollingList>
+          {rows.map(item => (
+            <Box key={item.id} sx={styles.mobileRowWrapper}>
+              <ChoiceRow
+                sx={styles.mobileRow}
+                data-row-id={item.id}
+                onClick={() => onOpen(item)}
+                aria-label={catalogueRowLabel(item)}
+              >
+                <CatalogueItemName item={item} />
+                <Box component="bdi">{item.sku}</Box>
+                <Box component="span" sx={styles.mobileMetadata}>
+                  <Box component="bdi">{catalogueCapacity(item.capacityBtu)}</Box>
+                  <Box component="strong">
+                    <Box component="bdi">{cataloguePrice(item.price)}</Box>
+                  </Box>
                 </Box>
-              </Box>
-            </ChoiceRow>
-            {canRemove(item) && <Box sx={styles.mobileRowAction}>{removeButton(item)}</Box>}
-          </Box>
-        ))}
-        {feedback}
+              </ChoiceRow>
+              {canRemove(item) && <Box sx={styles.mobileRowAction}>{removeButton(item)}</Box>}
+            </Box>
+          ))}
+          {feedback}
+          <NextPage query={query} />
+        </ScrollingList>
         {footer}
         {removeDialog}
       </Card>
@@ -165,17 +159,22 @@ const CatalogueDirectory = ({ canManage, onOpen, onRemoved }: ICatalogueDirector
     <>
       <DataTable
         rows={rows}
+        fitViewport
         minWidth={625}
         footer={footer}
         toolbar={toolbar}
         onRowClick={onOpen}
         ariaLabel={LIST_LABEL}
-        endAdornment={feedback}
         getRowId={item => item.id}
         columns={CATALOGUE_COLUMNS}
         getRowLabel={catalogueRowLabel}
-        scrollMaxHeight={TABLE_SCROLL_MAX_HEIGHT}
         renderRowAction={canManage ? removeButton : undefined}
+        endAdornment={
+          <>
+            {feedback}
+            <NextPage query={query} />
+          </>
+        }
       />
       {removeDialog}
     </>

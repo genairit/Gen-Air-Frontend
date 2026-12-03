@@ -31,7 +31,7 @@ const Card: FC<ICardProps> = ({
   ariaPressed,
   gap = "12px",
   padding = "16px",
-  depth = SURFACE_DEPTHS.RAISED,
+  depth = SURFACE_DEPTHS.FLAT,
   radius = SURFACE_RADII.CARD,
 }) => {
   const styles = useStyles();

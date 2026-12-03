@@ -5,7 +5,6 @@ import {
   MOBILE_NAVIGATION_ITEMS,
 } from "../constants/navigation.constant";
 
-import { useEffect } from "react";
 import { Box } from "@mui/material";
 import { useStyles } from "./AppLayout.style";
 import { useQuery } from "@tanstack/react-query";
@@ -15,6 +14,7 @@ import BackLink from "../components/BackLink/BackLink";
 import { ICON_NAMES } from "../constants/icon.constant";
 import { useSessionUser } from "../store/session.store";
 import BrandLogo from "../components/BrandLogo/BrandLogo";
+import { useEffect, useRef, useLayoutEffect } from "react";
 import { ROUTE_PATHS } from "../constants/routes.constant";
 import { toPerson } from "../utilities/mappers/user.mapper";
 import SidebarAction from "../components/Sidebar/SidebarAction";
@@ -25,15 +25,19 @@ import { QUOTATION_DETAIL_KEY } from "../constants/quotation.constant";
 import { switchActiveRoleAction } from "../actions/role-switch.action";
 import MobileBottomNav from "../components/MobileBottomNav/MobileBottomNav";
 import { refreshSessionUserAction } from "../actions/session-refresh.action";
+import { Outlet, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { SessionBroadcastManager } from "../managers/session-broadcast.manager";
 import { filterNavigationByPermissions } from "../utilities/navigation-permission.utility";
-import { Outlet, matchPath, useLocation, useNavigate, ScrollRestoration } from "react-router-dom";
 import { getPageTitle, getBackLinkTarget, getActiveNavigationId } from "../utilities/route.utility";
 
 const AppLayout = () => {
   const styles = useStyles();
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
+  const viewport = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    viewport.current?.scrollTo(0, 0);
+  }, [pathname]);
   const sessionUser = useSessionUser();
   const quotationId = matchPath(ROUTE_PATHS.QUOTATION, pathname)?.params.quotationId ?? "";
   const { data: quotationProjectId } = useQuery({
@@ -96,13 +100,6 @@ const AppLayout = () => {
 
   return (
     <Box sx={styles.shell}>
-      <ScrollRestoration
-        getKey={location =>
-          location.pathname === ROUTE_PATHS.TASKS
-            ? location.pathname + location.search
-            : location.key
-        }
-      />
       <Box sx={styles.sidebarSlot}>
         <Sidebar
           sx={styles.sidebar}
@@ -128,7 +125,9 @@ const AppLayout = () => {
           titleComponent={titleComponent}
           {...accountMenuProps}
         />
-        <Outlet />
+        <Box ref={viewport} sx={styles.viewport} data-app-viewport="">
+          <Outlet />
+        </Box>
       </Box>
 
       <MobileBottomNav

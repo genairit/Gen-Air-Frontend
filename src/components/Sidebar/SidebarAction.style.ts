@@ -7,13 +7,13 @@ export const useStyles = () =>
     action: {
       color: theme.palette.charcoal,
       border: `1px solid ${theme.glass.border}`,
-      backgroundColor: theme.palette.white,
+      backgroundColor: theme.palette.surface,
     },
     iconCircle: {
       ...CENTERED_FLEX,
       width: 24,
       height: 24,
       flexShrink: 0,
-      backgroundColor: theme.palette.white,
+      backgroundColor: theme.palette.surface,
     },
   });

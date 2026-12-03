@@ -52,7 +52,7 @@ export const STYLE_BY_VARIANT: Record<ButtonVariantType, TButtonStyle> = {
     color: palette.white,
     boxShadow: PRIMARY_BUTTON_SHADOW,
     background: glass.gradient,
-    "&:hover": { background: palette.primaryHover },
+    "&:hover": { background: glass.gradient },
   },
   secondary: {
     color: palette.charcoal,
@@ -63,12 +63,12 @@ export const STYLE_BY_VARIANT: Record<ButtonVariantType, TButtonStyle> = {
   neutral: {
     color: palette.charcoal,
     border: `1px solid ${glass.border}`,
-    backgroundColor: palette.white,
+    backgroundColor: palette.surface,
     boxShadow: "none",
     "&:hover": { backgroundColor: palette.iceWhite },
   },
   pressed: {
-    color: palette.primary,
+    color: palette.link,
     border: `1px solid ${palette.primary}`,
     backgroundColor: palette.airBlue,
   },
@@ -80,8 +80,8 @@ export const STYLE_BY_VARIANT: Record<ButtonVariantType, TButtonStyle> = {
   dark: {
     color: palette.iceWhite,
     boxShadow: "none",
-    backgroundColor: palette.charcoal,
-    "&:hover": { backgroundColor: palette.charcoal },
+    backgroundColor: palette.raisedDark,
+    "&:hover": { backgroundColor: palette.raisedDark },
   },
   dashed: {
     color: palette.charcoal,
