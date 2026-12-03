@@ -12,6 +12,7 @@ import {
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import BoardJenny from "./components/BoardJenny";
 import BoardToolbar from "./components/BoardToolbar";
 import ProjectsTable from "./components/ProjectsTable";
 import { useSessionUser } from "../../store/session.store";
@@ -67,12 +68,15 @@ const BoardPage = () => {
   );
 
   return (
-    <ProjectsTable
-      toolbar={toolbar}
-      query={{ ...query, stageId }}
-      total={countInStageFilter(counts, stageId)}
-      onOpenProject={projectId => navigate(buildProjectPath(projectId))}
-    />
+    <>
+      <ProjectsTable
+        toolbar={toolbar}
+        query={{ ...query, stageId }}
+        total={countInStageFilter(counts, stageId)}
+        onOpenProject={projectId => navigate(buildProjectPath(projectId))}
+      />
+      {hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && <BoardJenny />}
+    </>
   );
 };
 
