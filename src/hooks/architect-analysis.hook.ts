@@ -17,7 +17,9 @@ export const ARCHITECT_ANALYSIS_STATUS_LABEL = {
 interface IAnalysisStatus {
   questions: string[];
   quotationId: string;
+  commercialCosting?: boolean;
   state: keyof typeof ARCHITECT_ANALYSIS_STATUS_LABEL;
+  commercialSheets?: { expected: number; received: number };
 }
 
 export const useArchitectAnalysis = (projectId: string) => {

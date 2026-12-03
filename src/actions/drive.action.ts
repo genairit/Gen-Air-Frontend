@@ -6,8 +6,10 @@ import type {
 } from "../interfaces/drive-file.interface";
 
 import { queryClient } from "../providers/query-client";
+import { httpClient } from "../services/http-client.service";
 import { DRIVE_FILE_COPY } from "../constants/drive-file.constant";
 import { useDriveFeedbackStore } from "../store/drive-feedback.store";
+import { FileDownloadManager } from "../managers/file-download.manager";
 import { QUERY_KEYS, QUERY_ROOTS } from "../constants/query-key.constant";
 import { projectActivityService } from "../services/project-activity.service";
 import { QUOTATION_SHARING_KEYS } from "../constants/quotation-sharing.constant";
@@ -123,4 +125,14 @@ export const selectSharedDocumentAction = async ({
     queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.PROJECT, projectId] }),
   ]);
   context.assertCurrent();
+};
+
+export const downloadCommercialCostingAction = async (projectId: string): Promise<void> => {
+  const context = new AuthorizationContext();
+  const response = await httpClient.get<Blob>(
+    `/quotation/project/${projectId}/architect-analysis/commercial-costing`,
+    { responseType: "blob" },
+  );
+  context.assertCurrent();
+  FileDownloadManager.download(response.data, "commercial-costing.xlsx");
 };

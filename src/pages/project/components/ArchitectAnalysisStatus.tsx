@@ -56,6 +56,12 @@ export function ArchitectAnalysisContent({
         }
       />
       <Box role="status">{ARCHITECT_ANALYSIS_STATUS_LABEL[query.data.state]}</Box>
+      {query.data.commercialSheets && (
+        <Box component="p" sx={{ m: 0 }}>
+          התקבלו {query.data.commercialSheets.received} מתוך {query.data.commercialSheets.expected}{" "}
+          גיליונות צפויים
+        </Box>
+      )}
       {query.data.questions.length > 0 && (
         <Box component="ul" sx={{ margin: 0, overflowWrap: "anywhere" }}>
           {query.data.questions.map((question, index) => (
