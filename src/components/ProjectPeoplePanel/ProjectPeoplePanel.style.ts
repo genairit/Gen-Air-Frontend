@@ -11,7 +11,7 @@ export const PEOPLE_ROW_STYLES = {
 export const PEOPLE_ROLE_STYLES = {
   fontSize: 12,
   fontWeight: 700,
-  color: theme.palette.primary,
+  color: theme.palette.link,
   backgroundColor: theme.palette.surfaceHover,
   borderRadius: "6px",
   padding: "3px 7px",
@@ -32,7 +32,7 @@ export const usePeopleStyles = () =>
         padding: "4px",
       },
       "& a": {
-        color: theme.palette.primary,
+        color: theme.palette.link,
         textDecoration: "none",
         fontSize: 13,
         overflowWrap: "anywhere",
@@ -51,7 +51,7 @@ export const usePeopleStyles = () =>
       borderRadius: "10px",
       fontWeight: 700,
       fontSize: 13,
-      color: theme.palette.primary,
+      color: theme.palette.link,
       backgroundColor: theme.palette.airBlue,
     },
     name: { fontSize: 15, fontWeight: 700, overflowWrap: "anywhere" },

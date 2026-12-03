@@ -129,6 +129,7 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   parentProjectId: string | null;
   apartmentCredit?: string | null;
   prioritySyncedAt: string | null;
+  linkedCustomerName?: string | null;
   sharedDocumentFileId?: string | null;
   parentProject?: IApiProjectReference;
   hasGeneralLightingCeilingLowering?: boolean;

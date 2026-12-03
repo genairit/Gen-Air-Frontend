@@ -61,9 +61,10 @@ import { MARKDOWN_BLOCK_KINDS } from "../src/constants/markdown.constant";
 import { API_ENDPOINTS, HTTP_STATUS } from "../src/constants/api.constant";
 import { parseRestrictedMarkdown } from "../src/utilities/markdown.utility";
 import type { IJennyThreadMessage } from "../src/interfaces/jenny.interface";
+import { requestedJennyWorkflow } from "../src/utilities/jenny-workflow.utility";
 import { useScrollPinnedToBottom } from "../src/hooks/scroll-pinned-bottom.hook";
-import EstimateJenny from "../src/pages/engineering-estimates/components/EstimateJenny";
 import { PERMISSIONS, type PermissionType } from "../src/constants/permission.constant";
+import { engineeringEstimateService } from "../src/services/engineering-estimate.service";
 import { initialEstimateMeasurements } from "../src/utilities/engineering-estimate.utility";
 import type { IEstimateCalculation } from "../src/interfaces/engineering-estimate.interface";
 import type { IEngineeringEstimate } from "../src/interfaces/engineering-estimate.interface";
@@ -73,6 +74,7 @@ import EstimateCreateForm from "../src/pages/engineering-estimates/components/Es
 import EstimateScopeField from "../src/pages/engineering-estimates/components/EstimateScopeField";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { createMemoryRouter, RouterProvider, useSearchParams, useNavigate } from "react-router-dom";
+import BoardEstimateWorkflow from "../src/pages/engineering-estimates/components/BoardEstimateWorkflow";
 import EstimateCatalogueLine from "../src/pages/engineering-estimates/components/EstimateCatalogueLine";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -1017,67 +1019,71 @@ test("thread auto-scroll jumps instantly under reduced motion", async () => {
   }
 });
 
-test("Jenny starts an estimate in the current project and opens the persisted setup step on resume", async (): Promise<void> => {
-  const harness = createHarness();
-  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-  const estimate: IEngineeringEstimate = {
-    id: "sample-id",
-    name: "מלון",
-    version: 1,
-    subtotal: "0",
-    plans: [],
-    areas: [],
-    scope: "hvac",
-    status: "draft",
-    projectId: "current-project",
-    quotationId: null,
-    quotationCustomerId: null,
-    quotationUnavailable: false,
-    approvedVersion: null,
-    setupStep: ESTIMATE_SETUP.AREAS,
-    questions: [],
-    lines: [],
-  };
-  const saved: { estimate: IEngineeringEstimate | null } = { estimate: null };
-  const onCreated = (created: IEngineeringEstimate): void => {
-    saved.estimate = created;
-  };
-  const renderGuide = (resume: IEngineeringEstimate | null): ReactElement => (
-    <QueryClientProvider client={queryClient}>
-      <EstimateJenny
-        estimate={resume}
-        canBrowse={false}
-        onCreated={onCreated}
-        projectId={estimate.projectId}
-      />
-    </QueryClientProvider>
-  );
-  const view: { renderer: ReactTestRenderer | null } = { renderer: null };
-  await act(async (): Promise<void> => {
-    view.renderer = create(renderGuide(null));
+test("board Jenny creates and resumes a scoped estimate without leaving the board", async t => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  const renderer = view.renderer;
-  assert.ok(renderer);
+  const estimate: IEngineeringEstimate = {
+    ...emptyEstimateDraft(),
+    id: "sample-id",
+    version: 1,
+    projectId: "current-project",
+    name: "מלון",
+    setupStep: ESTIMATE_SETUP.AREAS,
+  };
+  const list = t.mock.method(engineeringEstimateService, "list", async () => ({
+    items: [{ ...estimate, updatedAt: "2026-12-03T09:00:00Z" }],
+    nextCursor: null,
+  }));
+  t.mock.method(engineeringEstimateService, "get", async () => estimate);
+  const save = t.mock.method(engineeringEstimateService, "create", async () => estimate);
+  const router = createMemoryRouter([
+    {
+      path: "/",
+      element: (
+        <BoardEstimateWorkflow
+          titleId="jenny"
+          canBrowse={false}
+          onClose={() => {}}
+          isFullScreen={false}
+          projectId="current-project"
+          projectName="פרויקט הבדיקה"
+          inputRef={{ current: null }}
+        />
+      ),
+    },
+  ]);
+  let renderer!: ReactTestRenderer;
+  await act(async () => {
+    renderer = create(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+  });
   try {
-    await openChat(renderer);
     await typeDraft(renderer, "   מלון   ");
-    const start = findButton(renderer, "יצירת טיוטה");
-    assert.ok(start);
-    await act(async (): Promise<void> => start.props.onClick());
-    assert.equal(harness.calls[0]?.url, ESTIMATE_ENDPOINT);
-    assert.deepEqual(harness.calls[0]?.body, { name: "מלון", projectId: "current-project" });
-    await harness.respond(estimate);
-    assert.deepEqual(saved.estimate, estimate);
-
-    await act(async (): Promise<void> => renderer.update(renderGuide(estimate)));
+    const form = renderer.root.findByType("form");
+    await act(async () => form.props.onSubmit({ preventDefault: () => {} }));
+    await flushScheduledUpdates();
+    assert.equal(list.mock.calls[0]?.arguments[0], "current-project");
+    const request = save.mock.calls[0]?.arguments[0];
+    assert.equal(request?.name, "מלון");
+    assert.equal(request?.projectId, "current-project");
+    assert.match(request?.requestId ?? "", /^[\da-f-]{36}$/u);
     assert.ok(textOf(renderer).includes(ESTIMATE_SETUP_PROMPTS.areas));
-    const finish = findButton(renderer, "סיום ההגדרה");
-    assert.ok(finish);
-    assert.equal(finish.props.disabled, true);
+    assert.equal(router.state.location.pathname, "/");
+    await act(async () => findButton(renderer, "חזרה לכתבי הכמויות")!.props.onClick());
+    await flushScheduledUpdates();
+    await act(async () => findButton(renderer, "מלון")!.props.onClick());
+    await flushScheduledUpdates();
+    assert.ok(textOf(renderer).includes(ESTIMATE_SETUP_PROMPTS.areas));
+    assert.equal(save.mock.calls.length, 1);
+    assert.equal(findButton(renderer, "סיום ההגדרה")?.props.disabled, true);
   } finally {
-    await act(async (): Promise<void> => renderer.unmount());
+    await act(async () => renderer.unmount());
     queryClient.clear();
-    harness.restore();
+    router.dispose();
   }
 });
 
@@ -1397,4 +1403,11 @@ test("discarding a dirty project estimate clears the guard before returning to i
     harness.restore();
     restoreWindow();
   }
+});
+
+test("Jenny distinguishes draft requests from document questions", () => {
+  assert.equal(requestedJennyWorkflow("ג׳ני, צרי כתב כמויות למיזוג"), "estimate");
+  assert.equal(requestedJennyWorkflow("הכיני טיוטת רכש"), "purchase");
+  assert.equal(requestedJennyWorkflow("מה יש בכתב כמויות?"), "chat");
+  assert.equal(requestedJennyWorkflow("צרי כתב כמויות וגם טיוטת רכש"), "chat");
 });

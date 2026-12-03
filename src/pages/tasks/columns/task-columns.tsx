@@ -13,10 +13,12 @@ export const TASK_TABLE_MIN_WIDTH = 700;
 interface ITaskColumnsOptions {
   canClaim: boolean;
   onClaim: (task: IApiTask) => void;
+  getPath: (task: IApiTask) => string;
   onEdit: ((task: IApiTask) => void) | null;
 }
 
 export const buildTaskColumns = ({
+  getPath,
   onEdit,
   onClaim,
   canClaim,
@@ -25,7 +27,7 @@ export const buildTaskColumns = ({
     id: "task",
     track: "minmax(240px, 2fr)",
     header: TASK_TABLE_HEADERS.TASK,
-    render: task => <TaskTitleCell task={task} />,
+    render: task => <TaskTitleCell task={task} path={getPath(task)} />,
   },
   {
     id: "assignee",

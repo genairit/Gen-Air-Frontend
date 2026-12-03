@@ -136,6 +136,11 @@ export const quotationService = {
     });
     return ensureResponse(endpoint, response.data, isQuotation);
   },
+  async submit(quotation: IQuotation): Promise<IQuotation> {
+    const endpoint = `${API_ENDPOINTS.quotationById(quotation.id)}/submit`;
+    const response = await httpClient.post<unknown>(endpoint, { version: quotation.version });
+    return ensureResponse(endpoint, response.data, isQuotation);
+  },
   async transition(quotation: IQuotation, status: TQuotationStatus): Promise<IQuotation> {
     const endpoint = API_ENDPOINTS.quotationReview(quotation.id);
     const response = await httpClient.post<unknown>(endpoint, {

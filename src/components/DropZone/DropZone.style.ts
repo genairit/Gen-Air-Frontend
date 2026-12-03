@@ -48,7 +48,7 @@ export const useStyles = () =>
       height: isOutlined ? 64 : 72,
       fontSize: isOutlined ? 28 : 26,
       fontWeight: 300,
-      color: palette.primary,
+      color: palette.link,
       borderRadius: isOutlined ? radius.panel : radius.pill,
       boxShadow: glass.shadowSmall,
     }),

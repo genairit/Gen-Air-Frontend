@@ -1344,7 +1344,7 @@ test("sales-agent picker does not query employees without employee read access",
   }
 });
 
-test("approved quotation assignment and clearing use the agent-only update", async () => {
+test("approved quotation locks the printed sales agent until the quotation returns to editing", async () => {
   const { default: Autocomplete } = await import("../src/components/Autocomplete/Autocomplete");
   setSalesAgentTestSession();
   const quotation = { ...quotationFixture(), status: "approved" as const };
@@ -1401,35 +1401,8 @@ test("approved quotation assignment and clearing use the agent-only update", asy
     assert.equal(state.renderer!.root.findByType(QuotationSummary).props.disabled, true);
     const agentPicker = () =>
       state.renderer!.root.findByType(QuotationSalesAgentPicker).findByType(Autocomplete);
-    assert.equal(agentPicker().props.disabled, false);
-    await act(async () => agentPicker().props.onChange("agent-1"));
-    await act(async () => {
-      await settle(0);
-    });
-    assert.deepEqual(updates.mock.calls[0]?.arguments[0], {
-      id: quotation.id,
-      version: 1,
-      salesAgentId: "agent-1",
-    });
-    assert.equal(agentPicker().props.value, "agent-1");
-    assert.equal(
-      state.renderer!.root.findByType(QuotationSummary).props.quotation.salesAgentId,
-      "agent-1",
-    );
-    await act(async () => agentPicker().props.onChange(null));
-    await act(async () => {
-      await settle(0);
-    });
-    assert.deepEqual(updates.mock.calls[1]?.arguments[0], {
-      id: quotation.id,
-      version: 2,
-      salesAgentId: null,
-    });
-    assert.equal(agentPicker().props.value, null);
-    assert.equal(
-      state.renderer!.root.findByType(QuotationSummary).props.quotation.salesAgentId,
-      null,
-    );
+    assert.equal(agentPicker().props.disabled, true);
+    assert.equal(updates.mock.callCount(), 0);
     assert.equal(save.mock.callCount(), 0);
   } finally {
     await act(async () => state.renderer?.unmount());

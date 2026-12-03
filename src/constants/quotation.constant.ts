@@ -82,7 +82,7 @@ export type TQuotationSystem = (typeof QUOTATION_SYSTEM)[keyof typeof QUOTATION_
 export const QUOTATION_STATUS_LABELS = {
   [QUOTATION_STATUS.DRAFT]: "טיוטה",
   [QUOTATION_STATUS.REVIEW]: "בבדיקה",
-  [QUOTATION_STATUS.APPROVED]: "הזמנה",
+  [QUOTATION_STATUS.APPROVED]: "מאושרת לשליחה",
   [QUOTATION_STATUS.CANCELLED]: "מבוטלת",
 } as const;
 export const QUOTATION_SYSTEM_LABELS = {

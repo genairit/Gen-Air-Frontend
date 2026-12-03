@@ -44,7 +44,7 @@ const LoginPage = () => {
   return (
     <Box component="main" sx={styles.page}>
       <Box sx={styles.brand}>
-        <BrandLogo width={BRAND_LOGO_WIDTHS.LOGIN} />
+        <BrandLogo adaptToColorMode width={BRAND_LOGO_WIDTHS.LOGIN} />
         <Box component="h1" sx={styles.title}>
           {LOGIN_COPY.TITLE}
         </Box>

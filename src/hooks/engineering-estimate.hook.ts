@@ -23,8 +23,9 @@ const listKey = [ESTIMATE_QUERY_KEY, "list"];
 const commandKey = (id: string): string[] => [ESTIMATE_QUERY_KEY, "command", id];
 const detailKey = (id: string): string[] => [ESTIMATE_QUERY_KEY, "detail", id];
 
-export const useEstimatesQuery = (projectId: string) =>
+export const useEstimatesQuery = (projectId: string, enabled = true) =>
   useInfiniteQuery({
+    enabled,
     queryKey: [...listKey, projectId],
     initialPageParam: FIRST_ESTIMATE_CURSOR,
     getNextPageParam: (page: IEstimatePage): string | null => page.nextCursor,
@@ -42,9 +43,13 @@ export const useCreateEstimate = () => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: engineeringEstimateService.create,
-    onSuccess: async (estimate): Promise<void> => {
+    onSuccess: (estimate): void => {
       client.setQueryData(detailKey(estimate.id), estimate);
-      await client.invalidateQueries({ queryKey: listKey });
+      client.setQueryData(["estimate-preview", { areas: estimate.areas, scope: estimate.scope }], {
+        lines: estimate.lines,
+        subtotal: estimate.subtotal,
+      });
+      void client.invalidateQueries({ queryKey: listKey });
     },
   });
 };

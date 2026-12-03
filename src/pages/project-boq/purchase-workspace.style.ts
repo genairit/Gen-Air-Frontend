@@ -46,7 +46,7 @@ export const purchaseWorkspaceStyles = {
   details: {
     gridColumn: "1 / -1",
     minWidth: 0,
-    "& summary": { cursor: "pointer", color: theme.palette.primary, fontWeight: 600 },
+    "& summary": { cursor: "pointer", color: theme.palette.link, fontWeight: 600 },
   },
   editorScroll: { overflowX: "auto", maxWidth: "100%" },
   formGrid: {

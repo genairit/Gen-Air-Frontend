@@ -33,9 +33,9 @@ const ProjectPageHeader: FC<IProjectPageHeaderProps> = ({ project, children }) =
 
   return (
     <ProjectHeader
+      compact
       title={project.name}
       stageNote={stageNote}
-      projectId={project.code}
       stageControl={stageControl}
       stage={formatStageLabel(project.stage?.name ?? "")}
       stageDotColor={project.stage?.color ?? theme.palette.primary}

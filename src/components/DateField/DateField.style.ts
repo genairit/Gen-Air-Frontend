@@ -19,7 +19,7 @@ export const useStyles = () =>
       direction: "rtl",
       borderRadius: radius.panel,
       border: `1px solid ${glass.border}`,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
       boxShadow: glass.shadow,
     },
     clearRow: {

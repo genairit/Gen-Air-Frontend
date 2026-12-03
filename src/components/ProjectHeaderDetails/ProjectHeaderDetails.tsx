@@ -1,49 +1,41 @@
 import { Box } from "@mui/material";
-import type { ReactNode } from "react";
+import Button from "../Button/Button";
+import { type ReactNode, useState } from "react";
+import GenericPopup from "../GenericPopup/GenericPopup";
 import { useStyles } from "./ProjectHeaderDetails.style";
-import type { IApiProject } from "../../interfaces/api.interface";
+import { BUTTON_SIZES, BUTTON_VARIANTS } from "../Button/constants/button.constants";
 
 interface IProjectHeaderDetailsProps {
   children: ReactNode;
-  project: IApiProject;
+  journey?: ReactNode;
 }
 
-const ProjectHeaderDetails = ({ project, children }: IProjectHeaderDetailsProps) => {
+const ProjectHeaderDetails = ({ children, journey }: IProjectHeaderDetailsProps) => {
   const styles = useStyles();
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
   return (
     <Box sx={styles.section}>
-      <Box component="dl" sx={styles.summary}>
-        <Box>
-          <Box component="dt" sx={styles.label}>
-            לקוח
-          </Box>
-          <Box component="dd" sx={styles.value}>
-            {project.customer?.name ?? project.customerName ?? "לא שויך לקוח"}
-          </Box>
-        </Box>
-        <Box>
-          <Box component="dt" sx={styles.label}>
-            סוג פרויקט
-          </Box>
-          <Box component="dd" sx={styles.value}>
-            {project.projectType?.name ?? "—"}
-          </Box>
-        </Box>
-        <Box>
-          <Box component="dt" sx={styles.label}>
-            כתובת
-          </Box>
-          <Box component="dd" sx={styles.value}>
-            {project.address ?? "לא צוינה כתובת"}
-          </Box>
-        </Box>
-      </Box>
-      <Box component="details" sx={styles.disclosure}>
-        <Box sx={styles.toggle} component="summary">
-          פרטים נוספים
-        </Box>
-        <Box sx={styles.content}>{children}</Box>
-      </Box>
+      {journey}
+      <Button
+        sx={styles.toggle}
+        text="פרטים נוספים"
+        size={BUTTON_SIZES.COMPACT}
+        onClick={() => setOpen(true)}
+        variant={BUTTON_VARIANTS.NEUTRAL}
+      />
+      <GenericPopup
+        keepMounted
+        open={open}
+        maxWidth="lg"
+        align="start"
+        onClose={close}
+        title="פרטים נוספים"
+        closeAfterAction={false}
+        content={<Box sx={styles.content}>{children}</Box>}
+        buttons={{ primary: { text: "סיום", onClick: close } }}
+      />
     </Box>
   );
 };

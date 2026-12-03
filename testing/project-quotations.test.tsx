@@ -1,5 +1,6 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
+import Tabs from "../src/components/Tabs/Tabs";
 import Chip from "../src/components/Chip/Chip";
 import Card from "../src/components/Card/Card";
 import { act, create } from "react-test-renderer";
@@ -19,11 +20,14 @@ import { quotationService } from "../src/services/quotation.service";
 import LoadingState from "../src/components/LoadingState/LoadingState";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useHashTargetFocus } from "../src/hooks/hash-target-focus.hook";
+import { drawingService } from "../src/services/engineering-drawing.service";
 import type { IProjectQuotation } from "../src/interfaces/quotation.interface";
+import { projectActivityService } from "../src/services/project-activity.service";
 import ProjectWorkspace from "../src/components/ProjectWorkspace/ProjectWorkspace";
 import { buildProjectQuotationCreatePath } from "../src/constants/navigation.constant";
 import ProjectQuotationCard from "../src/pages/project/components/ProjectQuotationCard";
 import { createMemoryRouter, RouterProvider, type InitialEntry } from "react-router-dom";
+import ProjectFilesWorkspace from "../src/pages/project/components/ProjectFilesWorkspace";
 import ProjectQuotationsCard from "../src/pages/project/components/ProjectQuotationsCard";
 import EstimateOutputs from "../src/pages/engineering-estimates/components/EstimateOutputs";
 import ProjectQuotationCreatePage from "../src/pages/quotations/ProjectQuotationCreatePage";
@@ -54,6 +58,7 @@ const renderAt = async (
   element: React.ReactElement,
   path: InitialEntry = "/",
   routePattern = "*",
+  createNodeMock?: (element: React.ReactElement) => unknown,
 ) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   const router = createMemoryRouter(
@@ -68,7 +73,7 @@ const renderAt = async (
   );
   const state = { renderer: null as ReturnType<typeof create> | null };
   await act(async () => {
-    state.renderer = create(<RouterProvider router={router} />);
+    state.renderer = create(<RouterProvider router={router} />, { createNodeMock });
   });
   return {
     router,
@@ -126,7 +131,7 @@ test("project quotations card shows loading, then both sharing row variants", as
       cards.map(card => card.props.ariaLabel),
       [
         "2610-000001 · יזם בדיקה · טיוטה",
-        "2610-000002 · יזם בדיקה · הזמנה",
+        "2610-000002 · יזם בדיקה · מאושרת לשליחה",
         "2610-000003 · לקוח אחר · טיוטה",
       ],
     );
@@ -168,14 +173,35 @@ test("project quotations card shows an empty state and no chips for unshared row
   }
 });
 
-test("project quotations card reports errors, retries and loads more pages", async () => {
+test("project quotations card retries after an error and appends on scroll", async () => {
   const responses = [
     () => Promise.reject(new Error("שגיאת רשת")),
     async () => ({ total: 2, nextCursor: "next", items: [projectRow({ id: "first" })] }),
     async () => ({ total: 2, nextCursor: null, items: [projectRow({ id: "second" })] }),
   ];
   const list = mock.method(quotationService, "projectQuotations", () => responses.shift()!());
-  const view = await renderAt(<ProjectQuotationsCard projectId="building" />);
+  let reach: (() => void) | undefined;
+  Reflect.set(
+    globalThis,
+    "IntersectionObserver",
+    class {
+      constructor(callback: IntersectionObserverCallback) {
+        reach = () =>
+          callback(
+            [
+              {
+                isIntersecting: true,
+                boundingClientRect: { bottom: 0 },
+              } as IntersectionObserverEntry,
+            ],
+            {} as IntersectionObserver,
+          );
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const view = await renderAt(<ProjectQuotationsCard projectId="building" />, "/", "*", () => ({}));
   const button = (text: string) =>
     view
       .root()
@@ -188,7 +214,8 @@ test("project quotations card reports errors, retries and loads more pages", asy
     await settle();
     assert.equal(view.root().findAllByType(InlineError).length, 0);
     assert.equal(view.root().findAllByType(ProjectQuotationCard).length, 1);
-    await act(() => button("טען עוד הצעות")!.props.onClick());
+    assert.ok(reach, "the scroll observer is mounted");
+    await act(() => reach?.());
     await settle();
     assert.deepEqual(
       view
@@ -209,6 +236,7 @@ test("project quotations card reports errors, retries and loads more pages", asy
   } finally {
     await view.close();
     list.mock.restore();
+    Reflect.deleteProperty(globalThis, "IntersectionObserver");
   }
 });
 
@@ -289,7 +317,11 @@ test("the active project quotations tab offers its create action only to creator
           id: "quotations",
           label: "הצעות מחיר",
           content: "אין עדיין הצעות מחיר בפרויקט זה.",
-          action: <ProjectQuotationCreateButton projectId="building" />,
+          action: (
+            <ProjectQuotationCreateButton
+              project={{ ...project, id: "building", parentProjectId: "parent" }}
+            />
+          ),
         },
       ]}
     />,
@@ -391,6 +423,43 @@ test("creating from a project posts its own customer and project, and a failed s
   }
 });
 
+for (const [label, canHaveApartments, detailFieldSet] of [
+  ["building", true, "company"],
+  ["commercial", false, "company"],
+] as const) {
+  test(`a direct manual quotation route for a ${label} project explains automatic generation`, async t => {
+    t.mock.method(projectService, "getById", async () => ({
+      ...project,
+      parentProjectId: null,
+      projectType: { ...project.projectType!, canHaveApartments, detailFieldSet },
+    }));
+    const post = t.mock.method(httpClient, "post");
+    const view = await renderCreation();
+    try {
+      await settle();
+      assert.ok(
+        view
+          .root()
+          .findAll(
+            node =>
+              node.props.role === "status" &&
+              node.children.some(child => typeof child === "string" && child.includes("אוטומטית")),
+          ).length,
+      );
+      assert.equal(
+        view
+          .root()
+          .findAllByType(Button)
+          .some(node => node.props.text === "יצירת הצעה"),
+        false,
+      );
+      assert.equal(post.mock.callCount(), 0);
+    } finally {
+      await view.close();
+    }
+  });
+}
+
 test("a project without a customer shows the prerequisite and cannot send a create request", async t => {
   t.mock.method(projectService, "getById", async () => ({
     ...project,
@@ -487,6 +556,32 @@ test("a projectless approved estimate offers a new revision and cannot create a 
   }
 });
 
+test("an automatic project estimate opens project quotations without a manual conversion", async () => {
+  const view = await renderEstimate({
+    ...approvedEstimate,
+    projectId: "commercial",
+    automaticQuotation: true,
+  });
+  try {
+    await settle();
+    assert.equal(
+      view
+        .root()
+        .findAllByType(Button)
+        .some(node => node.props.text === "יצירת טיוטת הצעת מחיר"),
+      false,
+    );
+    assert.ok(
+      view
+        .root()
+        .findAllByType("a")
+        .some(node => node.props.href === "/projects/commercial?tab=quotations"),
+    );
+  } finally {
+    await view.close();
+  }
+});
+
 test("a linked approved estimate creates a quotation for its saved recipient", async t => {
   const estimate = {
     ...approvedEstimate,
@@ -520,4 +615,93 @@ test("a linked approved estimate creates a quotation for its saved recipient", a
   } finally {
     await view.close();
   }
+});
+
+test("legacy engineering links replace the tab while preserving the project scope and entry state", async () => {
+  const state = { returnTo: "/tasks" };
+  const view = await renderAt(
+    <ProjectWorkspace
+      header={null}
+      defaultTab="tasks"
+      panels={[
+        { id: "overview", label: "סקירה", content: "פרטי התיק" },
+        { id: "tasks", label: "משימות", content: "משימות" },
+      ]}
+    />,
+    {
+      pathname: "/projects/building/apartments/unit",
+      search: "?tab=engineering&filter=open",
+      state,
+    },
+  );
+  try {
+    assert.equal(view.router.state.historyAction, "REPLACE");
+    assert.equal(view.router.state.location.search, "?tab=overview&filter=open");
+    assert.equal(view.router.state.location.pathname, "/projects/building/apartments/unit");
+    assert.equal(view.router.state.location.state, state);
+    const overview = view.root().findAll(node => node.props["data-project-panel"] === "overview");
+    assert.ok(overview.some(panel => panel.props.hidden === false));
+  } finally {
+    await view.close();
+  }
+});
+
+test("legacy drawing links open review only for drawing readers; switching back keeps other URL state", async t => {
+  for (const canDraw of [true, false])
+    await t.test(canDraw ? "drawing reader" : "Drive reader", async () => {
+      const reviews = mock.method(drawingService, "list", async () => []);
+      const drive = mock.method(
+        projectActivityService,
+        "getDriveContents",
+        () => new Promise<never>(() => {}),
+      );
+      const view = await renderAt(
+        <ProjectWorkspace
+          header={null}
+          defaultTab="overview"
+          panels={[
+            { id: "overview", label: "סקירה", content: "סקירה" },
+            {
+              id: "files",
+              label: "קבצים",
+              content: <ProjectFilesWorkspace projectId="unit" canDraw={canDraw} />,
+            },
+          ]}
+        />,
+        "/projects/building/apartments/unit?tab=drawings&filter=open",
+      );
+      try {
+        assert.equal(view.router.state.historyAction, "REPLACE");
+        assert.equal(
+          view.router.state.location.search,
+          canDraw ? "?tab=files&filter=open&fileView=review" : "?tab=files&filter=open",
+        );
+        assert.equal(reviews.mock.callCount(), canDraw ? 1 : 0);
+        assert.equal(drive.mock.callCount(), 1);
+        const fileSwitcher = view
+          .root()
+          .findAllByType(Tabs)
+          .find(item => item.props.ariaLabel === "תצוגת קבצים");
+        assert.equal(fileSwitcher, undefined);
+        const approval = view
+          .root()
+          .findAllByType("section")
+          .find(
+            node => node.props.role === "dialog" && node.props["aria-label"] === "אישור תוכניות",
+          );
+        assert.equal(Boolean(approval), canDraw);
+        if (approval) {
+          const finish = approval
+            .findAllByType("button")
+            .find(node => node.props.children === "סיום");
+          await act(() => finish!.props.onClick());
+          assert.equal(view.router.state.location.search, "?tab=files&filter=open");
+          assert.equal(drive.mock.callCount(), 1);
+        }
+      } finally {
+        await view.close();
+        reviews.mock.restore();
+        drive.mock.restore();
+      }
+    });
 });

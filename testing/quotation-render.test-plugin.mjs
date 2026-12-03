@@ -33,8 +33,10 @@ export const confirmationPopupRendererTestPlugin = {
     id === "\0confirmation-popup-renderer-stub"
       ? {
           code: `import React from "react";
-          const GenericPopup = ({open, content}) =>
-            open ? React.createElement("section", {role: "dialog"}, content) : null;
+          const GenericPopup = ({open, title, content, buttons}) =>
+            open ? React.createElement("section", {role: "dialog", "aria-label": title}, content,
+              buttons?.primary ? React.createElement("button", {onClick: buttons.primary.onClick},
+                buttons.primary.text) : null) : null;
           export default GenericPopup;`,
           moduleType: "js",
         }

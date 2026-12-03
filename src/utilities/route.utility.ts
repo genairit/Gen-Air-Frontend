@@ -60,12 +60,17 @@ export const getApartmentBuildingPath = (buildingId: string, buildingSearch?: un
 export const buildProjectQuotationsPath = (projectId: string) =>
   `${buildProjectPath(projectId)}?${PROJECT_TAB_PARAM}=${PROJECT_TABS.quotations.id}`;
 
-export const projectQuotationOrigin = (location: Location) => ({
-  quotationReturnTo: location.pathname + location.search,
-  ...(typeof location.state?.buildingSearch === "string"
-    ? { buildingSearch: location.state.buildingSearch }
-    : {}),
-});
+export const projectQuotationOrigin = (location: Location, overview = false) => {
+  const params = new URLSearchParams(location.search);
+  if (overview) params.set(PROJECT_TAB_PARAM, PROJECT_TABS.overview.id);
+  const query = params.size ? `?${params}` : "";
+  return {
+    quotationReturnTo: location.pathname + query,
+    ...(typeof location.state?.buildingSearch === "string"
+      ? { buildingSearch: location.state.buildingSearch }
+      : {}),
+  };
+};
 
 export const getQuotationReturnPath = (returnTo: unknown, projectId: string | null): string => {
   const fallback = projectId ? buildProjectQuotationsPath(projectId) : ROUTE_PATHS.BOARD;
@@ -79,26 +84,47 @@ export const getQuotationReturnPath = (returnTo: unknown, projectId: string | nu
     return fallback;
   }
   const params = new URLSearchParams(search);
-  params.set(PROJECT_TAB_PARAM, PROJECT_TABS.quotations.id);
+  const tab = params.get(PROJECT_TAB_PARAM);
+  if (tab !== PROJECT_TABS.overview.id && tab !== PROJECT_TABS.orders.id) {
+    params.set(PROJECT_TAB_PARAM, PROJECT_TABS.quotations.id);
+  }
   return `${pathname}?${params}`;
 };
 
 export const getBackLinkTarget = (
   pathname: string,
   options: {
+    taskQueueReturnTo?: unknown;
+    taskProjectReturnTo?: unknown;
     buildingSearch?: unknown;
     quotationReturnTo?: unknown;
     quotationProjectId?: string | null;
   } = {},
 ): IBackLinkTarget | null => {
+  const queueOrigin = options.taskQueueReturnTo;
+  if (typeof queueOrigin === "string" && parsePath(queueOrigin).pathname === ROUTE_PATHS.TASKS) {
+    return { label: NAVIGATION_LABELS.BACK_TO_TASKS, to: queueOrigin };
+  }
+  const projectOrigin = options.taskProjectReturnTo;
+  if (matchPath(ROUTE_PATHS.TASK, pathname) && typeof projectOrigin === "string") {
+    const origin = parsePath(projectOrigin).pathname ?? "";
+    if (matchPath(ROUTE_PATHS.PROJECT, origin) || matchPath(ROUTE_PATHS.APARTMENT, origin)) {
+      return { label: NAVIGATION_LABELS.BACK_TO_PROJECT, to: projectOrigin };
+    }
+  }
   const createMatch = matchPath(ROUTE_PATHS.PROJECT_QUOTATION_CREATE, pathname);
   if (createMatch || matchPath(ROUTE_PATHS.QUOTATION, pathname)) {
     const projectId = createMatch?.params.projectId ?? options.quotationProjectId ?? null;
     const to = getQuotationReturnPath(options.quotationReturnTo, projectId);
+    const tab = new URLSearchParams(parsePath(to).search).get(PROJECT_TAB_PARAM);
+    const labels: Record<string, string> = {
+      [PROJECT_TABS.overview.id]: NAVIGATION_LABELS.BACK_TO_PROJECT,
+      [PROJECT_TABS.orders.id]: NAVIGATION_LABELS.BACK_TO_ORDERS,
+    };
     const label =
       to === ROUTE_PATHS.BOARD
         ? NAVIGATION_LABELS.BACK_TO_BOARD
-        : NAVIGATION_LABELS.BACK_TO_QUOTATIONS;
+        : (labels[tab ?? ""] ?? NAVIGATION_LABELS.BACK_TO_QUOTATIONS);
     return { label, to };
   }
   const route = findMatchingRoute(pathname, Object.keys(BACK_LINK_BY_ROUTE));

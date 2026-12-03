@@ -1,13 +1,14 @@
 import JennyThread from "./JennyThread";
 import JennyHeader from "./JennyHeader";
-import type { FC, RefObject } from "react";
 import JennyComposer from "./JennyComposer";
+import type { FC, ReactNode, RefObject } from "react";
 import type { IJennyChat } from "../../../interfaces/jenny.interface";
 import { focusConnectedElement } from "../../../utilities/focus.utility";
 
 interface IJennyChatProps {
   titleId: string;
   chat: IJennyChat;
+  scope?: ReactNode;
   onClose: () => void;
   contextLabel: string;
   isFullScreen: boolean;
@@ -23,6 +24,7 @@ const JennyChat: FC<IJennyChatProps> = ({
   contextLabel,
   isFullScreen,
   canOpenSources,
+  scope,
 }) => {
   const startNewChat = () => {
     chat.startNewChat();
@@ -45,6 +47,7 @@ const JennyChat: FC<IJennyChatProps> = ({
         hasMessages={chat.hasMessages}
         canStartNewChat={chat.canStartNewChat}
       />
+      {scope}
       <JennyThread chat={chat} onRetry={retryAnswer} canOpenSources={canOpenSources} />
       <JennyComposer chat={chat} inputRef={inputRef} isFullScreen={isFullScreen} />
     </>

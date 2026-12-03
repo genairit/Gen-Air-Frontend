@@ -1,14 +1,10 @@
-import {
-  type TButtonVariant,
-  IS_RIPPLE_DISABLED_BY_BUTTON_VARIANT,
-} from "./constants/button.constant";
-
 import type { RefObject } from "react";
 import { useStyles } from "./Button.style";
 import { Button as MuiButton } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
 import type { FC, MouseEvent, ReactNode } from "react";
 import { mergeSx } from "../../../../utilities/sx.utility";
+import type { TButtonVariant } from "./constants/button.constant";
 import { getAriaControlsAttributes } from "../../../../utilities/aria.utility";
 import { BUTTON_TYPES, type NativeButtonType } from "../../../../constants/button-type.constant";
 
@@ -60,6 +56,7 @@ const Button: FC<IButtonProps> = ({
     <MuiButton
       id={id}
       type={type}
+      disableRipple
       ref={buttonRef}
       onClick={activate}
       aria-busy={isLoading}
@@ -67,7 +64,6 @@ const Button: FC<IButtonProps> = ({
       disabled={nativeDisabled}
       aria-expanded={ariaExpanded}
       aria-disabled={isUnavailable}
-      disableRipple={IS_RIPPLE_DISABLED_BY_BUTTON_VARIANT[variant]}
       sx={mergeSx(styles.button({ isLoading, showOverlay, variant }), sx ?? null)}
       {...getAriaControlsAttributes(ariaControls)}
     >

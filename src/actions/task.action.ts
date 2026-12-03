@@ -10,10 +10,15 @@ import type { TaskStatusType } from "../constants/task.constant";
 import { getApiErrorMessage } from "../utilities/api-error.utility";
 import { QUERY_KEYS, QUERY_ROOTS } from "../constants/query-key.constant";
 import { AuthorizationContext } from "../managers/authorization-context.manager";
-import type { ITaskCreation, TUpdateTaskPayload } from "../interfaces/task.interface";
+import type {
+  ITaskCreation,
+  ITaskFollowUpInput,
+  TUpdateTaskPayload,
+} from "../interfaces/task.interface";
 
 export const refreshTaskQueriesAction = () =>
   Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["engineering-file"] }),
     queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.TASKS] }),
     queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.TASK] }),
     queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.TASK_COUNTS] }),
@@ -90,6 +95,7 @@ export const updateTaskStatusAction = async ({
   } finally {
     if (context.isCurrent()) {
       await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["engineering-file"] }),
         queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.TASKS], refetchType: "none" }),
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.task(taskId) }),
         queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.TASK_COUNTS] }),
@@ -99,6 +105,17 @@ export const updateTaskStatusAction = async ({
   }
 
   context.assertCurrent();
+};
+
+export const updateTaskFollowUpAction = async ({
+  taskId,
+  ...input
+}: ITaskFollowUpInput & { taskId: string }) => {
+  const context = new AuthorizationContext();
+  const task = await taskService.updateFollowUp(taskId, input);
+  context.assertCurrent();
+  queryClient.setQueryData(QUERY_KEYS.task(taskId), task);
+  await refreshTaskQueriesAction();
 };
 
 export const updateTaskUrgencyAction = async ({

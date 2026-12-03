@@ -7,12 +7,18 @@ import type { IApiProject, IApiProjectStage } from "../../../../interfaces/api.i
 import { formatEndCustomer, formatApartmentHeading } from "../../../../utilities/apartment.utility";
 
 interface IApartmentMobileRowProps {
+  progress?: string;
   apartment: IApiProject;
   stages: IApiProjectStage[];
   onOpen: (apartment: IApiProject) => void;
 }
 
-const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({ stages, apartment, onOpen }) => (
+const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({
+  stages,
+  apartment,
+  onOpen,
+  progress,
+}) => (
   <Card
     gap="10px"
     padding="16px"
@@ -28,6 +34,7 @@ const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({ stages, apartment, o
     <Box component="span" sx={APARTMENT_COLUMN_STYLES.caption}>
       {formatEndCustomer(apartment)}
     </Box>
+    {progress && <Box sx={APARTMENT_COLUMN_STYLES.caption}>הנדסה · {progress}</Box>}
   </Card>
 );
 

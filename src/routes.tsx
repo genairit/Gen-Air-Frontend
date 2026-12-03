@@ -3,11 +3,13 @@ import TaskPage from "./pages/task/TaskPage";
 import LoginPage from "./pages/login/LoginPage";
 import BoardPage from "./pages/board/BoardPage";
 import TasksPage from "./pages/tasks/TasksPage";
+import AirflowPage from "./pages/airflow/AirflowPage";
 import RequireFeature from "./layouts/RequireFeature";
 import RequireSession from "./layouts/RequireSession";
 import ProjectPage from "./pages/project/ProjectPage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import CustomerPage from "./pages/customer/CustomerPage";
+import ContactsPage from "./pages/contacts/ContactsPage";
 import { ROUTE_PATHS } from "./constants/routes.constant";
 import ApartmentPage from "./pages/apartment/ApartmentPage";
 import ComponentsShowcase from "./pages/ComponentsShowcase";
@@ -55,6 +57,14 @@ export const routes: RouteObject[] = [
             ),
           })),
           {
+            path: ROUTE_PATHS.CONTACTS,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                <ContactsPage />
+              </RequireFeature>
+            ),
+          },
+          {
             path: ROUTE_PATHS.CATALOGUE,
             element: (
               <RequireFeature permission={PERMISSIONS.QUOTATIONS_READ}>
@@ -75,6 +85,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
                 <BoardPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.AIRFLOW,
+            element: (
+              <RequireFeature permission={PERMISSIONS.ENGINEERING_ESTIMATES_READ}>
+                <AirflowPage />
               </RequireFeature>
             ),
           },

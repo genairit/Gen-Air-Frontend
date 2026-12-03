@@ -3,17 +3,23 @@ import { theme } from "../../constants/theme.constants";
 
 export const useCatalogueStyles = () =>
   createStyles({
-    title: { margin: 0, fontSize: { xs: 28, sm: 32 }, fontWeight: 800, overflowWrap: "anywhere" },
+    title: {
+      margin: 0,
+      fontSize: "clamp(1.25rem, 2.2vw, 1.65rem)",
+      fontWeight: 700,
+      overflowWrap: "anywhere",
+    },
     sectionTitle: { margin: 0, fontSize: 18, fontWeight: 700 },
     filters: {
       display: "flex",
       flexWrap: "wrap",
       alignItems: "center",
-      gap: "10px 18px",
+      gap: "10px 12px",
     },
-    search: { flex: { xs: "1 0 100%", sm: "0 1 420px" }, minWidth: 0 },
+    search: { flex: { xs: "1 0 100%", sm: "1 1 220px" }, minWidth: 0 },
+    filterSelect: { flex: { xs: "1 1 145px", sm: "0 1 160px" }, minWidth: 0 },
     fieldGrid: {
-      gap: "16px",
+      gap: "12px",
       display: "grid",
       alignItems: "end",
       gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },

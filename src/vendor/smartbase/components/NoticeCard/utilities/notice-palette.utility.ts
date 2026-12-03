@@ -1,7 +1,6 @@
-import { theme } from "../../../theme";
 import { alpha } from "@mui/material/styles";
-import { mixColors } from "../../../utilities/color.utility";
 import { NOTICE_PALETTE_WEIGHTS } from "../constants/notice-card.constant";
+import { theme as genAirTheme } from "../../../../../constants/theme.constants";
 
 export interface INoticeToneOptions {
   tone: string;
@@ -15,7 +14,7 @@ export interface INoticePalette {
 }
 
 export const getNoticePalette = ({ tone, inkWeight }: INoticeToneOptions): INoticePalette => ({
-  color: mixColors(tone, theme.text.primary, inkWeight),
+  color: `color-mix(in srgb, ${genAirTheme.palette.charcoal} ${inkWeight * 100}%, ${tone})`,
   borderColor: alpha(tone, NOTICE_PALETTE_WEIGHTS.BORDER_OPACITY),
-  backgroundColor: mixColors(tone, theme.colors.white, NOTICE_PALETTE_WEIGHTS.BACKGROUND_TONE),
+  backgroundColor: `color-mix(in srgb, ${genAirTheme.palette.surface} ${(1 - NOTICE_PALETTE_WEIGHTS.BACKGROUND_TONE) * 100}%, ${tone})`,
 });

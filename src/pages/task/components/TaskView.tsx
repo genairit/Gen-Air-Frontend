@@ -5,6 +5,7 @@ import {
 } from "../../../hooks/mutations/task.mutation";
 
 import { Box } from "@mui/material";
+import TaskFollowUp from "./TaskFollowUp";
 import TaskQuotations from "./TaskQuotations";
 import TaskHeaderCard from "./TaskHeaderCard";
 import TaskUrgencyCard from "./TaskUrgencyCard";
@@ -82,6 +83,9 @@ const TaskView: FC<ITaskViewProps> = ({
   return (
     <Box sx={styles.page}>
       <TaskHeaderCard task={task} onStatusChange={changeStatus} canChangeStatus={canChangeStatus} />
+      {task.status === TASK_STATUSES.WAITING_FOR_RESPONSE && (
+        <TaskFollowUp task={task} key={task.id} canEdit={canChangeStatus} />
+      )}
       {task.taskType === TASK_TYPES.QUOTATION && <TaskQuotations taskId={task.id} />}
       {canPrepareEmail && task.status === TASK_STATUSES.PROPOSAL_SENT && (
         <Button text="שליחת תוכנית לביצוע במייל" onClick={() => setEmailOpen(true)} />

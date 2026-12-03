@@ -40,7 +40,7 @@ const BUBBLE_BY_ROLE = {
     alignSelf: "flex-start",
     boxShadow: glass.edge,
     borderEndStartRadius: "6px",
-    backgroundColor: palette.white,
+    backgroundColor: palette.surface,
   },
 } as const satisfies Record<JennyRoleType, object>;
 
@@ -117,7 +117,7 @@ export const useThreadStyles = () =>
       color: palette.charcoal,
       borderRadius: radius.pill,
       border: `1px solid ${glass.border}`,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
     },
     sourceLink: {
       [`&:hover .${JENNY_SOURCE_NAME_CLASS}`]: { textDecoration: "underline" },

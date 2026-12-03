@@ -11,3 +11,8 @@ export interface IDriveFileAction {
 export interface IDriveFileMove extends IDriveFileAction {
   folderId: string | null;
 }
+
+export interface IArchitectDraftInput {
+  folderId: string;
+  fileIds: string[];
+}

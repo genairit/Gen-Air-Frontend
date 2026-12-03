@@ -47,7 +47,7 @@ export const useStyles = ({ align }: IStyleParams) =>
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      color: theme.palette.primary,
+      color: theme.palette.link,
     },
     contentContainer: {
       minWidth: 0,

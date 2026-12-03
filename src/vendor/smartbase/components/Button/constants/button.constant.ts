@@ -7,10 +7,3 @@ export const MUI_VARIANT_BY_BUTTON_VARIANT: Record<TButtonVariant, TMuiVariant> 
   outlined: "outlined",
   secondary: "outlined",
 };
-
-export const IS_RIPPLE_DISABLED_BY_BUTTON_VARIANT: Record<TButtonVariant, boolean> = {
-  active: true,
-  primary: false,
-  outlined: true,
-  secondary: false,
-};

@@ -15,6 +15,7 @@ export const useEstimatePreview = (input: IEstimateCalculation, enabled: boolean
     queryFn: () => engineeringEstimateService.preview(input),
     enabled: enabled && ready,
     retry: false,
+    staleTime: SEARCH_DEBOUNCE_MS * 2,
   });
   return { ...query, waiting: enabled && valid && (!ready || query.isFetching) };
 };

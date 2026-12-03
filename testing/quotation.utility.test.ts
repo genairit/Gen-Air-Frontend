@@ -131,14 +131,14 @@ test("quotation cancellation history and status counts are validated", () => {
       { ...cancelled, cancelledFromStatus: QUOTATION_STATUS.APPROVED },
       QUOTATION_CONFIRMATION.RESTORE,
     ).title,
-    "שחזור הזמנה",
+    "שחזור הצעה",
   );
   assert.equal(
     quotationCancellationView(
       { ...quotation, status: QUOTATION_STATUS.APPROVED },
       QUOTATION_CONFIRMATION.CANCEL,
     ).title,
-    "ביטול הזמנה",
+    "ביטול הצעה",
   );
   assert.equal(
     quotationCancellationView(quotation, QUOTATION_CONFIRMATION.CANCEL).title,

@@ -14,17 +14,17 @@ import {
   PEOPLE_ROW_STYLES,
 } from "../../../components/ProjectPeoplePanel/ProjectPeoplePanel.style";
 
+import { type FC } from "react";
 import { Box } from "@mui/material";
-import { useState, type FC } from "react";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
 import Button from "../../../components/Button/Button";
 import { getInitials } from "../../../utilities/text.utility";
 import { ICON_NAMES } from "../../../constants/icon.constant";
-import Pagination from "../../../components/Pagination/Pagination";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import { callPhoneNumber } from "../../../utilities/employee.utility";
 import { USER_ROLE_LABELS } from "../../../constants/user-role.constant";
+import { useProgressiveRows } from "../../../hooks/progressive-rows.hook";
 import type { IApiProjectMember } from "../../../interfaces/api.interface";
 
 interface IProjectTeamCardProps {
@@ -34,10 +34,8 @@ interface IProjectTeamCardProps {
 const ProjectTeamCard: FC<IProjectTeamCardProps> = ({ members }) => {
   const styles = usePageStyles();
   const peopleStyles = usePeopleStyles();
-  const [page, setPage] = useState(1);
   const membersWithUsers = members.filter(member => member.user);
-  const pageCount = Math.max(1, Math.ceil(membersWithUsers.length / 5));
-  const currentPage = Math.min(page, pageCount);
+  const { rows: visibleMembers, nextRef, hasMore } = useProgressiveRows(membersWithUsers, 5);
 
   return (
     <Card gap="8px" padding="8px">
@@ -48,7 +46,7 @@ const ProjectTeamCard: FC<IProjectTeamCardProps> = ({ members }) => {
         </Box>
       )}
       <Box sx={styles.stack({ gap: "4px" })}>
-        {membersWithUsers.slice((currentPage - 1) * 5, currentPage * 5).map(
+        {visibleMembers.map(
           member =>
             member.user && (
               <Box
@@ -80,16 +78,7 @@ const ProjectTeamCard: FC<IProjectTeamCardProps> = ({ members }) => {
             ),
         )}
       </Box>
-      {pageCount > 1 && (
-        <Pagination
-          compact
-          page={currentPage}
-          onChange={setPage}
-          pageCount={pageCount}
-          nextLabel="עובדים הבאים"
-          previousLabel="עובדים קודמים"
-        />
-      )}
+      {hasMore && <Box ref={nextRef} sx={{ minHeight: 1 }} />}
     </Card>
   );
 };

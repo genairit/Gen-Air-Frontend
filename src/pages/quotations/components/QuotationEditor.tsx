@@ -12,11 +12,6 @@ import type {
 } from "../../../interfaces/quotation.interface";
 
 import {
-  quotationCancellationNoun,
-  quotationCancellationView,
-} from "../../../utilities/quotation-cancellation.utility";
-
-import {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
 } from "../../../components/Button/constants/button.constants";
@@ -29,6 +24,7 @@ import QuotationInput from "./QuotationInput";
 import QuotationSelect from "./QuotationSelect";
 import QuotationDelete from "./QuotationDelete";
 import Card from "../../../components/Card/Card";
+import { useQuery } from "@tanstack/react-query";
 import QuotationSummary from "./QuotationSummary";
 import QuotationPayments from "./QuotationPayments";
 import QuotationWorkspace from "./QuotationWorkspace";
@@ -47,6 +43,7 @@ import { USER_ROLES } from "../../../constants/user-role.constant";
 import { useElementFocus } from "../../../hooks/element-focus.hook";
 import QuotationSalesAgentPicker from "./QuotationSalesAgentPicker";
 import { useQuotationPdf } from "../../../hooks/quotation-pdf.hook";
+import QuotationCustomerDecision from "./QuotationCustomerDecision";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import QuotationPublicationNotice from "./QuotationPublicationNotice";
 import { hasPermission } from "../../../utilities/permission.utility";
@@ -64,19 +61,24 @@ import QuotationCustomerPaymentDefault from "./QuotationCustomerPaymentDefault";
 import { buildQuotationClonePath } from "../../../constants/navigation.constant";
 import { QUOTATION_LIFECYCLE_COPY } from "../../../constants/quotation.constant";
 import { TASK_QUOTATION_COPY } from "../../../constants/task-quotation.constant";
+import { SessionRequestManager } from "../../../managers/session-request.manager";
 import { Box, Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { useQuotationPublication } from "../../../hooks/quotation-publication.hook";
 import { QUOTATION_DETAIL_HEADING_ID } from "../../../constants/quotation.constant";
 import QuotationApartmentSharingCard from "./sharing/QuotationApartmentSharingCard";
+import { quotationCustomerKey } from "../../../constants/quotation-customer.constant";
 import { validateQuotationReason } from "../../../utilities/quotation-reason.utility";
 import { QUOTATION_LIFECYCLE_BUTTON_SX } from "../../../constants/quotation.constant";
+import ArchitectAnalysisStatus from "../../project/components/ArchitectAnalysisStatus";
 import { QUOTATION_SHARING_COPY } from "../../../constants/quotation-sharing.constant";
 import { quotationSaveLabel } from "../../../utilities/quotation-presentation.utility";
+import { quotationCustomerService } from "../../../services/quotation-customer.service";
 import { quotationOpeningLine } from "../../../utilities/quotation-presentation.utility";
 import { quotationNeedsCorrection } from "../../../utilities/quotation-rejection.utility";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 import { quotationLifecycleTimeline } from "../../../utilities/quotation-lifecycle.utility";
 import { useUnsavedChangesNavigation } from "../../../hooks/unsaved-changes-navigation.hook";
+import { quotationCancellationView } from "../../../utilities/quotation-cancellation.utility";
 import { useQuotationApartmentSharing } from "../../../hooks/quotation-apartment-sharing.hook";
 import { useQuotationDeletedNavigation } from "../../../hooks/quotation-deleted-navigation.hook";
 import { quotationActionAvailabilityMessage } from "../../../utilities/quotation-lifecycle.utility";
@@ -125,7 +127,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const [latestLoadedAfterConflict, setLatestLoadedAfterConflict] = useState(false);
   const [detailsExpanded, setDetailsExpanded] = useState(!initial.customerId);
   const [viewDraft, setViewDraft] = useState(false);
-  const editor = useQuotationEditor(initial, editable, canDelete);
+  const editor = useQuotationEditor(initial, editable, canDelete, canApprove);
   const { quotation, update } = editor;
   const customer = useCustomerQuery(quotation.customerId || null);
   const pdf = useQuotationPdf(quotation.id);
@@ -166,7 +168,26 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
     dirty: editor.dirty,
     updatedAt: quotation.updatedAt,
   });
-  const lifecycleStatusText = `${QUOTATION_STATUS_LABELS[quotation.status]} · ${statusText}`;
+  const deliveries = useQuery({
+    queryKey: [
+      ...quotationCustomerKey(
+        SessionRequestManager.getAuthorizationGeneration(),
+        quotation.id,
+        quotation.version,
+      ),
+      "deliveries",
+    ],
+    queryFn: () => quotationCustomerService.history(quotation.id),
+    enabled: quotation.status === QUOTATION_STATUS.APPROVED,
+  });
+  const delivery = deliveries.data?.find(row => row.sourceVersion === quotation.version);
+  const statusLabel =
+    quotation.status === QUOTATION_STATUS.APPROVED && delivery
+      ? delivery.acceptedAt
+        ? "הזמנה"
+        : "מחכה לתשובה"
+      : QUOTATION_STATUS_LABELS[quotation.status];
+  const lifecycleStatusText = `${statusLabel} · ${statusText}`;
   const taskContextLockedReason = quotation.taskContextLocked ? TASK_QUOTATION_COPY.LOCKED : null;
   const taskProjectLockedReason = quotation.taskProjectLocked ? TASK_QUOTATION_COPY.LOCKED : null;
   const customerLockedReason = sharing.hasLinks
@@ -191,7 +212,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const canReturnApproved = canApprove && quotation.status === QUOTATION_STATUS.APPROVED;
   const canReturnReview = canReject && quotation.status === QUOTATION_STATUS.REVIEW;
   const canReturn = canReturnApproved || canReturnReview;
-  const cancellationNoun = quotationCancellationNoun(quotation);
+  const cancellationNoun = "הצעה";
   const canCancelQuotation = canCancel && quotation.status !== QUOTATION_STATUS.CANCELLED;
   const canRestoreQuotation = canRestore && quotation.status === QUOTATION_STATUS.CANCELLED;
   const confirmationView =
@@ -309,14 +330,8 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const requestRejection = (): void => setRejecting(true);
   const returnAction = canReturn ? requestReturn : null;
   const rejectionAction = canReject ? requestRejection : null;
-  const changeSalesAgent = async (salesAgentId: string | null): Promise<void> => {
-    if (quotation.status === QUOTATION_STATUS.APPROVED) {
-      await editor.updateSalesAgent(salesAgentId);
-      return;
-    }
-
+  const changeSalesAgent = (salesAgentId: string | null): void =>
     update({ ...quotation, salesAgentId });
-  };
   return (
     <Box component="main" className={styles.editorPage}>
       <Card depth="flat">
@@ -338,7 +353,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
                 data-status={quotation.status}
                 data-needs-correction={needsCorrection}
               >
-                {needsCorrection ? "נדרש תיקון" : QUOTATION_STATUS_LABELS[quotation.status]}
+                {needsCorrection ? "נדרש תיקון" : statusLabel}
               </Box>
             </Box>
             <Box component="div" className={styles.quotationActions}>
@@ -517,6 +532,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
                   editor.busy ||
                   editor.dirty ||
                   rebrand.busy ||
+                  quotation.status === QUOTATION_STATUS.APPROVED ||
                   quotation.status === QUOTATION_STATUS.CANCELLED
                 }
               />
@@ -605,9 +621,17 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
         )}
         {disabled && (
           <Box component="p" className={styles.muted}>
-            {cancellationNoun === "הזמנה" ? "ההזמנה" : "ההצעה"} נעולה לעריכה או שאין הרשאת עדכון.
+            ההצעה נעולה לעריכה או שאין הרשאת עדכון.
           </Box>
         )}
+        {initial.primaryProject?.automaticQuotation &&
+          hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && (
+            <ArchitectAnalysisStatus
+              canRetry={false}
+              quotationId={initial.id}
+              projectId={initial.primaryProject.id}
+            />
+          )}
       </Card>
       <QuotationWorkspace
         onChange={update}
@@ -617,6 +641,25 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
       />
       {isEditorVisible && <QuotationDiagnostics quotation={quotation} />}
       <QuotationPublicationNotice {...publication} />
+      <QuotationCustomerDecision
+        id={quotation.id}
+        blocked={blocked}
+        canRecord={editable}
+        version={quotation.version}
+        key={quotation.id + ":" + quotation.version}
+        approved={quotation.status === QUOTATION_STATUS.APPROVED}
+        canDownload={canExport && hasPermission(sessionUser, PERMISSIONS.DRIVE_READ)}
+        canSend={editable && canExport && hasPermission(sessionUser, PERMISSIONS.DRIVE_READ)}
+        legacy={
+          publication.publication?.documentKind === "order" ||
+          publication.publication?.state === "untracked"
+        }
+        published={
+          publication.publication?.state === "published" &&
+          publication.publication.sourceVersion === quotation.version &&
+          publication.publication.documentKind === "quotation"
+        }
+      />
       {hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_READ) &&
         hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_READ) &&
         hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && (
@@ -656,6 +699,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
         onTransition={transition}
         onReject={rejectionAction}
         onResubmit={resubmitQuotation}
+        canSubmit={editable || canApprove}
         onAcknowledge={editor.acknowledge}
         disabled={disabled || isSummaryVisible}
         canResubmit={needsCorrection && editable}

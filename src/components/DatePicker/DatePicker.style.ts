@@ -199,7 +199,7 @@ export const useStyles = () =>
         },
 
         "&.Mui-disabled": {
-          color: alpha(theme.palette.textMuted, DATE_PICKER_OPACITIES.DISABLED),
+          color: theme.palette.disabledText,
         },
 
         "&.MuiPickersDay-today": {

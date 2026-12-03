@@ -74,6 +74,13 @@ const hasValidRelations = (value: Record<string, unknown>) =>
   isOptionalOf(isTaskProjectReference)(value.project) &&
   isOptionalOf(isCustomerReference)(value.customer);
 
+const isQueueQuotation = (value: unknown) =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  isTaskStatus(value.status) &&
+  isNullableString(value.waitingFor) &&
+  isNullableString(value.followUpAt);
+
 export const isApiTask = (value: unknown): value is IApiTask => {
   if (!isRecord(value)) {
     return false;
@@ -86,7 +93,15 @@ export const isApiTask = (value: unknown): value is IApiTask => {
   const hasState =
     isTaskStatus(value.status) && isTaskType(value.taskType) && typeof value.isUrgent === "boolean";
 
-  return hasIdentity && hasNullableFields && hasState && hasValidRelations(value);
+  return (
+    hasIdentity &&
+    hasNullableFields &&
+    (value.queueQuotation == null || isQueueQuotation(value.queueQuotation)) &&
+    hasState &&
+    hasValidRelations(value) &&
+    (!("waitingFor" in value) || isNullableString(value.waitingFor)) &&
+    (!("followUpAt" in value) || isNullableString(value.followUpAt))
+  );
 };
 
 const isCount = (value: unknown) => isNumber(value) && Number.isInteger(value) && value >= 0;

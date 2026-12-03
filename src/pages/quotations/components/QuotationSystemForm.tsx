@@ -42,14 +42,15 @@ const QuotationSystemForm: FC<IQuotationSystemFormProps> = ({
   const [brand, setBrand] = useState(section ? (section.brand ?? "") : (quotation.brands[0] ?? ""));
   const [title, setTitle] = useState(section?.title ?? "");
   const [system, setSystem] = useState<TQuotationSystem>(
-    section?.systemType ?? QUOTATION_SYSTEM.VRF,
+    section?.systemType ?? (brand ? QUOTATION_SYSTEM.VRF : QUOTATION_SYSTEM.GENERAL),
   );
   const [floorId, setFloorId] = useState(section?.floorId ?? "");
   const [newFloorName, setNewFloorName] = useState("");
   const floors = quotationFloors(quotation.sections);
   const brands = [...new Set([...quotation.brands, ...QUOTATION_BRANDS])];
   const createFloor = Boolean(brand) && floorId === "new";
-  const valid = !createFloor || Boolean(newFloorName.trim());
+  const validBrand = Boolean(section) || Boolean(brand) || system === QUOTATION_SYSTEM.GENERAL;
+  const valid = validBrand && (!createFloor || Boolean(newFloorName.trim()));
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!valid || disabled) {
@@ -84,18 +85,6 @@ const QuotationSystemForm: FC<IQuotationSystemFormProps> = ({
       <Box className={styles.fields}>
         {!section && (
           <QuotationSelect
-            label="חברה"
-            value={brand}
-            disabled={disabled}
-            onChange={event => setBrand(event.target.value)}
-            items={[
-              { value: "", label: "כללי" },
-              ...brands.map(value => ({ value, label: value })),
-            ]}
-          />
-        )}
-        {brand && !section && (
-          <QuotationSelect
             value={system}
             label="סוג מערכת"
             disabled={disabled}
@@ -106,6 +95,25 @@ const QuotationSystemForm: FC<IQuotationSystemFormProps> = ({
               );
               if (selected) {
                 setSystem(selected.value);
+              }
+            }}
+          />
+        )}
+        {!section && (
+          <QuotationSelect
+            label="חברה"
+            value={brand}
+            disabled={disabled}
+            items={[
+              { value: "", label: system === QUOTATION_SYSTEM.GENERAL ? "כללי" : "בחרו חברה" },
+              ...brands.map(value => ({ value, label: value })),
+            ]}
+            onChange={event => {
+              setBrand(event.target.value);
+              if (!event.target.value) {
+                setSystem(QUOTATION_SYSTEM.GENERAL);
+              } else if (system === QUOTATION_SYSTEM.GENERAL) {
+                setSystem(QUOTATION_SYSTEM.VRF);
               }
             }}
           />

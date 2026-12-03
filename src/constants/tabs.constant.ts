@@ -1,4 +1,5 @@
 export const TABS_VARIANTS = {
+  UNDERLINE: "underline",
   STATUS: "status",
   PILLS: "pills",
   SEGMENTED: "segmented",

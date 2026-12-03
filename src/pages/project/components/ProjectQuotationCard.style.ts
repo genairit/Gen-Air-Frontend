@@ -11,7 +11,7 @@ export const useStyles = () =>
       [`@media ${MOBILE_LAYOUT_QUERY}`]: { gridTemplateColumns: "minmax(0, 1fr)" },
     },
     card: {
-      backgroundColor: theme.palette.white,
+      backgroundColor: theme.palette.surface,
       borderColor: theme.glass.border,
       overflowWrap: "anywhere",
     },

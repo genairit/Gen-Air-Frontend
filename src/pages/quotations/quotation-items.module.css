@@ -2,7 +2,7 @@
   box-sizing: border-box;
   min-width: 0;
   padding: 16px;
-  color: #0f172a;
+  color: var(--genair-ink, #0f172a);
   text-align: start;
 }
 .toolbar,
@@ -27,7 +27,7 @@
 }
 .textButton,
 .itemAction {
-  color: #1668bd;
+  color: var(--genair-link, #1668bd);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 600;
@@ -80,33 +80,33 @@
   overflow-wrap: anywhere;
 }
 .table thead th {
-  background: #f8fafc;
-  border-block: 1px solid #e2e8f0;
-  color: #475569;
+  background: var(--genair-canvas, #f8fafc);
+  border-block: 1px solid var(--genair-border, #e2e8f0);
+  color: var(--genair-muted, #475569);
   font-size: 0.75rem;
   font-weight: 600;
 }
 .floor th {
-  border-block-start: 1px solid #cbd5e1;
-  background: #eff6fd;
+  border-block-start: 1px solid var(--genair-border, #cbd5e1);
+  background: var(--genair-hover, #eff6fd);
 }
 .company th {
   padding-block: 10px 4px;
-  color: #0f5ca8;
+  color: var(--genair-link, #0f5ca8);
 }
 .system > th {
   padding-inline-start: 14px;
   font-weight: 600;
 }
 .system > :is(th, td) {
-  border-block-end: 1px solid #e2e8f0;
+  border-block-end: 1px solid var(--genair-border, #e2e8f0);
 }
 .system .amount {
   font-size: 0.8rem;
-  color: #475569;
+  color: var(--genair-muted, #475569);
 }
 .item > :is(th, td) {
-  border-block-end: 1px solid #edf1f5;
+  border-block-end: 1px solid var(--genair-border, #edf1f5);
   vertical-align: middle;
 }
 .item > th {
@@ -121,13 +121,13 @@
 .itemAction span {
   margin-inline-start: 5px;
   font-size: 0.75em;
-  color: #64748b;
+  color: var(--genair-muted, #64748b);
 }
 .item small {
   display: block;
   font-size: 0.72rem;
   font-weight: 400;
-  color: #475569;
+  color: var(--genair-muted, #475569);
   margin-block-start: 2px;
 }
 .sku {
@@ -156,7 +156,7 @@
 }
 .form,
 .panel {
-  background: #f8fafc;
+  background: var(--genair-canvas, #f8fafc);
   padding: 12px;
 }
 .form {
@@ -178,7 +178,7 @@
 .table .empty {
   padding: 24px 8px;
   text-align: center;
-  color: #64748b;
+  color: var(--genair-muted, #64748b);
 }
 .table .picker {
   padding: 4px 12px 10px;
@@ -190,7 +190,7 @@
   min-width: 0;
 }
 .catalogue > div {
-  background: #f8fafc;
+  background: var(--genair-canvas, #f8fafc);
   border-radius: 8px;
 }
 .details > td > div {
@@ -199,7 +199,7 @@
   align-items: flex-end;
   gap: 12px;
   box-shadow: none;
-  background: #f8fafc;
+  background: var(--genair-canvas, #f8fafc);
   border-radius: 8px;
   padding: 12px;
 }

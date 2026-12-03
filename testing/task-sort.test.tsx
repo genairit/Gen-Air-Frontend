@@ -1,4 +1,13 @@
 import {
+  toTaskQuery,
+  getTaskLinkName,
+  buildQueueRowPath,
+  toSortedTaskQuery,
+  formatTaskSummary,
+  formatTaskFollowUp,
+} from "../src/utilities/task.utility";
+
+import {
   TASK_SORTS,
   TASK_SORT_NOTES,
   TASK_SORT_OPTIONS,
@@ -21,7 +30,6 @@ import { API_ENDPOINTS, API_PAGE_SIZE } from "../src/constants/api.constant";
 import type { IApiTask, ITaskQuery } from "../src/interfaces/task.interface";
 import type { ICursorPage, IApiAuthorizedUser } from "../src/interfaces/api.interface";
 import { TASK_STATUSES, TASK_FILTER_IDS, TASKS_PAGE_COPY } from "../src/constants/task.constant";
-import { toTaskQuery, toSortedTaskQuery, formatTaskSummary } from "../src/utilities/task.utility";
 
 type TTasksResult = ReturnType<typeof useMyTasksQuery>;
 
@@ -431,4 +439,54 @@ test("retry waits for both current observer queries instead of returning before 
   counts.resolve();
   await retry;
   assert.equal(state.settled, true);
+});
+
+test("routes each queue item to its apartment and preserves waiting or manual task decisions", () => {
+  const access = { file: true, drawings: true };
+  const unit = createTask({
+    projectId: "unit",
+    taskType: "planning",
+    project: {
+      code: "U",
+      id: "unit",
+      name: "דירה 2",
+      parentProject: { code: "B", id: "building", name: "בניין א" },
+    },
+  });
+  assert.equal(getTaskLinkName(unit), "בניין א · דירה 2");
+  assert.equal(
+    buildQueueRowPath(unit, access),
+    "/projects/building/apartments/unit?tab=files&fileView=review",
+  );
+  assert.equal(
+    buildQueueRowPath({ ...unit, taskType: "general", isCaseGeneral: true }, access),
+    "/projects/building/apartments/unit?tab=overview",
+  );
+  assert.equal(buildQueueRowPath({ ...unit, taskType: "general" }, access), "/tasks/task-1");
+  assert.equal(
+    buildQueueRowPath({ ...unit, status: "waiting_for_response" }, access),
+    "/tasks/task-1",
+  );
+  assert.match(
+    formatTaskFollowUp({
+      ...unit,
+      status: "waiting_for_response",
+      waitingFor: "אדריכלית",
+      followUpAt: "2027-01-20T12:00:00Z",
+    }),
+    /אדריכלית.*2027-01-20/,
+  );
+  assert.equal(buildQueueRowPath(unit, { file: true, drawings: false }), "/tasks/task-1");
+  const waiting = {
+    ...unit,
+    queueQuotation: {
+      id: "quote",
+      status: TASK_STATUSES.WAITING_FOR_RESPONSE,
+      waitingFor: "customer",
+      followUpAt: "2027-02-01T12:00:00Z",
+    },
+  };
+  assert.equal(buildQueueRowPath(waiting, access), "/quotations/quote");
+  assert.match(formatTaskFollowUp(waiting), /customer.*2027-02-01/);
+  assert.equal(formatTaskFollowUp(unit), "");
 });

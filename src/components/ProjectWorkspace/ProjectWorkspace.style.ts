@@ -1,8 +1,7 @@
 import { createStyles } from "../../create-styles";
 import { theme } from "../../constants/theme.constants";
-import { MOBILE_NAV_TOP_PX, MOBILE_LAYOUT_QUERY } from "../../constants/layout.constant";
 
-export const WORKSPACE_DESKTOP = "@media (min-width: 900px) and (min-height: 640px)";
+export const WORKSPACE_DESKTOP = "@media (min-height: 580px)";
 
 export const useStyles = () =>
   createStyles({
@@ -11,10 +10,7 @@ export const useStyles = () =>
       minHeight: 0,
       display: "flex",
       flexDirection: "column",
-      gap: "10px",
-      "&:has(> footer) :is(input,button,textarea,select)": {
-        scrollMarginBlockEnd: `calc(${MOBILE_NAV_TOP_PX + 92}px + env(safe-area-inset-bottom))`,
-      },
+      gap: { xs: "12px", md: "16px" },
       [WORKSPACE_DESKTOP]: { flex: "1 1 0" },
       "@media (pointer: coarse)": {
         "& button:not([role=tab])": { minHeight: 44, minWidth: 44 },
@@ -25,6 +21,22 @@ export const useStyles = () =>
       minHeight: 0,
       minWidth: 0,
       [WORKSPACE_DESKTOP]: { flex: "1 1 0" },
+    },
+    projectSurface: {
+      minHeight: 0,
+      minWidth: 0,
+      background: "transparent",
+      border: 0,
+      boxShadow: "none",
+      [WORKSPACE_DESKTOP]: { flex: "1 1 0" },
+    },
+    projectTabBar: {
+      minWidth: 0,
+      flexShrink: 0,
+      overflowX: "auto",
+      backgroundColor: theme.palette.surface,
+      borderBottom: `1px solid ${theme.glass.border}`,
+      borderRadius: theme.radius.badge,
     },
     toolbar: {
       display: "flex",
@@ -64,19 +76,23 @@ export const useStyles = () =>
       },
       [WORKSPACE_DESKTOP]: { flex: "1 1 0", overflowY: "auto", scrollbarGutter: "stable" },
     },
+    titledPanel: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      padding: "10px 14px",
+      "& > section, & > div > section": { padding: 0 },
+    },
     footer: {
       flexShrink: 0,
       minWidth: 0,
       bottom: 0,
       zIndex: 3,
       position: "sticky",
-      backgroundColor: theme.palette.white,
+      backgroundColor: theme.palette.surface,
       padding: "8px 12px",
       borderRadius: theme.radius.card,
       boxShadow: theme.glass.shadowSmall,
-      [`@media ${MOBILE_LAYOUT_QUERY}`]: {
-        bottom: `calc(${MOBILE_NAV_TOP_PX + 4}px + env(safe-area-inset-bottom))`,
-      },
       [WORKSPACE_DESKTOP]: { position: "static" },
     },
   });

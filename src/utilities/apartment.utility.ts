@@ -27,6 +27,7 @@ import type { IApiProject, IApiProjectStage } from "../interfaces/api.interface"
 import type { IProjectLightingFormValues } from "../interfaces/project.interface";
 import { PROJECT_CONSTRAINT_COPY } from "../constants/project-constraints.constant";
 import { getLightingHeightError, toLightingPayload } from "./project-constraints.utility";
+import { PROJECT_DETAIL_FIELD_SETS } from "../constants/project-detail-field-set.constant";
 
 export type ProjectKindType = "building" | "apartment" | "standalone";
 
@@ -42,6 +43,15 @@ export const getProjectKind = (project: IApiProject): ProjectKindType => {
   }
 
   return "standalone";
+};
+
+export const isAutomaticQuotationProject = (project: IApiProject): boolean => {
+  const kind = getProjectKind(project);
+  return (
+    kind === "building" ||
+    (kind === "standalone" &&
+      project.projectType?.detailFieldSet === PROJECT_DETAIL_FIELD_SETS.COMPANY)
+  );
 };
 
 export const formatApartmentCount = (count: number) => {

@@ -79,3 +79,6 @@ export const PROJECT_QUOTATIONS_COPY = {
   LOAD_MORE: "טען עוד הצעות",
   RETRY: "נסה שוב",
 } as const;
+
+export const AUTOMATIC_QUOTATION_MESSAGE =
+  "בפרויקט זה הצעת המחיר נוצרת אוטומטית מהתוכניות האדריכליות.";

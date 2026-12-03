@@ -6,8 +6,8 @@ import type { TCustomerSyncStepState } from "../../../interfaces/customer.interf
 const { palette, glass, radius } = theme;
 
 const BADGE_BY_STATE: Record<TCustomerSyncStepState, { background: string; color: string }> = {
-  done: { background: palette.primary, color: palette.white },
-  failed: { background: palette.charcoal, color: palette.white },
+  done: { background: palette.primary, color: palette.surface },
+  failed: { background: palette.raisedDark, color: palette.surface },
   waiting: { background: palette.iceWhite, color: palette.charcoal },
   active: { background: palette.iceWhite, color: palette.charcoal },
 };

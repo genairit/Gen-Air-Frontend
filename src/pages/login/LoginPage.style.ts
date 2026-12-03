@@ -2,15 +2,15 @@ import { createStyles } from "../../create-styles";
 import { theme } from "../../constants/theme.constants";
 import { MUTED_CAPTION } from "../../styles/templates.style";
 
-const { palette, glass } = theme;
+const { palette } = theme;
 
 export const useStyles = () =>
   createStyles({
     page: {
-      gap: "28px",
+      gap: "18px",
       display: "flex",
       minHeight: "100vh",
-      padding: "40px 20px",
+      padding: "24px 16px",
       alignItems: "center",
       flexDirection: "column",
       justifyContent: "center",
@@ -25,8 +25,8 @@ export const useStyles = () =>
       flexDirection: "column",
     },
     title: {
-      fontSize: 26,
-      fontWeight: 800,
+      fontSize: 24,
+      fontWeight: 700,
       margin: "12px 0 0",
     },
     subtitle: {
@@ -34,13 +34,12 @@ export const useStyles = () =>
       color: palette.textMuted,
     },
     card: {
-      width: "min(100%, 460px)",
-      boxShadow: glass.shadow,
+      width: "min(100%, 420px)",
     },
     link: {
       fontSize: 13,
       fontWeight: 600,
-      color: palette.primary,
+      color: palette.link,
       textDecoration: "none",
       "&:hover": { textDecoration: "underline" },
     },

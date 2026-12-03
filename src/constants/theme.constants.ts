@@ -1,22 +1,55 @@
+export const LIGHT_COLORS = {
+  canvas: "#F8FAFC",
+  surface: "#FFFFFF",
+  ink: "#0F172A",
+  muted: "#64748B",
+  border: "#E2E8F0",
+  outline: "#C9CBD1",
+  selected: "#E1EDFA",
+  hover: "#EFF6FD",
+  link: "#1668BD",
+  disabled: "#737984",
+  raisedDark: "#0F172A",
+} as const;
+
+export const DARK_COLORS: Record<keyof typeof LIGHT_COLORS, string> = {
+  canvas: "#101826",
+  surface: "#192537",
+  ink: "#E7EEF8",
+  muted: "#A7B8CB",
+  border: "#34455C",
+  outline: "#596D86",
+  selected: "#203E60",
+  hover: "#23354B",
+  link: "#8AC2FA",
+  disabled: "#8B9BB0",
+  raisedDark: "#304863",
+};
+
+const color = (role: keyof typeof LIGHT_COLORS) => `var(--genair-${role}, ${LIGHT_COLORS[role]})`;
+
 const PALETTE = {
   white: "#FFFFFF",
   danger: "#DE4040",
   primary: "#1668BD",
-  outline: "#C9CBD1",
-  divider: "#E2E3E8",
-  airBlue: "#E1EDFA",
-  charcoal: "#0F172A",
-  iceWhite: "#F8FAFC",
-  textBody: "#0F172A",
-  textMuted: "#64748B",
+  outline: color("outline"),
+  divider: color("border"),
+  airBlue: color("selected"),
+  charcoal: color("ink"),
+  raisedDark: color("raisedDark"),
+  iceWhite: color("canvas"),
+  surface: color("surface"),
+  link: color("link"),
+  textBody: color("ink"),
+  textMuted: color("muted"),
   statusBlue: "#3E7BC4",
   statusGray: "#8A8D93",
   primaryHover: "#0F5CA8",
-  surfaceHover: "#EFF6FD",
-  placeholder: "#64748B",
+  surfaceHover: color("hover"),
+  placeholder: color("muted"),
   errorSurface: "#FFF1F0",
   sidebarMuted: "#A3A6AD",
-  disabledText: "#B5B7BC",
+  disabledText: color("disabled"),
   mobileNavDot: "#4A4D52",
   dangerSurface: "#FFE5E3",
   airBlueStrong: "#B8D3F2",
@@ -24,11 +57,11 @@ const PALETTE = {
   spinnerTrack: "#D6D7DC",
 } as const;
 
-const GLASS_BORDER = "#E2E8F0";
+const GLASS_BORDER = color("border");
 
 export const theme = {
   background: {
-    lightGray: "#F8FAFC",
+    lightGray: color("canvas"),
     purpleGradient: "linear-gradient(135deg, #0F5CA8 0%, #1668BD 100%)",
     flippedPurpleGradient: "linear-gradient(135deg, #1668BD 0%, #0F5CA8 100%)",
   },
@@ -49,11 +82,11 @@ export const theme = {
   },
   border: {
     primary: "#262E3A",
-    natural: "#E5E5EA",
+    natural: color("border"),
   },
   shadow: {
     default: "#e0e0e0",
-    card: "0 10px 32px -10px rgba(15, 23, 42, 0.18), 0 2px 8px -2px rgba(15, 23, 42, 0.08)",
+    card: "0 2px 10px rgba(15, 23, 42, 0.08)",
     secondary: "inset 0 0 0 1px rgba(16,22,26,.2), inset 0 -1px 0 rgba(16,22,26,.1)",
   },
   radius: {
@@ -76,14 +109,13 @@ export const theme = {
   glass: {
     edge: `inset 0 0 0 1px ${GLASS_BORDER}`,
     selectedEdge: `inset 0 0 0 1px ${PALETTE.primary}`,
-    card: "rgba(255, 255, 255, 0.82)",
-    strong: "rgba(255, 255, 255, 0.94)",
-    rim: "rgba(255, 255, 255, 0.72)",
+    card: color("surface"),
+    strong: color("surface"),
+    rim: GLASS_BORDER,
     border: GLASS_BORDER,
-    blur: "blur(16px) saturate(160%)",
-    shadow:
-      "0 10px 32px -10px rgba(15, 23, 42, 0.18), 0 2px 8px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
-    shadowSmall: "0 4px 14px -6px rgba(15, 23, 42, 0.16)",
+    blur: "blur(8px)",
+    shadow: "0 2px 10px rgba(15, 23, 42, 0.08)",
+    shadowSmall: "0 1px 3px rgba(15, 23, 42, 0.08)",
     focus: "0 0 0 3px rgba(22, 104, 189, 0.18)",
     gradient: "linear-gradient(135deg, #0F5CA8 0%, #1668BD 100%)",
   },
@@ -94,8 +126,8 @@ export const theme = {
   },
   text: {
     textfield: {
-      default: "#262E3A",
-      disabled: "#73737C",
+      default: color("ink"),
+      disabled: color("disabled"),
     },
   },
 } as const;
