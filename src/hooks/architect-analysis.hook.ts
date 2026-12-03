@@ -1,0 +1,53 @@
+import { useEffect } from "react";
+import { QUERY_KEYS } from "../constants/query-key.constant";
+import { httpClient } from "../services/http-client.service";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { QUOTATION_SHARING_KEYS } from "../constants/quotation-sharing.constant";
+
+export const ARCHITECT_ANALYSIS_STATUS_LABEL = {
+  idle: "תוכניות קודמות מוכנות לקריאה",
+  queued: "התוכניות בתור לקריאה",
+  running: "קורא תוכניות ומחשב הצעת מחיר…",
+  ready: "טיוטת הצעת המחיר מוכנה",
+  needs_information: "חסר מידע בחומר האדריכל",
+  failed: "קריאת התוכניות נכשלה",
+  edited: "טיוטת ההצעה כבר נערכה",
+} as const;
+
+interface IAnalysisStatus {
+  questions: string[];
+  quotationId: string;
+  state: keyof typeof ARCHITECT_ANALYSIS_STATUS_LABEL;
+}
+
+export const useArchitectAnalysis = (projectId: string) => {
+  const client = useQueryClient();
+  const endpoint = `/quotation/project/${projectId}/architect-analysis`;
+  const query = useQuery({
+    queryKey: QUERY_KEYS.architectAnalysis(projectId),
+    queryFn: async ({ signal }) => {
+      const response = await httpClient.get<IAnalysisStatus | null>(endpoint, { signal });
+      return response.data || null;
+    },
+    refetchInterval: query => {
+      const state = query.state.data?.state;
+      return state === "queued" || state === "running" ? 4000 : false;
+    },
+  });
+  const retry = useMutation({
+    mutationFn: async () => {
+      await httpClient.post(`${endpoint}/retry`);
+    },
+    onSuccess: () => query.refetch(),
+  });
+  const state = query.data?.state;
+  useEffect(() => {
+    if (!state || state === "idle" || state === "queued" || state === "running") return;
+    void client.invalidateQueries({
+      queryKey: QUOTATION_SHARING_KEYS.projectQuotations(projectId),
+    });
+    void client.invalidateQueries({ queryKey: QUERY_KEYS.engineeringFile(projectId) });
+  }, [state, client, projectId]);
+
+  return { query, retry };
+};

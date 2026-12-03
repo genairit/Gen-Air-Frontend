@@ -16,3 +16,6 @@ export interface IArchitectDraftInput {
   folderId: string;
   fileIds: string[];
 }
+
+export type TArchitectUploadResult =
+  { state: "queued" } | { state: "pending"; input: IArchitectDraftInput };
