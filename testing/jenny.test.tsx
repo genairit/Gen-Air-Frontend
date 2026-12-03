@@ -1067,10 +1067,10 @@ test("board Jenny creates and resumes a scoped estimate without leaving the boar
     await act(async () => form.props.onSubmit({ preventDefault: () => {} }));
     await flushScheduledUpdates();
     assert.equal(list.mock.calls[0]?.arguments[0], "current-project");
-    assert.deepEqual(save.mock.calls[0]?.arguments[0], {
-      name: "מלון",
-      projectId: "current-project",
-    });
+    const request = save.mock.calls[0]?.arguments[0];
+    assert.equal(request?.name, "מלון");
+    assert.equal(request?.projectId, "current-project");
+    assert.match(request?.requestId ?? "", /^[\da-f-]{36}$/u);
     assert.ok(textOf(renderer).includes(ESTIMATE_SETUP_PROMPTS.areas));
     assert.equal(router.state.location.pathname, "/");
     await act(async () => findButton(renderer, "חזרה לכתבי הכמויות")!.props.onClick());
