@@ -26,9 +26,8 @@ const ProjectJourney = ({ projectId }: { projectId: string }) => {
       aria-label="שלבי הפרויקט"
       sx={{
         m: 0,
-        flexBasis: "100%",
         px: 0,
-        py: 1,
+        py: "2px",
         gap: 0.75,
         display: "flex",
         overflowX: "auto",

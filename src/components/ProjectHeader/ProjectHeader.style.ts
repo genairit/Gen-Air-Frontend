@@ -11,16 +11,9 @@ export const useStyles = () =>
       alignItems: "center",
       justifyContent: "space-between",
     },
-    breadcrumb: {
-      ...MUTED_CAPTION,
-      flexBasis: "100%",
-      display: "flex",
-      gap: "6px",
-      alignItems: "center",
-      "& a": { color: theme.palette.primary },
-    },
     compactCard: {
       borderRadius: theme.radius.badge,
+      "& h1": { fontWeight: 700 },
       "& > div": { minWidth: 0 },
     },
     compactTitle: { fontSize: "clamp(1.125rem, 2vw, 1.5rem)" },
@@ -28,15 +21,6 @@ export const useStyles = () =>
       alignItems: "center",
       gap: "8px",
       "& > button": { minHeight: 32, height: 32, boxShadow: "none" },
-    },
-    location: { fontWeight: 400, color: theme.palette.textMuted },
-    customer: {
-      display: "flex",
-      flexWrap: "wrap",
-      gap: "2px 10px",
-      color: theme.palette.textMuted,
-      fontSize: 14,
-      "& a": { color: theme.palette.primary },
     },
     identity: {
       gap: "18px",

@@ -11,7 +11,7 @@ export const useStyles = () =>
       minHeight: 0,
       display: "flex",
       flexDirection: "column",
-      gap: "10px",
+      gap: { xs: "12px", md: "16px" },
       "&:has(> footer) :is(input,button,textarea,select)": {
         scrollMarginBlockEnd: `calc(${MOBILE_NAV_TOP_PX + 92}px + env(safe-area-inset-bottom))`,
       },

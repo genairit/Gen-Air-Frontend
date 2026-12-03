@@ -1,9 +1,7 @@
 import {
   toStageTabs,
-  formatBuildingEyebrow,
   findApartmentPosition,
   formatApartmentHeading,
-  formatApartmentPosition,
 } from "../../../utilities/apartment.utility";
 
 import {
@@ -18,11 +16,10 @@ import Chip from "../../../components/Chip/Chip";
 import Button from "../../../components/Button/Button";
 import { type FC, useRef, type ReactNode } from "react";
 import { useStyles } from "./ApartmentHeaderCard.style";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useSessionUser } from "../../../store/session.store";
 import { TABS_VARIANTS } from "../../../constants/tabs.constant";
-import { ROUTE_PATHS } from "../../../constants/routes.constant";
 import { CHIP_VARIANTS } from "../../../constants/chip.constant";
-import { Link, useLocation, useNavigate } from "react-router-dom";
 import { focusActiveTab } from "../../../utilities/focus.utility";
 import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -31,7 +28,6 @@ import InlineError from "../../../components/InlineError/InlineError";
 import { buildApartmentPath } from "../../../utilities/route.utility";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { useStageReasonGate } from "../../../hooks/stage-reason-gate.hook";
-import { getApartmentBuildingPath } from "../../../utilities/route.utility";
 import { APARTMENT_PAGE_COPY } from "../../../constants/apartment.constant";
 import { STAGE_REASON_COPY } from "../../../constants/project-stage.constant";
 import WaitingReasonBanner from "../../project/components/WaitingReasonBanner";
@@ -99,77 +95,53 @@ const ApartmentHeaderCard: FC<IApartmentHeaderCardProps> = ({
       depth={SURFACE_DEPTHS.FLAT}
       sx={{ width: "100%", minWidth: 0 }}
     >
-      <Box component="nav" sx={styles.breadcrumb}>
-        <Box component={Link} sx={styles.crumbLink} to={ROUTE_PATHS.BOARD}>
-          {APARTMENT_PAGE_COPY.BOARD}
-        </Box>
-        ›
-        <Box
-          component={Link}
-          sx={styles.crumbLink}
-          to={getApartmentBuildingPath(building.id, buildingSearch)}
-        >
-          {formatBuildingEyebrow(building.name)}
-        </Box>
-      </Box>
-
       <Box sx={styles.identity}>
-        <Box sx={styles.details}>
-          <Box sx={styles.titleRow}>
-            <Box component="h1" sx={styles.title}>
-              {formatApartmentHeading(apartment)}
-            </Box>
-            <Chip isMonospace label={apartment.code} variant={CHIP_VARIANTS.INSET} />
-          </Box>
-          {position.position > 0 && (
-            <Box component="span" sx={styles.stageLabel}>
-              {formatApartmentPosition(position, building.name)}
-            </Box>
-          )}
-        </Box>
         <Box sx={styles.titleRow}>
-          <Box component="b" sx={styles.stageTitle}>
-            {APARTMENT_PAGE_COPY.STAGE_TITLE}
+          <Box component="h1" sx={styles.title}>
+            {formatApartmentHeading(apartment)}
           </Box>
-          {canChangeStatus ? (
-            <Box sx={styles.stageStrip}>
-              <Tabs
-                isScrollable
-                ref={stageTabsRef}
-                onChange={moveToStage}
-                items={toStageTabs(stages)}
-                activeId={apartment.stageId}
-                variant={TABS_VARIANTS.STATUS}
-                disabled={moveMutation.isPending}
-                ariaLabel={APARTMENT_PAGE_COPY.STAGE_TITLE}
-              />
-            </Box>
-          ) : (
-            <Chip
-              label={
-                apartment.stage?.name ??
-                stages.find(stage => stage.id === apartment.stageId)?.name ??
-                "—"
-              }
+          <Chip isMonospace label={apartment.code} variant={CHIP_VARIANTS.INSET} />
+        </Box>
+        {canChangeStatus ? (
+          <Box sx={styles.stageStrip}>
+            <Tabs
+              isScrollable
+              ref={stageTabsRef}
+              onChange={moveToStage}
+              items={toStageTabs(stages)}
+              activeId={apartment.stageId}
+              variant={TABS_VARIANTS.STATUS}
+              disabled={moveMutation.isPending}
+              ariaLabel={APARTMENT_PAGE_COPY.STAGE_TITLE}
             />
-          )}
-        </Box>
-        <Box sx={styles.titleRow}>
-          <Button
-            size={BUTTON_SIZES.COMPACT}
-            disabled={!position.previousId}
-            variant={BUTTON_VARIANTS.NEUTRAL}
-            text={APARTMENT_PAGE_COPY.PREVIOUS}
-            onClick={() => openSibling(position.previousId)}
+          </Box>
+        ) : (
+          <Chip
+            label={
+              apartment.stage?.name ??
+              stages.find(stage => stage.id === apartment.stageId)?.name ??
+              "—"
+            }
           />
-          <Button
-            size={BUTTON_SIZES.COMPACT}
-            disabled={!position.nextId}
-            text={APARTMENT_PAGE_COPY.NEXT}
-            variant={BUTTON_VARIANTS.NEUTRAL}
-            onClick={() => openSibling(position.nextId)}
-          />
-        </Box>
+        )}
+        {(position.previousId || position.nextId) && (
+          <Box sx={styles.titleRow}>
+            <Button
+              size={BUTTON_SIZES.COMPACT}
+              disabled={!position.previousId}
+              variant={BUTTON_VARIANTS.NEUTRAL}
+              text={APARTMENT_PAGE_COPY.PREVIOUS}
+              onClick={() => openSibling(position.previousId)}
+            />
+            <Button
+              size={BUTTON_SIZES.COMPACT}
+              disabled={!position.nextId}
+              text={APARTMENT_PAGE_COPY.NEXT}
+              variant={BUTTON_VARIANTS.NEUTRAL}
+              onClick={() => openSibling(position.nextId)}
+            />
+          </Box>
+        )}
       </Box>
 
       <WaitingReasonBanner project={apartment} />

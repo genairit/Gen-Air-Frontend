@@ -46,8 +46,9 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
   const canReadQuotations = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_READ);
   const canReadEstimates = hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
   const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
+  const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
-    <ProjectHeaderDetails hideSummary project={project}>
+    <ProjectHeaderDetails journey={canReadFile && <ProjectJourney projectId={project.id} />}>
       <>
         <Box sx={styles.grid({ minColumnWidth: 400, gap: "12px" })}>
           {building ? (
@@ -74,7 +75,6 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
     canReadDrive &&
     hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_READ) &&
     hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
-  const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const constraints = project.hasGeneralLightingCeilingLowering
     ? `הנמכת תקרה לתאורה כללית: ${project.generalLightingCeilingLoweringHeight ?? "גובה לא צוין"}`
     : undefined;
@@ -167,12 +167,7 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
       panels={panels}
       layout="project"
       defaultTab={PROJECT_TABS.overview.id}
-      header={
-        <ProjectPageHeader project={project}>
-          {canReadFile && <ProjectJourney projectId={project.id} />}
-          {headerDetails}
-        </ProjectPageHeader>
-      }
+      header={<ProjectPageHeader project={project}>{headerDetails}</ProjectPageHeader>}
     />
   );
 };

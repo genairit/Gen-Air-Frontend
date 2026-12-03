@@ -30,7 +30,7 @@ export const TAB_THUMB_STYLE: CSSProperties = {
 const CONTAINER_BY_VARIANT: Record<TabsVariantType, TTabsStyle> = {
   underline: {
     display: "flex",
-    gap: "2px",
+    gap: "4px",
     width: "max-content",
     minWidth: "100%",
     maxWidth: "none",
@@ -43,8 +43,8 @@ const CONTAINER_BY_VARIANT: Record<TabsVariantType, TTabsStyle> = {
 
 const TAB_BY_VARIANT: Record<TabsVariantType, TTabsStyle> = {
   underline: {
-    minHeight: 38,
-    padding: "4px 9px",
+    minHeight: 42,
+    padding: "6px 11px",
     fontSize: 13,
     borderRadius: 0,
     borderBlockEnd: "2px solid transparent",

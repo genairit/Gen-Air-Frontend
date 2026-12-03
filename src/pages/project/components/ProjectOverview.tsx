@@ -292,7 +292,7 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
       <Box
         sx={{
           display: "grid",
-          gap: 2,
+          gap: { xs: 1.5, md: 3 },
           alignItems: "start",
           gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(250px, 31%)" },
         }}
