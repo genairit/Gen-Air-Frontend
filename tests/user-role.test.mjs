@@ -82,7 +82,7 @@ test("legacy sales-role records have a label but the role is not assignable", ()
     engineer: "עובד הנדסי",
     engineering_lead: "ראש צוות הנדסה",
     secretary: "מזכירה",
-    project_manager: "מנהל פרויקט",
+    project_manager: "מנהל תיק",
     finance: "מחלקת כספים",
     installer: "מתקין",
     purchasing_execution_manager: "מנהל רכש וביצוע",
