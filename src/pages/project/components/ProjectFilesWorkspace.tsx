@@ -13,7 +13,11 @@ import {
 import { type ReactNode, useEffect } from "react";
 import ProjectDriveCard from "./ProjectDriveCard";
 import Button from "../../../components/Button/Button";
+import { useSessionUser } from "../../../store/session.store";
+import ArchitectAnalysisStatus from "./ArchitectAnalysisStatus";
 import EngineeringDrawingPanel from "./EngineeringDrawingPanel";
+import { PERMISSIONS } from "../../../constants/permission.constant";
+import { hasPermission } from "../../../utilities/permission.utility";
 import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { useProjectWorkspaceQuery } from "../../../hooks/project-workspace-query.hook";
 
@@ -22,16 +26,24 @@ interface IProjectFilesWorkspaceProps {
   projectId: string;
   constraints?: string;
   children?: ReactNode;
+  automaticQuotation?: boolean;
   shareWithApartments?: boolean;
 }
 
 const ProjectFilesWorkspace = ({
   canDraw,
+  automaticQuotation = false,
   projectId,
   constraints,
   children,
   shareWithApartments = false,
 }: IProjectFilesWorkspaceProps) => {
+  const user = useSessionUser();
+  const quoteVisible = automaticQuotation && hasPermission(user, PERMISSIONS.QUOTATIONS_READ);
+  const canRetry =
+    hasPermission(user, PERMISSIONS.DRIVE_UPLOAD) &&
+    (hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE) ||
+      hasPermission(user, PERMISSIONS.QUOTATIONS_CREATE));
   const { params, openFiles } = useProjectWorkspaceQuery();
   const tab = params.get(PROJECT_TAB_PARAM);
   const legacy = tab === LEGACY_DRAWING_TAB;
@@ -48,8 +60,10 @@ const ProjectFilesWorkspace = ({
   const closeReview = () => openFiles("drive", true);
   return (
     <>
+      {quoteVisible && <ArchitectAnalysisStatus canRetry={canRetry} projectId={projectId} />}
       <ProjectDriveCard
         projectId={projectId}
+        automaticQuotation={automaticQuotation}
         shareWithApartments={shareWithApartments}
         reviewAction={
           canDraw && (

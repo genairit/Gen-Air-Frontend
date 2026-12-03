@@ -57,11 +57,13 @@ import { NOTICE_VARIANTS } from "../../../vendor/smartbase/components/NoticeCard
 interface IProjectDriveCardProps {
   projectId: string;
   reviewAction?: ReactNode;
+  automaticQuotation?: boolean;
   shareWithApartments?: boolean;
 }
 
 const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
   projectId,
+  automaticQuotation = false,
   reviewAction,
   shareWithApartments = false,
 }) => {
@@ -97,9 +99,10 @@ const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
   const hasMissingTemplateFolders = missingFolders.length > 0;
   const isLinkedFolder = rootQuery.data?.missingTemplateFolders != null;
   const folders = (rootQuery.data?.folders ?? []).map(toProjectFolder);
-  const architectFolder = shareWithApartments
-    ? folders.find(folder => /^(?:\d+\s+)?(?:חומר )?מהאדריכל$/.test(folder.name.trim()))
-    : undefined;
+  const architectFolder =
+    automaticQuotation || shareWithApartments
+      ? folders.find(folder => /^(?:\d+\s+)?(?:חומר )?מהאדריכל$/.test(folder.name.trim()))
+      : undefined;
   const rootFiles = (rootQuery.data?.files ?? []).filter(item => !item.isFolder).map(toProjectFile);
   const isEmpty = rootQuery.isSuccess && folders.length === 0 && rootFiles.length === 0;
   const isRefreshing = rootQuery.isSuccess && rootQuery.isFetching;
@@ -194,7 +197,7 @@ const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
           ))}
           <ProjectDriveUpload
             projectId={projectId}
-            waitingForFolders={shareWithApartments && !rootQuery.isSuccess}
+            waitingForFolders={(automaticQuotation || shareWithApartments) && !rootQuery.isSuccess}
             defaultFolder={
               architectFolder && { folderId: architectFolder.id, name: architectFolder.name }
             }

@@ -63,10 +63,10 @@ const QuotationPage: FC = () => {
       canCancel={canCancel}
       canRestore={canRestore}
       editable={canEditQuotation}
-      canClone={canCloneQuotation}
       canExport={canExportQuotation}
       canDelete={canDeleteQuotation}
       canApprove={canApproveQuotation}
+      canClone={canCloneQuotation && !query.data.primaryProject?.automaticQuotation}
     />
   );
 };

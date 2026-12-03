@@ -88,7 +88,7 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
       ? [
           {
             ...PROJECT_TABS.quotations,
-            action: <ProjectQuotationCreateButton projectId={apartment.id} />,
+            action: <ProjectQuotationCreateButton project={apartment} />,
             content: <ProjectQuotationsCard projectId={apartment.id} />,
           },
           {

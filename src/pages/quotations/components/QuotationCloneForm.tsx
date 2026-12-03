@@ -18,6 +18,7 @@ import { cloneBrandOptions } from "../../../utilities/quotation-clone.utility";
 import { completeQuotationClone } from "../../../actions/quotation-clone.actions";
 import type { ICloneFailure } from "../../../interfaces/quotation-clone.interface";
 import { useQuotationCloneCommand } from "../../../hooks/quotation-clone-command.hook";
+import { AUTOMATIC_QUOTATION_MESSAGE } from "../../../constants/quotation-sharing.constant";
 
 interface ICloneFormProps {
   sourceId: string;
@@ -99,6 +100,15 @@ const QuotationCloneForm: FC<ICloneFormProps> = ({ sourceId, onCancel }): ReactE
     );
   }
 
+  if (source.data?.primaryProject?.automaticQuotation && !canRecover) {
+    return (
+      <NoticeBanner
+        variant="info"
+        title={AUTOMATIC_QUOTATION_MESSAGE}
+        actions={<Button onClick={onCancel} text="חזרה להצעת המקור" />}
+      />
+    );
+  }
   if (!hasSingleSourceBrand && !canRecover) {
     return (
       <NoticeBanner

@@ -20,11 +20,16 @@ import { SessionRequestManager } from "../../../managers/session-request.manager
 import { quotationCustomerKey } from "../../../constants/quotation-customer.constant";
 import { ESTIMATE_MILESTONES } from "../../../constants/engineering-estimate.constant";
 import { quotationCustomerService } from "../../../services/quotation-customer.service";
-import { buildQuotationPath, buildProjectPath } from "../../../utilities/route.utility";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
+import { AUTOMATIC_QUOTATION_MESSAGE } from "../../../constants/quotation-sharing.constant";
 import { engineeringEstimateService } from "../../../services/engineering-estimate.service";
 import { QUOTATION_DETAIL_KEY, QUOTATION_STATUS } from "../../../constants/quotation.constant";
 import { approveEngineeringEstimateAction } from "../../../actions/engineering-estimate.action";
+import {
+  buildQuotationPath,
+  buildProjectPath,
+  buildProjectQuotationsPath,
+} from "../../../utilities/route.utility";
 
 interface IEstimateOutputsProps {
   busy: boolean;
@@ -101,7 +106,9 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
   const requiresLineChanges = emptyEstimate || missingPrice || questionsOpen;
   const readyForSketch = validSamples && sampleAreasPriced && !requiresLineChanges;
   const canCreateSketch = canEdit && !hasSketch && readyForSketch && !busy;
+  const automatic = estimate.automaticQuotation;
   const showQuotationCreation =
+    !automatic &&
     canEdit &&
     canReadQuotation &&
     canCreateQuotation &&
@@ -116,11 +123,17 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
     missingLinkedCustomer && linkedProjectId ? buildProjectPath(linkedProjectId) : null;
   const commercialHint = estimate.quotationId
     ? "ה־PDF ללקוח זמין לאחר אישור הצעת המחיר המקושרת."
-    : showQuotationCreation
-      ? "להפקת ההצעה ללקוח, צרו טיוטת הצעת מחיר ואשרו אותה."
-      : "להפקת ההצעה ללקוח נדרש משתמש שמורשה ליצור ולאשר הצעות מחיר.";
+    : automatic
+      ? AUTOMATIC_QUOTATION_MESSAGE
+      : showQuotationCreation
+        ? "להפקת ההצעה ללקוח, צרו טיוטת הצעת מחיר ואשרו אותה."
+        : "להפקת ההצעה ללקוח נדרש משתמש שמורשה ליצור ולאשר הצעות מחיר.";
   const showCommercialHint =
-    approved && mayExport && quotationAvailable && !canDownloadProposal && !quotation.isFetching;
+    approved &&
+    (mayExport || (canReadQuotation && automatic)) &&
+    quotationAvailable &&
+    !canDownloadProposal &&
+    !quotation.isFetching;
   const canOpenLinkedQuote =
     Boolean(estimate.quotationId) && canReadQuotation && quotationAvailable;
   const showCommercialSection =
@@ -279,6 +292,9 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
             </Box>
           )}
           {showCommercialHint && <Typography>{commercialHint}</Typography>}
+          {showCommercialHint && automatic && linkedProjectId && (
+            <Link to={buildProjectQuotationsPath(linkedProjectId)}>הצעות המחיר בפרויקט</Link>
+          )}
           {canDownloadProposal && (
             <Button
               text="הורדת הצעה ללקוח (PDF)"
