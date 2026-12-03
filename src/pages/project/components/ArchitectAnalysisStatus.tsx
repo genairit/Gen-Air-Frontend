@@ -90,7 +90,9 @@ export default function ArchitectAnalysisStatus({
       {query.data.questions.length > 0 && (
         <Box component="ul" sx={{ margin: 0, overflowWrap: "anywhere" }}>
           {query.data.questions.map((question, index) => (
-            <li key={index}>{question}</li>
+            <Box key={index} component="li">
+              {question}
+            </Box>
           ))}
         </Box>
       )}
