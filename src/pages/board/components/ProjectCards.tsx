@@ -1,16 +1,14 @@
+import { Link } from "react-router-dom";
 import { styles } from "./ProjectCards.style";
 import { Box, ButtonBase } from "@mui/material";
 import { useState, type ReactNode } from "react";
 import Card from "../../../components/Card/Card";
 import Chip from "../../../components/Chip/Chip";
-import { Link, useNavigate } from "react-router-dom";
 import Button from "../../../components/Button/Button";
 import ProjectCardStageMenu from "./ProjectCardStageMenu";
 import { theme } from "../../../constants/theme.constants";
 import { useSessionUser } from "../../../store/session.store";
-import { ICON_NAMES } from "../../../constants/icon.constant";
 import { BOARD_COPY } from "../../../constants/board.constant";
-import { ROUTE_PATHS } from "../../../constants/routes.constant";
 import NextPage from "../../../components/ScrollingList/NextPage";
 import { formatStageLabel } from "../../../utilities/text.utility";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -32,9 +30,7 @@ import { getProjectKind, formatApartmentCount } from "../../../utilities/apartme
 interface IProjectCardsProps {
   toolbar: ReactNode;
   total: number | null;
-  showBuildings: boolean;
   query: IProjectPageQuery;
-  buildingTypeId: string | null;
 }
 
 interface IStageTarget {
@@ -102,14 +98,7 @@ const ProjectCard = ({ project, onStageClick }: IProjectCardProps) => {
   );
 };
 
-const ProjectCards = ({
-  query,
-  toolbar,
-  total,
-  buildingTypeId,
-  showBuildings,
-}: IProjectCardsProps) => {
-  const navigate = useNavigate();
+const ProjectCards = ({ query, toolbar, total }: IProjectCardsProps) => {
   const canChangeStage = hasPermission(useSessionUser(), PERMISSIONS.PROJECTS_STATUS_CHANGE);
   const [stageTarget, setStageTarget] = useState<IStageTarget | null>(null);
   const openStage = canChangeStage ? setStageTarget : undefined;
@@ -117,7 +106,6 @@ const ProjectCards = ({
   const projects = list.data?.pages.flatMap(page => page.items) ?? [];
   const buildings = projects.filter(project => getProjectKind(project) === "building");
   const others = projects.filter(project => getProjectKind(project) !== "building");
-  const showBuildingSection = showBuildings && (buildings.length > 0 || buildingTypeId !== null);
   return (
     <Box sx={styles.board} component="section" aria-label={BOARD_COPY.TABLE_TITLE}>
       <Card gap="10px" padding="12px">
@@ -137,39 +125,16 @@ const ProjectCards = ({
             </Box>
           )}
           {list.isPending && <LoadingState label={BOARD_COPY.LOADING} />}
-          {showBuildingSection && (
+          {buildings.length > 0 && (
             <Box component="section" sx={styles.section} aria-labelledby="board-buildings">
-              <Box sx={styles.sectionHeader}>
-                <Box component="h2" id="board-buildings" sx={styles.sectionTitle}>
-                  פרויקטי בנייה רוויה
-                </Box>
-                {buildingTypeId && (
-                  <Button
-                    size="compact"
-                    variant="secondary"
-                    icon={ICON_NAMES.ADD}
-                    text="פרויקט בנייה רוויה"
-                    onClick={() =>
-                      navigate(ROUTE_PATHS.NEW_PROJECT, {
-                        state: { initialProjectTypeId: buildingTypeId },
-                      })
-                    }
-                  />
-                )}
+              <Box component="h2" id="board-buildings" sx={styles.sectionTitle}>
+                פרויקטי בנייה רוויה
               </Box>
-              {buildings.length > 0 && (
-                <Box sx={styles.grid}>
-                  {buildings.map(project => (
-                    <ProjectCard key={project.id} project={project} onStageClick={openStage} />
-                  ))}
-                </Box>
-              )}
-              {list.isSuccess &&
-                !list.hasNextPage &&
-                buildings.length === 0 &&
-                others.length > 0 && (
-                  <Box sx={styles.address}>אין פרויקטי בנייה רוויה בתוצאות.</Box>
-                )}
+              <Box sx={styles.grid}>
+                {buildings.map(project => (
+                  <ProjectCard key={project.id} project={project} onStageClick={openStage} />
+                ))}
+              </Box>
             </Box>
           )}
           {others.length > 0 && (

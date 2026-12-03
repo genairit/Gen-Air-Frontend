@@ -14,13 +14,6 @@ export const styles = createStyles({
   },
   groups: { display: "grid", gap: "20px", minWidth: 0, padding: "4px" },
   section: { display: "grid", gap: "10px", minWidth: 0 },
-  sectionHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: "8px",
-    flexWrap: "wrap",
-  },
   sectionTitle: { fontSize: 18, fontWeight: 700, margin: 0 },
   grid: {
     display: "grid",

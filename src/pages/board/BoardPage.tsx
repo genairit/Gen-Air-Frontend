@@ -46,15 +46,16 @@ const BoardPage = () => {
   const stageId = toStageFilter(selectedStageId);
   const typeOptions = withAllOption(BOARD_FILTER_ALL.TYPES, toOptions(typesQuery.data ?? []));
 
-  const buildingTypes = typesQuery.data?.filter(type => type.canHaveApartments) ?? [];
-  const selectedBuilding = buildingTypes.find(type => type.id === typeFilterId);
-  const buildingType = selectedBuilding ?? buildingTypes[0];
+  const selectedBuilding = typesQuery.data?.find(
+    type => type.canHaveApartments && type.id === typeFilterId,
+  );
   const canCreate = hasPermission(sessionUser, PERMISSIONS.PROJECTS_CREATE);
   const toolbar = (
     <BoardToolbar
       search={search}
       onSearchChange={setSearch}
       canCreateProject={canCreate}
+      initialProjectTypeId={selectedBuilding?.id}
       canUseAirflow={hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ)}
       typeFilter={{
         options: typeOptions,
@@ -74,9 +75,7 @@ const BoardPage = () => {
       <ProjectCards
         toolbar={toolbar}
         query={{ ...query, stageId }}
-        showBuildings={!typeFilterId || !!selectedBuilding}
         total={counts ? countInStageFilter(counts, stageId) : null}
-        buildingTypeId={canCreate ? (buildingType?.id ?? null) : null}
       />
       {hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && <BoardJenny />}
     </>

@@ -26,6 +26,7 @@ interface IBoardToolbarProps {
   canUseAirflow: boolean;
   typeFilter: IBoardFilter;
   canCreateProject: boolean;
+  initialProjectTypeId?: string;
   onSearchChange: (search: string) => void;
   statusFilter: {
     value: string;
@@ -41,6 +42,7 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
   onSearchChange,
   canCreateProject,
   canUseAirflow,
+  initialProjectTypeId,
 }) => {
   const navigate = useNavigate();
   const styles = useStyles();
@@ -82,7 +84,7 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
             size="compact"
             icon={ICON_NAMES.ADD}
             text={BOARD_COPY.NEW_PROJECT}
-            onClick={() => navigate(ROUTE_PATHS.NEW_PROJECT)}
+            onClick={() => navigate(ROUTE_PATHS.NEW_PROJECT, { state: { initialProjectTypeId } })}
           />
         )}
       </Box>
