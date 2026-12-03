@@ -1,5 +1,6 @@
 import JennyPanel from "./JennyPanel";
 import JennySheet from "./JennySheet";
+import { Portal } from "@mui/material";
 import Button from "../../Button/Button";
 import { useStyles } from "../Jenny.style";
 import type { FC, ReactNode, RefObject } from "react";
@@ -10,11 +11,19 @@ import { BUTTON_SIZES, BUTTON_SHAPES } from "../../Button/constants/button.const
 
 interface IJennyDialogProps {
   children: ReactNode;
+  launcherText?: string;
+  showLauncher?: boolean;
   inputRef: RefObject<HTMLElement | null>;
   dialog: ReturnType<typeof useJennyDialog>;
 }
 
-const JennyDialog: FC<IJennyDialogProps> = ({ dialog, inputRef, children }) => {
+const JennyDialog: FC<IJennyDialogProps> = ({
+  dialog,
+  inputRef,
+  children,
+  launcherText,
+  showLauncher = true,
+}) => {
   const styles = useStyles();
   const { isMobile, panelId, titleId, isOpen, launcherRef, controlledPanelId, close, toggle } =
     dialog;
@@ -22,26 +31,31 @@ const JennyDialog: FC<IJennyDialogProps> = ({ dialog, inputRef, children }) => {
 
   return (
     <>
-      <Button
-        onClick={toggle}
-        sx={styles.launcher}
-        ariaExpanded={isOpen}
-        icon={ICON_NAMES.AIR}
-        buttonRef={launcherRef}
-        size={BUTTON_SIZES.LARGE}
-        shape={BUTTON_SHAPES.CIRCLE}
-        ariaControls={controlledPanelId}
-        ariaLabel={JENNY_COPY.LAUNCHER_LABEL}
-      />
-      <Surface
-        isOpen={isOpen}
-        onClose={close}
-        panelId={panelId}
-        titleId={titleId}
-        inputRef={inputRef}
-      >
-        {children}
-      </Surface>
+      {showLauncher && (
+        <Button
+          onClick={toggle}
+          text={launcherText}
+          ariaExpanded={isOpen}
+          icon={ICON_NAMES.AIR}
+          buttonRef={launcherRef}
+          ariaControls={controlledPanelId}
+          sx={launcherText ? undefined : styles.launcher}
+          ariaLabel={launcherText ?? JENNY_COPY.LAUNCHER_LABEL}
+          shape={launcherText ? undefined : BUTTON_SHAPES.CIRCLE}
+          size={launcherText ? BUTTON_SIZES.COMPACT : BUTTON_SIZES.LARGE}
+        />
+      )}
+      <Portal disablePortal={!launcherText}>
+        <Surface
+          isOpen={isOpen}
+          onClose={close}
+          panelId={panelId}
+          titleId={titleId}
+          inputRef={inputRef}
+        >
+          {children}
+        </Surface>
+      </Portal>
     </>
   );
 };
