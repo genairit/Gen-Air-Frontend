@@ -63,7 +63,7 @@ const CustomerNavigation = () => {
   );
 };
 
-const mount = async (client: QueryClient, content: ReactNode) => {
+const mount = async (client: QueryClient, content: ReactNode, observeRows = false) => {
   const state: { renderer: ReturnType<typeof create> | null } = { renderer: null };
   await act(async () => {
     state.renderer = create(
@@ -73,7 +73,10 @@ const mount = async (client: QueryClient, content: ReactNode) => {
           <LocationProbe />
         </MemoryRouter>
       </QueryClientProvider>,
-      { createNodeMock },
+      {
+        createNodeMock: element =>
+          observeRows && element.type === "div" ? {} : createNodeMock(element),
+      },
     );
     await flush();
   });
@@ -231,6 +234,35 @@ test("empty customer and empty status-filter results have distinct recovery stat
   }
 });
 
+const mockScrollReach = () => {
+  const previous = Reflect.get(globalThis, "IntersectionObserver");
+  let reach: (() => void) | undefined;
+  Reflect.set(
+    globalThis,
+    "IntersectionObserver",
+    class {
+      constructor(callback: (entries: IIntersectionEntry[]) => void) {
+        reach = () =>
+          callback([
+            { isIntersecting: true, boundingClientRect: { bottom: 1 }, rootBounds: { top: 0 } },
+          ]);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  return {
+    reach: () => {
+      assert.ok(reach, "the next page sentinel is observed");
+      reach();
+    },
+    restore: () => {
+      if (previous) Reflect.set(globalThis, "IntersectionObserver", previous);
+      else Reflect.deleteProperty(globalThis, "IntersectionObserver");
+    },
+  };
+};
+
 test("pagination errors retain loaded rows and Retry resumes the failed cursor instead of restarting the list", async () => {
   const client = createClient();
   const first = createRelatedProject();
@@ -245,6 +277,7 @@ test("pagination errors retain loaded rows and Retry resumes the failed cursor i
   );
   const state = { failed: true };
   const requests: unknown[] = [];
+  const scroll = mockScrollReach();
   const original = httpClient.defaults.adapter;
   httpClient.defaults.adapter = async config => {
     requests.push(config.params);
@@ -271,14 +304,10 @@ test("pagination errors retain loaded rows and Retry resumes the failed cursor i
     };
   };
   setSession({ accessToken: "test-token", user: createUser() });
-  const renderer = await mount(client, <CustomerProjectsCard customerId={CUSTOMER_ID} />);
+  const renderer = await mount(client, <CustomerProjectsCard customerId={CUSTOMER_ID} />, true);
   try {
-    const more = renderer.root
-      .findAllByType(Button)
-      .find(button => button.props.text === CUSTOMER_PROJECT_COPY.MORE);
-    assert.ok(more);
     await act(async () => {
-      await more.props.onClick();
+      scroll.reach();
       await flush();
     });
     assert.deepEqual(
@@ -301,6 +330,7 @@ test("pagination errors retain loaded rows and Retry resumes the failed cursor i
     ]);
   } finally {
     await act(async () => renderer.unmount());
+    scroll.restore();
     httpClient.defaults.adapter = original;
     client.clear();
     setSession(null);
@@ -310,6 +340,7 @@ test("pagination errors retain loaded rows and Retry resumes the failed cursor i
 test("search/status and customer navigation start new cursor scopes without stale rows or hidden associations", async () => {
   const client = createClient();
   client.setQueryData(QUERY_KEYS.customer(OTHER_CUSTOMER_ID), createCustomer(OTHER_CUSTOMER_ID));
+  const scroll = mockScrollReach();
   const original = httpClient.defaults.adapter;
   const requests: { customer: string; params: unknown }[] = [];
   const previousConsoleError = console.error;
@@ -364,14 +395,11 @@ test("search/status and customer navigation start new cursor scopes without stal
       </Routes>
       <CustomerNavigation />
     </>,
+    true,
   );
   try {
-    const more = renderer.root
-      .findAllByType(Button)
-      .find(button => button.props.text === CUSTOMER_PROJECT_COPY.MORE);
-    assert.ok(more);
     await act(async () => {
-      await more.props.onClick();
+      scroll.reach();
       await flush();
     });
     assert.deepEqual(
@@ -425,6 +453,7 @@ test("search/status and customer navigation start new cursor scopes without stal
     assert.deepEqual(duplicateKeyWarnings, []);
   } finally {
     await act(async () => renderer.unmount());
+    scroll.restore();
     httpClient.defaults.adapter = original;
     client.clear();
     setSession(null);

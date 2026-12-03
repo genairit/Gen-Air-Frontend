@@ -105,7 +105,7 @@ const AppLayout = () => {
           onSelect={handleNavigate}
           activeId={activeNavigationId}
           sectionTitle={BRAND.SECTION_TITLE}
-          brand={<BrandLogo width={BRAND_LOGO_WIDTHS.SIDEBAR} />}
+          brand={<BrandLogo adaptToColorMode width={BRAND_LOGO_WIDTHS.SIDEBAR} />}
           footer={
             <SidebarAction
               label={NAVIGATION_LABELS.LOGOUT}

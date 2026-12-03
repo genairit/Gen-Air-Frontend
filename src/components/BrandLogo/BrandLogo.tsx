@@ -8,11 +8,13 @@ import { useColorMode } from "../../context/color-mode.context";
 interface IBrandLogoProps {
   alt?: string;
   width: string;
+  adaptToColorMode?: boolean;
 }
 
-const BrandLogo: FC<IBrandLogoProps> = ({ width, alt = BRAND.TITLE }) => {
+const BrandLogo: FC<IBrandLogoProps> = ({ width, alt = BRAND.TITLE, adaptToColorMode = false }) => {
   const { mode } = useColorMode();
-  if (mode === "dark") {
+  // CR: Allow permanently white document sheets to keep the original wordmark when the surrounding application uses dark mode.
+  if (adaptToColorMode && mode === "dark") {
     return (
       <Box
         role="img"
