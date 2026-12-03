@@ -8,6 +8,7 @@ export const ROUTE_PARAMS = {
 
 export const ROUTE_PATHS = {
   QUOTATIONS: "/quotations",
+  CONTACTS: "/contacts",
   CATALOGUE: "/catalogue",
   QUOTATION: "/quotations/:quotationId",
   QUOTATION_CLONE: "/quotations/:quotationId/clone",

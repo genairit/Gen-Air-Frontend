@@ -14,9 +14,10 @@ export const useCatalogueStyles = () =>
       display: "flex",
       flexWrap: "wrap",
       alignItems: "center",
-      gap: "10px 18px",
+      gap: "10px 12px",
     },
-    search: { flex: { xs: "1 0 100%", sm: "0 1 420px" }, minWidth: 0 },
+    search: { flex: { xs: "1 0 100%", sm: "1 1 220px" }, minWidth: 0 },
+    filterSelect: { flex: { xs: "1 1 145px", sm: "0 1 160px" }, minWidth: 0 },
     fieldGrid: {
       gap: "12px",
       display: "grid",

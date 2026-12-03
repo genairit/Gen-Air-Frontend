@@ -2,15 +2,16 @@ import type { FC } from "react";
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useStyles } from "./BoardToolbar.style";
+import Tabs from "../../../components/Tabs/Tabs";
 import Button from "../../../components/Button/Button";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import { BOARD_COPY } from "../../../constants/board.constant";
 import TextField from "../../../components/TextField/TextField";
 import { ROUTE_PATHS } from "../../../constants/routes.constant";
+import { TABS_VARIANTS } from "../../../constants/tabs.constant";
 import { MOBILE_LAYOUT_QUERY } from "../../../constants/layout.constant";
 import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import type { IDropdownOption } from "../../../interfaces/dropdown.interface";
-import { getOptionLabels, findOptionLabelById } from "../../../utilities/option.utility";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 import type { IAutocompleteOption } from "../../../vendor/smartbase/interfaces/autocomplete.interface";
 
@@ -33,9 +34,6 @@ interface IBoardToolbarProps {
   };
 }
 
-const getSelectedLabel = ({ options, selectedId }: IBoardFilter) =>
-  findOptionLabelById(options, selectedId ?? "");
-
 const BoardToolbar: FC<IBoardToolbarProps> = ({
   search,
   typeFilter,
@@ -57,16 +55,8 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
             onChange={onSearchChange}
             type={FIELD_TYPES.SEARCH}
             startIcon={ICON_NAMES.SEARCH}
+            title={BOARD_COPY.SEARCH_PLACEHOLDER}
             placeholder={BOARD_COPY.SEARCH_PLACEHOLDER}
-          />
-        </Box>
-        <Box sx={styles.typeFilter}>
-          <Autocomplete
-            isAutocomplete={false}
-            onChange={typeFilter.onChange}
-            ariaLabel={BOARD_COPY.TYPE_FILTER}
-            value={getSelectedLabel(typeFilter)}
-            options={getOptionLabels(typeFilter.options)}
           />
         </Box>
         <Box sx={styles.statusFilter}>
@@ -95,6 +85,16 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
             onClick={() => navigate(ROUTE_PATHS.NEW_PROJECT)}
           />
         )}
+      </Box>
+      <Box sx={{ width: "100%", minWidth: 0 }}>
+        <Tabs
+          isScrollable
+          variant={TABS_VARIANTS.PILLS}
+          onChange={typeFilter.onChange}
+          ariaLabel={BOARD_COPY.TYPE_FILTER}
+          activeId={typeFilter.selectedId ?? ""}
+          items={typeFilter.options.map(option => ({ id: String(option.id), label: option.label }))}
+        />
       </Box>
     </Box>
   );

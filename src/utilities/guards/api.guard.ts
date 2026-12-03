@@ -198,6 +198,7 @@ export const isApiProject = (value: unknown): value is IApiProject => {
     hasHierarchy &&
     hasSharedDocument &&
     hasValidCustomer &&
+    (value.linkedCustomerName === undefined || isNullableString(value.linkedCustomerName)) &&
     hasValidOwnTeam &&
     hasValidLinkedFolder &&
     hasValidCredit &&

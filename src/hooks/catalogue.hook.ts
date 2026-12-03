@@ -25,6 +25,14 @@ export const useCatalogueDirectory = (filters: ICatalogueDirectoryQuery) => {
   });
 };
 
+export const useCatalogueFilterOptions = () => {
+  const roleContext = useCatalogueRoleContext();
+  return useQuery({
+    queryKey: [CATALOGUE_KEY, "filters", ...roleContext],
+    queryFn: ({ signal }) => catalogueService.filters(signal),
+  });
+};
+
 export const useCatalogueItem = (id: string | null) => {
   const roleContext = useCatalogueRoleContext();
   return useQuery({
@@ -45,6 +53,7 @@ export const useCatalogueMutation = <T>(
       client.setQueryData(detailKey(item.id, roleContext), item);
       await Promise.all([
         client.invalidateQueries({ queryKey: [CATALOGUE_KEY, "list"] }),
+        client.invalidateQueries({ queryKey: [CATALOGUE_KEY, "filters"] }),
         client.invalidateQueries({ queryKey: [QUOTATION_CATALOGUE_KEY] }),
       ]);
     },

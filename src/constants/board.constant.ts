@@ -13,7 +13,7 @@ export const BOARD_COPY = {
   NEW_PROJECT: "פרויקט חדש",
   LOADING: "טוען את לוח הפרויקטים...",
   LOADING_MORE: "טוען עוד פרויקטים...",
-  SEARCH_PLACEHOLDER: "חיפוש פרויקטים, מזהה או קבלן...",
+  SEARCH_PLACEHOLDER: "חיפוש לפי שם, קוד, כתובת או לקוח",
   TABLE_TITLE: "פרויקטים",
   STATUS_FILTER: "סטטוס",
   TYPE_FILTER: "סוג פרויקט",
