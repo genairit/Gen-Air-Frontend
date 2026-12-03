@@ -45,6 +45,10 @@ const AppLayout = () => {
   useEffect(() => SessionBroadcastManager.subscribeToUserChanges(refreshSessionUserAction), []);
   const navigationItems = filterNavigationByPermissions(APP_NAVIGATION_ITEMS, sessionUser);
   const mobileItems = filterNavigationByPermissions(MOBILE_NAVIGATION_ITEMS, sessionUser);
+  const airflowNavigation = navigationItems.find(item => item.id === ROUTE_PATHS.AIRFLOW);
+  if (airflowNavigation && !mobileItems.some(item => item.id === ROUTE_PATHS.BOARD)) {
+    mobileItems.unshift(airflowNavigation);
+  }
   const activeNavigationId = getActiveNavigationId(pathname);
 
   const logout = () => {
