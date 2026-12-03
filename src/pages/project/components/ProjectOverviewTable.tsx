@@ -51,7 +51,7 @@ const table = {
       minWidth: 0,
       gridTemplateColumns: "minmax(0, 1fr) auto",
       gap: "2px 8px",
-      paddingBlock: 6,
+      paddingBlock: "6px",
       borderBlockEnd: `1px solid ${theme.palette.divider}`,
     },
     "& tbody tr:last-child": { border: 0 },

@@ -300,7 +300,6 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           display: "grid",
           gap: 2,
           alignItems: "start",
-          mt: 2,
           gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(250px, 31%)" },
         }}
       >
