@@ -48,6 +48,7 @@ import { useDriveFeedbackStore } from "../../../store/drive-feedback.store";
 import { useProjectDriveQuery } from "../../../hooks/queries/project.query";
 import { useSharedDocumentQuery } from "../../../hooks/queries/project.query";
 import { DRIVE_STATUS_BADGE_SIZES } from "../../../constants/drive-folder.constant";
+import type { TArchitectUploadResult } from "../../../interfaces/drive-file.interface";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { toProjectFile, toProjectFolder } from "../../../utilities/mappers/project.mapper";
 import { useSelectSharedDocumentMutation } from "../../../hooks/mutations/project.mutation";
@@ -59,12 +60,14 @@ interface IProjectDriveCardProps {
   reviewAction?: ReactNode;
   automaticQuotation?: boolean;
   shareWithApartments?: boolean;
+  onArchitectUpload?: (result: TArchitectUploadResult) => void;
 }
 
 const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
   projectId,
   automaticQuotation = false,
   reviewAction,
+  onArchitectUpload,
   shareWithApartments = false,
 }) => {
   const styles = usePageStyles();
@@ -197,6 +200,7 @@ const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
           ))}
           <ProjectDriveUpload
             projectId={projectId}
+            onArchitectUpload={onArchitectUpload}
             waitingForFolders={(automaticQuotation || shareWithApartments) && !rootQuery.isSuccess}
             defaultFolder={
               architectFolder && { folderId: architectFolder.id, name: architectFolder.name }

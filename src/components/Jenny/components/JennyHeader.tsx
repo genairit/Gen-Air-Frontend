@@ -11,12 +11,12 @@ import { JENNY_COPY, JENNY_MARK_PRESETS } from "../../../constants/jenny.constan
 interface IJennyHeaderProps {
   titleId: string;
   onClose: () => void;
-  hasMessages: boolean;
   contextLabel: string;
+  hasMessages?: boolean;
   isFullScreen: boolean;
-  onNewChat: () => void;
+  onNewChat?: () => void;
   subtitlePrefix?: string;
-  canStartNewChat: boolean;
+  canStartNewChat?: boolean;
 }
 
 const JennyHeader: FC<IJennyHeaderProps> = ({
@@ -44,7 +44,7 @@ const JennyHeader: FC<IJennyHeaderProps> = ({
         </Box>
       </Box>
       <Box sx={styles.headerActions}>
-        {hasMessages && (
+        {hasMessages && onNewChat && (
           <IconActionButton
             onClick={onNewChat}
             label={JENNY_COPY.NEW_CHAT}
