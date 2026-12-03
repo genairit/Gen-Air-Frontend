@@ -39,6 +39,7 @@ export default function CommercialExpectedSheets({
     <Box sx={{ display: "grid", gap: 1 }}>
       <TextField
         multiline
+        type="text"
         minRows={3}
         value={text}
         onChange={setText}
