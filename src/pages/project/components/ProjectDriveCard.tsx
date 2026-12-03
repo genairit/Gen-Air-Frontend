@@ -194,6 +194,7 @@ const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
           ))}
           <ProjectDriveUpload
             projectId={projectId}
+            waitingForFolders={shareWithApartments && !rootQuery.isSuccess}
             defaultFolder={
               architectFolder && { folderId: architectFolder.id, name: architectFolder.name }
             }

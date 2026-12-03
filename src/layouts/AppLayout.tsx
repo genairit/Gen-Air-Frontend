@@ -5,6 +5,7 @@ import {
   MOBILE_NAVIGATION_ITEMS,
 } from "../constants/navigation.constant";
 
+import { useEffect } from "react";
 import { Box } from "@mui/material";
 import { useStyles } from "./AppLayout.style";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +15,6 @@ import BackLink from "../components/BackLink/BackLink";
 import { ICON_NAMES } from "../constants/icon.constant";
 import { useSessionUser } from "../store/session.store";
 import BrandLogo from "../components/BrandLogo/BrandLogo";
-import { useEffect, useRef, useLayoutEffect } from "react";
 import { ROUTE_PATHS } from "../constants/routes.constant";
 import { toPerson } from "../utilities/mappers/user.mapper";
 import SidebarAction from "../components/Sidebar/SidebarAction";
@@ -27,6 +27,7 @@ import MobileBottomNav from "../components/MobileBottomNav/MobileBottomNav";
 import { refreshSessionUserAction } from "../actions/session-refresh.action";
 import { Outlet, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { SessionBroadcastManager } from "../managers/session-broadcast.manager";
+import { useWorkspaceScrollRestoration } from "../hooks/workspace-scroll-restoration.hook";
 import { filterNavigationByPermissions } from "../utilities/navigation-permission.utility";
 import { getPageTitle, getBackLinkTarget, getActiveNavigationId } from "../utilities/route.utility";
 
@@ -34,10 +35,7 @@ const AppLayout = () => {
   const styles = useStyles();
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
-  const viewport = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    viewport.current?.scrollTo(0, 0);
-  }, [pathname]);
+  const { viewport, recordScroll } = useWorkspaceScrollRestoration();
   const sessionUser = useSessionUser();
   const quotationId = matchPath(ROUTE_PATHS.QUOTATION, pathname)?.params.quotationId ?? "";
   const { data: quotationProjectId } = useQuery({
@@ -125,7 +123,12 @@ const AppLayout = () => {
           titleComponent={titleComponent}
           {...accountMenuProps}
         />
-        <Box ref={viewport} sx={styles.viewport} data-app-viewport="">
+        <Box
+          ref={viewport}
+          sx={styles.viewport}
+          data-app-viewport=""
+          onScrollCapture={recordScroll}
+        >
           <Outlet />
         </Box>
       </Box>

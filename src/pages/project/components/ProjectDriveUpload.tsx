@@ -28,10 +28,15 @@ import { getUploadAccept, getUploadDescription } from "../../../utilities/drive-
 
 interface IProjectDriveUploadProps {
   projectId: string;
+  waitingForFolders?: boolean;
   defaultFolder?: IDriveFolderLocation;
 }
 
-const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId, defaultFolder }) => {
+const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({
+  projectId,
+  defaultFolder,
+  waitingForFolders = false,
+}) => {
   const styles = usePageStyles();
   const user = useSessionUser();
   const canUpload = hasPermission(user, PERMISSIONS.DRIVE_UPLOAD);
@@ -41,6 +46,7 @@ const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId, defaultFo
   const [isChoosing, setIsChoosing] = useState(false);
   const uploadMutation = useUploadProjectFilesMutation();
   const uploadPolicy = useDriveUploadPolicyQuery();
+  const uploadDisabled = waitingForFolders || uploadMutation.isPending;
   const location = path.at(-1) ?? ROOT_DRIVE_LOCATION;
   const destinationLabel = `${DRIVE_FILE_COPY.UPLOAD_DESTINATION}: ${path.map(folder => folder.name).join(" / ")}`;
   const chooseFolder = (selectedPath: IDriveFolderLocation[]) => {
@@ -48,7 +54,7 @@ const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId, defaultFo
     setIsChoosing(false);
   };
   const uploadFiles = (files: File[]) => {
-    if (!uploadMutation.isPending) {
+    if (!uploadDisabled) {
       uploadMutation.mutate({ projectId, files, folderId: location.folderId });
     }
   };
@@ -64,9 +70,9 @@ const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId, defaultFo
           {destinationLabel}
         </Box>
         <Button
+          disabled={uploadDisabled}
           size={BUTTON_SIZES.COMPACT}
           variant={BUTTON_VARIANTS.SECONDARY}
-          disabled={uploadMutation.isPending}
           onClick={() => setIsChoosing(true)}
           text={DRIVE_FILE_COPY.CHOOSE_FOLDER}
         />
@@ -84,8 +90,8 @@ const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId, defaultFo
       )}
       <DropZone
         compact
+        disabled={uploadDisabled}
         onFilesSelected={uploadFiles}
-        disabled={uploadMutation.isPending}
         title={PROJECT_PAGE_COPY.UPLOAD_TITLE}
         buttonLabel={PROJECT_PAGE_COPY.UPLOAD_BUTTON}
         accept={getUploadAccept(uploadPolicy.data ?? null)}

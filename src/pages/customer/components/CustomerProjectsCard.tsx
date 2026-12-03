@@ -172,7 +172,7 @@ const CustomerProjectsCard: FC<ICustomerProjectsCardProps> = ({ customerId }) =>
       <Card gap="18px" padding="24px">
         {toolbar}
         {hasRows && (
-          <Box sx={styles.scroll} ref={setScrollRoot}>
+          <Box sx={styles.scroll} ref={setScrollRoot} data-app-scroll-region="projects">
             {projects.map(project => (
               <CustomerProjectMobileRow key={project.id} project={project} onOpen={openProject} />
             ))}

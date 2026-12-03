@@ -58,6 +58,7 @@ const WorkspacePanel = ({
       role="tabpanel"
       hidden={!active}
       data-project-panel={panel.id}
+      data-app-scroll-region={panel.id}
       id={`${prefix}-panel-${panel.id}`}
       aria-labelledby={`${prefix}-tab-${panel.id}`}
       sx={showHeading ? [styles.panel, styles.titledPanel] : styles.panel}

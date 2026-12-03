@@ -66,7 +66,7 @@ const DataTable = <TRow,>({
       sx={fitViewport ? styles.fittedCard : undefined}
     >
       {toolbar && <Box sx={styles.toolbar}>{toolbar}</Box>}
-      <Box ref={scrollerRef} sx={scrollerStyles}>
+      <Box ref={scrollerRef} sx={scrollerStyles} data-app-scroll-region="table">
         <Box role="row" sx={headerStyles}>
           {columns.map(column => (
             <Box key={column.id} component="span" role="columnheader">

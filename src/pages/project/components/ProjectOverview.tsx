@@ -273,7 +273,7 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
               })) ?? [],
           showAll: () => setShowTasks(true),
           hasMore:
-            tasks.hasNextPage ||
+            canCreateTask || tasks.hasNextPage ||
             tasks.data?.pages.some((page) =>
               page.items.some((task) => task.taskType !== "general" && !task.isCaseGeneral),
             ),
