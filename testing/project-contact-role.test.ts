@@ -134,7 +134,7 @@ test("read-only role fields always render all roles and isolate phone/email dire
   try {
     const rendered = JSON.stringify(renderer.toJSON());
     assert.match(rendered, /אדריכל/);
-    assert.match(rendered, /מנהל פרויקט/);
+    assert.match(rendered, /מנהל תיק/);
     assert.match(rendered, /יועץ/);
     assert.equal(rendered.split("לא שויך איש קשר").length - 1, 2);
     assert.equal(

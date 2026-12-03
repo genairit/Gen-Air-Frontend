@@ -14,9 +14,9 @@ export const SHARED_DOCUMENT_COPY = {
   SELECT: "הגדר כמסמך משותף",
   SELECTED: "משותף לדירות",
   CLEAR: "נקה בחירה",
-  CHILD_TITLE: "מסמך משותף מפרויקט האב",
-  CHILD_EMPTY: "טרם נבחר מסמך משותף בפרויקט האב.",
-  CHILD_UNAVAILABLE: "המסמך המשותף אינו זמין ב-Drive. פנו לעורך פרויקט האב לבחירת קובץ אחר.",
+  CHILD_TITLE: "מסמך משותף מתיק האב",
+  CHILD_EMPTY: "טרם נבחר מסמך משותף בתיק האב.",
+  CHILD_UNAVAILABLE: "המסמך המשותף אינו זמין ב-Drive. פנו לעורך תיק האב לבחירת קובץ אחר.",
   OPEN: "פתח מסמך משותף ב-Drive",
   ERROR: "לא ניתן לעדכן את המסמך המשותף. נסו שוב.",
 } as const;

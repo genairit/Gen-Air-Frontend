@@ -5,7 +5,7 @@ import { validateIsraeliPhone, validateRequiredEmail } from "../utilities/valida
 
 export const CUSTOMER_OWN_CONTACT_COPY = {
   TITLE: "פרטי קשר של הלקוח",
-  SUBTITLE: "הטלפון והדוא״ל הראשיים של הלקוח. אנשי הקשר של הפרויקט מנוהלים בנפרד.",
+  SUBTITLE: "הטלפון והדוא״ל הראשיים של הלקוח. אנשי הקשר של התיק מנוהלים בנפרד.",
   PHONE_LABEL: "טלפון ראשי של הלקוח",
   EMAIL_LABEL: "דוא״ל של הלקוח",
   EMPTY_PHONE: "לא הוגדר טלפון",

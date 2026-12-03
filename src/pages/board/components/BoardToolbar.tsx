@@ -57,8 +57,8 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
             onChange={onSearchChange}
             type={FIELD_TYPES.SEARCH}
             startIcon={ICON_NAMES.SEARCH}
-            title={BOARD_COPY.SEARCH_PLACEHOLDER}
             placeholder={BOARD_COPY.SEARCH_PLACEHOLDER}
+            slotProps={{ htmlInput: { "aria-label": BOARD_COPY.SEARCH_PLACEHOLDER } }}
           />
         </Box>
         <Box sx={styles.statusFilter}>

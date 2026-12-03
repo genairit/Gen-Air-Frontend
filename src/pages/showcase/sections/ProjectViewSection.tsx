@@ -39,7 +39,7 @@ const ProjectViewSection = () => {
     setExpandedFolderId(currentId => toggleSelectedId(currentId, folderId));
 
   return (
-    <ShowcaseSection position={7} title="תצוגת פרויקט">
+    <ShowcaseSection position={7} title="תצוגת תיק">
       <ProjectHeader
         projectId="GA-84920"
         title="מגדל פארק בבלי C"
@@ -56,7 +56,7 @@ const ProjectViewSection = () => {
       <Card gap="20px" padding="28px">
         <CardHeader
           badge="4 חברי צוות"
-          title="צוות הפרויקט המוקצה"
+          title="צוות התיק המוקצה"
           subtitle="חלוקת תפקידים וניהול צוות תפעולי בשטח"
           action={
             <Box component="span" sx={[styles.caption, styles.row({ gap: "8px" })]}>
@@ -76,7 +76,7 @@ const ProjectViewSection = () => {
         <Box sx={styles.stack({ gap: "24px" })}>
           <Card>
             <CardHeader
-              title="מבנה תיקיות ומסמכי פרויקט"
+              title="מבנה תיקיות ומסמכי תיק"
               subtitle="לחיצה על שם הקובץ פותחת אותו ב-Google Drive"
             />
             {DEMO_PROJECT_FOLDERS.map(folder => (
@@ -103,7 +103,7 @@ const ProjectViewSection = () => {
             onFilesSelected={noop}
             buttonLabel="בחר קבצים מהמחשב"
             title="גרור ושחרר קבצים לכאן להעלאה"
-            description="סנכרון אוטומטי לתיקיית Google Drive של הפרויקט (GA-84920) · עד 250MB"
+            description="סנכרון אוטומטי לתיקיית Google Drive של התיק (GA-84920) · עד 250MB"
           />
         </Box>
 

@@ -43,7 +43,7 @@ const QuotationEmailDialog = ({ taskId, onClose }: IQuotationEmailDialogProps) =
   const [version, setVersion] = useState("");
   const [quotationId, setQuotationId] = useState("");
   const [folderPath, setFolderPath] = useState<{ id: string | null; name: string }[]>([
-    { id: null, name: "תיקיית הפרויקט" },
+    { id: null, name: "תיקיית התיק" },
   ]);
   const [plan, setPlan] = useState<IApiDriveItem | null>(null);
   const [zip, setZip] = useState<IApiDriveItem | null>(null);
@@ -176,7 +176,7 @@ const QuotationEmailDialog = ({ taskId, onClose }: IQuotationEmailDialogProps) =
           {contextQuery.isPending && <LoadingState label="טוען פרטי משימה" />}
           {contextQuery.isError && <InlineError message={getApiErrorMessage(contextQuery.error)} />}
           {context && !context.apartmentNumber && (
-            <InlineError message="יש להזין מספר דירה בפרויקט לפני שליחת המייל." />
+            <InlineError message="יש להזין מספר דירה בתיק לפני שליחת המייל." />
           )}
           {alreadySent && <NoticeBanner title="המייל כבר נשלח בהצלחה." lines={[]} />}
           {blocked && (
@@ -273,7 +273,7 @@ const QuotationEmailDialog = ({ taskId, onClose }: IQuotationEmailDialogProps) =
                 {step === 2 && (
                   <>
                     <Box component="div" className={styles.folderHeading}>
-                      <FieldLabel title="בחרו קבצים מתיקיית הפרויקט" />
+                      <FieldLabel title="בחרו קבצים מתיקיית התיק" />
                       <Button
                         text="חזרה לאנשי קשר"
                         variant={BUTTON_VARIANTS.NEUTRAL}

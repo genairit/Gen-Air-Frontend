@@ -28,7 +28,7 @@ export const ESTIMATE_STATUS_LABELS = {
 } as const;
 
 export const ESTIMATE_SETUP_PROMPTS = {
-  [ESTIMATE_SETUP.PROJECT]: "לאיזה פרויקט לשייך את כתב הכמויות?",
+  [ESTIMATE_SETUP.PROJECT]: "לאיזה תיק לשייך את כתב הכמויות?",
   [ESTIMATE_SETUP.PLANS]: "אילו תוכניות נצרף לכתב הכמויות?",
   [ESTIMATE_SETUP.SCOPE]: "מה היקף העבודה?",
   [ESTIMATE_SETUP.AREAS]: "הוסיפו טיפוסי דירות או אזורים וכמה פעמים כל אחד חוזר.",
@@ -115,8 +115,8 @@ export const ESTIMATE_DOCUMENT_PANELS = [
 export const ESTIMATE_EXPORT_COPY = {
   BUTTON: "ייצוא ל-Drive",
   BUSY: "מייצא ל-Drive...",
-  SUCCESS: "כתב הכמויות נשמר בתיקיית כתבי כמויות בפרויקט ב-Drive",
+  SUCCESS: "כתב הכמויות נשמר בתיקיית כתבי כמויות בתיק ב-Drive",
   OPEN: "פתיחת הקובץ (בחלון חדש)",
-  NO_PROJECT: "יש לשייך את כתב הכמויות לפרויקט כדי לייצא ל-Drive.",
+  NO_PROJECT: "יש לשייך את כתב הכמויות לתיק כדי לייצא ל-Drive.",
   SAVE_FIRST: "שמרו או בטלו את העריכה כדי לייצא את הגרסה השמורה.",
 } as const;

@@ -49,7 +49,7 @@ export const setProjectRoleContact = (
       currentRole !== role && contact !== null && contacts[currentRole]?.id === contact.id,
   );
   if (assignedElsewhere) {
-    throw new Error("איש הקשר כבר משויך לתפקיד אחר בפרויקט");
+    throw new Error("איש הקשר כבר משויך לתפקיד אחר בתיק");
   }
 
   return { ...contacts, [role]: contact };

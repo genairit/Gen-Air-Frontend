@@ -18,11 +18,11 @@ const ButtonsSection = () => {
     <ShowcaseSection position={2} title="כפתורים">
       <Card gap="28px" padding="32px">
         <Box sx={styles.row({})}>
-          <Button onClick={noop} text="צור פרויקט" size={BUTTON_SIZES.LARGE} />
+          <Button onClick={noop} text="צור תיק" size={BUTTON_SIZES.LARGE} />
           <Button onClick={noop} text="שמור שינויים" />
           <Button onClick={noop} text="עדכן סיסמה" variant={BUTTON_VARIANTS.SECONDARY} />
           <Button text="ביטול" onClick={noop} variant={BUTTON_VARIANTS.NEUTRAL} />
-          <Button onClick={noop} text="מחק פרויקט" variant={BUTTON_VARIANTS.DANGER} />
+          <Button onClick={noop} text="מחק תיק" variant={BUTTON_VARIANTS.DANGER} />
           <Button disabled onClick={noop} text="לא זמין" variant={BUTTON_VARIANTS.NEUTRAL} />
         </Box>
 

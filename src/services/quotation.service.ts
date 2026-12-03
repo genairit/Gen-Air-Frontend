@@ -70,7 +70,7 @@ export const quotationService = {
       !data.items.every(isQuotationProjectChoice) ||
       !isNullableString(data.nextCursor)
     ) {
-      throw new Error("תשובת הפרויקטים אינה תקינה");
+      throw new Error("תשובת התיקים אינה תקינה");
     }
     return data.items;
   },

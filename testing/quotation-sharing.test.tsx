@@ -163,7 +163,7 @@ test("approved building quotation shares selected apartments without a content s
     for (const picker of [QuotationProjectPicker, QuotationCustomerPicker]) {
       assert.equal(
         view.root().findByType(picker).props.lockedReason,
-        "יש להסיר את השיתוף עם הדירות לפני החלפת פרויקט או לקוח",
+        "יש להסיר את השיתוף עם הדירות לפני החלפת תיק או לקוח",
       );
     }
   } finally {

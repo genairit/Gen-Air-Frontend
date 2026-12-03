@@ -128,7 +128,7 @@ const ProjectCards = ({ query, toolbar, total }: IProjectCardsProps) => {
           {buildings.length > 0 && (
             <Box component="section" sx={styles.section} aria-labelledby="board-buildings">
               <Box component="h2" id="board-buildings" sx={styles.sectionTitle}>
-                פרויקטי בנייה רוויה
+                תיקי בנייה רוויה
               </Box>
               <Box sx={styles.grid}>
                 {buildings.map(project => (
@@ -140,7 +140,7 @@ const ProjectCards = ({ query, toolbar, total }: IProjectCardsProps) => {
           {others.length > 0 && (
             <Box component="section" sx={styles.section} aria-labelledby="board-projects">
               <Box component="h2" id="board-projects" sx={styles.sectionTitle}>
-                פרויקטים
+                תיקים
               </Box>
               <Box sx={styles.grid}>
                 {others.map(project => (

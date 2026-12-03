@@ -54,7 +54,7 @@ const ProjectQuotationCreateForm = ({ project }: { project: IApiProject }) => {
           <Button onClick={submit} text="יצירת הצעה" isLoading={create.isPending} />
         </>
       ) : (
-        <InlineError message="יש לקשר לקוח לפרויקט כדי ליצור הצעת מחיר." />
+        <InlineError message="יש לקשר לקוח לתיק כדי ליצור הצעת מחיר." />
       )}
       {create.isError && <InlineError message={getApiErrorMessage(create.error)} />}
     </Card>
@@ -65,7 +65,7 @@ const ProjectQuotationCreatePage = () => {
   const { projectId } = useParams();
   const project = useProjectQuery(projectId ?? null);
   if (project.isPending) {
-    return <LoadingState label="טוען פרויקט..." />;
+    return <LoadingState label="טוען תיק..." />;
   }
 
   if (project.isError) {
@@ -77,7 +77,7 @@ const ProjectQuotationCreatePage = () => {
       {isAutomaticQuotationProject(project.data) ? (
         <Card ariaLabel="הצעת מחיר אוטומטית">
           <Box role="status">{AUTOMATIC_QUOTATION_MESSAGE}</Box>
-          <Link to={buildProjectQuotationsPath(project.data.id)}>הצעות המחיר בפרויקט</Link>
+          <Link to={buildProjectQuotationsPath(project.data.id)}>הצעות המחיר בתיק</Link>
         </Card>
       ) : (
         <ProjectQuotationCreateForm key={project.data.id} project={project.data} />

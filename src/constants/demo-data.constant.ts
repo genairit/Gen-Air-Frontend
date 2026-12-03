@@ -239,7 +239,7 @@ export const DEMO_PROJECT_TIMELINE: ITimelineEntry[] = [
     label: "הזמנה אושרה",
     date: "14/10/2023 11:30",
     dotColor: palette.statusGray,
-    author: "שונה ע״י דניאל רון (מנהל פרויקט)",
+    author: "שונה ע״י דניאל רון (מנהל תיק)",
   },
 ];
 
@@ -258,9 +258,9 @@ export const DEMO_PROJECT_ROLE_ASSIGNMENTS: IRoleAssignment[] = [
   },
   {
     id: "manager",
-    assignee: "אביעד כהן (מנהל פרויקטים)",
-    options: ["אביעד כהן (מנהל פרויקטים)", "יוסי בראון"],
-    role: { initials: "אכ", name: "מנהל פרויקט", caption: "ניהול הנדסי וביצוע" },
+    assignee: "אביעד כהן (מנהל תיקים)",
+    options: ["אביעד כהן (מנהל תיקים)", "יוסי בראון"],
+    role: { initials: "אכ", name: "מנהל תיק", caption: "ניהול הנדסי וביצוע" },
   },
   {
     id: "installer",
@@ -271,10 +271,10 @@ export const DEMO_PROJECT_ROLE_ASSIGNMENTS: IRoleAssignment[] = [
 ];
 
 export const DEMO_STATUS_STAGES: IStatusStage[] = [
-  { id: "not-started", name: "טרם בעבודה", tag: "קבוע", description: "העבודה על הפרויקט טרם החלה" },
-  { id: "in-progress", name: "בעבודה", tag: "קבוע", description: "עבודה על הפרויקט מתבצעת כעת" },
-  { id: "waiting-response", name: "מחכה לתשובה", tag: "קבוע", description: "הפרויקט מחכה לתשובה" },
-  { id: "completed", name: "הושלם", tag: "קבוע", description: "העבודה על הפרויקט הושלמה" },
+  { id: "not-started", name: "טרם בעבודה", tag: "קבוע", description: "העבודה על התיק טרם החלה" },
+  { id: "in-progress", name: "בעבודה", tag: "קבוע", description: "עבודה על התיק מתבצעת כעת" },
+  { id: "waiting-response", name: "מחכה לתשובה", tag: "קבוע", description: "התיק מחכה לתשובה" },
+  { id: "completed", name: "הושלם", tag: "קבוע", description: "העבודה על התיק הושלמה" },
 ];
 
 export const DEMO_EMPLOYEES: IEmployee[] = [

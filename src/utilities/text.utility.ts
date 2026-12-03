@@ -38,7 +38,7 @@ export const keepPhoneCharacters = (value: string, maxLength: number) =>
 export const formatFieldErrorCount = (count: number) => `יש ${count} שדות לתיקון לפני השמירה`;
 
 export const formatTypeSwitchTitle = (typeName: string) =>
-  `סוג הפרויקט שונה ל${typeName} — שום מידע לא נמחק`;
+  `סוג התיק שונה ל${typeName} — שום מידע לא נמחק`;
 
 export const formatKeptFields = (labels: string) => `הועברו אוטומטית: ${labels}`;
 

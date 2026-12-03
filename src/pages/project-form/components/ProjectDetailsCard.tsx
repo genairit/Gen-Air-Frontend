@@ -66,7 +66,7 @@ const ProjectDetailsCard: FC<IProjectDetailsCardProps> = ({
 
   const nameValidator = (value: string) =>
     nameError || (isSubmitAttempted && !value.trim())
-      ? validateConstraintField(nameError || "יש להזין שם פרויקט")
+      ? validateConstraintField(nameError || "יש להזין שם תיק")
       : validateFreeText(value);
 
   return (

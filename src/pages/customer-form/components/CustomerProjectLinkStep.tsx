@@ -93,17 +93,17 @@ const CustomerProjectLinkStep: FC<ICustomerProjectLinkStepProps> = ({
     >
       <Box sx={styles.stack({ gap: "18px" })}>
         {!popup && <Box component="h2">{CUSTOMER_FORM_COPY.LINK_PROJECTS}</Box>}
-        <Box>הלקוח נוצר. אפשר לשייך פרויקטים ודירות קיימים, או לדלג כעת.</Box>
+        <Box>הלקוח נוצר. אפשר לשייך תיקים ודירות קיימים, או לדלג כעת.</Box>
         <TextField
           value={search}
           onChange={setSearch}
           type={FIELD_TYPES.SEARCH}
-          title="חיפוש פרויקט או דירה"
+          title="חיפוש תיק או דירה"
           startIcon={ICON_NAMES.SEARCH}
           disabled={linkMutation.isPending}
-          placeholder="שם פרויקט, קוד או מספר דירה"
+          placeholder="שם תיק, קוד או מספר דירה"
         />
-        {projectsQuery.isPending && <LoadingState label="טוען פרויקטים" />}
+        {projectsQuery.isPending && <LoadingState label="טוען תיקים" />}
         {projectsQuery.isError && (
           <Box sx={styles.stack({ gap: "12px" })}>
             <InlineError message={getApiErrorMessage(projectsQuery.error)} />
@@ -117,7 +117,7 @@ const CustomerProjectLinkStep: FC<ICustomerProjectLinkStepProps> = ({
           </Box>
         )}
         {projectsQuery.isSuccess && projects.length === 0 && (
-          <Box role="status">לא נמצאו פרויקטים</Box>
+          <Box role="status">לא נמצאו תיקים</Box>
         )}
         <Box sx={styles.stack({ gap: "12px" })}>
           {projects.map(project => (
@@ -151,7 +151,7 @@ const CustomerProjectLinkStep: FC<ICustomerProjectLinkStepProps> = ({
         {linkMutation.isError && <InlineError message={getApiErrorMessage(linkMutation.error)} />}
         <GenericPopup
           open={reassignment !== null}
-          title="אישור שינוי שיוך פרויקט"
+          title="אישור שינוי שיוך תיק"
           content={reassignmentDescription}
           onClose={() => setReassignment(null)}
           buttons={{
