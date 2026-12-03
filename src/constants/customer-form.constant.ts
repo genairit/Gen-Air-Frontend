@@ -10,7 +10,7 @@ export const CUSTOMER_FORM_COPY = {
   TITLE: "לקוח חדש",
   ADD: "לקוח חדש",
   EDIT: "עריכת לקוח",
-  LINK_PROJECTS: "שיוך פרויקטים ללקוח",
+  LINK_PROJECTS: "שיוך תיקים ללקוח",
   SAVE: "שמור לקוח",
   CANCEL: "ביטול",
   TYPE: "סוג הלקוח",
@@ -26,7 +26,7 @@ export const CUSTOMER_FORM_COPY = {
   MANAGERS_ONLY: "רק מנהלים עם הרשאת ניהול לקוחות יכולים ליצור לקוחות",
   CONTACT_SUBTITLE: "הטלפון והדוא״ל הראשיים של הלקוח. אפשר להשאיר ריק.",
   DENIED_DESCRIPTION: "רק מנהלים עם הרשאת ניהול לקוחות יכולים ליצור לקוחות חדשים.",
-  DESCRIPTION: "הלקוח נשמר ב-CRM וזמין מיד לשיוך לפרויקטים. סנכרון עם Priority יתווסף בהמשך.",
+  DESCRIPTION: "הלקוח נשמר ב-CRM וזמין מיד לשיוך לתיקים. סנכרון עם Priority יתווסף בהמשך.",
 } as const;
 
 export const CUSTOMER_FORM_SUMMARY = {

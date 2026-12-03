@@ -119,5 +119,5 @@ export const CUSTOMER_DETAILS_COPY = {
   RESERVED_HELPER_LINE: "\u00a0",
   SITE_TITLE: "פרטי הנכס",
   VIEW_TITLE: "לקוח ופרטי הנכס",
-  SITE_SUBTITLE: "פרטי הנכס לפי סוג הפרויקט שנבחר",
+  SITE_SUBTITLE: "פרטי הנכס לפי סוג התיק שנבחר",
 } as const;

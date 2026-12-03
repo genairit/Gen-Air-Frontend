@@ -64,7 +64,7 @@ export const QUOTATION_SHARING_COPY = {
   LIST_LABEL: "בחירת דירות לשיתוף",
   CHECKBOX_PREFIX: "שיתוף עם",
   NO_END_CUSTOMER: "ללא לקוח קצה",
-  CONTEXT_LOCKED: "יש להסיר את השיתוף עם הדירות לפני החלפת פרויקט או לקוח",
+  CONTEXT_LOCKED: "יש להסיר את השיתוף עם הדירות לפני החלפת תיק או לקוח",
   SHARED_FROM_BUILDING: "משותפת מבניין",
   APARTMENTS_PREVIEW_PREFIX: "דירות",
   RETRY: "נסה שוב",
@@ -75,10 +75,10 @@ export const PROJECT_QUOTATIONS_COPY = {
   CREATE: "הצעת מחיר חדשה",
   UPDATED: "עודכן",
   LOADING: "טוען הצעות מחיר...",
-  EMPTY: "אין עדיין הצעות מחיר בפרויקט זה.",
+  EMPTY: "אין עדיין הצעות מחיר בתיק זה.",
   LOAD_MORE: "טען עוד הצעות",
   RETRY: "נסה שוב",
 } as const;
 
 export const AUTOMATIC_QUOTATION_MESSAGE =
-  "בפרויקט זה הצעת המחיר נוצרת אוטומטית מהתוכניות האדריכליות.";
+  "בתיק זה הצעת המחיר נוצרת אוטומטית מהתוכניות האדריכליות.";

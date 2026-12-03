@@ -63,11 +63,11 @@ const table = {
 };
 
 const ProjectOverviewTable = ({ rows }: { rows: IProjectOverviewRow[] }) => (
-  <Card gap="8px" padding="14px" ariaLabel="מה יש בפרויקט" depth={SURFACE_DEPTHS.FLAT}>
+  <Card gap="8px" padding="14px" ariaLabel="מה יש בתיק" depth={SURFACE_DEPTHS.FLAT}>
     <Box component="h3" sx={{ m: 0, fontSize: "1rem" }}>
-      מה יש בפרויקט
+      מה יש בתיק
     </Box>
-    <Box sx={table} role="table" component="table" aria-label="פריטי הפרויקט">
+    <Box sx={table} role="table" component="table" aria-label="פריטי התיק">
       <Box role="rowgroup" component="thead">
         <Box role="row" component="tr">
           <Box scope="col" component="th">

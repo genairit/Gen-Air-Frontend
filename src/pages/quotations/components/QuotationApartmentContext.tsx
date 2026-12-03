@@ -54,7 +54,7 @@ const QuotationApartmentContext: FC<IQuotationApartmentContextProps> = ({
       )}
       {file && (
         <Box component="a" href={file.url} target="_blank" rel="noopener noreferrer">
-          מסמך מפרויקט האב
+          מסמך מתיק האב
         </Box>
       )}
       {readOnly ? (

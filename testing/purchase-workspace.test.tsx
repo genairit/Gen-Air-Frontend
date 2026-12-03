@@ -220,11 +220,11 @@ test("quantity indicators distinguish unresolved, estimated and overridden plann
   );
   assert.equal(
     getPurchaseQuantityNote({ ...initial.lines[0], sourceBasis: "conditional" }),
-    "כמות מותנית בפרויקט",
+    "כמות מותנית בתיק",
   );
   assert.equal(
     getPurchaseQuantityNote({ ...initial.lines[0], sourceBasis: "project_measurement" }),
-    "כמות לפי מדידת פרויקט",
+    "כמות לפי מדידת תיק",
   );
   assert.equal(getPurchaseQuantityNote(initial.lines[0]), null);
   assert.equal(getPurchaseSourceLabel(initial.lines[0]), "נוסף ידנית");

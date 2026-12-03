@@ -145,7 +145,7 @@ const ProjectContacts: FC<IProjectContactsProps> = ({ projectId, canEdit }) => {
   return (
     <Card gap="8px" padding="8px">
       <CardHeader
-        title="אנשי קשר בפרויקט או בדירה"
+        title="אנשי קשר בתיק או בדירה"
         action={
           canEdit ? (
             <Button
@@ -173,7 +173,7 @@ const ProjectContacts: FC<IProjectContactsProps> = ({ projectId, canEdit }) => {
           <Box key={link.contactId} sx={{ ...styles.stack({ gap: "5px" }), ...PEOPLE_ROW_STYLES }}>
             <Box sx={styles.spacedRow}>
               <Box component="b" sx={styles.wrappingText}>
-                {link.contact.name} {link.isPrimary ? "· איש קשר ראשי של הפרויקט" : ""}
+                {link.contact.name} {link.isPrimary ? "· איש קשר ראשי של התיק" : ""}
               </Box>
               {link.contact.phone && (
                 <Box dir="ltr" component="a" href={toTelephoneHref(link.contact.phone)}>
@@ -203,7 +203,7 @@ const ProjectContacts: FC<IProjectContactsProps> = ({ projectId, canEdit }) => {
                 <Box component="b">{link.contact.name}</Box>
                 <TextField
                   type={FIELD_TYPES.TEXT}
-                  title="תפקיד בפרויקט"
+                  title="תפקיד בתיק"
                   value={roleDrafts[link.contactId] ?? link.role ?? ""}
                   onChange={value => updateRole(link.contactId, value)}
                 />

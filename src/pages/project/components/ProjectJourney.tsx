@@ -23,7 +23,7 @@ const ProjectJourney = ({ projectId }: { projectId: string }) => {
     <Box
       role="list"
       component="ol"
-      aria-label="שלבי הפרויקט"
+      aria-label="שלבי התיק"
       sx={{
         m: 0,
         px: 0,

@@ -51,7 +51,7 @@ const ChipsAndTabsSection = () => {
             onChange={setActiveFilterTab}
           />
           <Box component="span" sx={styles.label}>
-            טאבים — תצוגת פרויקט
+            טאבים — תצוגת תיק
           </Box>
           <Tabs
             activeId={activeViewTab}

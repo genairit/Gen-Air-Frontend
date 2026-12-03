@@ -38,14 +38,14 @@ export const PURCHASE_RECORD_NEXT_STATUS: Record<
 };
 export const PURCHASE_SOURCE_LABELS: Record<ProjectBoqBasisType, string> = {
   [PROJECT_BOQ_BASIS.FIXED]: "לפי קטלוג",
-  [PROJECT_BOQ_BASIS.CONDITIONAL]: "תלוי פרויקט",
-  [PROJECT_BOQ_BASIS.MEASUREMENT]: "מדידה בפרויקט",
+  [PROJECT_BOQ_BASIS.CONDITIONAL]: "תלוי תיק",
+  [PROJECT_BOQ_BASIS.MEASUREMENT]: "מדידה בתיק",
   [PROJECT_BOQ_BASIS.MANUAL]: "נוסף ידנית",
 };
 
 export const PURCHASE_BASIS_NOTES: Record<ProjectBoqBasisType, string | null> = {
   [PROJECT_BOQ_BASIS.FIXED]: null,
-  [PROJECT_BOQ_BASIS.CONDITIONAL]: "כמות מותנית בפרויקט",
-  [PROJECT_BOQ_BASIS.MEASUREMENT]: "כמות לפי מדידת פרויקט",
+  [PROJECT_BOQ_BASIS.CONDITIONAL]: "כמות מותנית בתיק",
+  [PROJECT_BOQ_BASIS.MEASUREMENT]: "כמות לפי מדידת תיק",
   [PROJECT_BOQ_BASIS.MANUAL]: null,
 };

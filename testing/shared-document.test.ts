@@ -119,7 +119,7 @@ test("apartment card renders only the validated link and actionable unavailable 
 
   queryClient.setQueryData(key, { status: "unavailable", file: null });
   const unavailable = render();
-  assert.ok(unavailable.includes("פנו לעורך פרויקט האב"));
+  assert.ok(unavailable.includes("פנו לעורך תיק האב"));
   assert.equal(unavailable.includes("https://drive.google.com/open?id=plan-file"), false);
   queryClient.clear();
 });

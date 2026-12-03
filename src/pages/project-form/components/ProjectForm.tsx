@@ -448,7 +448,7 @@ const ProjectForm: FC<IProjectFormProps> = ({ mode, project }) => {
             selectedTypeId={values.typeId}
             options={projectTypes.map(toProjectTypeOption)}
           />
-          {isSubmitAttempted && !values.typeId && <InlineError message="יש לבחור סוג פרויקט" />}
+          {isSubmitAttempted && !values.typeId && <InlineError message="יש לבחור סוג תיק" />}
         </Box>
       </Box>
       {typeSwitch && (

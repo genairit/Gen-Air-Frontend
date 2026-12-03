@@ -29,9 +29,9 @@ const EstimateProjectPicker: FC<IEstimateProjectPickerProps> = ({ value, disable
   return (
     <>
       <Autocomplete
+        title="תיק"
         value={value}
         items={items}
-        title="פרויקט"
         isClearable={false}
         disabled={disabled}
         onChange={onChange}

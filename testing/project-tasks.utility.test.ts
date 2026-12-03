@@ -64,7 +64,7 @@ test("task payload keeps the deliberately selected type and project, ignoring st
 test("a customer-only or missing-project draft cannot create a new task", () => {
   const missingProject = { ...formValues, projectId: null, customerId: "old-customer" };
   assert.equal(toCreateTaskPayload(missingProject), null);
-  assert.equal(getTaskFormErrors(missingProject).projectId, "חסר פרויקט למשימה");
+  assert.equal(getTaskFormErrors(missingProject).projectId, "חסר תיק למשימה");
   assert.equal(countTaskFormErrors(missingProject), 1);
 });
 

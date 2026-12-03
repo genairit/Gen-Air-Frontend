@@ -46,7 +46,7 @@ test("assignment UI offers type and assignee with no project or customer picker"
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    assert.doesNotMatch(markup, /החלף פרויקט|בחר פרויקט/);
+    assert.doesNotMatch(markup, /החלף תיק|בחר תיק/);
     assert.match(markup, /value="כללי"/);
     assert.doesNotMatch(markup, /המשימה קשורה|בחר לקוח|role="radiogroup|role="radio"/);
   } finally {

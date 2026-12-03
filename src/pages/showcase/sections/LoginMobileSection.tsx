@@ -47,7 +47,7 @@ const LoginMobileSection = () => {
               התחברות למערכת
             </Box>
             <Box component="span" sx={styles.caption}>
-              ניהול פרויקטים ומערכות מיזוג אוויר מתקדמות
+              ניהול תיקים ומערכות מיזוג אוויר מתקדמות
             </Box>
           </Box>
 
