@@ -131,7 +131,7 @@ const PurchaseWorkspace = ({
         <Box sx={styles.header}>
           <Box>
             <Typography component="h2" sx={styles.heading}>
-              רכש לפרויקט
+              רכש לתיק
             </Typography>
             <Typography variant="body2">
               בקשות שומרות כמות זמינה. הזמנה נרשמת רק באישור; אין שליחת ספק או קליטת מחסן בשלב זה.
@@ -350,7 +350,7 @@ const PurchaseWorkspace = ({
           </Box>
         )}
 
-        {data.lines.length === 0 && <Typography>אין עדיין כתב רכש לפרויקט.</Typography>}
+        {data.lines.length === 0 && <Typography>אין עדיין כתב רכש לתיק.</Typography>}
         {data.lines.length > 0 && visibleLines.length === 0 && (
           <Typography>לא נמצאו חומרים בקטגוריה או בחיפוש.</Typography>
         )}

@@ -280,7 +280,7 @@ test("parent-customer explanation names the linked parent customer before any le
     customer: { name: "בעלים מקושר" },
     customerName: "שם ישן",
   });
-  assert.equal(note, "לקוח הפרויקט האב: בעלים מקושר. הוא אינו לקוח הקצה של הדירה ואינו עובר אליה.");
+  assert.equal(note, "לקוח תיק האב: בעלים מקושר. הוא אינו לקוח הקצה של הדירה ואינו עובר אליה.");
   assert.match(
     utility.formatParentCustomerNote({ customer: null, customerName: "בעלים ישן" }),
     /בעלים ישן/,

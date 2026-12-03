@@ -119,7 +119,7 @@ const ProjectWorkspace = ({
         onChange={selectTab}
         mode={TAB_MODES.TABS}
         panelIdPrefix={prefix}
-        ariaLabel="לשוניות הפרויקט"
+        ariaLabel="לשוניות התיק"
         isScrollable={!projectLayout}
         variant={projectLayout ? TABS_VARIANTS.UNDERLINE : TABS_VARIANTS.SEGMENTED}
       />

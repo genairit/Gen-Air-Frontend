@@ -47,9 +47,9 @@ const NavigationSection = () => {
               כותרת עליונה
             </Box>
             <TopBar
+              title="ניהול תיקים ומשימות"
               user={SHOWCASE_TOP_BAR_USER}
               onRoleChange={async () => {}}
-              title="ניהול פרויקטים ומשימות"
               activeRole={USER_ROLES.ENGINEER}
               assignedRoles={[USER_ROLES.ENGINEER]}
             />

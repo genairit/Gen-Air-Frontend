@@ -30,7 +30,7 @@ export const EXECUTION_PLAN_COPY = {
   RETURN: "החזר לתיקון",
   RETURN_COMMENT: "סיבת החזרה לתיקון",
   CANCEL: "בטל הגשה",
-  NO_QUOTATIONS: "אין הצעות מחיר מקושרות לפרויקט או לדירה זו.",
+  NO_QUOTATIONS: "אין הצעות מחיר מקושרות לתיק או לדירה זו.",
   CHECKLIST_INCOMPLETE: "יש לאשר את כל בדיקות ההנדסה לפני ההגשה.",
   LOADING: "טוען תוכניות לביצוע…",
 } as const;

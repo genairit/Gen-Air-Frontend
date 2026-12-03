@@ -75,7 +75,7 @@ const EstimateGuide: FC<IEstimateGuideProps> = ({
         <Button
           disabled={busy}
           onClick={(): void => move(ESTIMATE_SETUP.PLANS)}
-          text={estimate.projectId ? "המשך לתוכניות" : "המשך ללא פרויקט"}
+          text={estimate.projectId ? "המשך לתוכניות" : "המשך ללא תיק"}
         />
       </>
     ),
@@ -142,7 +142,7 @@ const EstimateGuide: FC<IEstimateGuideProps> = ({
             sx={threadStyles.bubble(JENNY_ROLES.ASSISTANT)}
           >
             {step === ESTIMATE_SETUP.PROJECT
-              ? `כתב הכמויות משויך לפרויקט ${projectName}.`
+              ? `כתב הכמויות משויך לתיק ${projectName}.`
               : ESTIMATE_SETUP_PROMPTS[step]}
           </Typography>
           {nextByStep[estimate.setupStep]}

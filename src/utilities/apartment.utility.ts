@@ -151,7 +151,7 @@ export const toApartmentTeamOptions = (
   }));
 
 export const formatParentCustomerNote = (building: IApiProject) =>
-  `לקוח הפרויקט האב: ${building.customer?.name ?? building.customerName ?? "לא שויך לקוח"}. הוא אינו לקוח הקצה של הדירה ואינו עובר אליה.`;
+  `לקוח תיק האב: ${building.customer?.name ?? building.customerName ?? "לא שויך לקוח"}. הוא אינו לקוח הקצה של הדירה ואינו עובר אליה.`;
 
 export const formatApartmentValidationCount = (count: number) =>
   `יש ${count} שדות לתיקון לפני ההוספה`;

@@ -1,3 +1,9 @@
+import {
+  buildProjectPath,
+  buildQuotationPath,
+  buildProjectQuotationsPath,
+} from "../../../utilities/route.utility";
+
 import type {
   IEstimateSample,
   IEngineeringEstimate,
@@ -25,11 +31,6 @@ import { AUTOMATIC_QUOTATION_MESSAGE } from "../../../constants/quotation-sharin
 import { engineeringEstimateService } from "../../../services/engineering-estimate.service";
 import { QUOTATION_DETAIL_KEY, QUOTATION_STATUS } from "../../../constants/quotation.constant";
 import { approveEngineeringEstimateAction } from "../../../actions/engineering-estimate.action";
-import {
-  buildQuotationPath,
-  buildProjectPath,
-  buildProjectQuotationsPath,
-} from "../../../utilities/route.utility";
 
 interface IEstimateOutputsProps {
   busy: boolean;
@@ -197,9 +198,7 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
         {milestone === 2 && !canApprove && (
           <Typography role="status">ממתין לאישור להוצאה</Typography>
         )}
-        {milestone < 5 && missingProject && (
-          <Typography>בחרו פרויקט בעריכת כתב הכמויות.</Typography>
-        )}
+        {milestone < 5 && missingProject && <Typography>בחרו תיק בעריכת כתב הכמויות.</Typography>}
         {milestone === 4 && questionsOpen && (
           <Typography>השלימו את התשובות בלשונית שאלות לבירור.</Typography>
         )}
@@ -293,7 +292,7 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
           )}
           {showCommercialHint && <Typography>{commercialHint}</Typography>}
           {showCommercialHint && automatic && linkedProjectId && (
-            <Link to={buildProjectQuotationsPath(linkedProjectId)}>הצעות המחיר בפרויקט</Link>
+            <Link to={buildProjectQuotationsPath(linkedProjectId)}>הצעות המחיר בתיק</Link>
           )}
           {canDownloadProposal && (
             <Button
@@ -307,10 +306,10 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
               {linkedCustomerRepairPath && (
                 <Box sx={styles.stack({ gap: "8px" })}>
                   <Typography role="status">
-                    בפרויקט המקושר לא הוגדר לקוח בזמן הסקיצה. שייכו לקוח בפרויקט, פתחו גרסה חדשה
-                    ואשרו אותה.
+                    בתיק המקושר לא הוגדר לקוח בזמן הסקיצה. שייכו לקוח בתיק, פתחו גרסה חדשה ואשרו
+                    אותה.
                   </Typography>
-                  <Link to={linkedCustomerRepairPath}>פתיחת הפרויקט המקושר</Link>
+                  <Link to={linkedCustomerRepairPath}>פתיחת התיק המקושר</Link>
                   <Button
                     disabled={busy}
                     onClick={revise}
@@ -322,7 +321,7 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
               {missingProject && (
                 <Box sx={styles.stack({ gap: "8px" })}>
                   <Typography role="status">
-                    כדי ליצור הצעת מחיר, פתחו גרסה חדשה, שייכו אותה לפרויקט עם לקוח ואשרו אותה.
+                    כדי ליצור הצעת מחיר, פתחו גרסה חדשה, שייכו אותה לתיק עם לקוח ואשרו אותה.
                   </Typography>
                   <Button
                     disabled={busy}

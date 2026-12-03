@@ -47,7 +47,7 @@ export const USER_ROLE_LABELS: Record<UserRoleType, string> = {
   sales_agent: "תפקיד ישן: סוכן מכירות",
   secretary: "מזכירה",
   system_admin: "הנהלה / מנהל מערכת",
-  project_manager: "מנהל פרויקט",
+  project_manager: "מנהל תיק",
   purchasing_execution_manager: "מנהל רכש וביצוע",
 };
 
@@ -59,7 +59,7 @@ export const USER_ROLE_PLURAL_LABELS: Record<UserRoleType, string> = {
   sales_agent: "תפקיד ישן",
   secretary: "מזכירות",
   system_admin: "הנהלה",
-  project_manager: "מנהלי פרויקטים",
+  project_manager: "מנהלי תיקים",
   purchasing_execution_manager: "מנהלי רכש וביצוע",
 };
 

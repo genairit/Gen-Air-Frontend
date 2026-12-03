@@ -156,7 +156,7 @@ const QuotationCloneForm: FC<ICloneFormProps> = ({ sourceId, onCancel }): ReactE
         </Box>
         <Box component="p" sx={QUOTATION_CLONE_STYLES.description}>
           ההצעה החדשה תיווצר עם פריטי הקטלוג המוצעים לחברה שנבחרה, וניתן לערוך אותה לאחר היצירה.
-          הלקוח, הפרויקט, הכמויות והפריטים הכלליים יישמרו. התאריך וההנחה יתאפסו.
+          הלקוח, התיק, הכמויות והפריטים הכלליים יישמרו. התאריך וההנחה יתאפסו.
         </Box>
         <QuotationSelect
           value={targetBrand}

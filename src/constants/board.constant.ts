@@ -10,19 +10,19 @@ export const BOARD_FILTER_ALL = {
 } as const;
 
 export const BOARD_COPY = {
-  NEW_PROJECT: "פרויקט חדש",
-  LOADING: "טוען את לוח הפרויקטים...",
-  LOADING_MORE: "טוען עוד פרויקטים...",
+  NEW_PROJECT: "תיק חדש",
+  LOADING: "טוען את לוח התיקים...",
+  LOADING_MORE: "טוען עוד תיקים...",
   SEARCH_PLACEHOLDER: "חיפוש לפי שם, קוד, כתובת או לקוח",
-  TABLE_TITLE: "פרויקטים",
+  TABLE_TITLE: "תיקים",
   STATUS_FILTER: "סטטוס",
-  TYPE_FILTER: "סוג פרויקט",
-  NO_RESULTS: "לא נמצאו פרויקטים שמתאימים לחיפוש או לשלב שנבחר",
+  TYPE_FILTER: "סוג תיק",
+  NO_RESULTS: "לא נמצאו תיקים שמתאימים לחיפוש או לשלב שנבחר",
   AUTO_LOAD_NOTE: "הרשימה נטענת אוטומטית בגלילה",
 } as const;
 
 export const PROJECT_TABLE_HEADERS = {
-  PROJECT: "פרויקט",
+  PROJECT: "תיק",
   TYPE: "סוג",
   TEAM: "צוות",
   UPDATED: "עודכן",

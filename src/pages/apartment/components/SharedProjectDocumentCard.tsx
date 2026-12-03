@@ -46,7 +46,7 @@ const SharedProjectDocumentCard: FC<ISharedProjectDocumentCardProps> = ({ apartm
               id: file.id,
               name: file.name,
               url: file.url,
-              meta: "מפרויקט האב",
+              meta: "מתיק האב",
               icon: ICON_NAMES.DOCUMENT,
             }}
           />

@@ -58,7 +58,7 @@ const ProjectEstimatesPanel: FC<IProjectEstimatesPanelProps> = ({ projectId }) =
       )}
       {isEmpty && (
         <Box role="status" sx={page.caption}>
-          עדיין אין כתבי כמויות בפרויקט זה
+          עדיין אין כתבי כמויות בתיק זה
         </Box>
       )}
       {estimates.length > 0 && (

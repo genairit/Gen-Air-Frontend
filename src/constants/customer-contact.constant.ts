@@ -55,7 +55,7 @@ export const CUSTOMER_CONTACT_FIELDS = [
 ] as const;
 
 export const CUSTOMER_CONTACT_ROLE_SUGGESTIONS = [
-  "מנהל פרויקט",
+  "מנהל תיק",
   "קבלן ראשי",
   "עובד הנדסי",
   "בעל הבית",

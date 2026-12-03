@@ -27,7 +27,7 @@ const KanbanSection = () => {
             value={search}
             onChange={setSearch}
             type={FIELD_TYPES.SEARCH}
-            placeholder="חיפוש פרויקטים, מזהה או קבלן..."
+            placeholder="חיפוש תיקים, מזהה או קבלן..."
           />
         </Box>
         <Box sx={styles.flexItem({ basis: "1 1 160px" })}>
@@ -46,7 +46,7 @@ const KanbanSection = () => {
             options={STAGE_FILTER_OPTIONS}
           />
         </Box>
-        <Button onClick={noop} text="+ פרויקט חדש" />
+        <Button onClick={noop} text="+ תיק חדש" />
       </Card>
 
       <Box sx={styles.grid({ minColumnWidth: 280 })}>

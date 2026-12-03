@@ -197,7 +197,7 @@ const BoardEstimateWorkflow: FC<IBoardEstimateProps> = props => {
               message={
                 detail.isError
                   ? getApiErrorMessage(detail.error)
-                  : "כתב הכמויות אינו משויך לפרויקט שנבחר."
+                  : "כתב הכמויות אינו משויך לתיק שנבחר."
               }
             />
             {detail.isError && (

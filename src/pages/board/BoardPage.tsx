@@ -4,12 +4,6 @@ import {
   useProjectStageCountsQuery,
 } from "../../hooks/queries/project.query";
 
-import {
-  toStageFilter,
-  countInStageFilter,
-  toStageFilterOptions,
-} from "../../utilities/stage-tile.utility";
-
 import { useState } from "react";
 import BoardJenny from "./components/BoardJenny";
 import BoardToolbar from "./components/BoardToolbar";
@@ -23,6 +17,7 @@ import { ALL_STAGES_TILE_ID } from "../../constants/stage-tile.constant";
 import { toOptions, withAllOption } from "../../utilities/option.utility";
 import type { IProjectQuery } from "../../interfaces/api-request.interface";
 import { ALL_OPTION_ID, BOARD_FILTER_ALL } from "../../constants/board.constant";
+import { toStageFilter, toStageFilterOptions } from "../../utilities/stage-tile.utility";
 
 const BoardPage = () => {
   const sessionUser = useSessionUser();
@@ -46,15 +41,16 @@ const BoardPage = () => {
   const stageId = toStageFilter(selectedStageId);
   const typeOptions = withAllOption(BOARD_FILTER_ALL.TYPES, toOptions(typesQuery.data ?? []));
 
-  const buildingTypes = typesQuery.data?.filter(type => type.canHaveApartments) ?? [];
-  const selectedBuilding = buildingTypes.find(type => type.id === typeFilterId);
-  const buildingType = selectedBuilding ?? buildingTypes[0];
+  const selectedBuilding = typesQuery.data?.find(
+    type => type.canHaveApartments && type.id === typeFilterId,
+  );
   const canCreate = hasPermission(sessionUser, PERMISSIONS.PROJECTS_CREATE);
   const toolbar = (
     <BoardToolbar
       search={search}
       onSearchChange={setSearch}
       canCreateProject={canCreate}
+      initialProjectTypeId={selectedBuilding?.id}
       canUseAirflow={hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ)}
       typeFilter={{
         options: typeOptions,
@@ -71,13 +67,7 @@ const BoardPage = () => {
 
   return (
     <>
-      <ProjectCards
-        toolbar={toolbar}
-        query={{ ...query, stageId }}
-        showBuildings={!typeFilterId || !!selectedBuilding}
-        total={counts ? countInStageFilter(counts, stageId) : null}
-        buildingTypeId={canCreate ? (buildingType?.id ?? null) : null}
-      />
+      <ProjectCards toolbar={toolbar} query={{ ...query, stageId }} />
       {hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && <BoardJenny />}
     </>
   );

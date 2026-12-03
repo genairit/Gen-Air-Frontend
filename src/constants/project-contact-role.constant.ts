@@ -9,15 +9,15 @@ export type ProjectContactRoleType =
 
 export const PROJECT_CONTACT_ROLE_LABELS: Record<ProjectContactRoleType, string> = {
   architect: "אדריכל",
-  project_manager: "מנהל פרויקט",
+  project_manager: "מנהל תיק",
   consultant: "יועץ",
 };
 
 export const PROJECT_CONTACT_ROLE_COPY = {
-  TITLE: "אנשי קשר בפרויקט",
+  TITLE: "אנשי קשר בתיק",
   EMPTY: "לא שויך איש קשר",
   SEARCH: "חיפוש לפי שם, טלפון או דוא״ל",
-  SHARED_EDIT: "שינוי הפרטים יעודכן גם בפרויקטים אחרים המשתמשים באיש הקשר",
+  SHARED_EDIT: "שינוי הפרטים יעודכן גם בתיקים אחרים המשתמשים באיש הקשר",
   CREATED_PENDING: "איש הקשר כבר נוצר. יש להשלים את שיוכו; שינוי פרטיו דורש הרשאה לעריכת אנשי קשר.",
-  INSTANT_SAVE: "שינוי שיוך או פרטי איש קשר נשמר מיד, בנפרד משמירת הפרויקט.",
+  INSTANT_SAVE: "שינוי שיוך או פרטי איש קשר נשמר מיד, בנפרד משמירת התיק.",
 } as const;

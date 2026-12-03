@@ -104,7 +104,7 @@ test("project and apartment copy never promises retired payment storage or inher
   for (const text of projectCopy) {
     assert.doesNotMatch(text, /תנאי (?:ה)?תשלום|הערות תשלום/);
   }
-  assert.match(BUILDING_PAGE_COPY.EMPTY_DESCRIPTION, /סוג הפרויקט, הכתובת וההערות/);
+  assert.match(BUILDING_PAGE_COPY.EMPTY_DESCRIPTION, /סוג התיק, הכתובת וההערות/);
 });
 
 test("customer creation and editing save complete independent payment configurations and preserve failed edits", async () => {

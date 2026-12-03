@@ -1,6 +1,6 @@
 export const PROJECT_PURCHASE_COPY = {
   TITLE: "כתבי רכש",
-  EMPTY: "אין כתבי רכש בפרויקט זה",
+  EMPTY: "אין כתבי רכש בתיק זה",
   LOADING: "טוען כתבי רכש...",
   RETRY: "נסה שוב",
   STATUS: { DRAFT: "draft", SAVED: "approved" },
@@ -15,5 +15,6 @@ export const PROJECT_PURCHASE_COPY = {
   DELETE_CONFIRM: "מחיקה",
   DELETING: "מוחק…",
   DELETE_CANCEL: "חזרה",
-  DELETE_BODY: "למחוק את כתב הרכש? השורות לא יוצגו יותר, אך היסטוריית הגרסאות נשמרת. אי אפשר למחוק כתב רכש עם בקשות או הזמנות רכש פעילות.",
+  DELETE_BODY:
+    "למחוק את כתב הרכש? השורות לא יוצגו יותר, אך היסטוריית הגרסאות נשמרת. אי אפשר למחוק כתב רכש עם בקשות או הזמנות רכש פעילות.",
 } as const;
