@@ -28,6 +28,7 @@ import JennyDialog from "../../../components/Jenny/components/JennyDialog";
 import JennyHeader from "../../../components/Jenny/components/JennyHeader";
 import { createProjectJennyContext } from "../../../utilities/jenny.utility";
 import { useThreadStyles } from "../../../components/Jenny/JennyThread.style";
+import { useBoardPurchaseDraft } from "../../../hooks/board-purchase-draft.hook";
 import BoardPurchaseJenny from "../../project-boq/components/BoardPurchaseJenny";
 import EstimateProjectPicker from "../../engineering-estimates/components/EstimateProjectPicker";
 import BoardEstimateWorkflow from "../../engineering-estimates/components/BoardEstimateWorkflow";
@@ -49,20 +50,30 @@ const BoardJenny = () => {
   const [apartmentId, setApartmentId] = useState<string | null>(null);
   const [workflow, setWorkflow] = useState<TJennyWorkflow>("chat");
   const [permissionError, setPermissionError] = useState(false);
+  const purchaseDraft = useBoardPurchaseDraft(apartmentId ?? projectId);
   const parent = useProjectQuery(projectId);
   const apartment = useProjectQuery(apartmentId);
   const scoped = apartmentId ? apartment : parent;
   const project = scoped.data;
   const isBuilding = parent.data && getProjectKind(parent.data) === "building";
   const chat = useJennyChat(createProjectJennyContext(project?.id ?? ""));
-  const focusComposer = dialog.isOpen && workflow === "chat" && Boolean(project);
+  const activeWorkflow =
+    (workflow === "estimate" && !canEstimate) || (workflow === "purchase" && !canPurchase)
+      ? "chat"
+      : workflow;
+  const focusComposer = dialog.isOpen && activeWorkflow === "chat" && Boolean(project);
 
   useEffect(() => {
     if (focusComposer) focusConnectedElement(composerRef.current);
   }, [focusComposer]);
 
-  const resetScope = () => {
+  const startNewChat = () => {
+    purchaseDraft.reset();
     chat.startNewChat();
+  };
+
+  const resetScope = () => {
+    startNewChat();
     setWorkflow("chat");
     setPermissionError(false);
   };
@@ -115,6 +126,7 @@ const BoardJenny = () => {
             key={projectId}
             buildingId={projectId}
             apartmentId={apartmentId}
+            disabled={chat.isWaiting}
             onChange={chooseApartment}
           />
         )}
@@ -144,8 +156,11 @@ const BoardJenny = () => {
   );
 
   return (
-    <JennyDialog dialog={dialog} inputRef={workflow === "chat" && project ? composerRef : scopeRef}>
-      {workflow !== "chat" && project ? (
+    <JennyDialog
+      dialog={dialog}
+      inputRef={activeWorkflow === "chat" && project ? composerRef : scopeRef}
+    >
+      {activeWorkflow !== "chat" && project ? (
         <>
           <Box sx={{ px: 1, pt: 1 }}>
             <Button
@@ -155,10 +170,10 @@ const BoardJenny = () => {
               onClick={() => setWorkflow("chat")}
             />
           </Box>
-          {workflow === "estimate" ? (
+          {activeWorkflow === "estimate" ? (
             <BoardEstimateWorkflow key={project.id} canBrowse={canBrowse} {...workflowProps} />
           ) : (
-            <BoardPurchaseJenny key={project.id} {...workflowProps} />
+            <BoardPurchaseJenny key={project.id} purchaseDraft={purchaseDraft} {...workflowProps} />
           )}
         </>
       ) : (
@@ -171,8 +186,8 @@ const BoardJenny = () => {
               titleId={dialog.titleId}
               canOpenSources={canBrowse}
               contextLabel={project.name}
-              chat={{ ...chat, sendDraft }}
               isFullScreen={dialog.isMobile}
+              chat={{ ...chat, sendDraft, startNewChat }}
             />
           ) : (
             <>

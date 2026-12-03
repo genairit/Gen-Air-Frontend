@@ -1,3 +1,8 @@
+import {
+  PURCHASE_BILL_JENNY_COPY,
+  PURCHASE_BILL_QUERY_KEYS,
+} from "../../../constants/project-boq.constant";
+
 import { Box, Typography } from "@mui/material";
 import { usePageStyles } from "../../page.style";
 import Button from "../../../components/Button/Button";
@@ -5,22 +10,18 @@ import { useState, type FC, type RefObject } from "react";
 import { generatePath, useNavigate } from "react-router-dom";
 import { JENNY_ROLES } from "../../../constants/jenny.constant";
 import { ROUTE_PATHS } from "../../../constants/routes.constant";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import InlineError from "../../../components/InlineError/InlineError";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { projectBoqService } from "../../../services/project-boq.service";
 import JennyHeader from "../../../components/Jenny/components/JennyHeader";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useThreadStyles } from "../../../components/Jenny/JennyThread.style";
 import { CommandIdentityManager } from "../../../managers/command-identity.manager";
-import { AuthorizationContext } from "../../../managers/authorization-context.manager";
+import type { useBoardPurchaseDraft } from "../../../hooks/board-purchase-draft.hook";
 import { countMissingQuantities } from "../../../utilities/purchase-bill-draft.utility";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import type { IPurchaseBillJennyDraft } from "../../../interfaces/project-boq.interface";
 import JennyTypingIndicator from "../../../components/Jenny/components/JennyTypingIndicator";
-import {
-  PURCHASE_BILL_JENNY_COPY,
-  PURCHASE_BILL_QUERY_KEYS,
-} from "../../../constants/project-boq.constant";
 
 interface IPurchaseBillJennyProps {
   titleId: string;
@@ -29,6 +30,7 @@ interface IPurchaseBillJennyProps {
   projectName: string;
   isFullScreen: boolean;
   inputRef: RefObject<HTMLElement | null>;
+  purchaseDraft: ReturnType<typeof useBoardPurchaseDraft>;
 }
 
 const draftNotes = (draft: IPurchaseBillJennyDraft): string[] => {
@@ -43,6 +45,7 @@ const draftNotes = (draft: IPurchaseBillJennyDraft): string[] => {
 
 const BoardPurchaseJenny: FC<IPurchaseBillJennyProps> = ({
   titleId,
+  purchaseDraft,
   isFullScreen,
   inputRef,
   onClose,
@@ -59,35 +62,28 @@ const BoardPurchaseJenny: FC<IPurchaseBillJennyProps> = ({
     staleTime: 0,
   });
   const [declined, setDeclined] = useState(false);
-  const fill = useMutation({
-    mutationFn: async ({ id, revision }: { id: string | null; revision: number }) => {
-      const authorization = new AuthorizationContext();
-      const draft = await projectBoqService.jennyDraft(projectId);
-      authorization.assertCurrent();
-      return { id, revision, draft, authorization };
-    },
-  });
+  const { draft, pending, error } = purchaseDraft;
   const assistantBubble = threadStyles.bubble(JENNY_ROLES.ASSISTANT);
-  const awaitingAnswer = !declined && fill.isIdle;
+  const awaitingAnswer = !declined && !draft && !pending && !error;
 
   const restart = (): void => {
     setDeclined(false);
-    fill.reset();
+    purchaseDraft.reset();
   };
 
   const generate = (): void => {
-    if (bill.data) fill.mutate({ id: bill.data.id, revision: bill.data.revision });
+    if (bill.data) purchaseDraft.generate(bill.data);
   };
 
   const openEditor = (): void => {
-    if (!fill.data?.authorization.isCurrent()) return;
+    if (!draft?.authorization.isCurrent()) return;
     const route = generatePath(ROUTE_PATHS.PROJECT_BOQ, { projectId });
-    if (!fill.data.draft.lines.length) {
+    if (!draft.draft.lines.length) {
       void navigate(route);
       return;
     }
     const ticket = CommandIdentityManager.create();
-    client.setQueryData(PURCHASE_BILL_QUERY_KEYS.JENNY_DRAFT(projectId, ticket), fill.data);
+    client.setQueryData(PURCHASE_BILL_QUERY_KEYS.JENNY_DRAFT(projectId, ticket), draft);
     void navigate(route, { state: { purchaseJennyTicket: ticket } });
   };
 
@@ -100,7 +96,7 @@ const BoardPurchaseJenny: FC<IPurchaseBillJennyProps> = ({
         contextLabel={projectName}
         isFullScreen={isFullScreen}
         hasMessages={!awaitingAnswer}
-        canStartNewChat={!awaitingAnswer && !fill.isPending}
+        canStartNewChat={!awaitingAnswer && !pending}
         subtitlePrefix={`${PURCHASE_BILL_JENNY_COPY.CONTEXT} · `}
       />
       <Box sx={threadStyles.thread}>
@@ -137,7 +133,7 @@ const BoardPurchaseJenny: FC<IPurchaseBillJennyProps> = ({
               {PURCHASE_BILL_JENNY_COPY.DECLINED}
             </Typography>
           )}
-          {fill.isPending && (
+          {pending && (
             <>
               <Typography role="status" sx={assistantBubble}>
                 {PURCHASE_BILL_JENNY_COPY.WORKING}
@@ -145,12 +141,12 @@ const BoardPurchaseJenny: FC<IPurchaseBillJennyProps> = ({
               <JennyTypingIndicator />
             </>
           )}
-          {fill.isSuccess && (
+          {draft && (
             <>
               <Typography role="status" sx={assistantBubble}>
-                {fill.data.draft.message}
+                {draft.draft.message}
               </Typography>
-              {draftNotes(fill.data.draft).map(note => (
+              {draftNotes(draft.draft).map(note => (
                 <Typography key={note} sx={assistantBubble}>
                   {note}
                 </Typography>
@@ -158,9 +154,9 @@ const BoardPurchaseJenny: FC<IPurchaseBillJennyProps> = ({
               <Button onClick={openEditor} text={PURCHASE_BILL_JENNY_COPY.OPEN_EDITOR} />
             </>
           )}
-          {fill.isError && (
+          {error && (
             <>
-              <InlineError message={getApiErrorMessage(fill.error)} />
+              <InlineError message={getApiErrorMessage(error)} />
               <Button onClick={generate} text={PURCHASE_BILL_JENNY_COPY.RETRY} />
             </>
           )}

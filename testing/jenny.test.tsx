@@ -61,6 +61,7 @@ import { MARKDOWN_BLOCK_KINDS } from "../src/constants/markdown.constant";
 import { API_ENDPOINTS, HTTP_STATUS } from "../src/constants/api.constant";
 import { parseRestrictedMarkdown } from "../src/utilities/markdown.utility";
 import type { IJennyThreadMessage } from "../src/interfaces/jenny.interface";
+import { requestedJennyWorkflow } from "../src/utilities/jenny-workflow.utility";
 import { useScrollPinnedToBottom } from "../src/hooks/scroll-pinned-bottom.hook";
 import { PERMISSIONS, type PermissionType } from "../src/constants/permission.constant";
 import { engineeringEstimateService } from "../src/services/engineering-estimate.service";
@@ -1042,12 +1043,12 @@ test("board Jenny creates and resumes a scoped estimate without leaving the boar
       element: (
         <BoardEstimateWorkflow
           titleId="jenny"
-          onClose={() => {}}
           canBrowse={false}
+          onClose={() => {}}
           isFullScreen={false}
-          inputRef={{ current: null }}
           projectId="current-project"
           projectName="פרויקט הבדיקה"
+          inputRef={{ current: null }}
         />
       ),
     },
@@ -1402,4 +1403,11 @@ test("discarding a dirty project estimate clears the guard before returning to i
     harness.restore();
     restoreWindow();
   }
+});
+
+test("Jenny distinguishes draft requests from document questions", () => {
+  assert.equal(requestedJennyWorkflow("ג׳ני, צרי כתב כמויות למיזוג"), "estimate");
+  assert.equal(requestedJennyWorkflow("הכיני טיוטת רכש"), "purchase");
+  assert.equal(requestedJennyWorkflow("מה יש בכתב כמויות?"), "chat");
+  assert.equal(requestedJennyWorkflow("צרי כתב כמויות וגם טיוטת רכש"), "chat");
 });
