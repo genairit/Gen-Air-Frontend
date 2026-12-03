@@ -58,6 +58,7 @@ const renderAt = async (
   element: React.ReactElement,
   path: InitialEntry = "/",
   routePattern = "*",
+  createNodeMock?: (element: React.ReactElement) => unknown,
 ) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   const router = createMemoryRouter(
@@ -72,7 +73,7 @@ const renderAt = async (
   );
   const state = { renderer: null as ReturnType<typeof create> | null };
   await act(async () => {
-    state.renderer = create(<RouterProvider router={router} />);
+    state.renderer = create(<RouterProvider router={router} />, { createNodeMock });
   });
   return {
     router,
@@ -172,14 +173,35 @@ test("project quotations card shows an empty state and no chips for unshared row
   }
 });
 
-test("project quotations card reports errors, retries and loads more pages", async () => {
+test("project quotations card retries after an error and appends on scroll", async () => {
   const responses = [
     () => Promise.reject(new Error("שגיאת רשת")),
     async () => ({ total: 2, nextCursor: "next", items: [projectRow({ id: "first" })] }),
     async () => ({ total: 2, nextCursor: null, items: [projectRow({ id: "second" })] }),
   ];
   const list = mock.method(quotationService, "projectQuotations", () => responses.shift()!());
-  const view = await renderAt(<ProjectQuotationsCard projectId="building" />);
+  let reach: (() => void) | undefined;
+  Reflect.set(
+    globalThis,
+    "IntersectionObserver",
+    class {
+      constructor(callback: IntersectionObserverCallback) {
+        reach = () =>
+          callback(
+            [
+              {
+                isIntersecting: true,
+                boundingClientRect: { bottom: 0 },
+              } as IntersectionObserverEntry,
+            ],
+            {} as IntersectionObserver,
+          );
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const view = await renderAt(<ProjectQuotationsCard projectId="building" />, "/", "*", () => ({}));
   const button = (text: string) =>
     view
       .root()
@@ -192,7 +214,8 @@ test("project quotations card reports errors, retries and loads more pages", asy
     await settle();
     assert.equal(view.root().findAllByType(InlineError).length, 0);
     assert.equal(view.root().findAllByType(ProjectQuotationCard).length, 1);
-    await act(() => button("טען עוד הצעות")!.props.onClick());
+    assert.ok(reach, "the scroll observer is mounted");
+    await act(() => reach?.());
     await settle();
     assert.deepEqual(
       view
@@ -213,6 +236,7 @@ test("project quotations card reports errors, retries and loads more pages", asy
   } finally {
     await view.close();
     list.mock.restore();
+    Reflect.deleteProperty(globalThis, "IntersectionObserver");
   }
 });
 
@@ -586,14 +610,24 @@ test("legacy drawing links open review only for drawing readers; switching back 
           canDraw ? "?tab=files&filter=open&fileView=review" : "?tab=files&filter=open",
         );
         assert.equal(reviews.mock.callCount(), canDraw ? 1 : 0);
-        assert.equal(drive.mock.callCount(), canDraw ? 0 : 1);
+        assert.equal(drive.mock.callCount(), 1);
         const fileSwitcher = view
           .root()
           .findAllByType(Tabs)
           .find(item => item.props.ariaLabel === "תצוגת קבצים");
-        assert.equal(Boolean(fileSwitcher), canDraw);
-        if (fileSwitcher) {
-          await act(() => fileSwitcher.props.onChange("drive"));
+        assert.equal(fileSwitcher, undefined);
+        const approval = view
+          .root()
+          .findAllByType("section")
+          .find(
+            node => node.props.role === "dialog" && node.props["aria-label"] === "אישור תוכניות",
+          );
+        assert.equal(Boolean(approval), canDraw);
+        if (approval) {
+          const finish = approval
+            .findAllByType("button")
+            .find(node => node.props.children === "סיום");
+          await act(() => finish!.props.onClick());
           assert.equal(view.router.state.location.search, "?tab=files&filter=open");
           assert.equal(drive.mock.callCount(), 1);
         }
