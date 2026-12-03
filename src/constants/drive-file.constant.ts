@@ -1,6 +1,8 @@
 import type { IDriveFolderLocation } from "../interfaces/drive-file.interface";
 
 export const DRIVE_FILE_COPY = {
+  ARCHITECT_DRAFT_PENDING: "הקבצים הועלו. יצירת טיוטת הצעת המחיר נכשלה.",
+  ARCHITECT_DRAFT_RETRY: "נסו שוב ליצור טיוטה",
   RETRY: "נסה שוב",
   ROOT: "תיקיית הפרויקט",
   DESTINATION: "תיקיית יעד",
