@@ -25,18 +25,17 @@ const ProjectHeaderDetails = ({ children, journey }: IProjectHeaderDetailsProps)
         onClick={() => setOpen(true)}
         variant={BUTTON_VARIANTS.NEUTRAL}
       />
-      {open && (
-        <GenericPopup
-          open
-          maxWidth="lg"
-          align="start"
-          onClose={close}
-          title="פרטים נוספים"
-          closeAfterAction={false}
-          content={<Box sx={styles.content}>{children}</Box>}
-          buttons={{ primary: { text: "סגירה", onClick: close } }}
-        />
-      )}
+      <GenericPopup
+        keepMounted
+        open={open}
+        maxWidth="lg"
+        align="start"
+        onClose={close}
+        title="פרטים נוספים"
+        closeAfterAction={false}
+        content={<Box sx={styles.content}>{children}</Box>}
+        buttons={{ primary: { text: "סיום", onClick: close } }}
+      />
     </Box>
   );
 };

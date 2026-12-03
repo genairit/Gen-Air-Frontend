@@ -71,7 +71,7 @@ const ProjectFilesWorkspace = ({
           title="אישור תוכניות"
           onClose={closeReview}
           closeAfterAction={false}
-          buttons={{ primary: { text: "סגירה", onClick: closeReview } }}
+          buttons={{ primary: { text: "סיום", onClick: closeReview } }}
           content={<EngineeringDrawingPanel projectId={projectId} constraints={constraints} />}
         />
       )}

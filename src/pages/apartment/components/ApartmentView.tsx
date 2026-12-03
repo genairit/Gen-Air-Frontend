@@ -49,7 +49,10 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
   const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
   const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
-    <ProjectHeaderDetails journey={canReadFile && <ProjectJourney projectId={apartment.id} />}>
+    <ProjectHeaderDetails
+      key={apartment.id}
+      journey={canReadFile && <ProjectJourney projectId={apartment.id} />}
+    >
       <Box sx={styles.grid({ minColumnWidth: 380, gap: "12px" })}>
         <ApartmentEndCustomerCard building={building} apartment={apartment} />
         <ApartmentInheritedCard apartment={apartment} />
