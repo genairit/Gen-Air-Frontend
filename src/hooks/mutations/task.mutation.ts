@@ -5,12 +5,16 @@ import {
   updateTaskAction,
   updateTaskStatusAction,
   updateTaskUrgencyAction,
+  updateTaskFollowUpAction,
 } from "../../actions/task.action";
 
 import { useIsMutating, useMutation } from "@tanstack/react-query";
 import { TASK_STATUS_MUTATION_KEY } from "../../constants/task.constant";
 
 export const useCreateTaskMutation = () => useMutation({ mutationFn: createTaskAction });
+
+export const useUpdateTaskFollowUpMutation = () =>
+  useMutation({ mutationFn: updateTaskFollowUpAction });
 
 export const useUpdateTaskMutation = () => useMutation({ mutationFn: updateTaskAction });
 

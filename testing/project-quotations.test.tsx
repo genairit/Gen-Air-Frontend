@@ -126,7 +126,7 @@ test("project quotations card shows loading, then both sharing row variants", as
       cards.map(card => card.props.ariaLabel),
       [
         "2610-000001 · יזם בדיקה · טיוטה",
-        "2610-000002 · יזם בדיקה · הזמנה",
+        "2610-000002 · יזם בדיקה · מאושרת לשליחה",
         "2610-000003 · לקוח אחר · טיוטה",
       ],
     );

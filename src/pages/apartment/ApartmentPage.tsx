@@ -24,12 +24,20 @@ const ApartmentPage = () => {
     return <LoadingState label={APARTMENT_PAGE_COPY.LOADING} />;
   }
 
-  if (buildingQuery.isError || apartmentQuery.isError) {
+  if (
+    buildingQuery.isError ||
+    apartmentQuery.isError ||
+    apartmentQuery.data.parentProjectId !== buildingId
+  ) {
     return (
       <EmptyState
         icon={ICON_NAMES.HOME}
         title={APARTMENT_PAGE_COPY.NOT_FOUND_TITLE}
-        description={getApiErrorMessage(apartmentQuery.error ?? buildingQuery.error)}
+        description={
+          buildingQuery.isError || apartmentQuery.isError
+            ? getApiErrorMessage(apartmentQuery.error ?? buildingQuery.error)
+            : "הדירה אינה משויכת לבניין הזה"
+        }
         action={
           <Button
             variant={BUTTON_VARIANTS.NEUTRAL}

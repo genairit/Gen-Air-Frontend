@@ -36,6 +36,7 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
   const amount = quotationLineMoney(line);
   const price = `${quotationDecimalInput(line.quotedPrice)} ₪`;
   const unitCount = quotationDecimalInput(line.quantity);
+  const priceNeedsReview = !line.quotedPrice.trim() || Number(line.quotedPrice) === 0;
   const label = line.description || line.sku;
   const details = [
     line.location,
@@ -82,6 +83,14 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
               </Box>
             </Box>
           )}
+          {line.requestedCapacityBtu && line.requestedCapacityBtu !== line.capacityBtu && (
+            <Box component="small">
+              קיבולת מבוקשת{" "}
+              <Box dir="ltr" component="bdi">
+                {line.requestedCapacityBtu.toLocaleString("he-IL")} BTU
+              </Box>
+            </Box>
+          )}
         </Box>
         <Box component="td">
           {showFields && !parent ? (
@@ -116,6 +125,7 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
           ) : (
             <Box component="bdi">{price}</Box>
           )}
+          {!readOnly && priceNeedsReview && <Box component="small">בדקו מחיר יחידה</Box>}
         </Box>
         <Box component="td" className={styles.amount}>
           <Box component="bdi">{amount}</Box>

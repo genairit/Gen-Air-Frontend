@@ -86,11 +86,16 @@ export const getQuotationReturnPath = (returnTo: unknown, projectId: string | nu
 export const getBackLinkTarget = (
   pathname: string,
   options: {
+    taskQueueReturnTo?: unknown;
     buildingSearch?: unknown;
     quotationReturnTo?: unknown;
     quotationProjectId?: string | null;
   } = {},
 ): IBackLinkTarget | null => {
+  const queueOrigin = options.taskQueueReturnTo;
+  if (typeof queueOrigin === "string" && parsePath(queueOrigin).pathname === ROUTE_PATHS.TASKS) {
+    return { label: NAVIGATION_LABELS.BACK_TO_TASKS, to: queueOrigin };
+  }
   const createMatch = matchPath(ROUTE_PATHS.PROJECT_QUOTATION_CREATE, pathname);
   if (createMatch || matchPath(ROUTE_PATHS.QUOTATION, pathname)) {
     const projectId = createMatch?.params.projectId ?? options.quotationProjectId ?? null;

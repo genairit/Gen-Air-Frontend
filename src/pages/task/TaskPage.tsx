@@ -1,14 +1,17 @@
 import TaskView from "./components/TaskView";
 import Button from "../../components/Button/Button";
-import { useNavigate, useParams } from "react-router-dom";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import { useSessionUser } from "../../store/session.store";
+import { TASK_STATUSES } from "../../constants/task.constant";
 import { useTaskQuery } from "../../hooks/queries/task.query";
 import { TASK_PAGE_COPY } from "../../constants/task.constant";
+import { TASK_TYPES } from "../../constants/task-type.constant";
 import EmptyState from "../../components/EmptyState/EmptyState";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import { hasPermission } from "../../utilities/permission.utility";
+import QueueQuotationTarget from "./components/QueueQuotationTarget";
 import LoadingState from "../../components/LoadingState/LoadingState";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { ROUTE_PARAMS, ROUTE_PATHS } from "../../constants/routes.constant";
 import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
@@ -16,6 +19,7 @@ import { BUTTON_VARIANTS } from "../../components/Button/constants/button.consta
 const TaskPage = () => {
   const navigate = useNavigate();
   const params = useParams();
+  const location = useLocation();
   const sessionUser = useSessionUser();
   const taskId = params[ROUTE_PARAMS.TASK_ID] ?? null;
   const taskQuery = useTaskQuery(taskId);
@@ -47,7 +51,7 @@ const TaskPage = () => {
     );
   }
 
-  return (
+  const detail = (
     <TaskView
       canEdit={canEdit}
       canClaim={canClaim}
@@ -58,6 +62,19 @@ const TaskPage = () => {
       canChangeUrgency={canChangeUrgency}
     />
   );
+  if (
+    location.state?.taskQueueReturnTo &&
+    taskQuery.data.taskType === TASK_TYPES.QUOTATION &&
+    taskQuery.data.status !== TASK_STATUSES.WAITING_FOR_RESPONSE &&
+    hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_READ)
+  ) {
+    return (
+      <QueueQuotationTarget taskId={taskQuery.data.id} queueState={location.state}>
+        {detail}
+      </QueueQuotationTarget>
+    );
+  }
+  return detail;
 };
 
 export default TaskPage;

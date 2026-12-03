@@ -5,6 +5,9 @@ export const ESTIMATE_CREATE_PROJECT_PARAM = "createForProject";
 
 export const ESTIMATE_SCOPE_LABELS = {
   hvac: "מיזוג בלבד",
+  preparation_only: "הכנה בלבד (צנרת גז)",
+  hvac_smoke: "מיזוג ושחרור עשן",
+  public_smoke: "שחרור עשן ואוורור ציבורי בלבד",
   hvac_ventilation: "מיזוג ואוורור",
   installation_only: "התקנה בלבד",
   hvac_floor_heating: "מיזוג וחימום תת־רצפתי",
@@ -53,12 +56,25 @@ export const ESTIMATE_MAX_MARKED_BYTES = ESTIMATE_MAX_PLAN_BYTES / 8;
 export const ESTIMATE_WORKSPACE_TAB = {
   QUANTITIES: "quantities",
   QUESTIONS: "questions",
+  WORKFLOW: "workflow",
 } as const;
 
 export const ESTIMATE_WORKSPACE_TABS = [
   { id: ESTIMATE_WORKSPACE_TAB.QUANTITIES, label: "כמויות ותמחור" },
   { id: ESTIMATE_WORKSPACE_TAB.QUESTIONS, label: "שאלות לבירור" },
+  { id: ESTIMATE_WORKSPACE_TAB.WORKFLOW, label: "שלבים ותוכניות" },
 ];
+
+export const ESTIMATE_MILESTONES = [
+  "פתיחה",
+  "אישור להוצאה",
+  "פירוק תוכניות",
+  "שאלות לבירור",
+  "תיקון לפי תשובות",
+  "סקיצה לאישור",
+  "הצעה ללקוח",
+  "נשלח ללקוח",
+] as const;
 
 export const ESTIMATE_SCOPE_OPTIONS = Object.entries(ESTIMATE_SCOPE_LABELS).map(
   ([value, label]) => ({ value, label }),

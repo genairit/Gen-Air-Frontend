@@ -48,6 +48,7 @@ export const API_ENDPOINTS = {
   TASK_COUNTS: "/task/counts",
   taskById: (taskId: string) => `/task/${taskId}`,
   projectProtectedTasks: (projectId: string) => `/task/project/${projectId}/protected`,
+  taskFollowUp: (taskId: string) => `/task/${taskId}/follow-up`,
   taskStatus: (taskId: string) => `/task/${taskId}/status`,
   taskUrgency: (taskId: string) => `/task/${taskId}/urgency`,
   taskClaim: (taskId: string) => `/task/${taskId}/claim`,

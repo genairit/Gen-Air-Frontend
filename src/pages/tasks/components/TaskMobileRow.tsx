@@ -27,7 +27,7 @@ const TaskMobileRow: FC<ITaskMobileRowProps> = ({ task, onOpen, onEdit }) => (
     </Box>
     <TaskLinkCaption task={task} />
     <Box sx={TASK_COLUMN_STYLES.mobileRow}>
-      <TaskStatusChip status={task.status} />
+      <TaskStatusChip status={task.queueQuotation?.status ?? task.status} />
       <Box component="span" sx={TASK_COLUMN_STYLES.caption}>
         {`${formatAssigneeLabel(task)} · ${formatTaskDueShort(task)}`}
       </Box>

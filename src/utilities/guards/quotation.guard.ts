@@ -188,6 +188,9 @@ const hasQuotationIdentity = (value: { [field: string]: unknown }): boolean =>
     "updatedAt",
   ]) &&
   isQuotationStatus(value.status) &&
+  (value.apartmentOfferType == null ||
+    value.apartmentOfferType === "standard" ||
+    value.apartmentOfferType === "upgrade") &&
   Array.isArray(value.brands) &&
   value.brands.every((brand: unknown) => typeof brand === "string" && brand.length > 0) &&
   new Set(value.brands).size === value.brands.length &&
@@ -248,6 +251,9 @@ export const isQuotationPage = (value: unknown): value is IQuotationPage =>
 export const isProjectQuotation = (value: unknown): value is IProjectQuotation =>
   isQuotation(value) &&
   isRecord(value) &&
+  (value.customerState == null ||
+    value.customerState === "waiting" ||
+    value.customerState === "accepted") &&
   Number.isSafeInteger(value.sharedCount) &&
   isNullableString(value.sharedFromCode) &&
   isQuotationProjectRole(value.projectRole) &&

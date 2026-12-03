@@ -73,6 +73,7 @@ const AppLayout = () => {
     onRoleChange: switchActiveRoleAction,
   };
   const backLinkTarget = getBackLinkTarget(pathname, {
+    taskQueueReturnTo: state?.taskQueueReturnTo,
     quotationProjectId,
     buildingSearch: state?.buildingSearch,
     quotationReturnTo: state?.quotationReturnTo,
@@ -86,7 +87,13 @@ const AppLayout = () => {
 
   return (
     <Box sx={styles.shell}>
-      <ScrollRestoration />
+      <ScrollRestoration
+        getKey={location =>
+          location.pathname === ROUTE_PATHS.TASKS
+            ? location.pathname + location.search
+            : location.key
+        }
+      />
       <Box sx={styles.sidebarSlot}>
         <Sidebar
           sx={styles.sidebar}

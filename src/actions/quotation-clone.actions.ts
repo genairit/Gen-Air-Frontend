@@ -5,6 +5,7 @@ import type {
 
 import { logger } from "../utilities/logger.utility";
 import { buildQuotationPath } from "../utilities/route.utility";
+import { refreshEngineeringFileActions } from "./engineering-file.action";
 import { TASK_QUOTATION_KEYS } from "../constants/task-quotation.constant";
 import { CommandIdentityManager } from "../managers/command-identity.manager";
 import type { ICloneExecution } from "../interfaces/quotation-clone.interface";
@@ -127,6 +128,7 @@ export class QuotationCloneCommand {
 
 export const completeQuotationClone = async (input: ICloneCompletionInput): Promise<void> => {
   await Promise.all([
+    refreshEngineeringFileActions(input.queryClient),
     input.queryClient.invalidateQueries({ queryKey: QUOTATION_QUERY_KEY }),
     input.queryClient.invalidateQueries({ queryKey: [TASK_QUOTATION_KEYS.ROOT] }),
     input.queryClient.invalidateQueries({

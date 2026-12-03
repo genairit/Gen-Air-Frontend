@@ -77,6 +77,7 @@ export interface IEngineeringEstimate {
   subtotal: string;
   plans: IEstimatePlan[];
   areas: IEstimateArea[];
+  preparationStep?: number;
   scope: EstimateScopeType;
   projectId: string | null;
   status: EstimateStatusType;
@@ -111,6 +112,7 @@ export interface IEstimateCalculation {
 
 export interface IEstimateCreate {
   name: string;
+  requestId?: string;
   areas?: IEstimateArea[];
   scope?: EstimateScopeType;
   projectId?: string | null;
@@ -126,9 +128,9 @@ export interface IEstimateListItem {
   name: string;
   updatedAt: string;
   subtotal?: string | null;
-  createdByName?: string | null;
   projectId: string | null;
   status: EstimateStatusType;
+  createdByName?: string | null;
 }
 
 export interface IEstimatePage {

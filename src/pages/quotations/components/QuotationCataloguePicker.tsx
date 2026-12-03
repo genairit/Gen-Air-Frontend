@@ -60,7 +60,8 @@ const QuotationCataloguePicker: FC<IQuotationCataloguePickerProps> = ({
   const tracksCircuit = [EQUIPMENT_ROLE.INDOOR, EQUIPMENT_ROLE.OUTDOOR].some(
     value => value === role,
   );
-  const queryEnabled = showMatches && (!brand || hasSearch || hasRole || hasCapacity);
+  const hasCatalogueFilter = !brand || hasSearch || hasRole || hasCapacity;
+  const queryEnabled = showMatches && hasCatalogueFilter;
   const catalogue = useQuotationCatalogueQuery(query, queryEnabled);
   const changeRole = (value: string): void => {
     setRole(value);
@@ -80,6 +81,14 @@ const QuotationCataloguePicker: FC<IQuotationCataloguePickerProps> = ({
   return (
     <Box component="div" className={styles.addTray}>
       <Box component="div" className={styles.addFields}>
+        <QuotationInput
+          maxLength={200}
+          value={location}
+          label="מיקום להוספה"
+          caption="חדר / מיקום"
+          placeholder="סלון, מטבח..."
+          onChange={event => setLocation(event.target.value)}
+        />
         <QuotationSelect
           value={role}
           caption="יחידה"
@@ -127,14 +136,6 @@ const QuotationCataloguePicker: FC<IQuotationCataloguePickerProps> = ({
           label="כמות להוספה"
           onChange={event => setQuantity(event.target.value)}
         />
-        <QuotationInput
-          maxLength={200}
-          caption="מיקום"
-          value={location}
-          label="מיקום להוספה"
-          placeholder="סלון, מטבח..."
-          onChange={event => setLocation(event.target.value)}
-        />
         {tracksCircuit && (
           <QuotationSelect
             caption="מעגל"
@@ -156,6 +157,9 @@ const QuotationCataloguePicker: FC<IQuotationCataloguePickerProps> = ({
           setShowMatches(true);
         }}
       />
+      {!showMatches && hasCatalogueFilter && (
+        <Button text="הצגת רכיבים" onClick={() => setShowMatches(true)} />
+      )}
       {catalogue.isFetching && (
         <Box component="p" role="status">
           מחפש פריטים מתאימים...
