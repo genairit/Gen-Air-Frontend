@@ -1,18 +1,17 @@
 import { theme } from "../../../theme";
-import { lighten } from "@mui/material";
 import { createStyles } from "../../../create-styles";
+import { theme as genAirTheme } from "../../../../../constants/theme.constants";
 
 const { ink, danger } = theme.colors;
 
 const DISPLAY_FONT = "Rubik, 'Segoe UI', system-ui, sans-serif";
-const HEADING_FADE = "linear-gradient(270deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0))";
 
 export const useStyles = () =>
   createStyles({
     header: {
       gap: "10px",
       display: "flex",
-      alignItems: "flex-start",
+      alignItems: "center",
     },
     titles: {
       flex: 1,
@@ -33,20 +32,7 @@ export const useStyles = () =>
       fontSize: "14px",
       fontWeight: 700,
       position: "relative",
-      paddingBottom: "10px",
       fontFamily: DISPLAY_FONT,
-
-      "&::after": {
-        bottom: 0,
-        content: "''",
-        height: "2px",
-        insetInline: 0,
-        position: "absolute",
-        borderRadius: "999px",
-        backgroundColor: ink,
-        maskImage: HEADING_FADE,
-        WebkitMaskImage: HEADING_FADE,
-      },
     },
     subtitle: {
       margin: "0 2px",
@@ -66,9 +52,12 @@ export const useStyles = () =>
       height: "30px",
       flex: "none",
       color: theme.text.secondary,
-      backgroundColor: lighten(ink, 0.96),
+      backgroundColor: `color-mix(in srgb, ${ink} 4%, ${genAirTheme.palette.surface})`,
 
-      "&:hover": { color: danger, backgroundColor: lighten(danger, 0.88) },
+      "&:hover": {
+        color: danger,
+        backgroundColor: `color-mix(in srgb, ${danger} 12%, ${genAirTheme.palette.surface})`,
+      },
     },
     removeGlyph: {
       fontSize: "16px",
