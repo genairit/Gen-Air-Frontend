@@ -16,7 +16,7 @@ import ProjectPurchaseDocuments from "./ProjectPurchaseDocuments";
 import BuildingInheritedCard from "./building/BuildingInheritedCard";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
-import { getProjectKind } from "../../../utilities/apartment.utility";
+import { getProjectKind, isAutomaticQuotationProject } from "../../../utilities/apartment.utility";
 import { hasPermission } from "../../../utilities/permission.utility";
 import ProjectPurchaseCreateButton from "./ProjectPurchaseCreateButton";
 import ProjectEstimateCreateButton from "./ProjectEstimateCreateButton";
@@ -101,7 +101,7 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
       ? [
           {
             ...PROJECT_TABS.quotations,
-            action: <ProjectQuotationCreateButton projectId={project.id} />,
+            action: <ProjectQuotationCreateButton project={project} />,
             content: <ProjectQuotationsCard projectId={project.id} />,
           },
           {
@@ -117,6 +117,7 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
             content: (
               <ProjectFilesWorkspace
                 canDraw={canDraw}
+                automaticQuotation={isAutomaticQuotationProject(project)}
                 projectId={project.id}
                 constraints={constraints}
                 shareWithApartments={building}

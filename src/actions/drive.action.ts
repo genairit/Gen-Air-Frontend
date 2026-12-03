@@ -17,6 +17,7 @@ const refreshProjectQuotation = (projectId: string) =>
       queryKey: QUOTATION_SHARING_KEYS.projectQuotations(projectId),
     }),
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.engineeringFile(projectId) }),
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.architectAnalysis(projectId) }),
   ]);
 
 export const retryProjectArchitectDraftAction = async ({

@@ -317,7 +317,11 @@ test("the active project quotations tab offers its create action only to creator
           id: "quotations",
           label: "הצעות מחיר",
           content: "אין עדיין הצעות מחיר בפרויקט זה.",
-          action: <ProjectQuotationCreateButton projectId="building" />,
+          action: (
+            <ProjectQuotationCreateButton
+              project={{ ...project, id: "building", parentProjectId: "parent" }}
+            />
+          ),
         },
       ]}
     />,
@@ -419,6 +423,43 @@ test("creating from a project posts its own customer and project, and a failed s
   }
 });
 
+for (const [label, canHaveApartments, detailFieldSet] of [
+  ["building", true, "company"],
+  ["commercial", false, "company"],
+] as const) {
+  test(`a direct manual quotation route for a ${label} project explains automatic generation`, async t => {
+    t.mock.method(projectService, "getById", async () => ({
+      ...project,
+      parentProjectId: null,
+      projectType: { ...project.projectType!, canHaveApartments, detailFieldSet },
+    }));
+    const post = t.mock.method(httpClient, "post");
+    const view = await renderCreation();
+    try {
+      await settle();
+      assert.ok(
+        view
+          .root()
+          .findAll(
+            node =>
+              node.props.role === "status" &&
+              node.children.some(child => typeof child === "string" && child.includes("אוטומטית")),
+          ).length,
+      );
+      assert.equal(
+        view
+          .root()
+          .findAllByType(Button)
+          .some(node => node.props.text === "יצירת הצעה"),
+        false,
+      );
+      assert.equal(post.mock.callCount(), 0);
+    } finally {
+      await view.close();
+    }
+  });
+}
+
 test("a project without a customer shows the prerequisite and cannot send a create request", async t => {
   t.mock.method(projectService, "getById", async () => ({
     ...project,
@@ -510,6 +551,32 @@ test("a projectless approved estimate offers a new revision and cannot create a 
       [[ESTIMATE_ENDPOINT + "/estimate", { version: 5 }]],
     );
     assert.equal(post.mock.callCount(), 0);
+  } finally {
+    await view.close();
+  }
+});
+
+test("an automatic project estimate opens project quotations without a manual conversion", async () => {
+  const view = await renderEstimate({
+    ...approvedEstimate,
+    projectId: "commercial",
+    automaticQuotation: true,
+  });
+  try {
+    await settle();
+    assert.equal(
+      view
+        .root()
+        .findAllByType(Button)
+        .some(node => node.props.text === "יצירת טיוטת הצעת מחיר"),
+      false,
+    );
+    assert.ok(
+      view
+        .root()
+        .findAllByType("a")
+        .some(node => node.props.href === "/projects/commercial?tab=quotations"),
+    );
   } finally {
     await view.close();
   }

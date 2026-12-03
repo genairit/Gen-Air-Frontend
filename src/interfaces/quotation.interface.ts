@@ -150,6 +150,7 @@ export interface IQuotationPrimaryProject {
   name: string;
   code: string;
   kind: TQuotationProjectKind;
+  automaticQuotation?: boolean;
 }
 export interface IQuotationApartment {
   apartmentId: string;

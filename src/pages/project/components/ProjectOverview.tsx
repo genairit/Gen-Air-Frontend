@@ -1,3 +1,4 @@
+import { isAutomaticQuotationProject } from "../../../utilities/apartment.utility";
 import ProjectTasksCard from "./ProjectTasksCard";
 import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { useState } from "react";
@@ -128,8 +129,9 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
   const canReadFile = canReadTasks && hasPermission(user, PERMISSIONS.PROJECTS_READ);
   const canReadQuotes = hasPermission(user, PERMISSIONS.QUOTATIONS_READ);
   const canReadEstimates = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
-  const canCreateQuote =
-    Boolean(project.customerId) && hasPermission(user, PERMISSIONS.QUOTATIONS_CREATE);
+  const showQuoteAction =
+    isAutomaticQuotationProject(project) ||
+    (Boolean(project.customerId) && hasPermission(user, PERMISSIONS.QUOTATIONS_CREATE));
   const canCreateEstimate = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
   const canSubmitDrawing = hasPermission(user, PERMISSIONS.EXECUTION_PLANS_SUBMIT);
   const canCreateTask = hasPermission(user, PERMISSIONS.TASKS_CREATE);
@@ -184,10 +186,10 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
             query: quotes,
             showAll: () => openTab("quotations"),
             hasMore: quotes.hasNextPage,
-            action: (canCreateQuote || quoteAction) && (
+            action: (showQuoteAction || quoteAction) && (
               <>
-                {canCreateQuote && (
-                  <ProjectQuotationCreateButton projectId={project.id} fromOverview />
+                {showQuoteAction && (
+                  <ProjectQuotationCreateButton project={project} fromOverview />
                 )}
                 {quoteAction}
               </>
