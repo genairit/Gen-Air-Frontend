@@ -22,7 +22,7 @@ const BrandLogo: FC<IBrandLogoProps> = ({ width, alt = BRAND.TITLE, adaptToColor
           width,
           aspectRatio: "760 / 255",
           mask: `url("${genairLogo}") center / contain no-repeat`,
-          backgroundImage: `linear-gradient(90deg, #00ADEF 30%, ${theme.palette.charcoal} 30%)`,
+          backgroundImage: `linear-gradient(90deg, #00ADEF 30%, ${theme.palette.link} 30%)`,
         }}
       />
     );
