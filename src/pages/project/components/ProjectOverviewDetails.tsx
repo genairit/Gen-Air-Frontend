@@ -3,15 +3,18 @@ import { Link } from "react-router-dom";
 import { Box, ButtonBase } from "@mui/material";
 import Card from "../../../components/Card/Card";
 import { useQuery } from "@tanstack/react-query";
+import Icon from "../../../components/Icon/Icon";
 import { theme } from "../../../constants/theme.constants";
 import { useSessionUser } from "../../../store/session.store";
-import { ELLIPSIS_TEXT } from "../../../styles/templates.style";
+import { ICON_NAMES } from "../../../constants/icon.constant";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import { toTelephoneHref } from "../../../utilities/phone.utility";
 import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
 import { hasPermission } from "../../../utilities/permission.utility";
 import { PROJECT_TABS } from "../../../constants/project-workspace.constant";
+import { ELLIPSIS_TEXT, VISUALLY_HIDDEN } from "../../../styles/templates.style";
 import { projectContactService } from "../../../services/project-contact.service";
 import { buildCustomerPath, buildProjectTabPath } from "../../../utilities/route.utility";
 
@@ -48,6 +51,30 @@ const line = {
 const labelStyle = { fontSize: 12, color: theme.palette.textMuted, flexShrink: 0 };
 const valueStyle = { ...ELLIPSIS_TEXT, minWidth: 0, fontSize: 13, m: 0, fontWeight: 500 };
 
+const customerCard = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "flex-start",
+  gap: "10px",
+  padding: "8px 10px",
+  minHeight: 48,
+  width: "100%",
+  textAlign: "start",
+  border: divider,
+  borderRadius: theme.radius.badge,
+  backgroundColor: theme.palette.white,
+  color: theme.palette.textBody,
+  textDecoration: "none",
+};
+const customerCardLink = {
+  ...customerCard,
+  "&:hover": {
+    backgroundColor: theme.palette.surfaceHover,
+    borderColor: theme.palette.airBlueOutline,
+  },
+  "&.Mui-focusVisible": { outline: `2px solid ${theme.palette.primary}`, outlineOffset: 2 },
+};
+
 const ProjectOverviewDetails = ({
   project,
   engineer,
@@ -64,18 +91,29 @@ const ProjectOverviewDetails = ({
   const primary = canReadCustomer ? project.customer?.primaryContact : null;
   const parent = project.parentProject;
   const customer = project.customer?.name ?? project.customerName;
+  const customerLink =
+    canReadCustomer && project.customerId && customer
+      ? buildCustomerPath(project.customerId)
+      : null;
+  const customerCardContent = customer && (
+    <>
+      <Icon size={20} name={ICON_NAMES.CUSTOMER} />
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box
+          aria-hidden
+          component="span"
+          sx={{ display: "block", fontSize: 11, color: theme.palette.textMuted }}
+        >
+          לקוח
+        </Box>
+        <Box component="strong" sx={{ ...ELLIPSIS_TEXT, display: "block", fontSize: 13 }}>
+          {customer}
+        </Box>
+      </Box>
+    </>
+  );
   const address = [...new Set([project.address, project.addressCity].filter(Boolean))].join(", ");
   const details: { label: string; value: ReactNode; full?: string }[] = [
-    {
-      label: "לקוח",
-      full: customer ?? undefined,
-      value:
-        canReadCustomer && project.customerId && customer ? (
-          <Link to={buildCustomerPath(project.customerId)}>{customer}</Link>
-        ) : (
-          customer
-        ),
-    },
     { label: "סוג", value: project.projectType?.name },
     { label: "כתובת", value: address },
     { label: "מס׳ בפריוריטי", value: project.priorityId },
@@ -139,6 +177,31 @@ const ProjectOverviewDetails = ({
           )}
         </Box>
         <Box sx={{ m: 0 }} component="dl">
+          {customer && (
+            <Box sx={{ py: "8px" }}>
+              <Box component="dt" sx={VISUALLY_HIDDEN}>
+                לקוח
+              </Box>
+              <Box sx={{ m: 0 }} component="dd">
+                {customerLink ? (
+                  <ButtonBase
+                    component={Link}
+                    to={customerLink}
+                    sx={customerCardLink}
+                    aria-label={`פתיחת כרטיס לקוח · ${customer}`}
+                  >
+                    {customerCardContent}
+                    <ChevronLeftIcon
+                      aria-hidden="true"
+                      sx={{ fontSize: 17, color: theme.palette.primary }}
+                    />
+                  </ButtonBase>
+                ) : (
+                  <Box sx={customerCard}>{customerCardContent}</Box>
+                )}
+              </Box>
+            </Box>
+          )}
           {details
             .filter(({ value }) => value != null && value !== "")
             .map(({ label, value, full }) => (
