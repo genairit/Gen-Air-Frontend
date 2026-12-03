@@ -3,6 +3,11 @@ import {
   PROJECT_PAGE_STATUS_COPY,
 } from "../../../constants/project-page.constant";
 
+import type {
+  IDriveFolderLocation,
+  TArchitectUploadResult,
+} from "../../../interfaces/drive-file.interface";
+
 import {
   useUploadProjectFilesMutation,
   useRetryArchitectDraftMutation,
@@ -26,7 +31,6 @@ import InlineError from "../../../components/InlineError/InlineError";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { useDriveUploadPolicyQuery } from "../../../hooks/queries/project.query";
-import type { IDriveFolderLocation } from "../../../interfaces/drive-file.interface";
 import { DRIVE_FILE_COPY, ROOT_DRIVE_LOCATION } from "../../../constants/drive-file.constant";
 import { getUploadAccept, getUploadDescription } from "../../../utilities/drive-upload.utility";
 
@@ -34,11 +38,13 @@ interface IProjectDriveUploadProps {
   projectId: string;
   waitingForFolders?: boolean;
   defaultFolder?: IDriveFolderLocation;
+  onArchitectUpload?: (result: TArchitectUploadResult) => void;
 }
 
 const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({
   projectId,
   defaultFolder,
+  onArchitectUpload,
   waitingForFolders = false,
 }) => {
   const styles = usePageStyles();
@@ -50,7 +56,8 @@ const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({
   const [isChoosing, setIsChoosing] = useState(false);
   const uploadMutation = useUploadProjectFilesMutation();
   const retry = useRetryArchitectDraftMutation();
-  const pendingDraft = uploadMutation.data;
+  const result = uploadMutation.data;
+  const pendingDraft = !onArchitectUpload && result?.state === "pending" ? result.input : null;
   const uploadPolicy = useDriveUploadPolicyQuery();
   const uploadDisabled = waitingForFolders || uploadMutation.isPending || retry.isPending;
   const location = path.at(-1) ?? ROOT_DRIVE_LOCATION;
@@ -62,7 +69,14 @@ const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({
   const uploadFiles = (files: File[]) => {
     if (!uploadDisabled) {
       retry.reset();
-      uploadMutation.mutate({ projectId, files, folderId: location.folderId });
+      uploadMutation.mutate(
+        { projectId, files, folderId: location.folderId },
+        {
+          onSuccess: result => {
+            if (result) onArchitectUpload?.(result);
+          },
+        },
+      );
     }
   };
 

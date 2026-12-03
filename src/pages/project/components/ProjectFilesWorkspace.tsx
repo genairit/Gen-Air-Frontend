@@ -10,15 +10,16 @@ import {
   BUTTON_VARIANTS,
 } from "../../../components/Button/constants/button.constants";
 
-import { type ReactNode, useEffect } from "react";
 import ProjectDriveCard from "./ProjectDriveCard";
 import Button from "../../../components/Button/Button";
+import { type ReactNode, useEffect, useState } from "react";
 import { useSessionUser } from "../../../store/session.store";
-import ArchitectAnalysisStatus from "./ArchitectAnalysisStatus";
+import ArchitectQuotationJenny from "./ArchitectQuotationJenny";
 import EngineeringDrawingPanel from "./EngineeringDrawingPanel";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import { hasPermission } from "../../../utilities/permission.utility";
 import GenericPopup from "../../../components/GenericPopup/GenericPopup";
+import type { TArchitectUploadResult } from "../../../interfaces/drive-file.interface";
 import { useProjectWorkspaceQuery } from "../../../hooks/project-workspace-query.hook";
 
 interface IProjectFilesWorkspaceProps {
@@ -39,6 +40,11 @@ const ProjectFilesWorkspace = ({
   shareWithApartments = false,
 }: IProjectFilesWorkspaceProps) => {
   const user = useSessionUser();
+  const [lastUpload, setLastUpload] = useState<{
+    projectId: string;
+    result: TArchitectUploadResult;
+  } | null>(null);
+  const upload = lastUpload?.projectId === projectId ? lastUpload.result : null;
   const quoteVisible = automaticQuotation && hasPermission(user, PERMISSIONS.QUOTATIONS_READ);
   const canRetry =
     hasPermission(user, PERMISSIONS.DRIVE_UPLOAD) &&
@@ -60,20 +66,32 @@ const ProjectFilesWorkspace = ({
   const closeReview = () => openFiles("drive", true);
   return (
     <>
-      {quoteVisible && <ArchitectAnalysisStatus canRetry={canRetry} projectId={projectId} />}
       <ProjectDriveCard
         projectId={projectId}
         automaticQuotation={automaticQuotation}
         shareWithApartments={shareWithApartments}
+        onArchitectUpload={
+          quoteVisible && canRetry ? result => setLastUpload({ projectId, result }) : undefined
+        }
         reviewAction={
-          canDraw && (
-            <Button
-              text="אישור תוכניות"
-              size={BUTTON_SIZES.COMPACT}
-              variant={BUTTON_VARIANTS.NEUTRAL}
-              onClick={() => openFiles("review", true)}
-            />
-          )
+          <>
+            {quoteVisible && (
+              <ArchitectQuotationJenny
+                key={projectId}
+                projectId={projectId}
+                canRetry={canRetry}
+                upload={upload}
+              />
+            )}
+            {canDraw && (
+              <Button
+                text="אישור תוכניות"
+                size={BUTTON_SIZES.COMPACT}
+                variant={BUTTON_VARIANTS.NEUTRAL}
+                onClick={() => openFiles("review", true)}
+              />
+            )}
+          </>
         }
       />
       {children}
