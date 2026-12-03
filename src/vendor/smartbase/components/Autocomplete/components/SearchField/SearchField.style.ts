@@ -5,30 +5,29 @@ import {
 
 import { alpha } from "@mui/material";
 import { createStyles } from "../../../../create-styles";
-import { getElevation } from "../../utilities/autocomplete-style.utility";
 import { AUTOCOMPLETE_TOKENS as TOKENS } from "../../../../constants/autocomplete.constant";
 
-export const useStyles = ({ colors, hasShadow }: IAutocompleteStyleParams) => {
-  const elevation = getElevation(hasShadow);
-
-  return createStyles({
+export const useStyles = ({ colors }: IAutocompleteStyleParams) =>
+  createStyles({
     field: (cursor: TFieldCursor) => ({
       gap: "10px",
       width: "100%",
       display: "flex",
       cursor,
-      minHeight: "54px",
+      minHeight: "44px",
+      "@media (pointer: fine)": { minHeight: "40px" },
       alignItems: "center",
       borderRadius: "999px",
       boxSizing: "border-box",
       paddingInlineEnd: "12px",
-      border: elevation.border,
+      border: `1px solid ${TOKENS.BORDER}`,
       paddingInlineStart: "17px",
-      background: TOKENS.FIELD_FILL,
-      backdropFilter: TOKENS.FIELD_GLASS,
-      WebkitBackdropFilter: TOKENS.FIELD_GLASS,
+      backgroundColor: TOKENS.SURFACE,
       transition: "border-color 0.18s ease, box-shadow 0.18s ease",
-      boxShadow: `${elevation.boxShadow}, ${TOKENS.FIELD_DEPTH_SHADOW}`,
+      "&:focus-within": {
+        borderColor: colors.accent,
+        boxShadow: `0 0 0 2px ${alpha(colors.accent, 0.15)}`,
+      },
     }),
     startIcon: {
       flex: "0 0 auto",
@@ -54,4 +53,3 @@ export const useStyles = ({ colors, hasShadow }: IAutocompleteStyleParams) => {
       transition: "background-color 0.16s ease, color 0.16s ease, transform 0.16s ease",
     },
   });
-};

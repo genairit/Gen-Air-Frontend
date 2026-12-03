@@ -65,7 +65,11 @@ const AppLayout = () => {
     return null;
   }
 
-  const titleComponent = matchPath(ROUTE_PATHS.CUSTOMERS, pathname) ? "h1" : "b";
+  const titleComponent = [ROUTE_PATHS.CUSTOMERS, ROUTE_PATHS.AIRFLOW].some(path =>
+    matchPath(path, pathname),
+  )
+    ? "h1"
+    : "b";
   const accountMenuProps = {
     user: toPerson(sessionUser),
     activeRole: sessionUser.role,

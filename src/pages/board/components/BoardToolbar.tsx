@@ -7,6 +7,7 @@ import { ICON_NAMES } from "../../../constants/icon.constant";
 import { BOARD_COPY } from "../../../constants/board.constant";
 import TextField from "../../../components/TextField/TextField";
 import { ROUTE_PATHS } from "../../../constants/routes.constant";
+import { MOBILE_LAYOUT_QUERY } from "../../../constants/layout.constant";
 import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import type { IDropdownOption } from "../../../interfaces/dropdown.interface";
 import { getOptionLabels, findOptionLabelById } from "../../../utilities/option.utility";
@@ -21,6 +22,7 @@ interface IBoardFilter {
 
 interface IBoardToolbarProps {
   search: string;
+  canUseAirflow: boolean;
   typeFilter: IBoardFilter;
   canCreateProject: boolean;
   onSearchChange: (search: string) => void;
@@ -40,6 +42,7 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
   statusFilter,
   onSearchChange,
   canCreateProject,
+  canUseAirflow,
 }) => {
   const navigate = useNavigate();
   const styles = useStyles();
@@ -49,6 +52,7 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
       <Box sx={styles.filters}>
         <Box sx={styles.search}>
           <TextField
+            compact
             value={search}
             onChange={onSearchChange}
             type={FIELD_TYPES.SEARCH}
@@ -74,8 +78,18 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
         </Box>
       </Box>
       <Box sx={styles.actions}>
+        {canUseAirflow && (
+          <Button
+            size="compact"
+            text="מחשבון CFM"
+            variant="neutral"
+            onClick={() => navigate(ROUTE_PATHS.AIRFLOW)}
+            sx={{ display: "none", [`@media ${MOBILE_LAYOUT_QUERY}`]: { display: "inline-flex" } }}
+          />
+        )}
         {canCreateProject && (
           <Button
+            size="compact"
             icon={ICON_NAMES.ADD}
             text={BOARD_COPY.NEW_PROJECT}
             onClick={() => navigate(ROUTE_PATHS.NEW_PROJECT)}

@@ -3,6 +3,7 @@ import TaskPage from "./pages/task/TaskPage";
 import LoginPage from "./pages/login/LoginPage";
 import BoardPage from "./pages/board/BoardPage";
 import TasksPage from "./pages/tasks/TasksPage";
+import AirflowPage from "./pages/airflow/AirflowPage";
 import RequireFeature from "./layouts/RequireFeature";
 import RequireSession from "./layouts/RequireSession";
 import ProjectPage from "./pages/project/ProjectPage";
@@ -75,6 +76,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
                 <BoardPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.AIRFLOW,
+            element: (
+              <RequireFeature permission={PERMISSIONS.ENGINEERING_ESTIMATES_READ}>
+                <AirflowPage />
               </RequireFeature>
             ),
           },
