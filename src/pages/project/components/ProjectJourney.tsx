@@ -1,5 +1,6 @@
 import { Box } from "@mui/material";
 import Chip from "../../../components/Chip/Chip";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import { CHIP_VARIANTS } from "../../../constants/chip.constant";
 import { useEngineeringFile } from "../../../hooks/engineering-file.hook";
 import type { IEngineeringFile } from "../../../interfaces/engineering-file.interface";
@@ -50,9 +51,7 @@ const ProjectJourney = ({ projectId }: { projectId: string }) => {
           sx={{ display: "inline-flex", gap: 0.75, alignItems: "center" }}
         >
           {index > 0 && (
-            <Box component="span" aria-hidden="true" sx={{ color: "text.secondary" }}>
-              ‹
-            </Box>
+            <ChevronLeftIcon aria-hidden="true" sx={{ color: "text.secondary", fontSize: 14 }} />
           )}
           <Chip
             variant={index === current ? CHIP_VARIANTS.INSET : CHIP_VARIANTS.PLAIN}

@@ -1,9 +1,9 @@
-import { Box } from "@mui/material";
 import type { ReactNode } from "react";
 import Chip from "../../../components/Chip/Chip";
 import Card from "../../../components/Card/Card";
-import Button from "../../../components/Button/Button";
+import { Box, ButtonBase, Tooltip } from "@mui/material";
 import { theme } from "../../../constants/theme.constants";
+import { ELLIPSIS_TEXT } from "../../../styles/templates.style";
 import { CHIP_VARIANTS } from "../../../constants/chip.constant";
 import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 
@@ -105,28 +105,28 @@ const ProjectOverviewTable = ({ rows }: { rows: IProjectOverviewRow[] }) => (
             </Box>
             <Box component="td">
               {row.onOpen ? (
-                <Button
-                  size="compact"
-                  text={row.name}
-                  variant="neutral"
-                  onClick={row.onOpen}
-                  ariaLabel={row.type ? `${row.type} · ${row.name}` : row.name}
-                  sx={{
-                    border: 0,
-                    color: theme.palette.primary,
-                    background: "transparent",
-                    textAlign: "start",
-                    px: 0,
-                    "&:hover": { textDecoration: "underline" },
-                  }}
-                />
+                <Tooltip describeChild title={row.detail ?? row.name}>
+                  <ButtonBase
+                    onClick={row.onOpen}
+                    aria-label={row.type ? `${row.type} · ${row.name}` : row.name}
+                    sx={{
+                      maxWidth: "100%",
+                      minWidth: 0,
+                      color: theme.palette.primary,
+                      fontWeight: 600,
+                      "&:hover": { textDecoration: "underline" },
+                      "&.Mui-focusVisible": { outline: `2px solid ${theme.palette.primary}` },
+                    }}
+                  >
+                    <Box component="span" sx={ELLIPSIS_TEXT}>
+                      {row.name}
+                    </Box>
+                  </ButtonBase>
+                </Tooltip>
               ) : (
                 <Box component="span" sx={{ color: theme.palette.textMuted }}>
                   {row.name}
                 </Box>
-              )}
-              {row.detail && (
-                <Box sx={{ color: theme.palette.textMuted, fontSize: "0.8rem" }}>{row.detail}</Box>
               )}
             </Box>
             <Box component="td">

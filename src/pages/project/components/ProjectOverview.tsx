@@ -23,11 +23,7 @@ import { DRAWING_STATUS_LABELS } from "../../../constants/engineering-drawing.co
 import { ESTIMATE_STATUS_LABELS } from "../../../constants/engineering-estimate.constant";
 import { QUOTATION_STATUS_LABELS } from "../../../constants/quotation.constant";
 import { TASK_STATUS_LABELS } from "../../../constants/task.constant";
-import {
-  buildEditProjectPath,
-  buildTaskPath,
-  projectQuotationOrigin,
-} from "../../../utilities/route.utility";
+import { buildTaskPath, projectQuotationOrigin } from "../../../utilities/route.utility";
 import { buildProjectQuotationPath } from "../../../utilities/quotation-sharing.utility";
 import { quotationNeedsCorrection } from "../../../utilities/quotation-rejection.utility";
 import { quotationMoney } from "../../../utilities/quotation.utility";
@@ -124,8 +120,6 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
   const navigate = useNavigate();
   const { update, openFiles } = useProjectWorkspaceQuery();
   const canOpenDrive = hasPermission(user, PERMISSIONS.DRIVE_READ);
-  const canEditProject =
-    !project.parentProjectId && hasPermission(user, PERMISSIONS.PROJECTS_UPDATE);
   const canReadTasks = hasPermission(user, PERMISSIONS.TASKS_READ);
   const canReadFile = canReadTasks && hasPermission(user, PERMISSIONS.PROJECTS_READ);
   const canReadQuotes = hasPermission(user, PERMISSIONS.QUOTATIONS_READ);
@@ -152,9 +146,9 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
       },
     });
   const quotationRows = (accepted: boolean) =>
-    (quotes.data?.pages.flatMap((page) => page.items) ?? [])
-      .filter((quote) => (quote.customerState === "accepted") === accepted)
-      .map((quote) => ({
+    (quotes.data?.pages.flatMap(page => page.items) ?? [])
+      .filter(quote => (quote.customerState === "accepted") === accepted)
+      .map(quote => ({
         id: quote.id,
         name: quote.number,
         detail: `גרסה ${quote.version} · ${quotationMoney(accepted ? quote.totals.total : quote.totals.pretax)}`,
@@ -238,8 +232,8 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           query: estimates,
           items:
             estimates.data?.pages
-              .flatMap((page) => page.items)
-              .map((estimate) => ({
+              .flatMap(page => page.items)
+              .map(estimate => ({
                 id: estimate.id,
                 name: estimate.name,
                 status: ESTIMATE_STATUS_LABELS[estimate.status],
@@ -262,9 +256,9 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           query: tasks,
           items:
             tasks.data?.pages
-              .flatMap((page) => page.items)
-              .filter((task) => task.taskType === "general" || task.isCaseGeneral)
-              .map((task) => ({
+              .flatMap(page => page.items)
+              .filter(task => task.taskType === "general" || task.isCaseGeneral)
+              .map(task => ({
                 id: task.id,
                 name: task.title,
                 status: TASK_STATUS_LABELS[task.status],
@@ -314,7 +308,6 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           engineer={summary.data?.owner ?? null}
           openPeople={() => openTab("people")}
           openDrive={canOpenDrive ? () => openFiles() : undefined}
-          openEdit={canEditProject ? () => navigate(buildEditProjectPath(project.id)) : undefined}
         />
       </Box>
       {creatingTask && canCreateTask && (

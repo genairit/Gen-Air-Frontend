@@ -1,11 +1,11 @@
-import { Box } from "@mui/material";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { Box, ButtonBase } from "@mui/material";
 import Card from "../../../components/Card/Card";
 import { useQuery } from "@tanstack/react-query";
-import Button from "../../../components/Button/Button";
 import { theme } from "../../../constants/theme.constants";
 import { useSessionUser } from "../../../store/session.store";
+import { ELLIPSIS_TEXT } from "../../../styles/templates.style";
 import { toTelephoneHref } from "../../../utilities/phone.utility";
 import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -14,121 +14,174 @@ import { hasPermission } from "../../../utilities/permission.utility";
 import { buildProjectTabPath } from "../../../utilities/route.utility";
 import { PROJECT_TABS } from "../../../constants/project-workspace.constant";
 import { projectContactService } from "../../../services/project-contact.service";
-import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 
 interface IProjectOverviewDetailsProps {
   project: IApiProject;
-  openEdit?: () => void;
   openPeople: () => void;
   openDrive?: () => void;
   engineer: string | null;
 }
+
+const divider = `1px solid ${theme.glass.border}`;
+const heading = { m: 0, fontSize: 14, fontWeight: 700 };
+const inlineAction = {
+  fontSize: 12,
+  minHeight: 30,
+  color: theme.palette.primary,
+  fontWeight: 600,
+  "&:hover": { textDecoration: "underline" },
+  "&.Mui-focusVisible": { outline: `2px solid ${theme.palette.primary}`, outlineOffset: 2 },
+  "@media (pointer: coarse)": { minHeight: 44 },
+};
+const sectionHeader = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 0.5,
+};
+const line = {
+  display: "flex",
+  alignItems: "baseline",
+  justifyContent: "space-between",
+  gap: 0.75,
+};
+const labelStyle = { fontSize: 12, color: theme.palette.textMuted, flexShrink: 0 };
+const valueStyle = { ...ELLIPSIS_TEXT, minWidth: 0, fontSize: 13, m: 0, fontWeight: 500 };
 
 const ProjectOverviewDetails = ({
   project,
   engineer,
   openPeople,
   openDrive,
-  openEdit,
 }: IProjectOverviewDetailsProps) => {
-  const customer = project.customer?.name ?? project.customerName;
   const user = useSessionUser();
-  const canReadContacts = hasPermission(user, PERMISSIONS.PROJECTS_READ);
   const contacts = useQuery({
-    enabled: canReadContacts,
+    enabled: hasPermission(user, PERMISSIONS.PROJECTS_READ),
     queryKey: ["project-contacts", project.id],
     queryFn: () => projectContactService.list(project.id),
   });
-  const contact = hasPermission(user, PERMISSIONS.CUSTOMERS_READ)
+  const primary = hasPermission(user, PERMISSIONS.CUSTOMERS_READ)
     ? project.customer?.primaryContact
     : null;
-  const phone = contact?.phone ?? project.contactPhone;
   const parent = project.parentProject;
-  const details: [string, ReactNode][] = [
-    ["לקוח", customer],
-    ["סוג", project.projectType?.name],
-    ["מס׳ בפריוריטי", project.priorityId],
-    ["כתובת", [project.address, project.addressCity].filter(Boolean).join(", ")],
-    [
-      "בניין",
-      parent && (
+  const address = [...new Set([project.address, project.addressCity].filter(Boolean))].join(", ");
+  const details: { label: string; value: ReactNode; full?: string }[] = [
+    { label: "סוג", value: project.projectType?.name },
+    { label: "כתובת", value: address },
+    { label: "מס׳ בפריוריטי", value: project.priorityId },
+    {
+      label: "בניין",
+      full: parent?.name,
+      value: parent && (
         <Link to={buildProjectTabPath(parent.id, PROJECT_TABS.apartments.id)}>{parent.name}</Link>
       ),
-    ],
-    ["דירה", project.customerApartment],
-    ["קומה", project.customerFloor],
-    ["מהנדס/ת מטפל/ת", engineer ?? "טרם שויך"],
-    ["הערות", project.notes],
-    [
-      "Drive",
-      openDrive && (
-        <Button size="compact" variant="neutral" text="פתיחת תיקיות" onClick={openDrive} />
-      ),
-    ],
+    },
+    {
+      label: "דירה",
+      value: [
+        project.customerFloor != null && `קומה ${project.customerFloor}`,
+        project.customerApartment,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    },
+    { label: "בטיפול", value: engineer ?? "טרם שויך" },
   ];
 
+  const contactRows = [
+    {
+      id: primary?.id ?? "project-contact",
+      name: primary?.name ?? project.contactName,
+      phone: primary?.phone ?? project.contactPhone,
+    },
+    ...(contacts.data ?? [])
+      .filter(link => link.contactId !== primary?.id)
+      .map(({ contactId, contact }) => ({
+        id: contactId,
+        name: contact.name,
+        phone: contact.phone,
+      })),
+  ]
+    .filter(({ name, phone }) => name || phone)
+    .slice(0, 3);
+
   return (
-    <Box sx={{ display: "grid", gap: 1.5, minWidth: 0 }}>
-      <Card gap="8px" padding="12px" ariaLabel="פרטים" depth={SURFACE_DEPTHS.FLAT}>
-        <Box
-          sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}
-        >
-          <Box component="h3" sx={{ m: 0, fontSize: "1rem" }}>
+    <Card gap="8px" padding="10px 12px" depth={SURFACE_DEPTHS.FLAT}>
+      <Box aria-label="פרטים" component="section">
+        <Box sx={sectionHeader}>
+          <Box sx={heading} component="h3">
             פרטים
           </Box>
-          {openEdit && <Button text="עריכה" size="compact" variant="neutral" onClick={openEdit} />}
+          {openDrive && (
+            <ButtonBase sx={inlineAction} onClick={openDrive}>
+              פתיחת תיקיות
+            </ButtonBase>
+          )}
         </Box>
-        <Box component="dl" sx={{ m: 0, display: "grid", gap: 0.75 }}>
+        <Box sx={{ m: 0 }} component="dl">
           {details
-            .filter(([, value]) => value != null && value !== "")
-            .map(([label, value]) => (
-              <Box key={label} sx={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 1 }}>
-                <Box component="dt" sx={{ color: theme.palette.textMuted }}>
+            .filter(({ value }) => value != null && value !== "")
+            .map(({ label, value, full }) => (
+              <Box
+                key={label}
+                sx={{ ...line, py: "5px", borderBlockEnd: divider, "&:last-child": { border: 0 } }}
+              >
+                <Box component="dt" sx={labelStyle}>
                   {label}
                 </Box>
-                <Box component="dd" sx={{ m: 0, overflowWrap: "anywhere", fontWeight: 600 }}>
+                <Box
+                  component="dd"
+                  sx={valueStyle}
+                  title={full ?? (typeof value === "string" ? value : undefined)}
+                >
                   {value}
                 </Box>
               </Box>
             ))}
         </Box>
-      </Card>
-      <Card gap="8px" padding="12px" ariaLabel="אנשי קשר" depth={SURFACE_DEPTHS.FLAT}>
-        <Box component="h3" sx={{ m: 0, fontSize: "1rem" }}>
-          אנשי קשר
+        {project.notes && (
+          <Box component="details" sx={{ borderBlockStart: divider, mt: "2px", pt: "5px" }}>
+            <Box
+              component="summary"
+              sx={{ fontSize: 12, color: theme.palette.primary, cursor: "pointer" }}
+            >
+              הערות
+            </Box>
+            <Box sx={{ fontSize: 13, pt: "4px", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {project.notes}
+            </Box>
+          </Box>
+        )}
+      </Box>
+      <Box component="section" aria-label="אנשי קשר" sx={{ borderBlockStart: divider, pt: "4px" }}>
+        <Box sx={sectionHeader}>
+          <Box sx={heading} component="h3">
+            אנשי קשר
+          </Box>
+          <ButtonBase sx={inlineAction} onClick={openPeople} aria-label="פתיחת אנשי קשר וצוות">
+            כל אנשי הקשר
+          </ButtonBase>
         </Box>
-        {(contact ?? project.contactName) && (
-          <Box sx={{ display: "grid", gap: 0.5 }}>
-            <Box component="span">{contact?.name ?? project.contactName}</Box>
+        {contactRows.map(({ id, name, phone }) => (
+          <Box key={id} sx={{ ...line, py: "3px" }}>
+            <Box sx={valueStyle} title={name ?? undefined}>
+              {name}
+            </Box>
             {phone && (
-              <Box component="a" href={toTelephoneHref(phone)}>
-                <Box component="bdi">{phone}</Box>
+              <Box
+                component="a"
+                href={toTelephoneHref(phone)}
+                sx={{ fontSize: 12, flexShrink: 0, color: theme.palette.primary }}
+              >
+                <Box dir="ltr" component="bdi">
+                  {phone}
+                </Box>
               </Box>
             )}
           </Box>
-        )}
-        {contacts.data
-          ?.filter(link => link.contactId !== contact?.id)
-          .slice(0, 4)
-          .map(({ contactId, contact: person, role }) => (
-            <Box key={contactId} sx={{ display: "grid", gap: 0.25 }}>
-              <Box component="strong">{person.name}</Box>
-              {role && <Box sx={{ color: theme.palette.textMuted, fontSize: 12 }}>{role}</Box>}
-              {person.phone && (
-                <Box component="a" href={toTelephoneHref(person.phone)}>
-                  <Box component="bdi">{person.phone}</Box>
-                </Box>
-              )}
-            </Box>
-          ))}
-        <Button
-          size="compact"
-          onClick={openPeople}
-          text="פתיחת אנשי קשר וצוות"
-          variant={BUTTON_VARIANTS.NEUTRAL}
-        />
-      </Card>
-    </Box>
+        ))}
+      </Box>
+    </Card>
   );
 };
 
