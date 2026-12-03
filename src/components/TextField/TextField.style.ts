@@ -41,7 +41,7 @@ export const useStyles = ({
         gap: "12px",
         transition: "border-color 0.18s ease, box-shadow 0.18s ease",
         border: `1px solid ${hasError ? palette.danger : glass.border}`,
-        backgroundColor: disabled ? palette.iceWhite : palette.white,
+        backgroundColor: disabled ? palette.iceWhite : palette.surface,
 
         "& .MuiOutlinedInput-notchedOutline": {
           border: "none",

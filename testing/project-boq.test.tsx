@@ -14,7 +14,12 @@ import { act, create } from "react-test-renderer";
 import Button from "../src/components/Button/Button";
 import TextField from "../src/components/TextField/TextField";
 import BoqLineEditor from "../src/pages/project-boq/BoqLineEditor";
+import { projectBoqService } from "../src/services/project-boq.service";
 import type { IBoqLine } from "../src/interfaces/project-boq.interface";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useBoardPurchaseDraft } from "../src/hooks/board-purchase-draft.hook";
+import { SessionRequestManager } from "../src/managers/session-request.manager";
+import type { IPurchaseBillJennyDraft } from "../src/interfaces/project-boq.interface";
 import PurchaseBillDocument from "../src/pages/project-boq/components/PurchaseBillDocument";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -159,5 +164,72 @@ test("purchase bill preview marks a partial total when a cost is missing", async
     assert.ok(text.includes("₪50.00"));
   } finally {
     await act(async () => state.renderer?.unmount());
+  }
+});
+
+test("board retains a pending purchase suggestion across dialog close and discards stale authorization or scope", async context => {
+  let finish: (value: IPurchaseBillJennyDraft) => void;
+  const generate = context.mock.method(
+    projectBoqService,
+    "jennyDraft",
+    () =>
+      new Promise<IPurchaseBillJennyDraft>(resolve => {
+        finish = resolve;
+      }),
+  );
+  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  let state: ReturnType<typeof useBoardPurchaseDraft>;
+  function Hub({ scope, open }: { scope: string; open: boolean }) {
+    state = useBoardPurchaseDraft(scope);
+    return open && state.draft ? <Button text={state.draft.draft.message} /> : null;
+  }
+  const view = (scope: string, open: boolean) => (
+    <QueryClientProvider client={client}>
+      <Hub open={open} scope={scope} />
+    </QueryClientProvider>
+  );
+  let renderer: ReturnType<typeof create>;
+  try {
+    await act(async () => {
+      renderer = create(view("a", true));
+    });
+    await act(async () => {
+      state.generate({ projectId: "a", id: null, revision: 0 });
+    });
+    await act(async () => {
+      renderer.update(view("a", false));
+    });
+    await act(async () => {
+      finish({ message: "הטיוטה מוכנה", lines: [], unmappedCatalogueItems: [] });
+      await new Promise(resolve => setTimeout(resolve, 5));
+    });
+    await act(async () => {
+      renderer.update(view("a", true));
+    });
+    assert.equal(renderer!.root.findByType(Button).props.text, "הטיוטה מוכנה");
+    assert.equal(generate.mock.callCount(), 1);
+    await act(async () => {
+      renderer.update(view("b", true));
+    });
+    assert.equal(renderer!.root.findAllByType(Button).length, 0);
+    SessionRequestManager.invalidateAuthorization();
+    await act(async () => {
+      renderer.update(view("a", true));
+    });
+    assert.equal(renderer!.root.findAllByType(Button).length, 0);
+    await act(async () => {
+      state.generate({ projectId: "a", id: null, revision: 0 });
+    });
+    await act(async () => {
+      state.reset();
+    });
+    await act(async () => {
+      finish({ message: "טיוטה קודמת", lines: [], unmappedCatalogueItems: [] });
+      await new Promise(resolve => setTimeout(resolve, 5));
+    });
+    assert.equal(renderer!.root.findAllByType(Button).length, 0);
+  } finally {
+    await act(async () => renderer?.unmount());
+    client.clear();
   }
 });

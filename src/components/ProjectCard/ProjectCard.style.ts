@@ -10,7 +10,7 @@ export const useStyles = () =>
       cursor: "grab",
       boxShadow: theme.glass.shadowSmall,
       opacity: isDragging ? DRAGGING_OPACITY : 1,
-      "&:hover": { boxShadow: theme.glass.shadow },
+      "&:hover": { borderColor: theme.palette.airBlueOutline },
     }),
     row: {
       gap: "8px",
@@ -27,7 +27,7 @@ export const useStyles = () =>
     footer: {
       gap: "8px",
       display: "flex",
-      paddingTop: "10px",
+      paddingTop: "6px",
       alignItems: "center",
       justifyContent: "space-between",
       borderTop: `1px solid ${theme.palette.divider}`,
@@ -37,7 +37,7 @@ export const useStyles = () =>
       fontSize: 11,
     },
     name: {
-      fontSize: 17,
+      fontSize: 15,
       lineHeight: 1.3,
       fontWeight: 700,
     },

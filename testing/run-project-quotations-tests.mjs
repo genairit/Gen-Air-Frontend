@@ -1,6 +1,7 @@
 import {
   tabsRendererTestPlugin,
   componentStyleTestPlugin,
+  confirmationPopupRendererTestPlugin,
 } from "./quotation-render.test-plugin.mjs";
 
 import { runBundledTest } from "./test-runner.utility.mjs";
@@ -15,6 +16,7 @@ await runBundledTest({
     autocompleteRendererPlugin,
     tabsRendererTestPlugin,
     componentStyleTestPlugin,
+    confirmationPopupRendererTestPlugin,
     loadingAnimationTestPlugin,
   ],
 });

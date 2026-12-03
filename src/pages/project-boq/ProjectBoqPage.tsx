@@ -4,19 +4,19 @@ import {
 } from "../../hooks/mutations/project-boq.mutation";
 
 import { usePageStyles } from "../page.style";
-import { Box, Link, Typography } from "@mui/material";
 import PurchaseWorkspace from "./PurchaseWorkspace";
-import { useParams, useNavigate } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Box, Link, Typography } from "@mui/material";
 import { useSessionUser } from "../../store/session.store";
-import { PERMISSIONS } from "../../constants/permission.constant";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import PurchaseBillDelete from "./components/PurchaseBillDelete";
+import PurchaseBillEditor from "./components/PurchaseBillEditor";
+import { PERMISSIONS } from "../../constants/permission.constant";
 import InlineError from "../../components/InlineError/InlineError";
 import { hasPermission } from "../../utilities/permission.utility";
 import { buildProjectTabPath } from "../../utilities/route.utility";
 import { useProjectQuery } from "../../hooks/queries/project.query";
-import PurchaseBillEditor from "./components/PurchaseBillEditor";
 import LoadingState from "../../components/LoadingState/LoadingState";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { projectBoqService } from "../../services/project-boq.service";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { PROJECT_TABS } from "../../constants/project-workspace.constant";
@@ -30,6 +30,7 @@ const ProjectBoqPage = () => {
   const estimateStyles = useEstimateStyles();
   const user = useSessionUser();
   const navigate = useNavigate();
+  const hasJennyDraft = typeof useLocation().state?.purchaseJennyTicket === "string";
   const queryClient = useQueryClient();
   const canManage = hasPermission(user, PERMISSIONS.PROJECT_BOQ_MANAGE);
   const canExport = canManage && hasPermission(user, PERMISSIONS.DRIVE_UPLOAD);
@@ -38,6 +39,7 @@ const ProjectBoqPage = () => {
     queryKey: PURCHASE_BILL_QUERY_KEYS.BILL(projectId),
     queryFn: () => projectBoqService.get(projectId),
     enabled: projectId.length > 0,
+    ...(hasJennyDraft && { refetchOnMount: "always" as const }),
   });
   const save = useSavePurchaseBillMutation(projectId);
   const exportBill = useExportPurchaseBillMutation(projectId);
@@ -47,7 +49,9 @@ const ProjectBoqPage = () => {
   const updateLine = async (lineId: string, edit: IBoqLineEdit): Promise<void> => {
     const updated = await projectBoqService.updateLine(projectId, lineId, edit);
     queryClient.setQueryData(PURCHASE_BILL_QUERY_KEYS.BILL(projectId), updated);
-    await queryClient.invalidateQueries({ queryKey: PURCHASE_BILL_QUERY_KEYS.WORKSPACE(projectId) });
+    await queryClient.invalidateQueries({
+      queryKey: PURCHASE_BILL_QUERY_KEYS.WORKSPACE(projectId),
+    });
   };
 
   const backToProject = () =>
@@ -62,7 +66,7 @@ const ProjectBoqPage = () => {
         <Typography role="status">
           {PURCHASE_BILL_COPY.EXPORTED}
           {" · "}
-          <Link href={exportBill.data.fileUrl} target="_blank" rel="noopener noreferrer">
+          <Link target="_blank" rel="noopener noreferrer" href={exportBill.data.fileUrl}>
             {PURCHASE_BILL_COPY.OPEN_FILE}
           </Link>
         </Typography>
@@ -70,7 +74,11 @@ const ProjectBoqPage = () => {
     </>
   );
 
-  if (boq.isPending || project.isPending) {
+  if (
+    boq.isPending ||
+    project.isPending ||
+    (hasJennyDraft && boq.isFetching && !boq.isFetchedAfterMount)
+  ) {
     return <LoadingState />;
   }
 
@@ -96,11 +104,11 @@ const ProjectBoqPage = () => {
         canEdit={canManage}
         canExport={canExport}
         projectId={projectId}
-        key={current.revision}
         saving={save.isPending}
         projectName={projectName}
         exporting={exportBill.isPending}
         onExport={() => exportBill.mutate(current.revision)}
+        key={`${projectId}:${current.id}:${current.revision}`}
         onSave={lines => {
           exportBill.reset();
           save.mutate({ revision: current.revision, lines });

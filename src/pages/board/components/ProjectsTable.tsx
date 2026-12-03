@@ -3,18 +3,19 @@ import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
 import ProjectMobileRow from "./ProjectMobileRow";
 import { Box, useMediaQuery } from "@mui/material";
+import { BOARD_COPY } from "../../../constants/board.constant";
 import DataTable from "../../../components/DataTable/DataTable";
+import NextPage from "../../../components/ScrollingList/NextPage";
 import type { IApiProject } from "../../../interfaces/api.interface";
-import { useScrollReached } from "../../../hooks/scroll-reached.hook";
 import InlineError from "../../../components/InlineError/InlineError";
 import { MOBILE_LAYOUT_QUERY } from "../../../constants/layout.constant";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { formatVisibleProjects } from "../../../utilities/project.utility";
+import ScrollingList from "../../../components/ScrollingList/ScrollingList";
 import { useProjectPagesQuery } from "../../../hooks/queries/project.query";
 import type { IProjectPageQuery } from "../../../interfaces/api-request.interface";
 import { buildProjectColumns, PROJECT_TABLE_MIN_WIDTH } from "../columns/project-columns";
-import { BOARD_COPY, PROJECT_BOARD_SCROLL_ROOT_MARGIN } from "../../../constants/board.constant";
 
 interface IProjectsTableProps {
   total: number;
@@ -32,14 +33,7 @@ const ProjectsTable: FC<IProjectsTableProps> = ({ toolbar, query, total, onOpenP
 
   const projects = (projectsQuery.data?.pages ?? []).flatMap(page => page.items);
   const isEmpty = projectsQuery.isSuccess && projects.length === 0;
-  const canLoadMore = projectsQuery.hasNextPage && !projectsQuery.isFetchingNextPage;
   const queryError = projectsQuery.error;
-
-  const loadMoreRef = useScrollReached({
-    isEnabled: canLoadMore,
-    onReach: projectsQuery.fetchNextPage,
-    rootMargin: PROJECT_BOARD_SCROLL_ROOT_MARGIN,
-  });
 
   const columns = buildProjectColumns();
 
@@ -57,8 +51,7 @@ const ProjectsTable: FC<IProjectsTableProps> = ({ toolbar, query, total, onOpenP
   );
 
   const footer = (
-    <Box ref={loadMoreRef} sx={styles.stack({ gap: "8px" })}>
-      {projectsQuery.isFetchingNextPage && <LoadingState label={BOARD_COPY.LOADING_MORE} />}
+    <Box sx={styles.stack({ gap: "8px" })}>
       <Box component="span" sx={styles.caption}>
         {formatVisibleProjects({ visible: projects.length, total })}
       </Box>
@@ -67,11 +60,14 @@ const ProjectsTable: FC<IProjectsTableProps> = ({ toolbar, query, total, onOpenP
 
   if (isMobile) {
     return (
-      <Card gap="16px" ariaLabel={BOARD_COPY.TABLE_TITLE}>
+      <Card gap="16px" ariaLabel={BOARD_COPY.TABLE_TITLE} sx={{ maxHeight: "100%", minHeight: 0 }}>
         {header}
-        {projects.map(project => (
-          <ProjectMobileRow key={project.id} project={project} onOpen={onOpenProject} />
-        ))}
+        <ScrollingList>
+          {projects.map(project => (
+            <ProjectMobileRow key={project.id} project={project} onOpen={onOpenProject} />
+          ))}
+          <NextPage query={projectsQuery} />
+        </ScrollingList>
         {footer}
       </Card>
     );
@@ -79,6 +75,7 @@ const ProjectsTable: FC<IProjectsTableProps> = ({ toolbar, query, total, onOpenP
 
   return (
     <DataTable
+      fitViewport
       footer={footer}
       rows={projects}
       toolbar={header}
@@ -86,6 +83,7 @@ const ProjectsTable: FC<IProjectsTableProps> = ({ toolbar, query, total, onOpenP
       getRowId={getProjectId}
       ariaLabel={BOARD_COPY.TABLE_TITLE}
       minWidth={PROJECT_TABLE_MIN_WIDTH}
+      endAdornment={<NextPage query={projectsQuery} />}
       onRowClick={project => onOpenProject(project.id)}
     />
   );

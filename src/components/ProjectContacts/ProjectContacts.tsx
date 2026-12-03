@@ -18,7 +18,6 @@ import { Box } from "@mui/material";
 import Button from "../Button/Button";
 import { type FC, useState } from "react";
 import TextField from "../TextField/TextField";
-import Pagination from "../Pagination/Pagination";
 import CardHeader from "../CardHeader/CardHeader";
 import InlineError from "../InlineError/InlineError";
 import { usePageStyles } from "../../pages/page.style";
@@ -30,6 +29,7 @@ import { toTelephoneHref } from "../../utilities/phone.utility";
 import { QUERY_ROOTS } from "../../constants/query-key.constant";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import { hasPermission } from "../../utilities/permission.utility";
+import { useProgressiveRows } from "../../hooks/progressive-rows.hook";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { BUTTON_VARIANTS } from "../Button/constants/button.constants";
 import { FIELD_TYPES } from "../TextField/constants/textfield.constants";
@@ -52,7 +52,6 @@ interface IProjectContactsProps {
 
 const ProjectContacts: FC<IProjectContactsProps> = ({ projectId, canEdit }) => {
   const [isManaging, setIsManaging] = useState(false);
-  const [page, setPage] = useState(1);
   const styles = usePageStyles();
   const user = useSessionUser();
   const queryClient = useQueryClient();
@@ -101,9 +100,11 @@ const ProjectContacts: FC<IProjectContactsProps> = ({ projectId, canEdit }) => {
   const links = linksQuery.data ?? [];
   const roleContacts = projectRoleContactsFromLinks(links);
   const additionalLinks = links.filter(link => !isProjectContactRole(link.role));
-  const pageCount = Math.max(1, Math.ceil(additionalLinks.length / 2));
-  const currentPage = Math.min(page, pageCount);
-  const visibleLinks = additionalLinks.slice((currentPage - 1) * 2, currentPage * 2);
+  const {
+    rows: visibleLinks,
+    nextRef,
+    hasMore,
+  } = useProgressiveRows(additionalLinks, 8, projectId);
   const available = directoryQuery.contacts.filter(
     contact => !links.some(link => link.contactId === contact.id),
   );
@@ -188,16 +189,7 @@ const ProjectContacts: FC<IProjectContactsProps> = ({ projectId, canEdit }) => {
           </Box>
         ))}
       </Box>
-      {additionalLinks.length > 2 && (
-        <Pagination
-          compact
-          page={currentPage}
-          onChange={setPage}
-          pageCount={pageCount}
-          nextLabel="אנשי קשר הבאים"
-          previousLabel="אנשי קשר קודמים"
-        />
-      )}
+      {hasMore && <Box ref={nextRef} sx={{ minHeight: 1 }} />}
       <GenericPopup
         maxWidth="md"
         open={isManaging && canEdit}

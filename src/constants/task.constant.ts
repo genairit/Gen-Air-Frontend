@@ -40,6 +40,11 @@ export const TASK_STATUS_TABS = TASK_STATUS_VALUES.map(status => ({
   dotColor: TASK_STATUS_DOT_COLORS[status],
 }));
 
+export const TASK_QUEUE_FILTER_LABELS: Partial<Record<TaskStatusType, string>> = {
+  waiting_for_response: "ממתין לתשובה",
+  in_review: "דורש אישור",
+};
+
 export const TASK_FILTER_IDS = {
   ALL: "all",
   URGENT: "urgent",

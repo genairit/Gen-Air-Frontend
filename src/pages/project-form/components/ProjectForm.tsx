@@ -62,7 +62,6 @@ import {
 
 import { Box } from "@mui/material";
 import { type FC, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import ProjectTypeCard from "./ProjectTypeCard";
 import { usePageStyles } from "../../page.style";
 import Chip from "../../../components/Chip/Chip";
@@ -72,6 +71,7 @@ import TypeSwitchBanner from "./TypeSwitchBanner";
 import ProjectAddressCard from "./ProjectAddressCard";
 import ProjectDetailsCard from "./ProjectDetailsCard";
 import Button from "../../../components/Button/Button";
+import { useLocation, useNavigate } from "react-router-dom";
 import ProjectLightingFields from "./ProjectLightingFields";
 import { useSessionUser } from "../../../store/session.store";
 import { ICON_NAMES } from "../../../constants/icon.constant";
@@ -119,15 +119,24 @@ const ProjectForm: FC<IProjectFormProps> = ({ mode, project }) => {
   const copy = PROJECT_FORM_MODE_COPY[mode];
   const projectId = project?.id ?? null;
   const isEditMode = mode === PROJECT_FORM_MODES.EDIT;
+  const location = useLocation();
+  const initialTypeId =
+    !isEditMode && typeof location.state?.initialProjectTypeId === "string"
+      ? location.state.initialProjectTypeId
+      : null;
   const draftUserId = !isEditMode ? (sessionUser?.id ?? null) : null;
   const [restoredDraft] = useState(() => readProjectDraft(draftUserId));
   const [wasDraftRestored, setWasDraftRestored] = useState(Boolean(restoredDraft));
   const [values, setValues] = useState<IProjectFormValues>(
-    () => restoredDraft ?? toProjectFormValues(project),
+    () =>
+      restoredDraft ?? {
+        ...toProjectFormValues(project),
+        typeId: project?.projectTypeId ?? initialTypeId,
+      },
   );
   const discardDraft = () => {
     clearProjectDraft(draftUserId);
-    setValues(toProjectFormValues(null));
+    setValues({ ...toProjectFormValues(null), typeId: initialTypeId });
     setWasDraftRestored(false);
     setTypeSwitch(null);
     setIsSubmitAttempted(false);

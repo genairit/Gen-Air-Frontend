@@ -17,25 +17,37 @@ import {
 } from "../../../constants/engineering-estimate.constant";
 
 import { Box } from "@mui/material";
+import { useLocation } from "react-router-dom";
 import Tabs from "../../../components/Tabs/Tabs";
 import PurchaseBillTable from "./PurchaseBillTable";
-import PurchaseBillJenny from "./PurchaseBillJenny";
+import { useQueryClient } from "@tanstack/react-query";
 import Button from "../../../components/Button/Button";
-import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import purchaseStyles from "../purchase-bill.module.css";
-import { useState, type FC, type ReactNode } from "react";
 import PurchaseBillDocument from "./PurchaseBillDocument";
-import { PURCHASE_BILL_COPY } from "../../../constants/project-boq.constant";
+import { useEffect, useState, type FC, type ReactNode } from "react";
 import styles from "../../engineering-estimates/estimate-document.module.css";
+import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
+import type { AuthorizationContext } from "../../../managers/authorization-context.manager";
 import EstimateDraftNavigation from "../../engineering-estimates/components/EstimateDraftNavigation";
+import {
+  PURCHASE_BILL_COPY,
+  PURCHASE_BILL_JENNY_COPY,
+  PURCHASE_BILL_QUERY_KEYS,
+} from "../../../constants/project-boq.constant";
 
+interface IJennyHandoff {
+  id: string | null;
+  revision: number;
+  draft: IPurchaseBillJennyDraft;
+  authorization: AuthorizationContext;
+}
 interface IPurchaseBillEditorProps {
   saving: boolean;
   canEdit: boolean;
   boq: IProjectBoq;
+  projectId: string;
   exporting: boolean;
   canExport: boolean;
-  projectId: string;
   feedback: ReactNode;
   projectName: string;
   onExport: () => void;
@@ -59,23 +71,33 @@ const PurchaseBillEditor: FC<IPurchaseBillEditorProps> = ({
 }) => {
   const saved = toPurchaseBillDraft(boq.lines);
   const [panel, setPanel] = useState<string>(ESTIMATE_DOCUMENT_PANEL.EDITOR);
-  const [lines, setLines] = useState<IPurchaseBillDraftLine[]>(saved);
+  const client = useQueryClient();
+  const location = useLocation();
+  const ticket: unknown = location.state?.purchaseJennyTicket;
+  const [handoff] = useState(() =>
+    typeof ticket === "string" && canEdit
+      ? client.getQueryData<IJennyHandoff>(PURCHASE_BILL_QUERY_KEYS.JENNY_DRAFT(projectId, ticket))
+      : undefined,
+  );
+  const currentHandoff = handoff?.authorization.isCurrent() ? handoff : undefined;
+  const matchesBill = currentHandoff?.id === boq.id && currentHandoff?.revision === boq.revision;
+  const [lines, setLines] = useState<IPurchaseBillDraftLine[]>(() =>
+    currentHandoff && matchesBill ? fromJennyLines(currentHandoff.draft.lines, saved) : saved,
+  );
+  useEffect(() => {
+    if (typeof ticket === "string")
+      client.removeQueries({
+        queryKey: PURCHASE_BILL_QUERY_KEYS.JENNY_DRAFT(projectId, ticket),
+        exact: true,
+      });
+  }, [client, ticket, projectId]);
   const dirty = isPurchaseBillDirty(lines, saved);
   const valid = isValidPurchaseBill(lines);
-  const hasLines = lines.length > 0;
   const statusText = dirty ? PURCHASE_BILL_COPY.DIRTY : PURCHASE_BILL_COPY.CLEAN;
   const busy = saving || exporting;
   const canSave = valid && dirty && !busy;
   const hasSavedLines = boq.revision > 0 && boq.lines.length > 0;
   const canStartExport = hasSavedLines && !dirty && !busy;
-
-  const fillFromJenny = (draft: IPurchaseBillJennyDraft): void => {
-    if (draft.lines.length === 0) {
-      return;
-    }
-
-    setLines(fromJennyLines(draft.lines, lines));
-  };
 
   if (!canEdit) {
     return <PurchaseBillDocument lines={saved} projectName={projectName} />;
@@ -87,8 +109,8 @@ const PurchaseBillEditor: FC<IPurchaseBillEditorProps> = ({
         <Button
           isLoading={saving}
           disabled={!canSave}
-          text={PURCHASE_BILL_COPY.SAVE}
           onClick={() => onSave(lines)}
+          text={PURCHASE_BILL_COPY.SAVE}
         />
         {canExport && (
           <Button
@@ -113,6 +135,9 @@ const PurchaseBillEditor: FC<IPurchaseBillEditorProps> = ({
           </Box>
         )}
       </Box>
+      {currentHandoff && !matchesBill && (
+        <Box role="alert">{PURCHASE_BILL_JENNY_COPY.BILL_CHANGED}</Box>
+      )}
       {feedback}
       <EstimateDraftNavigation pending={dirty} />
       <Box component="div" className={styles.mobileTabs}>
@@ -131,12 +156,6 @@ const PurchaseBillEditor: FC<IPurchaseBillEditorProps> = ({
           <PurchaseBillDocument lines={lines} projectName={projectName} />
         </Box>
       </Box>
-      <PurchaseBillJenny
-        hasLines={hasLines}
-        projectId={projectId}
-        onFill={fillFromJenny}
-        projectName={projectName}
-      />
     </Box>
   );
 };

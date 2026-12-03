@@ -34,6 +34,8 @@ export const QUERY_ROOTS = {
 } as const;
 
 export const QUERY_KEYS = {
+  architectAnalysis: (projectId: string) => ["architect-analysis", projectId] as const,
+  engineeringFile: (projectId: string) => ["engineering-file", projectId],
   projectBoqDocuments: (projectId: string) => [QUERY_ROOTS.PROJECT_BOQ_DOCUMENTS, projectId],
   contactDirectory: (search: string) => [QUERY_ROOTS.CONTACT_DIRECTORY, search],
   executionPlanTemplate: () => [QUERY_ROOTS.EXECUTION_PLANS, "template"],

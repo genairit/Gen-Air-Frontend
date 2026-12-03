@@ -21,7 +21,7 @@ const URGENCY_OPTION_SURFACES = {
   urgent: {
     color: palette.white,
     boxShadow: glass.edge,
-    backgroundColor: palette.charcoal,
+    backgroundColor: palette.raisedDark,
   },
 } as const satisfies Record<UrgencySurfaceKeyType, CSSProperties>;
 

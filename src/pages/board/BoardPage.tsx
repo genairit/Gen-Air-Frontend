@@ -11,22 +11,20 @@ import {
 } from "../../utilities/stage-tile.utility";
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import BoardJenny from "./components/BoardJenny";
 import BoardToolbar from "./components/BoardToolbar";
-import ProjectsTable from "./components/ProjectsTable";
+import ProjectCards from "./components/ProjectCards";
 import { useSessionUser } from "../../store/session.store";
-import { buildProjectPath } from "../../utilities/route.utility";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import { hasPermission } from "../../utilities/permission.utility";
 import { SEARCH_DEBOUNCE_MS } from "../../constants/search.constant";
 import { useDebouncedValue } from "../../hooks/debounced-value.hook";
 import { ALL_STAGES_TILE_ID } from "../../constants/stage-tile.constant";
+import { toOptions, withAllOption } from "../../utilities/option.utility";
 import type { IProjectQuery } from "../../interfaces/api-request.interface";
 import { ALL_OPTION_ID, BOARD_FILTER_ALL } from "../../constants/board.constant";
-import { toOptions, toFilterId, withAllOption } from "../../utilities/option.utility";
 
 const BoardPage = () => {
-  const navigate = useNavigate();
   const sessionUser = useSessionUser();
   const [search, setSearch] = useState("");
   const [typeFilterId, setTypeFilterId] = useState<string | null>(null);
@@ -48,15 +46,20 @@ const BoardPage = () => {
   const stageId = toStageFilter(selectedStageId);
   const typeOptions = withAllOption(BOARD_FILTER_ALL.TYPES, toOptions(typesQuery.data ?? []));
 
+  const buildingTypes = typesQuery.data?.filter(type => type.canHaveApartments) ?? [];
+  const selectedBuilding = buildingTypes.find(type => type.id === typeFilterId);
+  const buildingType = selectedBuilding ?? buildingTypes[0];
+  const canCreate = hasPermission(sessionUser, PERMISSIONS.PROJECTS_CREATE);
   const toolbar = (
     <BoardToolbar
       search={search}
       onSearchChange={setSearch}
-      canCreateProject={hasPermission(sessionUser, PERMISSIONS.PROJECTS_CREATE)}
+      canCreateProject={canCreate}
+      canUseAirflow={hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ)}
       typeFilter={{
         options: typeOptions,
         selectedId: typeFilterId ?? ALL_OPTION_ID,
-        onChange: label => setTypeFilterId(toFilterId(typeOptions, label)),
+        onChange: id => setTypeFilterId(id || null),
       }}
       statusFilter={{
         items: toStageFilterOptions(stages, counts),
@@ -67,12 +70,16 @@ const BoardPage = () => {
   );
 
   return (
-    <ProjectsTable
-      toolbar={toolbar}
-      query={{ ...query, stageId }}
-      total={countInStageFilter(counts, stageId)}
-      onOpenProject={projectId => navigate(buildProjectPath(projectId))}
-    />
+    <>
+      <ProjectCards
+        toolbar={toolbar}
+        query={{ ...query, stageId }}
+        showBuildings={!typeFilterId || !!selectedBuilding}
+        total={counts ? countInStageFilter(counts, stageId) : null}
+        buildingTypeId={canCreate ? (buildingType?.id ?? null) : null}
+      />
+      {hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && <BoardJenny />}
+    </>
   );
 };
 

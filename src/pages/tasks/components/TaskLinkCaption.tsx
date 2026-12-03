@@ -1,6 +1,7 @@
 import {
   getTaskLinkKind,
   getTaskLinkName,
+  formatTaskFollowUp,
   formatTaskLinkContext,
 } from "../../../utilities/task.utility";
 
@@ -18,6 +19,7 @@ interface ITaskLinkCaptionProps {
 
 const TaskLinkCaption: FC<ITaskLinkCaptionProps> = ({ task }) => {
   const linkKind = getTaskLinkKind(task);
+  const followUp = formatTaskFollowUp(task);
 
   return (
     <Box component="span" sx={TASK_COLUMN_STYLES.linkCaption}>
@@ -30,6 +32,7 @@ const TaskLinkCaption: FC<ITaskLinkCaptionProps> = ({ task }) => {
         {getTaskLinkName(task)}
       </Box>
       <Box component="span">{formatTaskLinkContext(task)}</Box>
+      {followUp && <Box component="span">{followUp}</Box>}
     </Box>
   );
 };

@@ -34,8 +34,10 @@ export interface ICatalogueItem {
   includesRemote: boolean;
   equipmentTypes: string[];
   systemType: string | null;
+  directoryCategory?: string;
   capacityBtu: number | null;
   includesThermostat: boolean;
+  directorySystem?: string | null;
 }
 export interface IQuotationCancellation {
   reason: string;
@@ -132,6 +134,7 @@ export interface IQuotation {
   lifecycleHistory?: IQuotationLifecycleEvent[];
   cancellationHistory: IQuotationCancellation[];
   primaryProject?: IQuotationPrimaryProject | null;
+  apartmentOfferType?: "standard" | "upgrade" | null;
   cancelledFromStatus: TQuotationRestorableStatus | null;
   totals: {
     vat: string;
@@ -147,6 +150,7 @@ export interface IQuotationPrimaryProject {
   name: string;
   code: string;
   kind: TQuotationProjectKind;
+  automaticQuotation?: boolean;
 }
 export interface IQuotationApartment {
   apartmentId: string;
@@ -166,6 +170,7 @@ export interface IProjectQuotation extends IQuotation {
   sharedFromCode: string | null;
   sharedApartmentNumbers: string[];
   projectRole: TQuotationProjectRole;
+  customerState?: "waiting" | "accepted" | null;
 }
 export interface IProjectQuotationPage {
   total: number;
@@ -274,6 +279,7 @@ export interface IQuotationSavePayload extends Pick<
   | "paymentSchedule"
   | "discountPercent"
   | "targetPretaxAmount"
+  | "apartmentOfferType"
   | "internalNotes"
 > {
   sections: IQuotationSaveSection[];

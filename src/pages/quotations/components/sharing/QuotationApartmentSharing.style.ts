@@ -36,7 +36,7 @@ export const useStyles = () =>
       flexDirection: "column",
       boxShadow: glass.edge,
       borderRadius: radius.badge,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
       overscrollBehavior: "contain",
       maxHeight: QUOTATION_SHARING_LAYOUT.LIST_MAX_HEIGHT,
     },
@@ -93,6 +93,6 @@ export const useStyles = () =>
     status: {
       fontSize: 14,
       fontWeight: 600,
-      color: palette.primary,
+      color: palette.link,
     },
   });

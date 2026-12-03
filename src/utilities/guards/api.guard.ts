@@ -198,6 +198,7 @@ export const isApiProject = (value: unknown): value is IApiProject => {
     hasHierarchy &&
     hasSharedDocument &&
     hasValidCustomer &&
+    (value.linkedCustomerName === undefined || isNullableString(value.linkedCustomerName)) &&
     hasValidOwnTeam &&
     hasValidLinkedFolder &&
     hasValidCredit &&
@@ -237,7 +238,7 @@ export const isApiStageTransition = (value: unknown): value is IApiStageTransiti
   return hasFields && hasValidNote && isOptionalOf(isApiUser)(value.changedBy);
 };
 
-const isApiDriveItem = (value: unknown): value is IApiDriveItem =>
+export const isApiDriveItem = (value: unknown): value is IApiDriveItem =>
   isRecord(value) && hasStringFields(value, ["id", "name", "mimeType"]);
 
 const isFolderContentStatus = (value?: unknown): value is FolderContentStatusType =>

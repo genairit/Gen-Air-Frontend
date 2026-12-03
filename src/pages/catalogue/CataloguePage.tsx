@@ -20,7 +20,7 @@ import { focusConnectedElement } from "../../utilities/focus.utility";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
 
-const LIST_TITLE = "פריטי קטלוג";
+const LIST_TITLE = "כרטיס פריט";
 const CREATE_TITLE = "פריט קטלוג חדש";
 const ITEM_PARAM = "item";
 const CREATE_VALUE = "new";
@@ -96,7 +96,7 @@ const CataloguePage = () => {
   };
 
   return (
-    <Box sx={page.page}>
+    <Box sx={{ ...page.page, maxHeight: "100%", minHeight: 0 }}>
       <Box sx={page.header}>
         <Box sx={page.headerText}>
           <Box ref={heading} tabIndex={-1} component="h1" sx={styles.title}>
@@ -108,6 +108,7 @@ const CataloguePage = () => {
         </Box>
         {showCreateAction && (
           <Button
+            size="compact"
             text={CREATE_TITLE}
             icon={ICON_NAMES.ADD}
             buttonRef={createButton}
@@ -123,7 +124,7 @@ const CataloguePage = () => {
           {notice}
         </Box>
       )}
-      <Box ref={list} hidden={!listVisible}>
+      <Box ref={list} hidden={!listVisible} sx={{ minHeight: 0 }}>
         <CatalogueDirectory
           canManage={canManage}
           onOpen={row => open(row.id)}

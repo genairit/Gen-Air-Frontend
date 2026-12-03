@@ -11,7 +11,7 @@ export const useStyles = ({ compact }: { compact: boolean }) =>
       minWidth: 0,
       minHeight: compact ? controlHeight.dense : controlHeight.compact,
       borderRadius: radius.badge,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
       boxShadow: glass.edge,
       "& .MuiOutlinedInput-notchedOutline": { border: 0 },
       "&.Mui-focused": { boxShadow: `${glass.selectedEdge}, ${glass.focus}` },

@@ -13,7 +13,7 @@ const STRIP_STYLE: TTabsStyle = {
   gap: "6px",
   padding: "6px",
   borderRadius: radius.pill,
-  backgroundColor: palette.white,
+  backgroundColor: palette.surface,
   boxShadow: glass.edge,
 };
 
@@ -28,12 +28,29 @@ export const TAB_THUMB_STYLE: CSSProperties = {
 };
 
 const CONTAINER_BY_VARIANT: Record<TabsVariantType, TTabsStyle> = {
+  underline: {
+    display: "flex",
+    gap: "4px",
+    width: "max-content",
+    minWidth: "100%",
+    maxWidth: "none",
+    flexWrap: "nowrap",
+  },
   status: STRIP_STYLE,
   pills: STRIP_STYLE,
   segmented: STRIP_STYLE,
 };
 
 const TAB_BY_VARIANT: Record<TabsVariantType, TTabsStyle> = {
+  underline: {
+    minHeight: 42,
+    padding: "6px 11px",
+    fontSize: 13,
+    borderRadius: 0,
+    borderBlockEnd: "2px solid transparent",
+    "&[aria-selected=true]": { color: palette.link, borderBlockEndColor: palette.primary },
+    "&:hover": { backgroundColor: palette.iceWhite },
+  },
   status: { flex: "1 1 auto", minHeight: 40, padding: "0 16px", fontSize: 14 },
   pills: { minHeight: 40, padding: "0 16px", fontSize: 14 },
   segmented: { minHeight: 40, padding: "0 16px", fontSize: 14 },
@@ -74,8 +91,7 @@ export const useStyles = () => ({
     flex: isFullWidth ? 1 : "0 0 auto",
     transition: "color 0.18s ease",
     ...TAB_BY_VARIANT[variant],
-    background: "transparent",
-    boxShadow: "none",
+    ...(variant !== TABS_VARIANTS.UNDERLINE && { background: "transparent", boxShadow: "none" }),
     ...(variant === TABS_VARIANTS.STATUS &&
       isFullWidth && {
         [`@media ${MOBILE_LAYOUT_QUERY}`]: {

@@ -29,6 +29,7 @@ export const isQuotationProjectRole = (value: unknown): value is TQuotationProje
 export const isQuotationPrimaryProject = (value: unknown): value is IQuotationPrimaryProject =>
   isRecord(value) &&
   hasStringFields(value, ["id", "name", "code"]) &&
+  (value.automaticQuotation === undefined || typeof value.automaticQuotation === "boolean") &&
   isQuotationProjectKind(value.kind);
 
 export const isQuotationApartment = (value: unknown): value is IQuotationApartment =>

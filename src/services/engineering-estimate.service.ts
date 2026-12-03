@@ -5,8 +5,8 @@ import {
 
 import type {
   IEstimatePage,
-  IEstimateExport,
   TEstimatePatch,
+  IEstimateExport,
   IEstimateCreate,
   IEstimateSample,
   IEstimatePreview,
@@ -51,6 +51,9 @@ export const engineeringEstimateService = {
   patch: async (id: string, input: TEstimatePatch): Promise<void> => {
     await httpClient.patch(detail(id), input);
   },
+  advance: async (id: string, version: number, nextStep: number): Promise<void> => {
+    await httpClient.post(`${detail(id)}/preparation`, { version, nextStep });
+  },
   upload: async (id: string, version: number, file: File, marked: boolean): Promise<void> => {
     const data = new FormData();
     data.set("file", file);
@@ -78,8 +81,10 @@ export const engineeringEstimateService = {
     const response = await httpClient.post<unknown>(endpoint, { version });
     return ensureResponse(endpoint, response.data, isEstimateExport);
   },
-  approve: async (id: string, version: number): Promise<void> => {
-    await httpClient.post(`${detail(id)}/approve`, { version });
+  approve: async (id: string, version: number): Promise<IEngineeringEstimate> => {
+    const endpoint = `${detail(id)}/approve`;
+    const response = await httpClient.post<unknown>(endpoint, { version });
+    return ensureResponse(endpoint, response.data, isEngineeringEstimate);
   },
   proposal: (id: string): Promise<Blob> =>
     receiveEstimatePdf(httpClient.get<Blob>(`${detail(id)}/proposal`, { responseType: "blob" })),

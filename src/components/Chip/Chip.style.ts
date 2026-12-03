@@ -9,12 +9,12 @@ type TChipStyle = SystemStyleObject<Theme>;
 const { palette, glass, radius, font } = theme;
 
 const STYLE_BY_VARIANT: Record<ChipVariantType, TChipStyle> = {
-  info: { backgroundColor: palette.airBlue, color: palette.primary },
+  info: { backgroundColor: palette.airBlue, color: palette.link },
   plain: { backgroundColor: "transparent", color: palette.charcoal },
-  dark: { backgroundColor: palette.charcoal, color: palette.white, fontWeight: 700 },
-  alert: { background: glass.gradient, color: palette.white, fontWeight: 700 },
-  inset: { backgroundColor: palette.white, border: `1px solid ${glass.border}` },
-  raised: { backgroundColor: palette.white, boxShadow: glass.shadowSmall },
+  dark: { backgroundColor: palette.raisedDark, color: palette.surface, fontWeight: 700 },
+  alert: { background: glass.gradient, color: palette.surface, fontWeight: 700 },
+  inset: { backgroundColor: palette.surface, border: `1px solid ${glass.border}` },
+  raised: { backgroundColor: palette.surface, boxShadow: glass.shadowSmall },
 };
 
 const STYLE_BY_SIZE: Record<ChipSizeType, TChipStyle> = {

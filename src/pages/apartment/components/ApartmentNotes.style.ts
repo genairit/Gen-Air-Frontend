@@ -19,6 +19,6 @@ export const useStyles = () =>
       fontWeight: 600,
       alignSelf: "flex-start",
       textDecoration: "none",
-      color: palette.primary,
+      color: palette.link,
     },
   });

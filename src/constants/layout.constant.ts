@@ -5,8 +5,8 @@ export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 export const FLOATING_CONTROL_CLEARANCE_PX = 24;
 
 export const MOBILE_NAV_LAYOUT_PX = {
-  EDGE_OFFSET: 12,
-  HEIGHT: 76,
+  EDGE_OFFSET: 8,
+  HEIGHT: 64,
 } as const;
 
 export const MOBILE_NAV_TOP_PX = MOBILE_NAV_LAYOUT_PX.EDGE_OFFSET + MOBILE_NAV_LAYOUT_PX.HEIGHT;
@@ -16,4 +16,4 @@ export const MAIN_BOTTOM_PADDING_PX = {
   MOBILE: MOBILE_NAV_TOP_PX + FLOATING_CONTROL_CLEARANCE_PX,
 } as const;
 
-export const PAGE_STACK_GAP_PX = 28;
+export const PAGE_STACK_GAP_PX = 24;

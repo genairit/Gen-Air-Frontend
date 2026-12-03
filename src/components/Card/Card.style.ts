@@ -16,13 +16,15 @@ interface ICardStyleOptions {
 }
 
 const CARD_MOTION = {
-  transition: "transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease",
+  transition: "border-color 140ms ease, background-color 140ms ease",
   "@media (hover: hover)": {
-    "&:hover": { transform: "translateY(-2px) scale(1.005)" },
+    "&:hover": {
+      borderColor: theme.palette.airBlueOutline,
+      backgroundColor: theme.palette.surfaceHover,
+    },
   },
   "@media (prefers-reduced-motion: reduce)": {
     transition: "none",
-    "&:hover": { transform: "none" },
   },
 } as const;
 

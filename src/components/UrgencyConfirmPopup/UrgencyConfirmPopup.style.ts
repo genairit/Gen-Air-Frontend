@@ -23,7 +23,7 @@ export const useStyles = () =>
       borderRadius: "16px",
       flexDirection: "column",
       color: palette.white,
-      backgroundColor: palette.charcoal,
+      backgroundColor: palette.raisedDark,
     },
     previewSender: {
       fontSize: 12,

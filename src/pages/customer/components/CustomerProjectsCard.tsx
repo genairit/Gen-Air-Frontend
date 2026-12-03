@@ -78,10 +78,6 @@ const CustomerProjectsCard: FC<ICustomerProjectsCardProps> = ({ customerId }) =>
   const total = countInStageFilter(firstPage?.counts ?? null, stageId);
   const tabs = toStageTiles(stages, firstPage?.counts ?? null);
   const footerLabel = formatVisibleProjects({ visible: projects.length, total });
-  const showLoadMoreButton = projectsQuery.hasNextPage && !projectsQuery.isFetchingNextPage;
-  const loadMore = async () => {
-    await projectsQuery.fetchNextPage();
-  };
   const loadMoreRef = useScrollReached({
     root: scrollRoot,
     isEnabled: canLoadMore,
@@ -161,13 +157,6 @@ const CustomerProjectsCard: FC<ICustomerProjectsCardProps> = ({ customerId }) =>
       {projectsQuery.isFetchingNextPage && (
         <LoadingState label={CUSTOMER_PROJECT_COPY.LOADING_MORE} />
       )}
-      {showLoadMoreButton && (
-        <Button
-          onClick={loadMore}
-          text={CUSTOMER_PROJECT_COPY.MORE}
-          variant={BUTTON_VARIANTS.NEUTRAL}
-        />
-      )}
     </Box>
   );
   const footer = hasRows ? (
@@ -183,7 +172,7 @@ const CustomerProjectsCard: FC<ICustomerProjectsCardProps> = ({ customerId }) =>
       <Card gap="18px" padding="24px">
         {toolbar}
         {hasRows && (
-          <Box sx={styles.scroll} ref={setScrollRoot}>
+          <Box sx={styles.scroll} ref={setScrollRoot} data-app-scroll-region="projects">
             {projects.map(project => (
               <CustomerProjectMobileRow key={project.id} project={project} onOpen={openProject} />
             ))}

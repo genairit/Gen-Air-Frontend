@@ -8,6 +8,7 @@ import {
 } from "../../constants/tabs.constant";
 
 import Dot from "../Dot/Dot";
+import Icon from "../Icon/Icon";
 import { useStyles } from "./Tabs.style";
 import { TAB_THUMB_STYLE } from "./Tabs.style";
 import { Box, ButtonBase } from "@mui/material";
@@ -111,7 +112,7 @@ const Tabs: FC<ITabsProps> = ({
               {...panelAttributes}
               {...buttonSemantics}
             >
-              {isActive && (
+              {isActive && variant !== TABS_VARIANTS.UNDERLINE && (
                 <motion.span
                   aria-hidden
                   initial={false}
@@ -125,6 +126,7 @@ const Tabs: FC<ITabsProps> = ({
                 />
               )}
               <Box component="span" sx={styles.tabContent}>
+                {item.icon && <Icon size={16} name={item.icon} color="currentColor" />}
                 {item.dotColor && <Dot size={7} color={item.dotColor} />}
                 {item.label}
                 {countLabel != null && (

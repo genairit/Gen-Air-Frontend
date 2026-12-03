@@ -19,7 +19,7 @@ const RESTING_SURFACE: IFieldSurface = {
   outline: "none",
   border: `1px solid ${glass.border}`,
   boxShadow: "none",
-  backgroundColor: palette.white,
+  backgroundColor: palette.surface,
 };
 
 const ACTIVE_SURFACE: IFieldSurface = {
@@ -38,7 +38,7 @@ const FIELD_SURFACE_BY_STATUS: Record<AddressFieldStatusType, IFieldSurface> = {
   },
   [ADDRESS_FIELD_STATUSES.VERIFIED]: {
     ...ACTIVE_SURFACE,
-    backgroundColor: palette.white,
+    backgroundColor: palette.surface,
   },
 };
 
@@ -108,17 +108,17 @@ export const useStyles = () =>
       fontWeight: 800,
       display: "inline-flex",
       alignItems: "center",
-      color: palette.primary,
+      color: palette.link,
       justifyContent: "center",
       borderRadius: radius.pill,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
     },
     unverifiedBadge: {
       ...PILL_BADGE,
       color: palette.danger,
       padding: "0 8px 0 14px",
       border: `1px solid ${glass.border}`,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
     },
     hint: {
       fontSize: 12,
@@ -140,7 +140,7 @@ export const useStyles = () =>
       borderRadius: radius.card,
       border: `1px solid ${glass.border}`,
       boxShadow: glass.shadow,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
       animation: "genair-menu-enter 180ms ease both",
       "@media (prefers-reduced-motion: reduce)": { animation: "none" },
     },
@@ -187,7 +187,7 @@ export const useStyles = () =>
     failurePanel: {
       ...STATUS_PANEL,
       border: `1px solid ${glass.border}`,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
     },
     panelText: {
       gap: "2px",

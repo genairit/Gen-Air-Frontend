@@ -16,7 +16,7 @@ export const CATALOGUE_COLUMNS: IDataTableColumn<ICatalogueItem>[] = [
   {
     id: "sku",
     header: catalogueColumnHeading("מק״ט"),
-    track: "minmax(120px, 1.3fr)",
+    track: "minmax(95px, 1.2fr)",
     render: row => (
       <Box sx={itemText} component="bdi">
         {row.sku}
@@ -26,8 +26,26 @@ export const CATALOGUE_COLUMNS: IDataTableColumn<ICatalogueItem>[] = [
   {
     id: "description",
     header: catalogueColumnHeading("תיאור"),
-    track: "minmax(220px, 4fr)",
+    track: "minmax(165px, 3fr)",
     render: row => <CatalogueItemName item={row} />,
+  },
+  {
+    id: "category",
+    header: catalogueColumnHeading("קטגוריה"),
+    track: "minmax(95px, 1fr)",
+    render: row => row.directoryCategory || "—",
+  },
+  {
+    id: "brand",
+    header: catalogueColumnHeading("חברה"),
+    track: "minmax(85px, 1fr)",
+    render: row => row.brand || "—",
+  },
+  {
+    id: "system",
+    header: catalogueColumnHeading("מערכת"),
+    track: "minmax(80px, 1fr)",
+    render: row => <bdi>{row.directorySystem || "—"}</bdi>,
   },
   {
     id: "capacity",

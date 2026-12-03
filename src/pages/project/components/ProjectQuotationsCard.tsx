@@ -5,6 +5,7 @@ import Button from "../../../components/Button/Button";
 import { useStyles } from "./ProjectQuotationCard.style";
 import ProjectQuotationCard from "./ProjectQuotationCard";
 import { useLocation, useNavigate } from "react-router-dom";
+import NextPage from "../../../components/ScrollingList/NextPage";
 import InlineError from "../../../components/InlineError/InlineError";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { projectQuotationOrigin } from "../../../utilities/route.utility";
@@ -15,10 +16,11 @@ import { PROJECT_QUOTATIONS_COPY } from "../../../constants/quotation-sharing.co
 import { buildProjectQuotationPath } from "../../../utilities/quotation-sharing.utility";
 
 interface IProjectQuotationsCardProps {
+  orders?: boolean;
   projectId: string;
 }
 
-const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId }) => {
+const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId, orders = false }) => {
   const styles = useStyles();
   const page = usePageStyles();
   const location = useLocation();
@@ -26,26 +28,25 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId }) =
   const quotationsQuery = useProjectQuotationsQuery(projectId);
 
   const pages = quotationsQuery.data?.pages ?? [];
-  const quotations = pages.flatMap(page => page.items);
-  const isEmpty = quotationsQuery.isSuccess && quotations.length === 0;
+  const quotations = pages
+    .flatMap(page => page.items)
+    .filter(quotation => (quotation.customerState === "accepted") === orders);
+  const isEmpty =
+    quotationsQuery.isSuccess && quotations.length === 0 && !quotationsQuery.hasNextPage;
   const returnState = projectQuotationOrigin(location);
 
   const retry = async () => {
     await quotationsQuery.refetch();
   };
 
-  const loadMore = async () => {
-    await quotationsQuery.fetchNextPage();
-  };
-
   return (
     <Box
       component="section"
       sx={page.stack({ gap: "12px" })}
-      aria-label={PROJECT_QUOTATIONS_COPY.TITLE}
+      aria-label={orders ? "הזמנות" : PROJECT_QUOTATIONS_COPY.TITLE}
     >
       {quotationsQuery.isPending && <LoadingState label={PROJECT_QUOTATIONS_COPY.LOADING} />}
-      {quotationsQuery.isError && (
+      {quotationsQuery.isError && !quotationsQuery.isFetchNextPageError && (
         <>
           <InlineError message={getApiErrorMessage(quotationsQuery.error)} />
           <Button
@@ -55,9 +56,12 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId }) =
           />
         </>
       )}
+      {quotationsQuery.isFetchNextPageError && (
+        <InlineError message={getApiErrorMessage(quotationsQuery.error)} />
+      )}
       {isEmpty && (
         <Box component="span" sx={page.caption}>
-          {PROJECT_QUOTATIONS_COPY.EMPTY}
+          {orders ? "אין עדיין הצעות שאושרו על ידי הלקוח" : PROJECT_QUOTATIONS_COPY.EMPTY}
         </Box>
       )}
       {quotations.length > 0 && (
@@ -71,14 +75,7 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId }) =
           ))}
         </Box>
       )}
-      {quotationsQuery.hasNextPage && (
-        <Button
-          onClick={loadMore}
-          variant={BUTTON_VARIANTS.NEUTRAL}
-          text={PROJECT_QUOTATIONS_COPY.LOAD_MORE}
-          isLoading={quotationsQuery.isFetchingNextPage}
-        />
-      )}
+      <NextPage query={quotationsQuery} />
     </Box>
   );
 };

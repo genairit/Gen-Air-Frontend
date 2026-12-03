@@ -9,7 +9,7 @@ export const useStyles = () =>
       padding: "0 16px",
       alignItems: "center",
       borderRadius: theme.radius.pill,
-      backgroundColor: checked ? theme.palette.airBlue : theme.palette.white,
+      backgroundColor: checked ? theme.palette.airBlue : theme.palette.surface,
       transition: "background-color 0.2s ease, box-shadow 0.2s ease",
       boxShadow: checked ? theme.glass.selectedEdge : theme.glass.edge,
     }),

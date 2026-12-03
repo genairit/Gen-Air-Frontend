@@ -1,5 +1,14 @@
 import {
+  buildTaskPath,
+  buildProjectPath,
+  buildCustomerPath,
+  buildQuotationPath,
+  buildApartmentPath,
+} from "./route.utility";
+
+import {
   NEW_TASK_COPY,
+  TASK_STATUSES,
   TASK_PAGE_COPY,
   EMPTY_TASK_FORM,
   TASK_FILTER_IDS,
@@ -11,6 +20,7 @@ import {
   URGENCY_CONFIRM_COPY,
   type TaskLinkKindType,
   TASK_LINK_KIND_LABELS,
+  TASK_QUEUE_FILTER_LABELS,
   TASK_HISTORY_PREVIEW_COUNT,
 } from "../constants/task.constant";
 
@@ -30,6 +40,12 @@ import type {
   IProjectCustomerSource,
 } from "../interfaces/task.interface";
 
+import {
+  PROJECT_TABS,
+  PROJECT_TAB_PARAM,
+  PROJECT_REVIEW_QUERY,
+} from "../constants/project-workspace.constant";
+
 import moment from "moment";
 import { formatDate } from "./date.utility";
 import { getInitials } from "./text.utility";
@@ -37,8 +53,8 @@ import { isTaskStatus } from "./guards/task.guard";
 import { getFullName } from "./mappers/user.mapper";
 import { hasEngineeringRole } from "./user-role.utility";
 import { DATE_FORMAT } from "../constants/date.constants";
+import { TASK_TYPES } from "../constants/task-type.constant";
 import type { ITabItem } from "../interfaces/tab-item.interface";
-import { buildCustomerPath, buildProjectPath } from "./route.utility";
 import { TASK_SORTS, TASK_SORT_NOTES } from "../constants/task-sort.constant";
 import { USER_ROLES, USER_ROLE_LABELS } from "../constants/user-role.constant";
 import type { IApiUser, IApiProject, IApiCustomerReference } from "../interfaces/api.interface";
@@ -147,7 +163,10 @@ const TASK_LINK_READERS: Record<TaskLinkKindType, ITaskLinkReader> = {
 
 const getTaskLinkReader = (task: IApiTask) => TASK_LINK_READERS[getTaskLinkKind(task)];
 
-export const getTaskLinkName = (task: IApiTask) => getTaskLinkReader(task).getName(task);
+export const getTaskLinkName = (task: IApiTask) =>
+  [task.project?.parentProject?.name, getTaskLinkReader(task).getName(task)]
+    .filter(Boolean)
+    .join(" · ");
 
 export const getTaskProjectCustomer = (task: IApiTask) =>
   getTaskLinkReader(task).getContextCustomer(task);
@@ -173,13 +192,36 @@ export const buildTaskLinkPath = (task: IApiTask) => {
     return null;
   }
 
+  if (task.projectId && task.project?.parentProject?.id)
+    return buildApartmentPath(task.project.parentProject.id, task.projectId);
   return reader.buildPath(linkedId);
+};
+
+export const buildQueueRowPath = (task: IApiTask, access: { file: boolean; drawings: boolean }) => {
+  if (task.queueQuotation) return buildQuotationPath(task.queueQuotation.id);
+  const path = buildTaskLinkPath(task);
+  if (!path || !task.projectId || task.status === TASK_STATUSES.WAITING_FOR_RESPONSE)
+    return buildTaskPath(task.id);
+  if (access.drawings && task.taskType === TASK_TYPES.PLANNING)
+    return `${path}?${new URLSearchParams(PROJECT_REVIEW_QUERY)}`;
+  if (access.file && task.isCaseGeneral)
+    return `${path}?${new URLSearchParams({ [PROJECT_TAB_PARAM]: PROJECT_TABS.overview.id })}`;
+  return buildTaskPath(task.id);
 };
 
 const formatPersonName = (user?: IApiUser | null) => (user ? getFullName(user) : "—");
 
 const formatTimestamp = (value: string | null) =>
   formatDate(value ? new Date(value) : null, DATE_FORMAT.FULL_DATE);
+
+export const formatTaskFollowUp = (task: IApiTask) => {
+  const source = task.queueQuotation ?? task;
+  if (source.status !== TASK_STATUSES.WAITING_FOR_RESPONSE) return "";
+  const date = toDateInputValue(source.followUpAt ?? null);
+  return [source.waitingFor && `ממתין לתשובת ${source.waitingFor}`, date && `מעקב ${date}`]
+    .filter(Boolean)
+    .join(" · ");
+};
 
 export const formatTaskCreatedCaption = (task: IApiTask) =>
   `נוצרה ע״י ${formatPersonName(task.createdBy)} · ${formatTimestamp(task.createdAt)}`;
@@ -195,9 +237,13 @@ export const formatUrgencyText = (task: IApiTask) => {
 export const canClaimTask = (task: IApiTask, canClaim: boolean) => !task.assigneeId && canClaim;
 
 export const toTaskTabs = (counts: ITaskCounts | null): ITabItem[] => [
-  { id: TASK_FILTER_IDS.ALL, label: TASKS_PAGE_COPY.ALL, count: counts?.total ?? 0 },
+  { id: TASK_FILTER_IDS.ALL, label: "בטיפולי", count: counts?.total ?? 0 },
   { id: TASK_FILTER_IDS.URGENT, label: TASKS_PAGE_COPY.URGENT, count: counts?.urgent ?? 0 },
-  ...TASK_STATUS_TABS.map(tab => ({ ...tab, count: counts?.byStatus[tab.id] ?? 0 })),
+  ...TASK_STATUS_TABS.map(tab => ({
+    ...tab,
+    label: TASK_QUEUE_FILTER_LABELS[tab.id] ?? tab.label,
+    count: counts?.byStatus[tab.id] ?? 0,
+  })),
 ];
 
 export const toTaskQuery = (filterId: string, search: string): ITaskQuery => ({

@@ -45,6 +45,7 @@ export interface IGenericPopupProps {
   content?: ReactNode;
   onClose?: () => void;
   align?: TAlignContent;
+  keepMounted?: boolean;
   dir?: TextDirectionType;
   closeDisabled?: boolean;
   closeAfterAction?: boolean;
@@ -74,6 +75,7 @@ const GenericPopup: FC<IGenericPopupProps> = ({
   initialFocusRef,
   titleRef,
   closeDisabled = false,
+  keepMounted = false,
   getActionErrorMessage = getPopupActionErrorMessage,
   align = "left",
   maxWidth = "sm",
@@ -161,6 +163,7 @@ const GenericPopup: FC<IGenericPopupProps> = ({
       aria-label={title}
       maxWidth={maxWidth}
       onClose={handleClose}
+      keepMounted={keepMounted}
       sx={mergeSx(styles.root, sx ?? null)}
       slotProps={{ transition: { onEntered: focusInitialElement } }}
     >

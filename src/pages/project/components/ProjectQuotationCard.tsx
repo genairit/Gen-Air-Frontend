@@ -20,7 +20,13 @@ const ProjectQuotationCard = ({ quotation, onOpen }: IProjectQuotationCardProps)
   const styles = useStyles();
   const customer = quotation.customerName ?? QUOTATION_ROW_COPY.CUSTOMER;
   const needsCorrection = quotationNeedsCorrection(quotation);
-  const status = needsCorrection ? "נדרש תיקון" : QUOTATION_STATUS_LABELS[quotation.status];
+  const status = needsCorrection
+    ? "נדרש תיקון"
+    : quotation.customerState === "accepted"
+      ? "הזמנה"
+      : quotation.customerState === "waiting"
+        ? "מחכה לתשובה"
+        : QUOTATION_STATUS_LABELS[quotation.status];
 
   return (
     <Card

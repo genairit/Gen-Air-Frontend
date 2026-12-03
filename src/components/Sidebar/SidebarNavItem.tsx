@@ -1,9 +1,7 @@
-import Dot from "../Dot/Dot";
 import type { FC } from "react";
 import Icon from "../Icon/Icon";
 import { Box, ButtonBase } from "@mui/material";
 import { useStyles } from "./SidebarNavItem.style";
-import { theme } from "../../constants/theme.constants";
 import { useStyles as useSidebarStyles } from "./Sidebar.style";
 import type { IconNameType } from "../../constants/icon.constant";
 
@@ -17,7 +15,6 @@ interface ISidebarNavItemProps {
 const SidebarNavItem: FC<ISidebarNavItemProps> = ({ label, icon, isActive, onSelect }) => {
   const styles = useStyles();
   const sidebarStyles = useSidebarStyles();
-  const dotColor = isActive ? theme.palette.primary : "transparent";
 
   return (
     <ButtonBase
@@ -27,13 +24,12 @@ const SidebarNavItem: FC<ISidebarNavItemProps> = ({ label, icon, isActive, onSel
     >
       {icon && (
         <Box sx={styles.iconCircle({ isActive })}>
-          <Icon name={icon} />
+          <Icon size={20} name={icon} />
         </Box>
       )}
       <Box component="span" sx={styles.label}>
         {label}
       </Box>
-      <Dot size={8} color={dotColor} />
     </ButtonBase>
   );
 };

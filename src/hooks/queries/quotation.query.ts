@@ -19,6 +19,7 @@ import { hasPermission } from "../../utilities/permission.utility";
 import { quotationService } from "../../services/quotation.service";
 import { AuthorizationContext } from "../../managers/authorization-context.manager";
 import { QUOTATION_SHARING_KEYS } from "../../constants/quotation-sharing.constant";
+import { refreshEngineeringFileActions } from "../../actions/engineering-file.action";
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useQuotationCatalogueQuery = (
@@ -74,6 +75,7 @@ export const useCreateProjectQuotation = () => {
     onSuccess: async (_quotation, input, authorization) => {
       authorization.assertCurrent();
       await Promise.all([
+        refreshEngineeringFileActions(client),
         client.invalidateQueries({ queryKey: QUOTATION_QUERY_KEY }),
         client.invalidateQueries({
           queryKey: QUOTATION_SHARING_KEYS.projectQuotations(input.projectId),

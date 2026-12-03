@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
   QUOTATION_STATUS_COUNTS: "/quotation/status-counts",
   QUOTATION_SALES_AGENTS: "/quotation/sales-agents",
   CATALOGUE: "/catalogue-item",
+  CATALOGUE_FILTERS: "/catalogue-item/directory/filters",
   CATALOGUE_DIRECTORY: "/catalogue-item/directory",
   CATALOGUE_MAINTENANCE: "/catalogue-item/maintenance",
   quotationById: (id: string) => `/quotation/${id}`,
@@ -48,6 +49,7 @@ export const API_ENDPOINTS = {
   TASK_COUNTS: "/task/counts",
   taskById: (taskId: string) => `/task/${taskId}`,
   projectProtectedTasks: (projectId: string) => `/task/project/${projectId}/protected`,
+  taskFollowUp: (taskId: string) => `/task/${taskId}/follow-up`,
   taskStatus: (taskId: string) => `/task/${taskId}/status`,
   taskUrgency: (taskId: string) => `/task/${taskId}/urgency`,
   taskClaim: (taskId: string) => `/task/${taskId}/claim`,
@@ -76,6 +78,8 @@ export const API_ENDPOINTS = {
   projectDriveContents: (projectId: string) => `/project-drive/${projectId}/contents`,
   projectSharedDocument: (projectId: string) => `/project-drive/${projectId}/shared-document`,
   projectDriveProvision: (projectId: string) => `/project-drive/${projectId}/provision`,
+  projectArchitectDraftRetry: (projectId: string) =>
+    `/project-drive/${projectId}/architect-draft/retry`,
   projectDriveFiles: (projectId: string) => `/project-drive/${projectId}/files`,
   projectDriveFile: (projectId: string, fileId: string) =>
     `/project-drive/${projectId}/files/${encodeURIComponent(fileId)}`,

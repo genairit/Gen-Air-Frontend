@@ -11,13 +11,14 @@ import { useSessionUser } from "../../../store/session.store";
 import ApartmentCommercialCard from "./ApartmentCommercialCard";
 import ApartmentEndCustomerCard from "./ApartmentEndCustomerCard";
 import SharedProjectDocumentCard from "./SharedProjectDocumentCard";
+import ProjectJourney from "../../project/components/ProjectJourney";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import { hasPermission } from "../../../utilities/permission.utility";
-import ProjectDriveCard from "../../project/components/ProjectDriveCard";
-import ProjectTasksCard from "../../project/components/ProjectTasksCard";
+import ProjectOverview from "../../project/components/ProjectOverview";
 import { PROJECT_TABS } from "../../../constants/project-workspace.constant";
 import ProjectTimelineCard from "../../project/components/ProjectTimelineCard";
 import ProjectContacts from "../../../components/ProjectContacts/ProjectContacts";
+import ProjectFilesWorkspace from "../../project/components/ProjectFilesWorkspace";
 import ProjectEstimatesPanel from "../../project/components/ProjectEstimatesPanel";
 import ProjectQuotationsCard from "../../project/components/ProjectQuotationsCard";
 import ProjectWorkspace from "../../../components/ProjectWorkspace/ProjectWorkspace";
@@ -46,8 +47,12 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
 
   const canReadEstimates = hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
   const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
+  const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
-    <ProjectHeaderDetails project={apartment}>
+    <ProjectHeaderDetails
+      key={apartment.id}
+      journey={canReadFile && <ProjectJourney projectId={apartment.id} />}
+    >
       <Box sx={styles.grid({ minColumnWidth: 380, gap: "12px" })}>
         <ApartmentEndCustomerCard building={building} apartment={apartment} />
         <ApartmentInheritedCard apartment={apartment} />
@@ -58,12 +63,37 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
       </Box>
     </ProjectHeaderDetails>
   );
+  const canDraw =
+    canReadDrive &&
+    hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_READ) &&
+    hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
+  const constraints = apartment.hasGeneralLightingCeilingLowering
+    ? `הנמכת תקרה לתאורה כללית: ${apartment.generalLightingCeilingLoweringHeight ?? "גובה לא צוין"}`
+    : undefined;
   const panels = [
-    ...(canReadTasks
+    {
+      ...PROJECT_TABS.overview,
+      content: <ProjectOverview canDraw={canDraw} project={apartment} />,
+    },
+    ...(canReadEstimates
       ? [
           {
-            ...PROJECT_TABS.tasks,
-            content: <ProjectTasksCard key={apartment.id} project={apartment} />,
+            ...PROJECT_TABS.estimates,
+            action: <ProjectEstimateCreateButton projectId={apartment.id} />,
+            content: <ProjectEstimatesPanel projectId={apartment.id} />,
+          },
+        ]
+      : []),
+    ...(canReadQuotations
+      ? [
+          {
+            ...PROJECT_TABS.quotations,
+            action: <ProjectQuotationCreateButton project={apartment} />,
+            content: <ProjectQuotationsCard projectId={apartment.id} />,
+          },
+          {
+            ...PROJECT_TABS.orders,
+            content: <ProjectQuotationsCard orders projectId={apartment.id} />,
           },
         ]
       : []),
@@ -72,29 +102,14 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
           {
             ...PROJECT_TABS.files,
             content: (
-              <>
-                <ProjectDriveCard projectId={apartment.id} />
+              <ProjectFilesWorkspace
+                canDraw={canDraw}
+                projectId={apartment.id}
+                constraints={constraints}
+              >
                 <SharedProjectDocumentCard apartmentId={apartment.id} />
-              </>
+              </ProjectFilesWorkspace>
             ),
-          },
-        ]
-      : []),
-    ...(canReadQuotations
-      ? [
-          {
-            ...PROJECT_TABS.quotations,
-            action: <ProjectQuotationCreateButton projectId={apartment.id} />,
-            content: <ProjectQuotationsCard projectId={apartment.id} />,
-          },
-        ]
-      : []),
-    ...(canReadEstimates
-      ? [
-          {
-            ...PROJECT_TABS.estimates,
-            action: <ProjectEstimateCreateButton projectId={apartment.id} />,
-            content: <ProjectEstimatesPanel projectId={apartment.id} />,
           },
         ]
       : []),
@@ -133,7 +148,8 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
   return (
     <ProjectWorkspace
       panels={panels}
-      defaultTab={canReadTasks ? PROJECT_TABS.tasks.id : PROJECT_TABS.people.id}
+      layout="project"
+      defaultTab={PROJECT_TABS.overview.id}
       header={
         <ApartmentHeaderCard stages={stages} building={building} apartment={apartment}>
           {headerDetails}

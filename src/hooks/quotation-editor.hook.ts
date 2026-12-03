@@ -25,11 +25,13 @@ import { quotationDraftTotals } from "../utilities/quotation-document.utility";
 import { validateQuotationReason } from "../utilities/quotation-reason.utility";
 import { AuthorizationContext } from "../managers/authorization-context.manager";
 import { QUOTATION_SHARING_KEYS } from "../constants/quotation-sharing.constant";
+import { refreshEngineeringFileActions } from "../actions/engineering-file.action";
 
 export const useQuotationEditor = (
   initial: IQuotation,
   editable: boolean,
   canDelete = false,
+  canApprove = true,
 ): IQuotationEditorState => {
   const queryClient = useQueryClient();
   const [quotation, setQuotation] = useState(initial);
@@ -50,6 +52,7 @@ export const useQuotationEditor = (
     context.assertCurrent();
     queryClient.setQueryData(QUOTATION_DETAIL_KEY(next.id), next);
     await Promise.all([
+      refreshEngineeringFileActions(queryClient),
       queryClient.invalidateQueries({ queryKey: QUOTATION_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: [QUOTATION_SHARING_KEYS.PROJECT_QUOTATIONS_ROOT] }),
     ]);
@@ -177,6 +180,7 @@ export const useQuotationEditor = (
       });
       context.assertCurrent();
       await Promise.all([
+        refreshEngineeringFileActions(queryClient),
         queryClient.invalidateQueries({ queryKey: QUOTATION_QUERY_KEY }),
         queryClient.invalidateQueries({
           queryKey: [QUOTATION_SHARING_KEYS.PROJECT_QUOTATIONS_ROOT],
@@ -201,7 +205,9 @@ export const useQuotationEditor = (
       return false;
     }
     return command(QUOTATION_COMMAND.TRANSITION, () =>
-      quotationService.transition(quotation, status),
+      editable && !canApprove && status === QUOTATION_STATUS.REVIEW
+        ? quotationService.submit(quotation)
+        : quotationService.transition(quotation, status),
     );
   };
   const cancel = async (reason: string): Promise<boolean> => {

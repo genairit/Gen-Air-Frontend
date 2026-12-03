@@ -11,7 +11,7 @@ export const useStyles = () =>
       maxWidth: "calc(100vw - 32px)",
       borderRadius: radius.panel,
       border: `1px solid ${glass.border}`,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
       boxShadow: glass.shadow,
     },
     menuList: {

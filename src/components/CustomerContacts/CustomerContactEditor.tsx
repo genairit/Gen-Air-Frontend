@@ -18,9 +18,9 @@ import type { ICustomerContactDraft } from "../../interfaces/customer-contact.in
 
 interface ICustomerContactEditorProps {
   busy: boolean;
-  onSave: () => void;
-  onCancel: () => void;
+  onSave?: () => void;
   error: string | null;
+  onCancel?: () => void;
   fieldsDisabled?: boolean;
   values: ICustomerContactDraft;
   onChange: (values: ICustomerContactDraft) => void;
@@ -87,22 +87,24 @@ const CustomerContactEditor: FC<ICustomerContactEditorProps> = ({
       </Box>
       {validationError && <InlineError message={validationError} />}
       {error && <InlineError message={error} />}
-      <Box sx={styles.row({})}>
-        <Button
-          onClick={onSave}
-          isLoading={busy}
-          disabled={isDisabled}
-          size={BUTTON_SIZES.COMPACT}
-          text={CUSTOMER_CONTACT_COPY.SAVE}
-        />
-        <Button
-          disabled={busy}
-          onClick={onCancel}
-          size={BUTTON_SIZES.COMPACT}
-          variant={BUTTON_VARIANTS.NEUTRAL}
-          text={CUSTOMER_CONTACT_COPY.CANCEL}
-        />
-      </Box>
+      {onSave && onCancel && (
+        <Box sx={styles.row({})}>
+          <Button
+            onClick={onSave}
+            isLoading={busy}
+            disabled={isDisabled}
+            size={BUTTON_SIZES.COMPACT}
+            text={CUSTOMER_CONTACT_COPY.SAVE}
+          />
+          <Button
+            disabled={busy}
+            onClick={onCancel}
+            size={BUTTON_SIZES.COMPACT}
+            variant={BUTTON_VARIANTS.NEUTRAL}
+            text={CUSTOMER_CONTACT_COPY.CANCEL}
+          />
+        </Box>
+      )}
     </Box>
   );
 };

@@ -17,6 +17,19 @@ export interface IApiTaskProject extends IApiProjectReference {
   parentProject?: IApiProjectReference | null;
 }
 
+export interface ITaskFollowUpInput {
+  waitingFor: string;
+  followUpAt: string;
+  expectedUpdatedAt: string;
+}
+
+export interface IQueueQuotation {
+  id: string;
+  status: TaskStatusType;
+  waitingFor: string | null;
+  followUpAt: string | null;
+}
+
 export interface IApiTask {
   id: string;
   title: string;
@@ -27,10 +40,13 @@ export interface IApiTask {
   createdById: string;
   dueDate: string | null;
   status: TaskStatusType;
+  isCaseGeneral?: boolean;
   projectId: string | null;
   deletedAt: string | null;
   customerId: string | null;
   assigneeId: string | null;
+  waitingFor?: string | null;
+  followUpAt?: string | null;
   description: string | null;
   assignee?: IApiUser | null;
   createdBy?: IApiUser | null;
@@ -38,6 +54,7 @@ export interface IApiTask {
   urgencyMarkedById: string | null;
   project?: IApiTaskProject | null;
   urgencyMarkedBy?: IApiUser | null;
+  queueQuotation?: IQueueQuotation | null;
   customer?: IApiCustomerReference | null;
 }
 
