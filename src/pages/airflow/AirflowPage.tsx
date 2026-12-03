@@ -132,6 +132,7 @@ const AirflowPage = () => {
               items={[{ value: "", label: "מהירות מותאמת" }, ...presets]}
               value={presets.some(preset => preset.value === input.speed) ? input.speed : ""}
               onChange={event => {
+                // CR: Choosing the custom speed option must exit the preset and allow a new speed.
                 if (event.target.value) setFields({ speed: event.target.value });
               }}
             />

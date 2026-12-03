@@ -47,6 +47,7 @@ export const calculateAirflow = ({
   )
     return null;
 
+  // CR: Reject non-finite computed results and cover forward/reverse sizing, factors, and invalid inputs with calculator tests.
   const area = (cfm / fpm) * CM2_PER_SQUARE_FOOT;
   const adjusted = area * selected.factor;
   const dimensions = (netWidth: number, netHeight: number) => ({
@@ -67,7 +68,7 @@ export const calculateAirflow = ({
         : null;
   const diameter = selected.value === "duct" ? Math.ceil(Math.sqrt((4 * area) / Math.PI)) : null;
 
-  return {
+  const result = {
     area,
     size,
     velocity,
@@ -77,4 +78,15 @@ export const calculateAirflow = ({
     velocityDifference: velocity === null ? null : ((velocity - fpm) / fpm) * 100,
     widths: AIRFLOW_WIDTHS.map(commonWidth => dimensions(commonWidth, adjusted / commonWidth)),
   };
+  const allValues = [
+    area,
+    velocity,
+    diameter,
+    result.grossDiameter,
+    result.existingArea,
+    result.velocityDifference,
+    ...Object.values(size ?? {}),
+    ...result.widths.flatMap(row => Object.values(row)),
+  ];
+  return allValues.every(value => value === null || Number.isFinite(value)) ? result : null;
 };
