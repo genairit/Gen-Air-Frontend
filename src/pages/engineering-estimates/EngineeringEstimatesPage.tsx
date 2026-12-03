@@ -12,7 +12,6 @@ import { usePageStyles } from "../page.style";
 import { Box, Typography } from "@mui/material";
 import Button from "../../components/Button/Button";
 import { useEffect, useState, type FC } from "react";
-import EstimateJenny from "./components/EstimateJenny";
 import { useSessionUser } from "../../store/session.store";
 import { ROUTE_PATHS } from "../../constants/routes.constant";
 import EstimateWorkspace from "./components/EstimateWorkspace";
@@ -37,8 +36,6 @@ const EngineeringEstimatesPage: FC = () => {
   const navigate = useNavigate();
   const { state, pathname, search } = useLocation();
   const [toolbar, setToolbar] = useState<HTMLElement | null>(null);
-  const [estimateDirty, setEstimateDirty] = useState(false);
-  const [creatingDirty, setCreatingDirty] = useState(false);
   const [params] = useSearchParams();
   const estimateId = params.get(ESTIMATE_PARAM);
   const createProjectId = estimateId ? null : params.get(ESTIMATE_CREATE_PROJECT_PARAM);
@@ -53,7 +50,6 @@ const EngineeringEstimatesPage: FC = () => {
     }
   }, [estimate, navigate, pathname, search, state]);
   const canEdit = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
-  const canBrowse = hasPermission(user, PERMISSIONS.DRIVE_READ);
   const canCreate = canEdit && hasPermission(user, PERMISSIONS.PROJECTS_READ);
   const projectId = estimate?.projectId ?? createProjectId;
   const hasReturnPath =
@@ -69,7 +65,6 @@ const EngineeringEstimatesPage: FC = () => {
       : ROUTE_PATHS.BOARD;
   const showLoading = Boolean(estimateId) && detail.isPending;
   const showError = Boolean(estimateId) && detail.isError;
-  const showJenny = canEdit && Boolean(createProjectId || estimate);
   const retry = async (): Promise<void> => {
     await detail.refetch();
   };
@@ -108,7 +103,6 @@ const EngineeringEstimatesPage: FC = () => {
           onCreated={openCreated}
           onCancel={cancelCreate}
           projectId={createProjectId}
-          onDirtyChange={setCreatingDirty}
         />
       )}
       {showLoading && <LoadingState />}
@@ -124,7 +118,6 @@ const EngineeringEstimatesPage: FC = () => {
             key={estimate.id}
             canEdit={canEdit}
             estimate={estimate}
-            onDirtyChange={setEstimateDirty}
             initialEditing={canEdit && state?.editEstimate === estimate.id}
             canExportToDrive={
               canEdit &&
@@ -133,15 +126,6 @@ const EngineeringEstimatesPage: FC = () => {
             }
           />
         </WorkspaceToolbarContext.Provider>
-      )}
-      {showJenny && (
-        <EstimateJenny
-          projectId={projectId}
-          canBrowse={canBrowse}
-          onCreated={openCreated}
-          estimate={estimate ?? null}
-          suspended={creatingDirty || estimateDirty}
-        />
       )}
     </Box>
   );

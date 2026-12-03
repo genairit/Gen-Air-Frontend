@@ -28,7 +28,7 @@ export const PURCHASE_BILL_COPY = {
   INVALID: "יש להשלים חומר, מערכת, רכיב וכמות בכל שורה לפני השמירה.",
   ADD_LINE: "הוספת שורה",
   REMOVE_LINE: "מחיקת שורה",
-  EMPTY_TABLE: "אין עדיין שורות בכתב הרכש. אפשר להוסיף שורה או לבקש מג׳ני למלא את הטבלה.",
+  EMPTY_TABLE: "אין עדיין שורות בכתב הרכש. אפשר להוסיף שורה או להיעזר בג׳ני במסך הראשי.",
   EMPTY_PREVIEW: "הוסיפו חומרים להצגת כתב הרכש.",
   MISSING_COST: "חסרה עלות",
   PARTIAL_TOTAL: "עלות משוערת חלקית לפני מע״מ",
@@ -58,10 +58,18 @@ export const PURCHASE_BILL_JENNY_COPY = {
   MISSING_QUANTITIES: (count: number) =>
     `${count} שורות דורשות כמות לפי מדידה בפרויקט — השלימו אותן בטבלה.`,
   UNMAPPED: (skus: string) => `לפריטים הבאים אין פירוט חומרים בקטלוג: ${skus}`,
-  CLOSE: "חזרה לטבלה",
+  OPEN_EDITOR: "פתיחה בטבלת כתב הרכש",
+  BILL_CHANGED:
+    "כתב הרכש השתנה מאז הכנת הטיוטה. מוצגת הגרסה העדכנית. אפשר להכין טיוטה חדשה מג׳ני במסך הראשי.",
+  LOADING: "טוענת את כתב הרכש…",
   RETRY: "נסו שוב",
 } as const;
 export const PURCHASE_BILL_QUERY_KEYS = {
+  JENNY_DRAFT: (projectId: string, ticket: string) => [
+    "purchase-bill-jenny-draft",
+    projectId,
+    ticket,
+  ],
   BILL: (projectId: string) => ["project-boq", projectId],
   WORKSPACE: (projectId: string) => ["purchase-workspace", projectId],
 } as const;

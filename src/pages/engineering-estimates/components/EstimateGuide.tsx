@@ -20,26 +20,32 @@ import { usePageStyles } from "../../page.style";
 import EstimateAreaEditor from "./EstimateAreaEditor";
 import EstimateScopeField from "./EstimateScopeField";
 import Button from "../../../components/Button/Button";
-import EstimateProjectPicker from "./EstimateProjectPicker";
 import { JENNY_ROLES } from "../../../constants/jenny.constant";
 import InlineError from "../../../components/InlineError/InlineError";
 import { focusConnectedElement } from "../../../utilities/focus.utility";
 import { useEffect, type FC, type ReactNode, type RefObject } from "react";
 import JennyHeader from "../../../components/Jenny/components/JennyHeader";
 import { useThreadStyles } from "../../../components/Jenny/JennyThread.style";
+import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { engineeringEstimateService } from "../../../services/engineering-estimate.service";
 
 interface IEstimateGuideProps {
   titleId: string;
+  onBack: () => void;
   canBrowse: boolean;
+  projectName: string;
   onClose: () => void;
   isFullScreen: boolean;
+  onOpenEditor: () => void;
   estimate: IEngineeringEstimate;
   inputRef: RefObject<HTMLElement | null>;
 }
 
 const EstimateGuide: FC<IEstimateGuideProps> = ({
   estimate,
+  projectName,
+  onBack,
+  onOpenEditor,
   titleId,
   isFullScreen,
   onClose,
@@ -66,11 +72,6 @@ const EstimateGuide: FC<IEstimateGuideProps> = ({
   const nextByStep: Record<EstimateSetupType, ReactNode> = {
     [ESTIMATE_SETUP.PROJECT]: (
       <>
-        <EstimateProjectPicker
-          disabled={busy}
-          value={estimate.projectId}
-          onChange={(projectId): void => patch({ projectId, setupStep: ESTIMATE_SETUP.PLANS })}
-        />
         <Button
           disabled={busy}
           onClick={(): void => move(ESTIMATE_SETUP.PLANS)}
@@ -117,7 +118,7 @@ const EstimateGuide: FC<IEstimateGuideProps> = ({
         />
       </>
     ),
-    [ESTIMATE_SETUP.COMPLETE]: <Button onClick={onClose} text="עריכת כמויות ותמחור" />,
+    [ESTIMATE_SETUP.COMPLETE]: <Button onClick={onOpenEditor} text="עריכת כמויות ותמחור" />,
   };
 
   return (
@@ -140,9 +141,25 @@ const EstimateGuide: FC<IEstimateGuideProps> = ({
             ref={inputRef}
             sx={threadStyles.bubble(JENNY_ROLES.ASSISTANT)}
           >
-            {ESTIMATE_SETUP_PROMPTS[estimate.setupStep]}
+            {step === ESTIMATE_SETUP.PROJECT
+              ? `כתב הכמויות משויך לפרויקט ${projectName}.`
+              : ESTIMATE_SETUP_PROMPTS[step]}
           </Typography>
           {nextByStep[estimate.setupStep]}
+          {step !== ESTIMATE_SETUP.COMPLETE && (
+            <Button
+              disabled={busy}
+              onClick={onOpenEditor}
+              text="פתיחת עורך כתב הכמויות"
+              variant={BUTTON_VARIANTS.SECONDARY}
+            />
+          )}
+          <Button
+            disabled={busy}
+            onClick={onBack}
+            text="חזרה לכתבי הכמויות"
+            variant={BUTTON_VARIANTS.NEUTRAL}
+          />
           {busy && <Typography role="status">שומרת את ההתקדמות…</Typography>}
           {command.isError && (
             <InlineError message={getEstimateCommandErrorMessage(command.error)} />

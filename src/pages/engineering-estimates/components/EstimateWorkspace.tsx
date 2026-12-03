@@ -26,6 +26,7 @@ import Tabs from "../../../components/Tabs/Tabs";
 import EstimateQuestions from "./EstimateQuestions";
 import EstimateQuantities from "./EstimateQuantities";
 import EstimateScopeField from "./EstimateScopeField";
+import { useState, useContext, type FC } from "react";
 import Button from "../../../components/Button/Button";
 import EstimateDriveExport from "./EstimateDriveExport";
 import EstimateProjectPicker from "./EstimateProjectPicker";
@@ -34,7 +35,6 @@ import { useSessionUser } from "../../../store/session.store";
 import { CHIP_SIZES } from "../../../constants/chip.constant";
 import EstimateDraftNavigation from "./EstimateDraftNavigation";
 import TextField from "../../../components/TextField/TextField";
-import { useState, useEffect, useContext, type FC } from "react";
 import { useEstimateStyles } from "../engineering-estimates.style";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import { hasPermission } from "../../../utilities/permission.utility";
@@ -51,7 +51,6 @@ interface IEstimateWorkspaceProps {
   initialEditing?: boolean;
   canExportToDrive: boolean;
   estimate: IEngineeringEstimate;
-  onDirtyChange: (dirty: boolean) => void;
 }
 
 const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
@@ -59,9 +58,7 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
   initialEditing = false,
   canEdit,
   canExportToDrive,
-  onDirtyChange,
 }) => {
-  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
   const user = useSessionUser();
   const styles = usePageStyles();
   const estimateStyles = useEstimateStyles();
@@ -79,7 +76,6 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
     setBaseline(estimate);
     setDraft(estimate);
   }
-  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
   const valid = Boolean(draft.name.trim()) && validEstimateDraft(draft.areas);
   const shown = editing ? draft : estimate;
   const startEditing = (): void => {
@@ -90,7 +86,6 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
   const finishEditing = (): void => {
     setEditing(false);
     setConfirmCancel(false);
-    onDirtyChange(false);
   };
   const cancel = (): void => {
     if (dirty) {
