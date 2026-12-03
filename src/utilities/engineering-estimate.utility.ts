@@ -104,9 +104,13 @@ export const buildProjectEstimatesPath = (
   return `${path}?${new URLSearchParams({ [PROJECT_TAB_PARAM]: PROJECT_TABS.estimates.id })}`;
 };
 
-export const estimateOrigin = (location: Location, projectId: string) => {
+export const estimateOrigin = (
+  location: Location,
+  projectId: string,
+  tab: "overview" | "estimates" = PROJECT_TABS.estimates.id,
+) => {
   const query = new URLSearchParams(location.search);
-  query.set(PROJECT_TAB_PARAM, PROJECT_TABS.estimates.id);
+  query.set(PROJECT_TAB_PARAM, tab);
   return {
     estimateProject: projectId,
     returnPath: `${location.pathname}?${query}`,

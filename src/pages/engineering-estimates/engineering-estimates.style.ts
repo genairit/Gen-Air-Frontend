@@ -6,8 +6,8 @@ export const useEstimateStyles = () =>
   createStyles({
     title: {
       color: theme.palette.textBody,
-      fontSize: { xs: 28, sm: 32 },
-      fontWeight: 800,
+      fontSize: "clamp(1.25rem, 2.2vw, 1.65rem)",
+      fontWeight: 700,
       overflowWrap: "anywhere",
     },
     headerActions: {
@@ -20,7 +20,7 @@ export const useEstimateStyles = () =>
       },
     },
     primaryEditor: {
-      gap: "16px",
+      gap: "12px",
       display: "grid",
       alignItems: "end",
       gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 3fr) minmax(110px, 1fr)" },

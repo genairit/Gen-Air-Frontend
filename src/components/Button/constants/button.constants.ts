@@ -44,7 +44,7 @@ type TButtonStyle = SystemStyleObject<Theme>;
 
 const { palette, glass, controlHeight } = theme;
 
-export const PRIMARY_BUTTON_SHADOW = "0 6px 14px -6px rgba(22, 104, 189, 0.55)";
+export const PRIMARY_BUTTON_SHADOW = "0 1px 2px rgba(15, 23, 42, 0.12)";
 
 export const STYLE_BY_VARIANT: Record<ButtonVariantType, TButtonStyle> = {
   primary: {
@@ -52,19 +52,19 @@ export const STYLE_BY_VARIANT: Record<ButtonVariantType, TButtonStyle> = {
     color: palette.white,
     boxShadow: PRIMARY_BUTTON_SHADOW,
     background: glass.gradient,
-    "&:hover": { boxShadow: "0 9px 18px -7px rgba(22, 104, 189, 0.55)" },
+    "&:hover": { background: palette.primaryHover },
   },
   secondary: {
     color: palette.charcoal,
     backgroundColor: palette.airBlue,
-    boxShadow: glass.shadowSmall,
+    boxShadow: "none",
     "&:hover": { backgroundColor: palette.airBlue },
   },
   neutral: {
     color: palette.charcoal,
     border: `1px solid ${glass.border}`,
     backgroundColor: palette.white,
-    boxShadow: glass.shadowSmall,
+    boxShadow: "none",
     "&:hover": { backgroundColor: palette.iceWhite },
   },
   pressed: {
@@ -79,7 +79,7 @@ export const STYLE_BY_VARIANT: Record<ButtonVariantType, TButtonStyle> = {
   },
   dark: {
     color: palette.iceWhite,
-    boxShadow: glass.shadowSmall,
+    boxShadow: "none",
     backgroundColor: palette.charcoal,
     "&:hover": { backgroundColor: palette.charcoal },
   },

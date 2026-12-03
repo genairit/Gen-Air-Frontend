@@ -4,23 +4,20 @@ import { theme } from "../../constants/theme.constants";
 export const useStyles = () =>
   createStyles({
     bar: {
-      gap: "16px",
-      minHeight: 76,
+      gap: "8px",
+      minHeight: 52,
       display: "flex",
       flexWrap: "wrap",
       alignItems: "center",
-      padding: "12px 24px 12px 14px",
+      padding: "4px 10px",
       justifyContent: "space-between",
       borderRadius: theme.radius.card,
       border: `1px solid ${theme.glass.rim}`,
-      boxShadow: theme.glass.shadow,
       backgroundColor: theme.glass.strong,
-      backdropFilter: theme.glass.blur,
-      WebkitBackdropFilter: theme.glass.blur,
     },
     title: {
       margin: 0,
-      fontSize: 18,
+      fontSize: 16,
       fontWeight: 700,
     },
   });

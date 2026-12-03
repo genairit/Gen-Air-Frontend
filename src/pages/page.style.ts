@@ -13,22 +13,22 @@ export const usePageStyles = () =>
       flexDirection: "column",
     },
     header: {
-      gap: "16px",
+      gap: "10px",
       display: "flex",
       flexWrap: "wrap",
       alignItems: "flex-end",
       justifyContent: "space-between",
     },
     headerText: {
-      gap: "6px",
+      gap: "3px",
       maxWidth: 640,
       display: "flex",
       flexDirection: "column",
     },
     heading: {
       margin: 0,
-      fontSize: 32,
-      fontWeight: 800,
+      fontSize: "clamp(1.25rem, 2.2vw, 1.65rem)",
+      fontWeight: 700,
     },
     description: {
       fontSize: 15,
@@ -43,13 +43,13 @@ export const usePageStyles = () =>
       alignItems: "center",
     },
     caption: MUTED_CAPTION,
-    grid: ({ minColumnWidth, gap = "24px" }: { minColumnWidth: number; gap?: string }) => ({
+    grid: ({ minColumnWidth, gap = "16px" }: { minColumnWidth: number; gap?: string }) => ({
       gap,
       display: "grid",
       alignItems: "start",
       gridTemplateColumns: `repeat(auto-fit, minmax(min(${minColumnWidth}px, 100%), 1fr))`,
     }),
-    row: ({ gap = "14px" }: { gap?: string }) => ({
+    row: ({ gap = "10px" }: { gap?: string }) => ({
       gap,
       display: "flex",
       flexWrap: "wrap",
@@ -63,7 +63,7 @@ export const usePageStyles = () =>
       justifyContent: "flex-end",
     },
     spacedRow: {
-      gap: "16px",
+      gap: "10px",
       display: "flex",
       flexWrap: "wrap",
       alignItems: "center",
@@ -74,7 +74,7 @@ export const usePageStyles = () =>
       maxWidth: "100%",
       overflowWrap: "anywhere",
     },
-    stack: ({ gap = "24px" }: { gap?: string }) => ({
+    stack: ({ gap = "16px" }: { gap?: string }) => ({
       gap,
       display: "flex",
       flexDirection: "column",

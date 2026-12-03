@@ -9,6 +9,7 @@ export const APP_NAVIGATION_ITEMS: INavigationItem[] = [
   { id: ROUTE_PATHS.CUSTOMERS, label: "לקוחות", icon: ICON_NAMES.CUSTOMER },
   { id: ROUTE_PATHS.CATALOGUE, label: "פריטי קטלוג", icon: ICON_NAMES.HVAC },
   { id: ROUTE_PATHS.TASKS, label: "משימות", icon: ICON_NAMES.TASKS },
+  { id: ROUTE_PATHS.AIRFLOW, label: "מחשבון CFM", icon: ICON_NAMES.AIR },
   { id: ROUTE_PATHS.EMPLOYEES, label: "ניהול עובדים", icon: ICON_NAMES.CONTACTS },
   { id: ROUTE_PATHS.SETTINGS, label: "הגדרות", icon: ICON_NAMES.SETTINGS },
 ];
@@ -29,6 +30,7 @@ export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: "הצעת מחיר חדשה",
   [ROUTE_PATHS.QUOTATION]: "הצעת מחיר",
   [ROUTE_PATHS.BOARD]: "ניהול פרויקטים ומשימות",
+  [ROUTE_PATHS.AIRFLOW]: "מחשבון CFM",
   [ROUTE_PATHS.ENGINEERING_ESTIMATES]: "כתבי כמויות",
   [ROUTE_PATHS.PROJECT_BOQS]: "כתבי רכש",
   [ROUTE_PATHS.PROJECT_BOQ]: "כתב רכש לפרויקט",
@@ -54,6 +56,7 @@ export const ACTIVE_NAVIGATION_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.QUOTATION_CLONE]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.BOARD]: ROUTE_PATHS.BOARD,
+  [ROUTE_PATHS.AIRFLOW]: ROUTE_PATHS.AIRFLOW,
   [ROUTE_PATHS.ENGINEERING_ESTIMATES]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.PROJECT_BOQS]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.PROJECT_BOQ]: ROUTE_PATHS.BOARD,
@@ -86,6 +89,8 @@ export const BRAND = {
 
 export const NAVIGATION_LABELS = {
   LOGOUT: "התנתק",
+  BACK_TO_PROJECT: "חזרה לפרויקט",
+  BACK_TO_ORDERS: "חזרה להזמנות",
   BACK_TO_QUOTATIONS: "חזרה להצעות מחיר",
   BACK_TO_BOARD: "חזרה לתיקים",
   BACK_TO_CUSTOMERS: "חזרה ללקוחות",

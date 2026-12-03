@@ -45,6 +45,10 @@ const AppLayout = () => {
   useEffect(() => SessionBroadcastManager.subscribeToUserChanges(refreshSessionUserAction), []);
   const navigationItems = filterNavigationByPermissions(APP_NAVIGATION_ITEMS, sessionUser);
   const mobileItems = filterNavigationByPermissions(MOBILE_NAVIGATION_ITEMS, sessionUser);
+  const airflowNavigation = navigationItems.find(item => item.id === ROUTE_PATHS.AIRFLOW);
+  if (airflowNavigation && !mobileItems.some(item => item.id === ROUTE_PATHS.BOARD)) {
+    mobileItems.unshift(airflowNavigation);
+  }
   const activeNavigationId = getActiveNavigationId(pathname);
 
   const logout = () => {
@@ -65,7 +69,11 @@ const AppLayout = () => {
     return null;
   }
 
-  const titleComponent = matchPath(ROUTE_PATHS.CUSTOMERS, pathname) ? "h1" : "b";
+  const titleComponent = [ROUTE_PATHS.CUSTOMERS, ROUTE_PATHS.AIRFLOW].some(path =>
+    matchPath(path, pathname),
+  )
+    ? "h1"
+    : "b";
   const accountMenuProps = {
     user: toPerson(sessionUser),
     activeRole: sessionUser.role,
@@ -74,6 +82,7 @@ const AppLayout = () => {
   };
   const backLinkTarget = getBackLinkTarget(pathname, {
     taskQueueReturnTo: state?.taskQueueReturnTo,
+    taskProjectReturnTo: state?.taskProjectReturnTo,
     quotationProjectId,
     buildingSearch: state?.buildingSearch,
     quotationReturnTo: state?.quotationReturnTo,

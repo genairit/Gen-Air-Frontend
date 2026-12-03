@@ -23,8 +23,9 @@ const listKey = [ESTIMATE_QUERY_KEY, "list"];
 const commandKey = (id: string): string[] => [ESTIMATE_QUERY_KEY, "command", id];
 const detailKey = (id: string): string[] => [ESTIMATE_QUERY_KEY, "detail", id];
 
-export const useEstimatesQuery = (projectId: string) =>
+export const useEstimatesQuery = (projectId: string, enabled = true) =>
   useInfiniteQuery({
+    enabled,
     queryKey: [...listKey, projectId],
     initialPageParam: FIRST_ESTIMATE_CURSOR,
     getNextPageParam: (page: IEstimatePage): string | null => page.nextCursor,

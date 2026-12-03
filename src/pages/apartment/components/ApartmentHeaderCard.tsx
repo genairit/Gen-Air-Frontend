@@ -24,6 +24,7 @@ import { ROUTE_PATHS } from "../../../constants/routes.constant";
 import { CHIP_VARIANTS } from "../../../constants/chip.constant";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { focusActiveTab } from "../../../utilities/focus.utility";
+import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
@@ -92,7 +93,12 @@ const ApartmentHeaderCard: FC<IApartmentHeaderCardProps> = ({
   };
 
   return (
-    <Card gap="8px" padding="12px 16px">
+    <Card
+      gap="6px"
+      padding="10px 12px"
+      depth={SURFACE_DEPTHS.FLAT}
+      sx={{ width: "100%", minWidth: 0 }}
+    >
       <Box component="nav" sx={styles.breadcrumb}>
         <Box component={Link} sx={styles.crumbLink} to={ROUTE_PATHS.BOARD}>
           {APARTMENT_PAGE_COPY.BOARD}
@@ -126,15 +132,18 @@ const ApartmentHeaderCard: FC<IApartmentHeaderCardProps> = ({
             {APARTMENT_PAGE_COPY.STAGE_TITLE}
           </Box>
           {canChangeStatus ? (
-            <Tabs
-              ref={stageTabsRef}
-              onChange={moveToStage}
-              items={toStageTabs(stages)}
-              activeId={apartment.stageId}
-              variant={TABS_VARIANTS.STATUS}
-              disabled={moveMutation.isPending}
-              ariaLabel={APARTMENT_PAGE_COPY.STAGE_TITLE}
-            />
+            <Box sx={styles.stageStrip}>
+              <Tabs
+                isScrollable
+                ref={stageTabsRef}
+                onChange={moveToStage}
+                items={toStageTabs(stages)}
+                activeId={apartment.stageId}
+                variant={TABS_VARIANTS.STATUS}
+                disabled={moveMutation.isPending}
+                ariaLabel={APARTMENT_PAGE_COPY.STAGE_TITLE}
+              />
+            </Box>
           ) : (
             <Chip
               label={

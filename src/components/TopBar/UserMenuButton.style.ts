@@ -6,14 +6,13 @@ const { palette, glass, radius } = theme;
 export const useStyles = () =>
   createStyles({
     button: {
-      gap: "12px",
-      height: 52,
+      gap: "8px",
+      height: 44,
       fontFamily: "inherit",
-      padding: "0 18px 0 6px",
-      borderRadius: radius.pill,
+      padding: "0 10px 0 4px",
+      borderRadius: radius.badge,
       color: palette.charcoal,
       border: `1px solid ${glass.border}`,
-      boxShadow: glass.shadowSmall,
       backgroundColor: palette.white,
     },
     chevron: {
@@ -21,7 +20,7 @@ export const useStyles = () =>
       color: palette.textMuted,
     },
     menuItem: {
-      gap: "12px",
+      gap: "8px",
       minHeight: 44,
       color: palette.charcoal,
       "&[aria-checked='true']": {

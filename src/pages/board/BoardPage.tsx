@@ -54,6 +54,7 @@ const BoardPage = () => {
       search={search}
       onSearchChange={setSearch}
       canCreateProject={hasPermission(sessionUser, PERMISSIONS.PROJECTS_CREATE)}
+      canUseAirflow={hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ)}
       typeFilter={{
         options: typeOptions,
         selectedId: typeFilterId ?? ALL_OPTION_ID,

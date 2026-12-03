@@ -10,8 +10,9 @@ const FIRST_PAGE_CURSOR: string | null = null;
 
 const getNextCursor = (page: ICursorPage<IApiTask>) => page.nextCursor;
 
-export const useTasksQuery = (query: ITaskQuery) =>
+export const useTasksQuery = (query: ITaskQuery, enabled = true) =>
   useInfiniteQuery({
+    enabled,
     getNextPageParam: getNextCursor,
     queryKey: QUERY_KEYS.tasks(query),
     initialPageParam: FIRST_PAGE_CURSOR,

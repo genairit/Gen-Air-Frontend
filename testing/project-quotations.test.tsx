@@ -1,5 +1,6 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
+import Tabs from "../src/components/Tabs/Tabs";
 import Chip from "../src/components/Chip/Chip";
 import Card from "../src/components/Card/Card";
 import { act, create } from "react-test-renderer";
@@ -19,11 +20,14 @@ import { quotationService } from "../src/services/quotation.service";
 import LoadingState from "../src/components/LoadingState/LoadingState";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useHashTargetFocus } from "../src/hooks/hash-target-focus.hook";
+import { drawingService } from "../src/services/engineering-drawing.service";
 import type { IProjectQuotation } from "../src/interfaces/quotation.interface";
+import { projectActivityService } from "../src/services/project-activity.service";
 import ProjectWorkspace from "../src/components/ProjectWorkspace/ProjectWorkspace";
 import { buildProjectQuotationCreatePath } from "../src/constants/navigation.constant";
 import ProjectQuotationCard from "../src/pages/project/components/ProjectQuotationCard";
 import { createMemoryRouter, RouterProvider, type InitialEntry } from "react-router-dom";
+import ProjectFilesWorkspace from "../src/pages/project/components/ProjectFilesWorkspace";
 import ProjectQuotationsCard from "../src/pages/project/components/ProjectQuotationsCard";
 import EstimateOutputs from "../src/pages/engineering-estimates/components/EstimateOutputs";
 import ProjectQuotationCreatePage from "../src/pages/quotations/ProjectQuotationCreatePage";
@@ -520,4 +524,83 @@ test("a linked approved estimate creates a quotation for its saved recipient", a
   } finally {
     await view.close();
   }
+});
+
+test("legacy engineering links replace the tab while preserving the project scope and entry state", async () => {
+  const state = { returnTo: "/tasks" };
+  const view = await renderAt(
+    <ProjectWorkspace
+      header={null}
+      defaultTab="tasks"
+      panels={[
+        { id: "overview", label: "סקירה", content: "פרטי התיק" },
+        { id: "tasks", label: "משימות", content: "משימות" },
+      ]}
+    />,
+    {
+      pathname: "/projects/building/apartments/unit",
+      search: "?tab=engineering&filter=open",
+      state,
+    },
+  );
+  try {
+    assert.equal(view.router.state.historyAction, "REPLACE");
+    assert.equal(view.router.state.location.search, "?tab=overview&filter=open");
+    assert.equal(view.router.state.location.pathname, "/projects/building/apartments/unit");
+    assert.equal(view.router.state.location.state, state);
+    const overview = view.root().findAll(node => node.props["data-project-panel"] === "overview");
+    assert.ok(overview.some(panel => panel.props.hidden === false));
+  } finally {
+    await view.close();
+  }
+});
+
+test("legacy drawing links open review only for drawing readers; switching back keeps other URL state", async t => {
+  for (const canDraw of [true, false])
+    await t.test(canDraw ? "drawing reader" : "Drive reader", async () => {
+      const reviews = mock.method(drawingService, "list", async () => []);
+      const drive = mock.method(
+        projectActivityService,
+        "getDriveContents",
+        () => new Promise<never>(() => {}),
+      );
+      const view = await renderAt(
+        <ProjectWorkspace
+          header={null}
+          defaultTab="overview"
+          panels={[
+            { id: "overview", label: "סקירה", content: "סקירה" },
+            {
+              id: "files",
+              label: "קבצים",
+              content: <ProjectFilesWorkspace projectId="unit" canDraw={canDraw} />,
+            },
+          ]}
+        />,
+        "/projects/building/apartments/unit?tab=drawings&filter=open",
+      );
+      try {
+        assert.equal(view.router.state.historyAction, "REPLACE");
+        assert.equal(
+          view.router.state.location.search,
+          canDraw ? "?tab=files&filter=open&fileView=review" : "?tab=files&filter=open",
+        );
+        assert.equal(reviews.mock.callCount(), canDraw ? 1 : 0);
+        assert.equal(drive.mock.callCount(), canDraw ? 0 : 1);
+        const fileSwitcher = view
+          .root()
+          .findAllByType(Tabs)
+          .find(item => item.props.ariaLabel === "תצוגת קבצים");
+        assert.equal(Boolean(fileSwitcher), canDraw);
+        if (fileSwitcher) {
+          await act(() => fileSwitcher.props.onChange("drive"));
+          assert.equal(view.router.state.location.search, "?tab=files&filter=open");
+          assert.equal(drive.mock.callCount(), 1);
+        }
+      } finally {
+        await view.close();
+        reviews.mock.restore();
+        drive.mock.restore();
+      }
+    });
 });

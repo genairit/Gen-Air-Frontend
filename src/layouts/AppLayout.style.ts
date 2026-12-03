@@ -9,7 +9,7 @@ import { theme } from "../constants/theme.constants";
 import { WORKSPACE_DESKTOP } from "../components/ProjectWorkspace/ProjectWorkspace.style";
 import { JENNY_LAUNCHER_BOTTOM_PX, JENNY_LAUNCHER_SIZE_PX } from "../constants/jenny.constant";
 
-const MOBILE_NAV_SHADOW = "0 10px 28px rgba(15, 23, 42, 0.18)";
+const MOBILE_NAV_SHADOW = "0 2px 12px rgba(15, 23, 42, 0.1)";
 
 export const useStyles = () =>
   createStyles({
@@ -21,12 +21,12 @@ export const useStyles = () =>
     },
     sidebarSlot: {
       top: 0,
-      width: 272,
+      width: 212,
       flexShrink: 0,
       height: "100vh",
       position: "sticky",
-      paddingBlock: "16px",
-      paddingInlineStart: "16px",
+      paddingBlock: "12px",
+      paddingInlineStart: "12px",
       [`@media ${MOBILE_LAYOUT_QUERY}`]: { display: "none" },
     },
     sidebar: {
@@ -47,15 +47,15 @@ export const useStyles = () =>
         },
       },
       minWidth: 0,
-      gap: "28px",
+      gap: "16px",
       display: "flex",
       flexDirection: "column",
-      padding: `16px 24px ${MAIN_BOTTOM_PADDING_PX.DESKTOP}px`,
+      padding: `12px 16px ${MAIN_BOTTOM_PADDING_PX.DESKTOP}px`,
       [`@media ${MOBILE_LAYOUT_QUERY}`]: {
         "&:has(> [data-project-jenny])": {
           paddingBottom: `calc(${JENNY_LAUNCHER_BOTTOM_PX.MOBILE + JENNY_LAUNCHER_SIZE_PX + 8}px + env(safe-area-inset-bottom))`,
         },
-        padding: `16px 16px calc(${MAIN_BOTTOM_PADDING_PX.MOBILE}px + env(safe-area-inset-bottom))`,
+        padding: `10px 12px calc(${MAIN_BOTTOM_PADDING_PX.MOBILE}px + env(safe-area-inset-bottom))`,
       },
     },
     mobileNavigation: {
@@ -68,7 +68,7 @@ export const useStyles = () =>
       width: "auto",
       maxWidth: "none",
       position: "fixed",
-      padding: "8px",
+      padding: "4px",
       boxShadow: MOBILE_NAV_SHADOW,
       [`@media ${MOBILE_LAYOUT_QUERY}`]: { display: "grid" },
     },

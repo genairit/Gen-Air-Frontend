@@ -53,7 +53,7 @@ export const theme = {
   },
   shadow: {
     default: "#e0e0e0",
-    card: "0 10px 32px -10px rgba(15, 23, 42, 0.18), 0 2px 8px -2px rgba(15, 23, 42, 0.08)",
+    card: "0 2px 10px rgba(15, 23, 42, 0.08)",
     secondary: "inset 0 0 0 1px rgba(16,22,26,.2), inset 0 -1px 0 rgba(16,22,26,.1)",
   },
   radius: {
@@ -77,13 +77,12 @@ export const theme = {
     edge: `inset 0 0 0 1px ${GLASS_BORDER}`,
     selectedEdge: `inset 0 0 0 1px ${PALETTE.primary}`,
     card: "rgba(255, 255, 255, 0.82)",
-    strong: "rgba(255, 255, 255, 0.94)",
-    rim: "rgba(255, 255, 255, 0.72)",
+    strong: "#FFFFFF",
+    rim: GLASS_BORDER,
     border: GLASS_BORDER,
-    blur: "blur(16px) saturate(160%)",
-    shadow:
-      "0 10px 32px -10px rgba(15, 23, 42, 0.18), 0 2px 8px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
-    shadowSmall: "0 4px 14px -6px rgba(15, 23, 42, 0.16)",
+    blur: "blur(8px)",
+    shadow: "0 2px 10px rgba(15, 23, 42, 0.08)",
+    shadowSmall: "0 1px 3px rgba(15, 23, 42, 0.08)",
     focus: "0 0 0 3px rgba(22, 104, 189, 0.18)",
     gradient: "linear-gradient(135deg, #0F5CA8 0%, #1668BD 100%)",
   },
