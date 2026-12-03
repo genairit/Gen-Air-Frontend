@@ -161,8 +161,8 @@ const ProjectTasksCard: FC<IProjectTasksCardProps> = ({ project }) => {
             borderBottom: `1px solid ${theme.glass.border}`,
           }}
         >
-          <Box sx={TASK_COLUMN_STYLES.mobileRow}>
-            <Box sx={TASK_COLUMN_STYLES.cell}>
+          <Box sx={TASK_COLUMN_STYLES.projectRow}>
+            <Box sx={[TASK_COLUMN_STYLES.cell, TASK_COLUMN_STYLES.projectTaskName]}>
               <Box component="b" sx={TASK_COLUMN_STYLES.title}>
                 {task.title}
               </Box>
@@ -181,7 +181,11 @@ const ProjectTasksCard: FC<IProjectTasksCardProps> = ({ project }) => {
             <Box component="span" sx={TASK_COLUMN_STYLES.due(isTaskOverdue(task))}>
               {formatTaskDueLabel(task)}
             </Box>
-            {canEdit && <TaskEditButton task={task} onEdit={setEditingTask} />}
+            {canEdit && (
+              <Box sx={TASK_COLUMN_STYLES.projectTaskEdit}>
+                <TaskEditButton task={task} onEdit={setEditingTask} />
+              </Box>
+            )}
           </Box>
         </Card>
       ))}

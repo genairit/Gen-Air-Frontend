@@ -20,6 +20,11 @@ const createGridRow = ({ minWidth, gridTemplate }: IGridStyleOptions) => ({
   gap: "16px",
   display: "grid",
   gridTemplateColumns: gridTemplate,
+  alignItems: "center",
+  "& > :is([role='cell'], [role='columnheader'], span)": {
+    minWidth: 0,
+    overflowWrap: "anywhere",
+  },
 });
 
 export const getTableRowSurfaceStyle = ({
