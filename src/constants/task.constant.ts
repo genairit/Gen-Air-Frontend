@@ -59,7 +59,7 @@ export type TaskLinkKindType = (typeof TASK_LINK_KINDS)[keyof typeof TASK_LINK_K
 
 export const TASK_LINK_KIND_LABELS: Record<TaskLinkKindType, string> = {
   customer: "לקוח",
-  project: "פרויקט",
+  project: "תיק",
 };
 
 export const TASK_LINK_CHIP_VARIANTS: Record<TaskLinkKindType, ChipVariantType> = {
@@ -87,7 +87,7 @@ export const TASKS_PAGE_COPY = {
   TITLE: "המשימות שלי",
   ALL: "הכל",
   URGENT: "דחופות",
-  SEARCH_PLACEHOLDER: "חיפוש במשימות שלי לפי משימה, פרויקט או לקוח...",
+  SEARCH_PLACEHOLDER: "חיפוש במשימות שלי לפי משימה, תיק או לקוח...",
   NO_RESULTS: "לא נמצאו משימות שמתאימות לסינון",
   LOADING: "טוען משימות...",
   LOADING_MORE: "טוען עוד משימות...",
@@ -124,7 +124,7 @@ export const TASK_PAGE_COPY = {
   DETAILS_TITLE: "פרטי המשימה",
   DETAILS_SUBTITLE: "שיוך, תאריך יעד ותיאור",
   LINKED_TO: "משויכת ל",
-  PROJECT_CUSTOMER: "לקוח הפרויקט · מידע בלבד",
+  PROJECT_CUSTOMER: "לקוח התיק · מידע בלבד",
   ASSIGNEE: "אחראי",
   DUE_DATE: "תאריך יעד",
   DESCRIPTION: "תיאור",
@@ -135,7 +135,7 @@ export const TASK_PAGE_COPY = {
 export const NEW_TASK_COPY = {
   TITLE: "משימה חדשה",
   TASK_TYPE: "סוג משימה",
-  EXISTING_TYPE: "כבר קיימת משימה מסוג זה בפרויקט או בדירה שנבחרו.",
+  EXISTING_TYPE: "כבר קיימת משימה מסוג זה בתיק או בדירה שנבחרו.",
   PROTECTED_LOOKUP_FAILED: "לא הצלחנו לבדוק אם כבר קיימת משימה מסוג זה. נסה שוב.",
   CHECKING_EXISTING: "בודק משימות קיימות...",
   OPEN_EXISTING: "פתח את המשימה הקיימת",
@@ -159,12 +159,12 @@ export const NEW_TASK_COPY = {
   CANCEL: "ביטול",
   EDIT_TITLE: TASK_PAGE_COPY.EDIT,
   SAVE_EDIT: "שמירת שינויים",
-  MISSING_PROJECT: "חסר פרויקט למשימה",
+  MISSING_PROJECT: "חסר תיק למשימה",
   SAVING: "שומר משימה…",
   SAVE: "שמור משימה",
   URGENCY_UNCONFIRMED: "המשימה נוצרה. לא התקבל אישור לסימון הדחיפות.",
   RETRY_URGENCY: "נסה שוב לסמן כדחופה",
-  BACK_TO_PROJECT: "חזרה לפרויקט",
+  BACK_TO_PROJECT: "חזרה לתיק",
   SAVE_URGENT: "שמור ושלח התראה",
   REQUIRED: "שדה חובה",
   INVALID_DUE: "יש להזין תאריך יעד תקין",
@@ -187,7 +187,7 @@ export const URGENCY_CONFIRM_COPY = {
 export const PROJECT_TASKS_COPY = {
   CREATED: "המשימה נוצרה",
   OPEN_CREATED: "פתיחת המשימה",
-  TITLE: "משימות הפרויקט",
+  TITLE: "משימות התיק",
   NEW_TASK: "+ משימה",
   CHOOSE_TYPE: "בחר סוג משימה",
   CREATE_TASK: "יצירת משימה",

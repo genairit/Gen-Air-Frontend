@@ -164,7 +164,7 @@ test("project quotations card shows an empty state and no chips for unshared row
     await settle();
     const texts = view
       .root()
-      .findAll(node => node.props.children === "אין עדיין הצעות מחיר בפרויקט זה.");
+      .findAll(node => node.props.children === "אין עדיין הצעות מחיר בתיק זה.");
     assert.ok(texts.length > 0);
     assert.equal(view.root().findAllByType(ProjectQuotationCard).length, 0);
   } finally {
@@ -316,7 +316,7 @@ test("the active project quotations tab offers its create action only to creator
         {
           id: "quotations",
           label: "הצעות מחיר",
-          content: "אין עדיין הצעות מחיר בפרויקט זה.",
+          content: "אין עדיין הצעות מחיר בתיק זה.",
           action: (
             <ProjectQuotationCreateButton
               project={{ ...project, id: "building", parentProjectId: "parent" }}
@@ -472,7 +472,7 @@ test("a project without a customer shows the prerequisite and cannot send a crea
     await settle();
     assert.equal(
       view.root().findByType(InlineError).props.message,
-      "יש לקשר לקוח לפרויקט כדי ליצור הצעת מחיר.",
+      "יש לקשר לקוח לתיק כדי ליצור הצעת מחיר.",
     );
     assert.equal(
       view

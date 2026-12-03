@@ -98,7 +98,7 @@ export default function ArchitectAnalysisStatus({
       )}
       {quotationId ? (
         <Link to={`${buildProjectPath(projectId)}?${PROJECT_TAB_PARAM}=${PROJECT_TABS.files.id}`}>
-          לקובצי האדריכל בפרויקט
+          לקובצי האדריכל בתיק
         </Link>
       ) : (
         <Link to={buildQuotationPath(query.data.quotationId)}>פתיחת טיוטת הצעת המחיר</Link>

@@ -34,7 +34,7 @@ const InputsSection = () => {
           type={FIELD_TYPES.TEXT}
           onChange={setProjectName}
           validator={validateFreeText}
-          title="שם הפרויקט / כותרת הנדסית"
+          title="שם התיק / כותרת הנדסית"
           infoText="הכותרת הרשמית בכל חישובי ההנדסה וההזמנות"
         />
         <TextField
@@ -46,7 +46,7 @@ const InputsSection = () => {
           placeholder="name@genair.co.il"
         />
         <Autocomplete
-          title="סטטוס פרויקט"
+          title="סטטוס תיק"
           value={projectStatus}
           isAutocomplete={false}
           onChange={setProjectStatus}
@@ -57,7 +57,7 @@ const InputsSection = () => {
           value={search}
           onChange={setSearch}
           type={FIELD_TYPES.SEARCH}
-          placeholder="חיפוש פרויקטים, מזהה או קבלן..."
+          placeholder="חיפוש תיקים, מזהה או קבלן..."
         />
         <TextField
           value={password}

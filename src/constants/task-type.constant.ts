@@ -20,5 +20,5 @@ export const TASK_TYPE_CHIP_VARIANTS = {
 } as const;
 export const PROJECT_TASK_COPY = {
   TYPE: "סוג משימה",
-  PROTECTED_HELP: "משימת פרויקט קבועה — לעבודה נוספת מחזירים את אותה משימה לבעבודה.",
+  PROTECTED_HELP: "משימת תיק קבועה — לעבודה נוספת מחזירים את אותה משימה לבעבודה.",
 } as const;

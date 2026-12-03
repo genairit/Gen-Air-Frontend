@@ -17,7 +17,7 @@ export const PUBLICATION_KIND = { QUOTATION: "quotation", ORDER: "order" } as co
 export type PublicationKindType = (typeof PUBLICATION_KIND)[keyof typeof PUBLICATION_KIND];
 export const PUBLICATION_LABELS: Record<PublicationStateType, string> = {
   untracked: "הקובץ יישמר ב-Drive לאחר שליחה לבדיקה",
-  not_applicable: "אין פרויקט מקושר לשמירת הקובץ ב-Drive",
+  not_applicable: "אין תיק מקושר לשמירת הקובץ ב-Drive",
   queued: "הקובץ ממתין להפקה",
   rendering: "מפיק PDF",
   publishing: "שומר את הקובץ ב-Drive",

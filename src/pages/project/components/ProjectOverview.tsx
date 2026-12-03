@@ -328,7 +328,7 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           open
           maxWidth="lg"
           align="start"
-          title="משימות בפרויקט"
+          title="משימות בתיק"
           onClose={closeTasks}
           closeAfterAction={false}
           buttons={{ primary: { text: "סיום", onClick: closeTasks } }}

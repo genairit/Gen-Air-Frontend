@@ -65,7 +65,7 @@ export const CUSTOMER_PAGE_COPY = {
   LAST_SYNCED: "סונכרן לאחרונה",
   FAILED_TITLE: "הלקוח לא הגיע ל-Priority",
   FAILED_NOTE: "עד שהסנכרון יצליח אי אפשר להפיק ללקוח הצעות מחיר והזמנות ב-Priority.",
-  PENDING_NOTE: "הלקוח שמור ב-CRM וזמין לשיוך לפרויקטים. הסנכרון עם Priority יתווסף בהמשך.",
+  PENDING_NOTE: "הלקוח שמור ב-CRM וזמין לשיוך לתיקים. הסנכרון עם Priority יתווסף בהמשך.",
 } as const;
 
 export const CUSTOMER_SYNC_SUBTITLE_BY_STATUS: Record<PrioritySyncStatusType, string> = {
@@ -95,14 +95,14 @@ export const SYNC_STEP_ICON_BY_STATE: Record<TCustomerSyncStepState, IconNameTyp
 export const CUSTOMER_PICKER_RESULT_LIMIT = 5;
 
 export const CUSTOMER_PICKER_COPY = {
-  TITLE: "לקוח הפרויקט",
+  TITLE: "לקוח התיק",
   SUBTITLE: "בחירת לקוח קיים. הפרטים נשמרים בכרטיס הלקוח ולא מוקלדים מחדש",
   SEARCH_PLACEHOLDER: "חיפוש לקוח לפי שם, ח.פ, טלפון או דוא״ל...",
   RECENT: "לקוחות אחרונים",
   RESULTS: "תוצאות חיפוש",
   NO_RESULTS: "לא נמצא לקוח שמתאים לחיפוש",
   BLOCKED: "לא ניתן לבחור עד שיסונכרן ל-Priority",
-  REQUIRED: "בחר לקוח לפרויקט לפני השמירה",
+  REQUIRED: "בחר לקוח לתיק לפני השמירה",
   LOADING: "טוען לקוחות...",
   OPEN_CUSTOMER: "כרטיס הלקוח",
   REPLACE: "החלף לקוח",

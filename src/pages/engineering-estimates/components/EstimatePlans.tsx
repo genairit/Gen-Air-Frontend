@@ -108,7 +108,7 @@ const EstimatePlans: FC<IEstimatePlansProps> = ({ estimate, busy, canEdit, canBr
           disabled={busy}
           variant={BUTTON_VARIANTS.SECONDARY}
           onClick={(): void => setBrowsing(!browsing)}
-          text={browsing ? "סגירת קובצי הפרויקט" : "בחירה מקובצי הפרויקט"}
+          text={browsing ? "סגירת קובצי התיק" : "בחירה מקובצי התיק"}
         />
       )}
       {browsing && browseAllowed && (

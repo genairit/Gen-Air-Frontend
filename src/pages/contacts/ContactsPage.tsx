@@ -105,21 +105,24 @@ export default function ContactsPage() {
   const rows = query.data?.pages.flatMap(page => page.items) ?? [];
   const toolbar = (
     <Box sx={styles.stack({ gap: "8px" })}>
-      <Box sx={styles.spacedRow}>
-        <TextField
-          compact
-          value={search}
-          onChange={setSearch}
-          type={FIELD_TYPES.SEARCH}
-          startIcon={ICON_NAMES.SEARCH}
-          placeholder="חיפוש שם, טלפון, מייל או תפקיד"
-          slotProps={{ htmlInput: { "aria-label": "חיפוש אנשי קשר" } }}
-        />
+      <Box sx={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <Box sx={{ flex: "1 1 0", minWidth: 0 }}>
+          <TextField
+            compact
+            value={search}
+            onChange={setSearch}
+            type={FIELD_TYPES.SEARCH}
+            startIcon={ICON_NAMES.SEARCH}
+            placeholder="חיפוש שם, טלפון, מייל או תפקיד"
+            slotProps={{ htmlInput: { "aria-label": "חיפוש אנשי קשר" } }}
+          />
+        </Box>
         {canCreate && (
           <Button
             size="compact"
             text="איש קשר חדש"
             icon={ICON_NAMES.ADD}
+            sx={{ flexShrink: 0 }}
             onClick={() => setEditor({ contact: null })}
           />
         )}

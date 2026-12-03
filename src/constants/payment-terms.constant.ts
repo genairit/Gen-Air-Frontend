@@ -23,6 +23,6 @@ export const PAYMENT_TERMS_LABELS: Record<PaymentTermsType, IPaymentTermsCopy> =
   twelve_prepaid_checks: { title: "12 צ׳קים מראש", subtitle: "12 שיקים במעמד ההזמנה" },
   milestones_net_60: {
     title: "לפי אבני דרך (שוטף + 60)",
-    subtitle: "תשלום לפי התקדמות הפרויקט",
+    subtitle: "תשלום לפי התקדמות התיק",
   },
 };

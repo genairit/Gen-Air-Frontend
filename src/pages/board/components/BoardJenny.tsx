@@ -197,7 +197,7 @@ const BoardJenny = () => {
                 canStartNewChat={false}
                 onNewChat={dialog.close}
                 titleId={dialog.titleId}
-                contextLabel="בחירת פרויקט"
+                contextLabel="בחירת תיק"
                 isFullScreen={dialog.isMobile}
               />
               {scope}
@@ -205,7 +205,7 @@ const BoardJenny = () => {
                 {scoped.isError ? (
                   <InlineError message={getApiErrorMessage(scoped.error)} />
                 ) : projectId ? (
-                  <LoadingState label="טוען את הפרויקט..." />
+                  <LoadingState label="טוען את התיק..." />
                 ) : null}
               </Box>
             </>

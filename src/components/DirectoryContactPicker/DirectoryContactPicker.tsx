@@ -54,7 +54,7 @@ const DirectoryContactPicker: FC<IDirectoryContactPickerProps> = ({
         <Box key={contact.id} sx={styles.spacedRow}>
           <Box>
             {contact.name} · {contact.phone ?? contact.email ?? ""}
-            {multiple && selected[0]?.id === contact.id && " · איש קשר ראשי של הפרויקט"}
+            {multiple && selected[0]?.id === contact.id && " · איש קשר ראשי של התיק"}
           </Box>
           {multiple && selected[0]?.id !== contact.id && (
             <Button

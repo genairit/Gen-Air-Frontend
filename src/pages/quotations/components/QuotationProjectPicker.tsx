@@ -36,19 +36,19 @@ const QuotationProjectPicker: FC<IQuotationProjectPickerProps> = ({
     options.find(project => project.id === value) ??
     initialProjects.data?.find(project => project.id === value) ??
     selectedChoice ??
-    (value ? { id: value, name: selectedName || "הפרויקט המקושר" } : null);
+    (value ? { id: value, name: selectedName || "התיק המקושר" } : null);
   const isDisabled = disabled || lockedReason !== null;
-  const caption = lockedReason ?? "לפרויקט יכולות להיות כמה הצעות.";
+  const caption = lockedReason ?? "לתיק יכולות להיות כמה הצעות.";
   return (
     <Box component="div" className={styles.picker}>
       <QuotationEntityPicker
+        label="תיק *"
         value={choice}
-        label="פרויקט *"
         options={options}
         onSearch={setSearch}
         disabled={isDisabled}
         loading={projects.isPending}
-        placeholder="בחירת פרויקט או חיפוש..."
+        placeholder="בחירת תיק או חיפוש..."
         onChange={id => {
           const selected = options.find(project => project.id === id) ?? null;
           setSelection(selected);

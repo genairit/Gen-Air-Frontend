@@ -101,7 +101,7 @@ test("a task reads as linked to its project, with the project customer as contex
   assert.equal(utility.getTaskLinkKind(projectTask), "project");
   assert.equal(utility.getTaskLinkName(projectTask), "וילה");
   assert.equal(utility.formatTaskLinkContext(projectTask), "· עמותת אור");
-  assert.equal(utility.formatTaskLinkedToLabel(projectTask), "משויכת לפרויקט");
+  assert.equal(utility.formatTaskLinkedToLabel(projectTask), "משויכת לתיק");
   assert.deepEqual(utility.getTaskProjectCustomer(projectTask), { id: "c", name: "עמותת אור" });
   assert.equal(utility.buildTaskLinkPath(projectTask), "/projects/p");
 });
@@ -161,7 +161,7 @@ test("the new-task form requires every field and a due date from today on", () =
     "title",
   ]);
   assert.deepEqual(utility.getTaskFormErrors({ ...filledForm, projectId: null }), {
-    projectId: "בחר פרויקט",
+    projectId: "בחר תיק",
   });
   assert.deepEqual(
     utility.getTaskFormErrors({ ...filledForm, linkKind: "customer", projectId: null }),
@@ -208,7 +208,7 @@ test("switching the link kind clears the earlier selection and remembers it for 
   });
   assert.equal(
     utility.formatClearedLinkNotice(utility.toTaskFormLink(filledForm), "וילה"),
-    "השיוך הקודם (פרויקט: וילה) נוקה",
+    "השיוך הקודם (תיק: וילה) נוקה",
   );
 });
 

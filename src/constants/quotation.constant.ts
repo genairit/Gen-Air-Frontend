@@ -163,7 +163,7 @@ export const QUOTATION_PRIMARY_DISABLED_STYLE = {
 } as const;
 export const QUOTATION_ROW_COPY = {
   CUSTOMER: "לקוח",
-  NO_PROJECT: "לא מקושרת לפרויקט",
+  NO_PROJECT: "לא מקושרת לתיק",
   GENERAL: "כללי",
 } as const;
 

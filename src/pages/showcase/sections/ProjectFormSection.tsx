@@ -30,10 +30,10 @@ const ProjectFormSection = () => {
     setAssignees(current => ({ ...current, [roleId]: assignee }));
 
   return (
-    <ShowcaseSection position={8} title="יצירה ועריכת פרויקט">
+    <ShowcaseSection position={8} title="יצירה ועריכת תיק">
       <Card gap="22px" padding="28px">
         <CardHeader
-          title="בחירת סוג פרויקט"
+          title="בחירת סוג תיק"
           subtitle="הסיווג קובע את מפרט הציוד"
           action={
             <Box href="#" component="a" sx={styles.link}>
@@ -86,9 +86,9 @@ const ProjectFormSection = () => {
       </Card>
 
       <ActionBar caption="כל השינויים ישלחו התראות מיידיות ב-Slack ובאימייל לאנשי הצוות המוקצים.">
-        <Button onClick={noop} text="מחק פרויקט" variant={BUTTON_VARIANTS.DANGER} />
+        <Button onClick={noop} text="מחק תיק" variant={BUTTON_VARIANTS.DANGER} />
         <Button text="ביטול" onClick={noop} variant={BUTTON_VARIANTS.NEUTRAL} />
-        <Button onClick={noop} text="צור פרויקט" />
+        <Button onClick={noop} text="צור תיק" />
       </ActionBar>
     </ShowcaseSection>
   );

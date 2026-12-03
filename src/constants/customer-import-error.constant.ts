@@ -16,8 +16,7 @@ export const CUSTOMER_IMPORT_ERROR_MESSAGES: Record<string, string> = {
     "איש קשר עם פרטים אלה כבר קיים אצל הלקוח",
   [CUSTOMER_IMPORT_ERROR_CODES.APARTMENT_IMPORT_FILE_REQUIRED]: "יש לבחור קובץ אקסל לייבוא",
   [CUSTOMER_IMPORT_ERROR_CODES.APARTMENT_IMPORT_BUILDING_NOT_FOUND]: "הבניין שנבחר לא נמצא",
-  [CUSTOMER_IMPORT_ERROR_CODES.APARTMENT_IMPORT_BUILDING_INVALID]:
-    "לא ניתן לייבא דירות לפרויקט שנבחר",
+  [CUSTOMER_IMPORT_ERROR_CODES.APARTMENT_IMPORT_BUILDING_INVALID]: "לא ניתן לייבא דירות לתיק שנבחר",
 };
 
 export const CUSTOMER_IMPORT_STATUS_MESSAGES: Record<number, string> = {

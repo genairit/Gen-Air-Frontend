@@ -89,7 +89,7 @@ const EngineeringEstimatesPage: FC = () => {
           <Box ref={setToolbar} sx={estimateStyles.headerActions}>
             <Button
               variant={BUTTON_VARIANTS.SECONDARY}
-              text={projectId ? "חזרה לכתבי הכמויות בפרויקט" : "חזרה לתיקים"}
+              text={projectId ? "חזרה לכתבי הכמויות בתיק" : "חזרה לתיקים"}
               onClick={() =>
                 navigate(backPath, { state: { buildingSearch: state?.buildingSearch } })
               }

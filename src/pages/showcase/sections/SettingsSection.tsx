@@ -16,7 +16,7 @@ const SettingsSection = () => {
       <Box sx={styles.grid({ minColumnWidth: 360 })}>
         <Card gap="16px">
           <CardHeader
-            title="סטטוסי פרויקט קבועים"
+            title="סטטוסי תיק קבועים"
             subtitle="שמות הסטטוסים וסדרם קבועים"
             action={<Chip label="4 שלבים" variant={CHIP_VARIANTS.INSET} />}
           />

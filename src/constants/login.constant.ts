@@ -11,5 +11,5 @@ export const LOGIN_COPY = {
   PASSWORD_CHANGED_SIGN_IN_AGAIN: "הסיסמה עודכנה. יש להתחבר מחדש עם הסיסמה החדשה.",
   SECURE_CONNECTION: "חיבור מאובטח SSL 256-bit",
   SUPPORT_PROMPT: "נתקלת בבעיה בהתחברות? פנה לתמיכה ",
-  SUBTITLE: "ניהול פרויקטים ומערכות מיזוג אוויר מתקדמות",
+  SUBTITLE: "ניהול תיקים ומערכות מיזוג אוויר מתקדמות",
 } as const;

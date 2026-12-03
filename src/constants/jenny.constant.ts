@@ -98,9 +98,9 @@ export const JENNY_COPY = {
   TITLE: "ג׳ני",
   LAUNCHER_LABEL: "ג׳ני – עוזרת AI",
   SUBTITLE_PREFIX: "עוזרת AI · ",
-  GREETING: "היי, אני ג׳ני, איך אפשר לעזור בפרויקט הזה?",
+  GREETING: "היי, אני ג׳ני, איך אפשר לעזור בתיק הזה?",
   DISCLAIMER: "ג׳ני עלולה לטעות – כדאי לבדוק במקורות",
-  PLACEHOLDER: "כתבו שאלה על הפרויקט…",
+  PLACEHOLDER: "כתבו שאלה על התיק…",
   INPUT_LABEL: "הודעה לג׳ני",
   SEND: "שליחה",
   THINKING: "מחפשת במסמכים…",
@@ -129,7 +129,7 @@ export const JENNY_GENERIC_ERROR: IJennyErrorFeedback = {
 
 const JENNY_PERMISSION_ERROR: IJennyErrorFeedback = {
   canRetry: false,
-  message: "אין לך הרשאה לשאול את ג׳ני על הפרויקט הזה.",
+  message: "אין לך הרשאה לשאול את ג׳ני על התיק הזה.",
 };
 
 export const JENNY_ERROR_BY_STATUS: Partial<Record<HttpStatusType, IJennyErrorFeedback>> = {
@@ -141,7 +141,7 @@ export const JENNY_ERROR_BY_STATUS: Partial<Record<HttpStatusType, IJennyErrorFe
   [HTTP_STATUS.FORBIDDEN]: JENNY_PERMISSION_ERROR,
   [HTTP_STATUS.NOT_FOUND]: {
     canRetry: false,
-    message: "הפרויקט לא נמצא, ולכן ג׳ני לא יכולה לענות עליו.",
+    message: "התיק לא נמצא, ולכן ג׳ני לא יכולה לענות עליו.",
   },
   [HTTP_STATUS.TOO_MANY_REQUESTS]: {
     canRetry: true,

@@ -511,7 +511,7 @@ const STATUS_FEEDBACK = [
   { status: HTTP_STATUS.BAD_REQUEST, message: /לנסח אותה מחדש/, canRetry: false },
   { status: HTTP_STATUS.UNAUTHORIZED, message: /אין לך הרשאה/, canRetry: false },
   { status: HTTP_STATUS.FORBIDDEN, message: /אין לך הרשאה/, canRetry: false },
-  { status: HTTP_STATUS.NOT_FOUND, message: /הפרויקט לא נמצא/, canRetry: false },
+  { status: HTTP_STATUS.NOT_FOUND, message: /התיק לא נמצא/, canRetry: false },
   { status: HTTP_STATUS.TOO_MANY_REQUESTS, message: /יותר מדי/, canRetry: true },
   { status: HTTP_STATUS.BAD_GATEWAY, message: /לא הצלחתי לקבל תשובה/, canRetry: true },
   { status: HTTP_STATUS.SERVICE_UNAVAILABLE, message: /ג׳ני אינה זמינה כרגע/, canRetry: false },

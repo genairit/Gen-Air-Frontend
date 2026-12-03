@@ -34,7 +34,7 @@ export const SHOWCASE_TYPOGRAPHY_SAMPLES: ITypographySample[] = [
   { label: "כותרת עמוד 40", fontSize: 40, fontWeight: 800 },
   { label: "כותרת כרטיס 24", fontSize: 24, fontWeight: 700 },
   { label: "כותרת משנה 18", fontSize: 18, fontWeight: 600 },
-  { label: "טקסט גוף 15 — תיאור פרויקט, הערות טכנאי ותוכן כללי.", fontSize: 15, fontWeight: 400 },
+  { label: "טקסט גוף 15 — תיאור תיק, הערות טכנאי ותוכן כללי.", fontSize: 15, fontWeight: 400 },
 ];
 
 export const SHOWCASE_DEPTH_SAMPLES: IDepthSample[] = [
@@ -84,7 +84,7 @@ export const EMPLOYEE_FILTER_TABS: ITabItem[] = [
   { id: "all", label: "הכל", count: 48 },
   { id: "admins", label: "מנהלי מערכת", count: 4 },
   { id: "secretaries", label: "מזכירות", count: 7 },
-  { id: "managers", label: "מנהלי פרויקטים", count: 11 },
+  { id: "managers", label: "מנהלי תיקים", count: 11 },
   { id: "installers", label: "מתקינים", count: 26 },
 ];
 
@@ -108,7 +108,7 @@ export const SIDEBAR_ITEMS: INavigationItem[] = [
 
 export const MOBILE_NAV_ITEMS: INavigationItem[] = [
   { id: "board", label: "לוח" },
-  { id: "projects", label: "פרויקטים" },
+  { id: "projects", label: "תיקים" },
   { id: "log", label: "יומן" },
   { id: "profile", label: "פרופיל" },
 ];
@@ -116,7 +116,7 @@ export const MOBILE_NAV_ITEMS: INavigationItem[] = [
 export const SHOWCASE_CURRENT_USER: IPerson = {
   initials: "אכ",
   name: "אביעד כהן",
-  caption: "מנהל פרויקטים ראשי",
+  caption: "מנהל תיקים ראשי",
 };
 
 export const SHOWCASE_TOP_BAR_USER: IPerson = {
