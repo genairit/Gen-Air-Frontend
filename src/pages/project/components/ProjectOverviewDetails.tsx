@@ -11,9 +11,9 @@ import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
 import { hasPermission } from "../../../utilities/permission.utility";
-import { buildProjectTabPath } from "../../../utilities/route.utility";
 import { PROJECT_TABS } from "../../../constants/project-workspace.constant";
 import { projectContactService } from "../../../services/project-contact.service";
+import { buildCustomerPath, buildProjectTabPath } from "../../../utilities/route.utility";
 
 interface IProjectOverviewDetailsProps {
   project: IApiProject;
@@ -60,12 +60,22 @@ const ProjectOverviewDetails = ({
     queryKey: ["project-contacts", project.id],
     queryFn: () => projectContactService.list(project.id),
   });
-  const primary = hasPermission(user, PERMISSIONS.CUSTOMERS_READ)
-    ? project.customer?.primaryContact
-    : null;
+  const canReadCustomer = hasPermission(user, PERMISSIONS.CUSTOMERS_READ);
+  const primary = canReadCustomer ? project.customer?.primaryContact : null;
   const parent = project.parentProject;
+  const customer = project.customer?.name ?? project.customerName;
   const address = [...new Set([project.address, project.addressCity].filter(Boolean))].join(", ");
   const details: { label: string; value: ReactNode; full?: string }[] = [
+    {
+      label: "לקוח",
+      full: customer ?? undefined,
+      value:
+        canReadCustomer && project.customerId && customer ? (
+          <Link to={buildCustomerPath(project.customerId)}>{customer}</Link>
+        ) : (
+          customer
+        ),
+    },
     { label: "סוג", value: project.projectType?.name },
     { label: "כתובת", value: address },
     { label: "מס׳ בפריוריטי", value: project.priorityId },
@@ -109,8 +119,18 @@ const ProjectOverviewDetails = ({
     <Card gap="8px" padding="10px 12px" depth={SURFACE_DEPTHS.FLAT}>
       <Box aria-label="פרטים" component="section">
         <Box sx={sectionHeader}>
-          <Box sx={heading} component="h3">
-            פרטים
+          <Box sx={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "2px 8px" }}>
+            <Box sx={heading} component="h3">
+              פרטים
+            </Box>
+            {!project.parentProjectId && (
+              <Box
+                component="bdi"
+                sx={{ fontSize: 11, color: theme.palette.textMuted, fontFamily: theme.font.mono }}
+              >
+                {project.code}
+              </Box>
+            )}
           </Box>
           {openDrive && (
             <ButtonBase sx={inlineAction} onClick={openDrive}>

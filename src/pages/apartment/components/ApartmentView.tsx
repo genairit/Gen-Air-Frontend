@@ -48,8 +48,9 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
 
   const canReadEstimates = hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
   const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
+  const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
-    <ProjectHeaderDetails hideSummary project={apartment}>
+    <ProjectHeaderDetails journey={canReadFile && <ProjectJourney projectId={apartment.id} />}>
       <Box sx={styles.grid({ minColumnWidth: 380, gap: "12px" })}>
         <ApartmentEndCustomerCard building={building} apartment={apartment} />
         <ApartmentInheritedCard apartment={apartment} />
@@ -64,7 +65,6 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
     canReadDrive &&
     hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_READ) &&
     hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
-  const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const constraints = apartment.hasGeneralLightingCeilingLowering
     ? `הנמכת תקרה לתאורה כללית: ${apartment.generalLightingCeilingLoweringHeight ?? "גובה לא צוין"}`
     : undefined;
@@ -158,7 +158,6 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
       defaultTab={PROJECT_TABS.overview.id}
       header={
         <ApartmentHeaderCard stages={stages} building={building} apartment={apartment}>
-          {canReadFile && <ProjectJourney projectId={apartment.id} />}
           {headerDetails}
         </ApartmentHeaderCard>
       }
