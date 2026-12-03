@@ -77,6 +77,8 @@ export const API_ENDPOINTS = {
   projectDriveContents: (projectId: string) => `/project-drive/${projectId}/contents`,
   projectSharedDocument: (projectId: string) => `/project-drive/${projectId}/shared-document`,
   projectDriveProvision: (projectId: string) => `/project-drive/${projectId}/provision`,
+  projectArchitectDraftRetry: (projectId: string) =>
+    `/project-drive/${projectId}/architect-draft/retry`,
   projectDriveFiles: (projectId: string) => `/project-drive/${projectId}/files`,
   projectDriveFile: (projectId: string, fileId: string) =>
     `/project-drive/${projectId}/files/${encodeURIComponent(fileId)}`,

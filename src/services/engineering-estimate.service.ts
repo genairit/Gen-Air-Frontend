@@ -81,8 +81,10 @@ export const engineeringEstimateService = {
     const response = await httpClient.post<unknown>(endpoint, { version });
     return ensureResponse(endpoint, response.data, isEstimateExport);
   },
-  approve: async (id: string, version: number): Promise<void> => {
-    await httpClient.post(`${detail(id)}/approve`, { version });
+  approve: async (id: string, version: number): Promise<IEngineeringEstimate> => {
+    const endpoint = `${detail(id)}/approve`;
+    const response = await httpClient.post<unknown>(endpoint, { version });
+    return ensureResponse(endpoint, response.data, isEngineeringEstimate);
   },
   proposal: (id: string): Promise<Blob> =>
     receiveEstimatePdf(httpClient.get<Blob>(`${detail(id)}/proposal`, { responseType: "blob" })),
