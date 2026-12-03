@@ -1,4 +1,5 @@
 import { createStyles } from "../../create-styles";
+import { theme } from "../../constants/theme.constants";
 import { MUTED_CAPTION } from "../../styles/templates.style";
 
 export const useStyles = () =>
@@ -10,6 +11,33 @@ export const useStyles = () =>
       alignItems: "center",
       justifyContent: "space-between",
     },
+    breadcrumb: {
+      ...MUTED_CAPTION,
+      flexBasis: "100%",
+      display: "flex",
+      gap: "6px",
+      alignItems: "center",
+      "& a": { color: theme.palette.primary },
+    },
+    compactCard: {
+      borderRadius: theme.radius.badge,
+      "& > div": { minWidth: 0 },
+    },
+    compactTitle: { fontSize: "clamp(1.125rem, 2vw, 1.5rem)" },
+    compactActions: {
+      alignItems: "center",
+      gap: "8px",
+      "& > button": { minHeight: 32, height: 32, boxShadow: "none" },
+    },
+    location: { fontWeight: 400, color: theme.palette.textMuted },
+    customer: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "2px 10px",
+      color: theme.palette.textMuted,
+      fontSize: 14,
+      "& a": { color: theme.palette.primary },
+    },
     identity: {
       gap: "18px",
       minWidth: 0,
@@ -19,7 +47,7 @@ export const useStyles = () =>
       alignItems: "center",
     },
     details: {
-      gap: "10px",
+      gap: "4px",
       minWidth: 0,
       display: "flex",
       maxWidth: "100%",

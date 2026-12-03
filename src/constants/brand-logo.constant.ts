@@ -1,4 +1,4 @@
 export const BRAND_LOGO_WIDTHS = {
-  SIDEBAR: "100%",
+  SIDEBAR: "min(155px, 100%)",
   LOGIN: "min(300px, 80vw)",
 } as const;

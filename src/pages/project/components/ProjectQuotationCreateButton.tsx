@@ -8,7 +8,13 @@ import { BUTTON_SIZES } from "../../../components/Button/constants/button.consta
 import { PROJECT_QUOTATIONS_COPY } from "../../../constants/quotation-sharing.constant";
 import { buildProjectQuotationCreatePath } from "../../../constants/navigation.constant";
 
-const ProjectQuotationCreateButton = ({ projectId }: { projectId: string }) => {
+const ProjectQuotationCreateButton = ({
+  projectId,
+  fromOverview = false,
+}: {
+  projectId: string;
+  fromOverview?: boolean;
+}) => {
   const user = useSessionUser();
   const navigate = useNavigate();
   const location = useLocation();
@@ -19,7 +25,7 @@ const ProjectQuotationCreateButton = ({ projectId }: { projectId: string }) => {
 
   const openCreate = () =>
     navigate(buildProjectQuotationCreatePath(projectId), {
-      state: projectQuotationOrigin(location),
+      state: projectQuotationOrigin(location, fromOverview),
     });
 
   return (

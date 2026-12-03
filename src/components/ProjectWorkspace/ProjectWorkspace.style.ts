@@ -26,6 +26,22 @@ export const useStyles = () =>
       minWidth: 0,
       [WORKSPACE_DESKTOP]: { flex: "1 1 0" },
     },
+    projectSurface: {
+      minHeight: 0,
+      minWidth: 0,
+      background: "transparent",
+      border: 0,
+      boxShadow: "none",
+      [WORKSPACE_DESKTOP]: { flex: "1 1 0" },
+    },
+    projectTabBar: {
+      minWidth: 0,
+      flexShrink: 0,
+      overflowX: "auto",
+      backgroundColor: theme.palette.white,
+      borderBottom: `1px solid ${theme.glass.border}`,
+      borderRadius: theme.radius.badge,
+    },
     toolbar: {
       display: "flex",
       gap: "8px",

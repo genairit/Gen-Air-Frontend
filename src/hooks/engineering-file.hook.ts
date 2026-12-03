@@ -5,10 +5,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { engineeringFileService } from "../services/engineering-file.service";
 
 export const engineeringFileKey = (projectId: string) => ["engineering-file", projectId];
-export const useEngineeringFile = (projectId: string) => {
+export const useEngineeringFile = (projectId: string, enabled = true) => {
   const client = useQueryClient();
   const queryKey = engineeringFileKey(projectId);
-  const summary = useQuery({ queryKey, queryFn: () => engineeringFileService.get(projectId) });
+  const summary = useQuery({
+    enabled,
+    queryKey,
+    queryFn: () => engineeringFileService.get(projectId),
+  });
   const start = useMutation({
     mutationFn: (type: TaskType) => engineeringFileService.start(projectId, type),
     onSuccess: () =>

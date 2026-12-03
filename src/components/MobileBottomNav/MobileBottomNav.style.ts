@@ -12,18 +12,16 @@ export const getNavigationDotColor = (isActive: boolean) =>
 export const useStyles = () =>
   createStyles({
     bar: ({ itemCount }: { itemCount: number }) => ({
-      gap: "6px",
+      gap: "3px",
       height: 84,
       width: "100%",
       maxWidth: 420,
       padding: "10px",
       display: "grid",
-      borderRadius: radius.pill,
+      borderRadius: radius.badge,
       border: `1px solid ${glass.rim}`,
       boxShadow: glass.shadow,
       backgroundColor: glass.strong,
-      backdropFilter: glass.blur,
-      WebkitBackdropFilter: glass.blur,
       gridTemplateColumns: `repeat(${itemCount}, 1fr)`,
     }),
     item: ({ isActive }: { isActive: boolean }) => ({
@@ -32,7 +30,7 @@ export const useStyles = () =>
       fontWeight: 600,
       fontFamily: "inherit",
       flexDirection: "column",
-      borderRadius: radius.pill,
+      borderRadius: radius.badge,
       color: getNavigationIconColor(isActive),
       backgroundColor: isActive ? palette.airBlue : "transparent",
     }),

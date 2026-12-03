@@ -1,6 +1,7 @@
 import { createStyles } from "../../create-styles";
 import { theme } from "../../constants/theme.constants";
 
+const ROW_INLINE_PADDING = "12px";
 const DIMMED_ROW_OPACITY = 0.55;
 
 interface IGridStyleOptions {
@@ -16,7 +17,7 @@ interface IRowStyleOptions extends IGridStyleOptions {
 
 const createGridRow = ({ minWidth, gridTemplate }: IGridStyleOptions) => ({
   minWidth,
-  gap: "16px",
+  gap: "12px",
   display: "grid",
   gridTemplateColumns: gridTemplate,
 });
@@ -25,11 +26,10 @@ export const getTableRowSurfaceStyle = ({
   isDimmed,
   isClickable,
 }: Pick<IRowStyleOptions, "isDimmed" | "isClickable">) => ({
-  minHeight: 72,
-  padding: "10px 20px",
+  minHeight: 50,
+  padding: `6px ${ROW_INLINE_PADDING}`,
   alignItems: "center",
-  borderRadius: theme.radius.panel,
-  border: `1px solid ${theme.glass.border}`,
+  borderBlockEnd: `1px solid ${theme.glass.border}`,
   backgroundColor: theme.glass.strong,
   transition: "background-color 0.16s ease",
   opacity: isDimmed ? DIMMED_ROW_OPACITY : 1,
@@ -46,8 +46,8 @@ export const useStyles = () =>
     },
     scroller: ({ maxHeight = "none" }: { maxHeight?: string }) => ({
       maxHeight,
-      gap: "12px",
-      padding: "8px",
+      gap: "0px",
+      padding: "2px",
       display: "flex",
       overflowX: "auto",
       flexDirection: "column",
@@ -56,7 +56,7 @@ export const useStyles = () =>
       ...createGridRow(options),
       fontSize: 12,
       fontWeight: 600,
-      padding: "0 20px",
+      padding: `6px ${ROW_INLINE_PADDING}`,
       color: theme.palette.textMuted,
       top: 0,
       zIndex: 1,
@@ -75,7 +75,7 @@ export const useStyles = () =>
       display: "flex",
       position: "absolute",
       alignItems: "center",
-      insetInlineEnd: "20px",
+      insetInlineEnd: ROW_INLINE_PADDING,
     },
     row: ({ isDimmed, isClickable, ...options }: IRowStyleOptions) => ({
       ...createGridRow(options),

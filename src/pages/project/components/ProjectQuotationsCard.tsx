@@ -15,10 +15,11 @@ import { PROJECT_QUOTATIONS_COPY } from "../../../constants/quotation-sharing.co
 import { buildProjectQuotationPath } from "../../../utilities/quotation-sharing.utility";
 
 interface IProjectQuotationsCardProps {
+  orders?: boolean;
   projectId: string;
 }
 
-const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId }) => {
+const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId, orders = false }) => {
   const styles = useStyles();
   const page = usePageStyles();
   const location = useLocation();
@@ -26,8 +27,11 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId }) =
   const quotationsQuery = useProjectQuotationsQuery(projectId);
 
   const pages = quotationsQuery.data?.pages ?? [];
-  const quotations = pages.flatMap(page => page.items);
-  const isEmpty = quotationsQuery.isSuccess && quotations.length === 0;
+  const quotations = pages
+    .flatMap(page => page.items)
+    .filter(quotation => (quotation.customerState === "accepted") === orders);
+  const isEmpty =
+    quotationsQuery.isSuccess && quotations.length === 0 && !quotationsQuery.hasNextPage;
   const returnState = projectQuotationOrigin(location);
 
   const retry = async () => {
@@ -42,7 +46,7 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId }) =
     <Box
       component="section"
       sx={page.stack({ gap: "12px" })}
-      aria-label={PROJECT_QUOTATIONS_COPY.TITLE}
+      aria-label={orders ? "הזמנות" : PROJECT_QUOTATIONS_COPY.TITLE}
     >
       {quotationsQuery.isPending && <LoadingState label={PROJECT_QUOTATIONS_COPY.LOADING} />}
       {quotationsQuery.isError && (
@@ -57,7 +61,12 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId }) =
       )}
       {isEmpty && (
         <Box component="span" sx={page.caption}>
-          {PROJECT_QUOTATIONS_COPY.EMPTY}
+          {orders ? "אין עדיין הצעות שאושרו על ידי הלקוח" : PROJECT_QUOTATIONS_COPY.EMPTY}
+        </Box>
+      )}
+      {quotationsQuery.isSuccess && quotations.length === 0 && quotationsQuery.hasNextPage && (
+        <Box component="span" sx={page.caption}>
+          {orders ? "בדקו בעמוד הבא להזמנות נוספות" : "בדקו בעמוד הבא להצעות נוספות"}
         </Box>
       )}
       {quotations.length > 0 && (

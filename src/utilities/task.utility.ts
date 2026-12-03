@@ -40,6 +40,12 @@ import type {
   IProjectCustomerSource,
 } from "../interfaces/task.interface";
 
+import {
+  PROJECT_TABS,
+  PROJECT_TAB_PARAM,
+  PROJECT_REVIEW_QUERY,
+} from "../constants/project-workspace.constant";
+
 import moment from "moment";
 import { formatDate } from "./date.utility";
 import { getInitials } from "./text.utility";
@@ -196,8 +202,10 @@ export const buildQueueRowPath = (task: IApiTask, access: { file: boolean; drawi
   const path = buildTaskLinkPath(task);
   if (!path || !task.projectId || task.status === TASK_STATUSES.WAITING_FOR_RESPONSE)
     return buildTaskPath(task.id);
-  if (access.drawings && task.taskType === TASK_TYPES.PLANNING) return `${path}?tab=drawings`;
-  if (access.file && task.isCaseGeneral) return `${path}?tab=engineering`;
+  if (access.drawings && task.taskType === TASK_TYPES.PLANNING)
+    return `${path}?${new URLSearchParams(PROJECT_REVIEW_QUERY)}`;
+  if (access.file && task.isCaseGeneral)
+    return `${path}?${new URLSearchParams({ [PROJECT_TAB_PARAM]: PROJECT_TABS.overview.id })}`;
   return buildTaskPath(task.id);
 };
 

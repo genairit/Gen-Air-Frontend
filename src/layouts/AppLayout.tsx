@@ -74,6 +74,7 @@ const AppLayout = () => {
   };
   const backLinkTarget = getBackLinkTarget(pathname, {
     taskQueueReturnTo: state?.taskQueueReturnTo,
+    taskProjectReturnTo: state?.taskProjectReturnTo,
     quotationProjectId,
     buildingSearch: state?.buildingSearch,
     quotationReturnTo: state?.quotationReturnTo,

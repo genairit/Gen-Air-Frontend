@@ -1,18 +1,18 @@
 import type { FC } from "react";
 import { Box } from "@mui/material";
+import ProjectJourney from "./ProjectJourney";
+import ProjectOverview from "./ProjectOverview";
 import ProjectTeamCard from "./ProjectTeamCard";
 import { usePageStyles } from "../../page.style";
-import ProjectDriveCard from "./ProjectDriveCard";
 import ProjectTasksCard from "./ProjectTasksCard";
 import ProjectPageHeader from "./ProjectPageHeader";
 import ProjectIntakeCard from "./ProjectIntakeCard";
 import ProjectTimelineCard from "./ProjectTimelineCard";
 import ProjectCustomerCard from "./ProjectCustomerCard";
-import EngineeringFilePanel from "./EngineeringFilePanel";
+import ProjectFilesWorkspace from "./ProjectFilesWorkspace";
 import ProjectEstimatesPanel from "./ProjectEstimatesPanel";
 import ProjectQuotationsCard from "./ProjectQuotationsCard";
 import { useSessionUser } from "../../../store/session.store";
-import EngineeringDrawingPanel from "./EngineeringDrawingPanel";
 import ProjectPurchaseDocuments from "./ProjectPurchaseDocuments";
 import BuildingInheritedCard from "./building/BuildingInheritedCard";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -47,7 +47,7 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
   const canReadEstimates = hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
   const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
   const headerDetails = (
-    <ProjectHeaderDetails project={project}>
+    <ProjectHeaderDetails hideSummary project={project}>
       <>
         <Box sx={styles.grid({ minColumnWidth: 400, gap: "12px" })}>
           {building ? (
@@ -79,21 +79,32 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
     ? `הנמכת תקרה לתאורה כללית: ${project.generalLightingCeilingLoweringHeight ?? "גובה לא צוין"}`
     : undefined;
   const panels = [
-    ...(canReadFile
+    {
+      ...PROJECT_TABS.overview,
+      content: <ProjectOverview project={project} canDraw={canDraw} />,
+    },
+    ...(building
+      ? [{ ...PROJECT_TABS.apartments, content: <BuildingApartmentsPanel project={project} /> }]
+      : []),
+    ...(canReadEstimates
       ? [
           {
-            id: "engineering",
-            label: "תיק טיפול",
-            content: <EngineeringFilePanel canDraw={canDraw} projectId={project.id} />,
+            ...PROJECT_TABS.estimates,
+            action: <ProjectEstimateCreateButton projectId={project.id} />,
+            content: <ProjectEstimatesPanel projectId={project.id} />,
           },
         ]
       : []),
-    ...(canDraw
+    ...(canReadQuotations
       ? [
           {
-            id: "drawings",
-            label: "תוכניות הנדסה",
-            content: <EngineeringDrawingPanel projectId={project.id} constraints={constraints} />,
+            ...PROJECT_TABS.quotations,
+            action: <ProjectQuotationCreateButton projectId={project.id} />,
+            content: <ProjectQuotationsCard projectId={project.id} />,
+          },
+          {
+            ...PROJECT_TABS.orders,
+            content: <ProjectQuotationsCard orders projectId={project.id} />,
           },
         ]
       : []),
@@ -109,33 +120,14 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
       ? [
           {
             ...PROJECT_TABS.files,
-            content: <ProjectDriveCard projectId={project.id} shareWithApartments={building} />,
-          },
-        ]
-      : []),
-    ...(building
-      ? [
-          {
-            ...PROJECT_TABS.apartments,
-            content: <BuildingApartmentsPanel project={project} />,
-          },
-        ]
-      : []),
-    ...(canReadQuotations
-      ? [
-          {
-            ...PROJECT_TABS.quotations,
-            action: <ProjectQuotationCreateButton projectId={project.id} />,
-            content: <ProjectQuotationsCard projectId={project.id} />,
-          },
-        ]
-      : []),
-    ...(canReadEstimates
-      ? [
-          {
-            ...PROJECT_TABS.estimates,
-            action: <ProjectEstimateCreateButton projectId={project.id} />,
-            content: <ProjectEstimatesPanel projectId={project.id} />,
+            content: (
+              <ProjectFilesWorkspace
+                canDraw={canDraw}
+                projectId={project.id}
+                constraints={constraints}
+                shareWithApartments={building}
+              />
+            ),
           },
         ]
       : []),
@@ -173,9 +165,13 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
   return (
     <ProjectWorkspace
       panels={panels}
-      header={<ProjectPageHeader project={project}>{headerDetails}</ProjectPageHeader>}
-      defaultTab={
-        canReadFile ? "engineering" : canReadTasks ? PROJECT_TABS.tasks.id : PROJECT_TABS.people.id
+      layout="project"
+      defaultTab={PROJECT_TABS.overview.id}
+      header={
+        <ProjectPageHeader project={project}>
+          {canReadFile && <ProjectJourney projectId={project.id} />}
+          {headerDetails}
+        </ProjectPageHeader>
       }
     />
   );

@@ -8,7 +8,7 @@ const HIGHLIGHTED_STYLE = { backgroundColor: palette.airBlue, boxShadow: glass.s
 export const useStyles = () =>
   createStyles({
     column: ({ isHighlighted }: { isHighlighted: boolean }) => ({
-      minHeight: 200,
+      minHeight: 140,
       ...(isHighlighted ? HIGHLIGHTED_STYLE : {}),
     }),
     header: {
@@ -19,17 +19,17 @@ export const useStyles = () =>
     },
     title: {
       gap: "10px",
-      fontSize: 16,
+      fontSize: 14,
       fontWeight: 700,
       display: "flex",
       alignItems: "center",
     },
     empty: {
       fontSize: 13,
-      padding: "24px",
+      padding: "14px",
       textAlign: "center",
       color: palette.textMuted,
       borderRadius: radius.panel,
-      border: `2px dashed ${palette.outline}`,
+      border: `1px dashed ${palette.outline}`,
     },
   });

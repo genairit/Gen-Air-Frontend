@@ -454,10 +454,13 @@ test("routes each queue item to its apartment and preserves waiting or manual ta
     },
   });
   assert.equal(getTaskLinkName(unit), "בניין א · דירה 2");
-  assert.equal(buildQueueRowPath(unit, access), "/projects/building/apartments/unit?tab=drawings");
+  assert.equal(
+    buildQueueRowPath(unit, access),
+    "/projects/building/apartments/unit?tab=files&fileView=review",
+  );
   assert.equal(
     buildQueueRowPath({ ...unit, taskType: "general", isCaseGeneral: true }, access),
-    "/projects/building/apartments/unit?tab=engineering",
+    "/projects/building/apartments/unit?tab=overview",
   );
   assert.equal(buildQueueRowPath({ ...unit, taskType: "general" }, access), "/tasks/task-1");
   assert.equal(

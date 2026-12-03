@@ -26,6 +26,8 @@ export const useStyles = () =>
       justifyContent: "space-between",
     },
     details: {
+      minWidth: 0,
+      maxWidth: "100%",
       gap: "2px",
       display: "flex",
       flexDirection: "column",
@@ -38,8 +40,8 @@ export const useStyles = () =>
     },
     title: {
       margin: 0,
-      fontSize: 28,
-      fontWeight: 800,
+      fontSize: "clamp(1.125rem, 2vw, 1.5rem)",
+      fontWeight: 700,
     },
     stageLabel: {
       ...MUTED_CAPTION,
@@ -47,6 +49,7 @@ export const useStyles = () =>
       display: "flex",
       alignItems: "center",
     },
+    stageStrip: { minWidth: 0, maxWidth: "100%", overflowX: "auto" },
     stageTitle: {
       fontWeight: 700,
       color: palette.charcoal,

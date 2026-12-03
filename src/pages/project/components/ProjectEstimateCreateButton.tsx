@@ -1,3 +1,8 @@
+import {
+  estimateOrigin,
+  buildEstimateDetailPath,
+} from "../../../utilities/engineering-estimate.utility";
+
 import { useRef, type FC } from "react";
 import Button from "../../../components/Button/Button";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -10,16 +15,16 @@ import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { useCreateEstimate } from "../../../hooks/engineering-estimate.hook";
 import { CommandIdentityManager } from "../../../managers/command-identity.manager";
 import { BUTTON_SIZES } from "../../../components/Button/constants/button.constants";
-import {
-  buildEstimateDetailPath,
-  estimateOrigin,
-} from "../../../utilities/engineering-estimate.utility";
 
 interface IProjectEstimateCreateButtonProps {
   projectId: string;
+  returnTab?: "overview" | "estimates";
 }
 
-const ProjectEstimateCreateButton: FC<IProjectEstimateCreateButtonProps> = ({ projectId }) => {
+const ProjectEstimateCreateButton: FC<IProjectEstimateCreateButtonProps> = ({
+  projectId,
+  returnTab,
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useSessionUser();
@@ -46,7 +51,7 @@ const ProjectEstimateCreateButton: FC<IProjectEstimateCreateButtonProps> = ({ pr
           navigate(buildEstimateDetailPath(estimate.id), {
             state: {
               editEstimate: estimate.id,
-              ...estimateOrigin(location, projectId),
+              ...estimateOrigin(location, projectId, returnTab),
             },
           });
         },

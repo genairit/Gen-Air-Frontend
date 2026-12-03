@@ -86,6 +86,8 @@ export const BRAND = {
 
 export const NAVIGATION_LABELS = {
   LOGOUT: "התנתק",
+  BACK_TO_PROJECT: "חזרה לפרויקט",
+  BACK_TO_ORDERS: "חזרה להזמנות",
   BACK_TO_QUOTATIONS: "חזרה להצעות מחיר",
   BACK_TO_BOARD: "חזרה לתיקים",
   BACK_TO_CUSTOMERS: "חזרה ללקוחות",

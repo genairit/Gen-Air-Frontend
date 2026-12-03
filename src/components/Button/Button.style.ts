@@ -61,13 +61,22 @@ export const useStyles = () => ({
     position: "relative",
     textTransform: "none",
     whiteSpace: "nowrap",
-    borderRadius: theme.radius.pill,
+    borderRadius: shape === BUTTON_SHAPES.CIRCLE ? theme.radius.pill : theme.radius.badge,
     pointerEvents: isLoading ? "none" : "auto",
     border: `1px solid ${theme.glass.rim}`,
     ...smartbaseButtonMotion,
     ...STYLE_BY_SIZE[size],
     ...STYLE_BY_VARIANT[variant],
     ...getShapeStyle({ shape, size, hasIcon }),
+    ...(size === "compact" && {
+      "@media (pointer: fine)": {
+        height: 36,
+        ...(shape === BUTTON_SHAPES.CIRCLE && {
+          width: 36,
+          minWidth: 36,
+        }),
+      },
+    }),
     ...(isLoading ? LOADING_OVERLAY_STYLE : {}),
     "&.Mui-disabled, &[aria-disabled='true']": DISABLED_BUTTON_STYLE,
   }),
