@@ -13,7 +13,6 @@ interface IBrandLogoProps {
 
 const BrandLogo: FC<IBrandLogoProps> = ({ width, alt = BRAND.TITLE, adaptToColorMode = false }) => {
   const { mode } = useColorMode();
-  // CR: Allow permanently white document sheets to keep the original wordmark when the surrounding application uses dark mode.
   if (adaptToColorMode && mode === "dark") {
     return (
       <Box
