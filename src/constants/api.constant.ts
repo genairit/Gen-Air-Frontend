@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
   QUOTATION_STATUS_COUNTS: "/quotation/status-counts",
   QUOTATION_SALES_AGENTS: "/quotation/sales-agents",
   CATALOGUE: "/catalogue-item",
+  CATALOGUE_FILTERS: "/catalogue-item/directory/filters",
   CATALOGUE_DIRECTORY: "/catalogue-item/directory",
   CATALOGUE_MAINTENANCE: "/catalogue-item/maintenance",
   quotationById: (id: string) => `/quotation/${id}`,

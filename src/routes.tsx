@@ -9,6 +9,7 @@ import RequireSession from "./layouts/RequireSession";
 import ProjectPage from "./pages/project/ProjectPage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import CustomerPage from "./pages/customer/CustomerPage";
+import ContactsPage from "./pages/contacts/ContactsPage";
 import { ROUTE_PATHS } from "./constants/routes.constant";
 import ApartmentPage from "./pages/apartment/ApartmentPage";
 import ComponentsShowcase from "./pages/ComponentsShowcase";
@@ -55,6 +56,14 @@ export const routes: RouteObject[] = [
               </RequireFeature>
             ),
           })),
+          {
+            path: ROUTE_PATHS.CONTACTS,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                <ContactsPage />
+              </RequireFeature>
+            ),
+          },
           {
             path: ROUTE_PATHS.CATALOGUE,
             element: (

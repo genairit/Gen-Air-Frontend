@@ -34,8 +34,10 @@ export interface ICatalogueItem {
   includesRemote: boolean;
   equipmentTypes: string[];
   systemType: string | null;
+  directoryCategory?: string;
   capacityBtu: number | null;
   includesThermostat: boolean;
+  directorySystem?: string | null;
 }
 export interface IQuotationCancellation {
   reason: string;

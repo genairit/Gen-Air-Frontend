@@ -20,7 +20,7 @@ import { focusConnectedElement } from "../../utilities/focus.utility";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
 
-const LIST_TITLE = "פריטי קטלוג";
+const LIST_TITLE = "כרטיס פריט";
 const CREATE_TITLE = "פריט קטלוג חדש";
 const ITEM_PARAM = "item";
 const CREATE_VALUE = "new";

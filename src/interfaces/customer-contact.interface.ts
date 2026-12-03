@@ -10,6 +10,16 @@ export interface ICustomerContact extends ICustomerContactInput {
   customerId: string | null;
 }
 
+export interface IDirectoryReference {
+  id: string;
+  name: string;
+}
+
+export interface IDirectoryContact extends ICustomerContact {
+  customer: IDirectoryReference | null;
+  projects: (IDirectoryReference & { parentProjectId: string | null })[];
+}
+
 export interface ICustomerContactDraft {
   name: string;
   role: string;
