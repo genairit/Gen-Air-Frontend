@@ -93,7 +93,12 @@ const ApartmentHeaderCard: FC<IApartmentHeaderCardProps> = ({
   };
 
   return (
-    <Card gap="6px" padding="10px 12px" depth={SURFACE_DEPTHS.FLAT}>
+    <Card
+      gap="6px"
+      padding="10px 12px"
+      depth={SURFACE_DEPTHS.FLAT}
+      sx={{ width: "100%", minWidth: 0 }}
+    >
       <Box component="nav" sx={styles.breadcrumb}>
         <Box component={Link} sx={styles.crumbLink} to={ROUTE_PATHS.BOARD}>
           {APARTMENT_PAGE_COPY.BOARD}

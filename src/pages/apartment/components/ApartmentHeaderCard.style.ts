@@ -19,6 +19,8 @@ export const useStyles = () =>
       color: palette.primary,
     },
     identity: {
+      minWidth: 0,
+      width: "100%",
       gap: "10px 16px",
       display: "flex",
       flexWrap: "wrap",
@@ -26,6 +28,7 @@ export const useStyles = () =>
       justifyContent: "space-between",
     },
     details: {
+      width: "100%",
       minWidth: 0,
       maxWidth: "100%",
       gap: "2px",
@@ -33,6 +36,8 @@ export const useStyles = () =>
       flexDirection: "column",
     },
     titleRow: {
+      minWidth: 0,
+      maxWidth: "100%",
       gap: "12px",
       display: "flex",
       flexWrap: "wrap",
@@ -49,7 +54,13 @@ export const useStyles = () =>
       display: "flex",
       alignItems: "center",
     },
-    stageStrip: { minWidth: 0, maxWidth: "100%", overflowX: "auto" },
+    stageStrip: {
+      flex: "0 1 auto",
+      width: "max-content",
+      minWidth: 0,
+      maxWidth: "100%",
+      overflowX: "auto",
+    },
     stageTitle: {
       fontWeight: 700,
       color: palette.charcoal,
