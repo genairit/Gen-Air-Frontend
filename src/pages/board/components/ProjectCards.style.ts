@@ -5,16 +5,14 @@ import { MUTED_CAPTION, MONOSPACE_CAPTION } from "../../../styles/templates.styl
 export const styles = createStyles({
   board: {
     display: "grid",
-    gridTemplateRows: "auto minmax(0,1fr) auto",
+    gridTemplateRows: "auto minmax(0,1fr)",
     gap: "10px",
     height: "100%",
     maxHeight: "100%",
     minHeight: 0,
     minWidth: 0,
   },
-  groups: { display: "grid", gap: "20px", minWidth: 0, padding: "4px" },
-  section: { display: "grid", gap: "10px", minWidth: 0 },
-  sectionTitle: { fontSize: 18, fontWeight: 700, margin: 0 },
+  results: { display: "grid", gap: "10px", minWidth: 0, padding: "4px" },
   grid: {
     display: "grid",
     gap: "12px",

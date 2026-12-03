@@ -4,12 +4,6 @@ import {
   useProjectStageCountsQuery,
 } from "../../hooks/queries/project.query";
 
-import {
-  toStageFilter,
-  countInStageFilter,
-  toStageFilterOptions,
-} from "../../utilities/stage-tile.utility";
-
 import { useState } from "react";
 import BoardJenny from "./components/BoardJenny";
 import BoardToolbar from "./components/BoardToolbar";
@@ -23,6 +17,7 @@ import { ALL_STAGES_TILE_ID } from "../../constants/stage-tile.constant";
 import { toOptions, withAllOption } from "../../utilities/option.utility";
 import type { IProjectQuery } from "../../interfaces/api-request.interface";
 import { ALL_OPTION_ID, BOARD_FILTER_ALL } from "../../constants/board.constant";
+import { toStageFilter, toStageFilterOptions } from "../../utilities/stage-tile.utility";
 
 const BoardPage = () => {
   const sessionUser = useSessionUser();
@@ -72,11 +67,7 @@ const BoardPage = () => {
 
   return (
     <>
-      <ProjectCards
-        toolbar={toolbar}
-        query={{ ...query, stageId }}
-        total={counts ? countInStageFilter(counts, stageId) : null}
-      />
+      <ProjectCards toolbar={toolbar} query={{ ...query, stageId }} />
       {hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && <BoardJenny />}
     </>
   );

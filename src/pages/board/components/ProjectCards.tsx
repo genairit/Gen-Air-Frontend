@@ -18,7 +18,6 @@ import InlineError from "../../../components/InlineError/InlineError";
 import AvatarStack from "../../../components/AvatarStack/AvatarStack";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
-import { formatVisibleProjects } from "../../../utilities/project.utility";
 import ScrollingList from "../../../components/ScrollingList/ScrollingList";
 import { useProjectPagesQuery } from "../../../hooks/queries/project.query";
 import { PROJECT_TABS } from "../../../constants/project-workspace.constant";
@@ -29,7 +28,6 @@ import { getProjectKind, formatApartmentCount } from "../../../utilities/apartme
 
 interface IProjectCardsProps {
   toolbar: ReactNode;
-  total: number | null;
   query: IProjectPageQuery;
 }
 
@@ -64,7 +62,7 @@ const ProjectCard = ({ project, onStageClick }: IProjectCardProps) => {
         <Box component="bdi" sx={styles.code}>
           {project.code}
         </Box>
-        {summary.type && !building && <Box component="span">{summary.type}</Box>}
+        {summary.type && <Box component="span">{summary.type}</Box>}
         {building && typeof project.apartmentCount === "number" && (
           <Box component="span">{formatApartmentCount(project.apartmentCount)}</Box>
         )}
@@ -98,21 +96,19 @@ const ProjectCard = ({ project, onStageClick }: IProjectCardProps) => {
   );
 };
 
-const ProjectCards = ({ query, toolbar, total }: IProjectCardsProps) => {
+const ProjectCards = ({ query, toolbar }: IProjectCardsProps) => {
   const canChangeStage = hasPermission(useSessionUser(), PERMISSIONS.PROJECTS_STATUS_CHANGE);
   const [stageTarget, setStageTarget] = useState<IStageTarget | null>(null);
   const openStage = canChangeStage ? setStageTarget : undefined;
   const list = useProjectPagesQuery(query);
   const projects = list.data?.pages.flatMap(page => page.items) ?? [];
-  const buildings = projects.filter(project => getProjectKind(project) === "building");
-  const others = projects.filter(project => getProjectKind(project) !== "building");
   return (
     <Box sx={styles.board} component="section" aria-label={BOARD_COPY.TABLE_TITLE}>
       <Card gap="10px" padding="12px">
         {toolbar}
       </Card>
       <ScrollingList>
-        <Box sx={styles.groups}>
+        <Box sx={styles.results}>
           {list.isError && !list.isFetchNextPageError && (
             <Box>
               <InlineError message={getApiErrorMessage(list.error)} />
@@ -125,28 +121,11 @@ const ProjectCards = ({ query, toolbar, total }: IProjectCardsProps) => {
             </Box>
           )}
           {list.isPending && <LoadingState label={BOARD_COPY.LOADING} />}
-          {buildings.length > 0 && (
-            <Box component="section" sx={styles.section} aria-labelledby="board-buildings">
-              <Box component="h2" id="board-buildings" sx={styles.sectionTitle}>
-                תיקי בנייה רוויה
-              </Box>
-              <Box sx={styles.grid}>
-                {buildings.map(project => (
-                  <ProjectCard key={project.id} project={project} onStageClick={openStage} />
-                ))}
-              </Box>
-            </Box>
-          )}
-          {others.length > 0 && (
-            <Box component="section" sx={styles.section} aria-labelledby="board-projects">
-              <Box component="h2" id="board-projects" sx={styles.sectionTitle}>
-                תיקים
-              </Box>
-              <Box sx={styles.grid}>
-                {others.map(project => (
-                  <ProjectCard key={project.id} project={project} onStageClick={openStage} />
-                ))}
-              </Box>
+          {projects.length > 0 && (
+            <Box sx={styles.grid}>
+              {projects.map(project => (
+                <ProjectCard key={project.id} project={project} onStageClick={openStage} />
+              ))}
             </Box>
           )}
           {list.isSuccess && !projects.length && (
@@ -159,9 +138,6 @@ const ProjectCards = ({ query, toolbar, total }: IProjectCardsProps) => {
       </ScrollingList>
       {stageTarget && canChangeStage && (
         <ProjectCardStageMenu {...stageTarget} onClose={() => setStageTarget(null)} />
-      )}
-      {total !== null && list.isSuccess && (
-        <Box sx={styles.address}>{formatVisibleProjects({ visible: projects.length, total })}</Box>
       )}
     </Box>
   );
