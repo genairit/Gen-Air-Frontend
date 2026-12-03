@@ -30,7 +30,7 @@ const heading = { m: 0, fontSize: 14, fontWeight: 700 };
 const inlineAction = {
   fontSize: 12,
   minHeight: 30,
-  color: theme.palette.primary,
+  color: theme.palette.link,
   fontWeight: 600,
   "&:hover": { textDecoration: "underline" },
   "&.Mui-focusVisible": { outline: `2px solid ${theme.palette.primary}`, outlineOffset: 2 },
@@ -62,7 +62,7 @@ const customerCard = {
   textAlign: "start",
   border: divider,
   borderRadius: theme.radius.badge,
-  backgroundColor: theme.palette.white,
+  backgroundColor: theme.palette.surface,
   color: theme.palette.textBody,
   textDecoration: "none",
 };
@@ -193,7 +193,7 @@ const ProjectOverviewDetails = ({
                     {customerCardContent}
                     <ChevronLeftIcon
                       aria-hidden="true"
-                      sx={{ fontSize: 17, color: theme.palette.primary }}
+                      sx={{ fontSize: 17, color: theme.palette.link }}
                     />
                   </ButtonBase>
                 ) : (
@@ -226,7 +226,7 @@ const ProjectOverviewDetails = ({
           <Box component="details" sx={{ borderBlockStart: divider, mt: "2px", pt: "5px" }}>
             <Box
               component="summary"
-              sx={{ fontSize: 12, color: theme.palette.primary, cursor: "pointer" }}
+              sx={{ fontSize: 12, color: theme.palette.link, cursor: "pointer" }}
             >
               הערות
             </Box>
@@ -254,7 +254,7 @@ const ProjectOverviewDetails = ({
               <Box
                 component="a"
                 href={toTelephoneHref(phone)}
-                sx={{ fontSize: 12, flexShrink: 0, color: theme.palette.primary }}
+                sx={{ fontSize: 12, flexShrink: 0, color: theme.palette.link }}
               >
                 <Box dir="ltr" component="bdi">
                   {phone}

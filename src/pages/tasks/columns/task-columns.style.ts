@@ -50,6 +50,24 @@ export const TASK_COLUMN_STYLES = createStyles({
     fontWeight: isOverdue ? 800 : 500,
     color: isOverdue ? theme.palette.charcoal : theme.palette.textMuted,
   }),
+  projectRow: {
+    gap: "12px",
+    display: "grid",
+    gridTemplateColumns: {
+      xs: "minmax(0, 1fr) auto",
+      md: "minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(100px, 0.8fr) 44px",
+    },
+    alignItems: "center",
+    "& > *": { minWidth: 0 },
+  },
+  projectTaskName: {
+    gridColumn: { xs: "1 / -1", md: "auto" },
+  },
+  projectTaskEdit: {
+    justifySelf: "end",
+    gridColumn: { xs: "2", md: "5" },
+    gridRow: { xs: "2", md: "auto" },
+  },
   mobileRow: {
     gap: "10px",
     display: "flex",

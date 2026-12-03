@@ -34,7 +34,7 @@ export const useStyles = () =>
       fontFamily: theme.font.body,
       color: palette.charcoal,
       boxShadow: isActive ? glass.selectedEdge : glass.edge,
-      backgroundColor: isActive ? palette.airBlue : palette.white,
+      backgroundColor: isActive ? palette.airBlue : palette.surface,
       "&:focus-visible": { outline: `2px solid ${palette.primary}`, outlineOffset: 2 },
     }),
     tileLabel: {

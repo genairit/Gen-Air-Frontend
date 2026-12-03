@@ -8,10 +8,10 @@ export const useStyles = () =>
       "& .MuiOutlinedInput-root": {
         minHeight: theme.controlHeight.compact,
         borderRadius: "17px",
-        backgroundColor: theme.palette.white,
+        backgroundColor: theme.palette.surface,
         "&.Mui-focused": { boxShadow: theme.glass.focus },
         "&:not(.Mui-focused):not(.Mui-error) fieldset": { borderColor: theme.glass.border },
       },
-      "& .MuiChip-root": { color: theme.palette.primary, backgroundColor: theme.palette.airBlue },
+      "& .MuiChip-root": { color: theme.palette.link, backgroundColor: theme.palette.airBlue },
     },
   });

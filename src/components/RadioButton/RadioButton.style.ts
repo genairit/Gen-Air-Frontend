@@ -46,7 +46,7 @@ export const useStyles = () =>
       flexShrink: 0,
       borderRadius: radius.pill,
       border: `1.5px solid ${glass.border}`,
-      backgroundColor: palette.white,
+      backgroundColor: palette.surface,
       width: INDICATOR_SIZE_BY_CONTROL_SIZE[size],
       height: INDICATOR_SIZE_BY_CONTROL_SIZE[size],
     }),

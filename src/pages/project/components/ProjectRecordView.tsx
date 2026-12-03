@@ -4,7 +4,6 @@ import ProjectJourney from "./ProjectJourney";
 import ProjectOverview from "./ProjectOverview";
 import ProjectTeamCard from "./ProjectTeamCard";
 import { usePageStyles } from "../../page.style";
-import ProjectTasksCard from "./ProjectTasksCard";
 import ProjectPageHeader from "./ProjectPageHeader";
 import ProjectIntakeCard from "./ProjectIntakeCard";
 import ProjectTimelineCard from "./ProjectTimelineCard";
@@ -48,7 +47,10 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
   const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
   const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
-    <ProjectHeaderDetails journey={canReadFile && <ProjectJourney projectId={project.id} />}>
+    <ProjectHeaderDetails
+      key={project.id}
+      journey={canReadFile && <ProjectJourney projectId={project.id} />}
+    >
       <>
         <Box sx={styles.grid({ minColumnWidth: 400, gap: "12px" })}>
           {building ? (
@@ -105,14 +107,6 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
           {
             ...PROJECT_TABS.orders,
             content: <ProjectQuotationsCard orders projectId={project.id} />,
-          },
-        ]
-      : []),
-    ...(canReadTasks
-      ? [
-          {
-            ...PROJECT_TABS.tasks,
-            content: <ProjectTasksCard key={project.id} project={project} />,
           },
         ]
       : []),

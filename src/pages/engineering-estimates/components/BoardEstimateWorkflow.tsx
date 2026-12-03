@@ -17,6 +17,7 @@ import { Box, Typography } from "@mui/material";
 import { usePageStyles } from "../../page.style";
 import Button from "../../../components/Button/Button";
 import TextField from "../../../components/TextField/TextField";
+import NextPage from "../../../components/ScrollingList/NextPage";
 import { useElementFocus } from "../../../hooks/element-focus.hook";
 import { formatRelativeTime } from "../../../utilities/date.utility";
 import InlineError from "../../../components/InlineError/InlineError";
@@ -149,14 +150,7 @@ const EstimateSelection: FC<IEstimateSelectionProps> = ({
               ))}
             </>
           )}
-          {estimates.hasNextPage && (
-            <Button
-              text="כתבי כמויות נוספים"
-              variant={BUTTON_VARIANTS.SECONDARY}
-              onClick={() => void estimates.fetchNextPage()}
-              disabled={estimates.isFetchingNextPage || create.isPending}
-            />
-          )}
+          <NextPage query={estimates} />
         </Box>
       </Box>
     </>

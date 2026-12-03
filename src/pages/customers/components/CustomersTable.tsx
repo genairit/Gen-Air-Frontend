@@ -28,7 +28,6 @@ import CustomerCreateAction from "./CustomerCreateAction";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import TextField from "../../../components/TextField/TextField";
 import DataTable from "../../../components/DataTable/DataTable";
-import Pagination from "../../../components/Pagination/Pagination";
 import { buildCustomerPath } from "../../../utilities/route.utility";
 import type { IApiCustomer } from "../../../interfaces/api.interface";
 import InlineError from "../../../components/InlineError/InlineError";
@@ -36,8 +35,9 @@ import { SEARCH_DEBOUNCE_MS } from "../../../constants/search.constant";
 import { useDebouncedValue } from "../../../hooks/debounced-value.hook";
 import { MOBILE_LAYOUT_QUERY } from "../../../constants/layout.constant";
 import LoadingState from "../../../components/LoadingState/LoadingState";
+import { useProgressiveRows } from "../../../hooks/progressive-rows.hook";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
-import { getPageCount, getPageItems } from "../../../utilities/array.utility";
+import ScrollingList from "../../../components/ScrollingList/ScrollingList";
 import { CUSTOMER_COLUMNS, CUSTOMER_TABLE_MIN_WIDTH } from "../columns/customer-columns";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 import CustomerEditButton from "../../../components/CustomerEditButton/CustomerEditButton";
@@ -52,7 +52,6 @@ const CustomersTable = ({ onEdit, onCreate }: ICustomersTableProps) => {
   const styles = usePageStyles();
   const tableStyles = useStyles();
   const isMobile = useMediaQuery(MOBILE_LAYOUT_QUERY);
-  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [filterId, setFilterId] = useState<string>(ALL_CUSTOMERS_FILTER_ID);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
@@ -66,12 +65,16 @@ const CustomersTable = ({ onEdit, onCreate }: ICustomersTableProps) => {
   const statusCountsQuery = useCustomerSyncStatusCountsQuery();
 
   const customers = customersQuery.data ?? [];
-  const pageCount = getPageCount(customers.length, CUSTOMER_PAGE_SIZE);
-  const currentPage = Math.min(page, pageCount);
-  const pageCustomers = getPageItems(customers, {
-    page: currentPage,
-    pageSize: CUSTOMER_PAGE_SIZE,
-  });
+  const {
+    rows: pageCustomers,
+    nextRef,
+    hasMore,
+  } = useProgressiveRows(
+    customers,
+    CUSTOMER_PAGE_SIZE,
+    JSON.stringify([filterId, debouncedSearch]),
+  );
+  const sentinel = hasMore && <Box ref={nextRef} sx={{ minHeight: 1 }} />;
   const statusCounts = statusCountsQuery.data ?? null;
   const queryError = customersQuery.error ?? statusCountsQuery.error;
   const isEmpty = customersQuery.isSuccess && customers.length === 0;
@@ -86,12 +89,10 @@ const CustomersTable = ({ onEdit, onCreate }: ICustomersTableProps) => {
 
   const handleFilterChange = (nextFilterId: string) => {
     setFilterId(nextFilterId);
-    setPage(1);
   };
 
   const handleSearchChange = (nextSearch: string) => {
     setSearch(nextSearch);
-    setPage(1);
   };
 
   const editAction = (customer: IApiCustomer) =>
@@ -117,6 +118,7 @@ const CustomersTable = ({ onEdit, onCreate }: ICustomersTableProps) => {
           <CustomerCreateAction onClick={onCreate} />
           <Box sx={tableStyles.search}>
             <TextField
+              compact
               value={search}
               type={FIELD_TYPES.SEARCH}
               onChange={handleSearchChange}
@@ -141,28 +143,24 @@ const CustomersTable = ({ onEdit, onCreate }: ICustomersTableProps) => {
       <Box component="span" sx={styles.caption}>
         {formatCustomerCount({ visible: pageCustomers.length, total: customers.length })}
       </Box>
-      <Pagination
-        onChange={setPage}
-        page={currentPage}
-        pageCount={pageCount}
-        nextLabel={CUSTOMERS_COPY.NEXT_PAGE}
-        previousLabel={CUSTOMERS_COPY.PREVIOUS_PAGE}
-      />
     </Box>
   );
 
   if (isMobile) {
     return (
-      <Card gap="16px">
+      <Card gap="16px" sx={{ maxHeight: "100%", minHeight: 0 }}>
         {toolbar}
-        {pageCustomers.map(customer => (
-          <CustomerMobileRow
-            key={customer.id}
-            customer={customer}
-            onOpen={openCustomer}
-            action={editAction(customer)}
-          />
-        ))}
+        <ScrollingList>
+          {pageCustomers.map(customer => (
+            <CustomerMobileRow
+              key={customer.id}
+              customer={customer}
+              onOpen={openCustomer}
+              action={editAction(customer)}
+            />
+          ))}
+          {sentinel}
+        </ScrollingList>
         {footer}
       </Card>
     );
@@ -170,10 +168,12 @@ const CustomersTable = ({ onEdit, onCreate }: ICustomersTableProps) => {
 
   return (
     <DataTable
+      fitViewport
       footer={footer}
       toolbar={toolbar}
       columns={columns}
       rows={pageCustomers}
+      endAdornment={sentinel}
       getRowId={getCustomerId}
       onRowClick={openCustomer}
       minWidth={CUSTOMER_TABLE_MIN_WIDTH}

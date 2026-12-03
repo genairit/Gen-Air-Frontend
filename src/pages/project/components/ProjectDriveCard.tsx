@@ -21,8 +21,8 @@ import {
   isExistingDriveFolderError,
 } from "../../../utilities/existing-drive-folder-error.utility";
 
-import type { FC } from "react";
 import { Box } from "@mui/material";
+import type { FC, ReactNode } from "react";
 import DriveFolderList from "./DriveFolderList";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
@@ -56,11 +56,13 @@ import { NOTICE_VARIANTS } from "../../../vendor/smartbase/components/NoticeCard
 
 interface IProjectDriveCardProps {
   projectId: string;
+  reviewAction?: ReactNode;
   shareWithApartments?: boolean;
 }
 
 const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
   projectId,
+  reviewAction,
   shareWithApartments = false,
 }) => {
   const styles = usePageStyles();
@@ -95,6 +97,9 @@ const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
   const hasMissingTemplateFolders = missingFolders.length > 0;
   const isLinkedFolder = rootQuery.data?.missingTemplateFolders != null;
   const folders = (rootQuery.data?.folders ?? []).map(toProjectFolder);
+  const architectFolder = shareWithApartments
+    ? folders.find(folder => /^(?:\d+\s+)?(?:חומר )?מהאדריכל$/.test(folder.name.trim()))
+    : undefined;
   const rootFiles = (rootQuery.data?.files ?? []).filter(item => !item.isFolder).map(toProjectFile);
   const isEmpty = rootQuery.isSuccess && folders.length === 0 && rootFiles.length === 0;
   const isRefreshing = rootQuery.isSuccess && rootQuery.isFetching;
@@ -119,9 +124,12 @@ const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
             title={PROJECT_PAGE_COPY.FOLDERS_TITLE}
             subtitle={PROJECT_PAGE_COPY.FOLDERS_SUBTITLE}
             action={
-              rootQuery.isSuccess && (
-                <ProjectDriveActions state={rootBadgeState} folderId={rootQuery.data.folderId} />
-              )
+              <Box sx={styles.row({ gap: "10px" })}>
+                {reviewAction}
+                {rootQuery.isSuccess && (
+                  <ProjectDriveActions state={rootBadgeState} folderId={rootQuery.data.folderId} />
+                )}
+              </Box>
             }
           />
           {isLinkedFolder && <Box sx={styles.caption}>{EXISTING_DRIVE_FOLDER_COPY.LINKED}</Box>}
@@ -184,7 +192,13 @@ const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
               folderName={DRIVE_FILE_COPY.ROOT}
             />
           ))}
-          <ProjectDriveUpload projectId={projectId} />
+          <ProjectDriveUpload
+            projectId={projectId}
+            waitingForFolders={shareWithApartments && !rootQuery.isSuccess}
+            defaultFolder={
+              architectFolder && { folderId: architectFolder.id, name: architectFolder.name }
+            }
+          />
         </Card>
       </SharedDocumentContext.Provider>
     </Box>

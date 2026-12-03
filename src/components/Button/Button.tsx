@@ -60,7 +60,6 @@ const Button: FC<IButtonProps> = ({
 }) => {
   const styles = useStyles();
   const hasIcon = Boolean(icon);
-  const hasIconBadge = variant === BUTTON_VARIANTS.PRIMARY && Boolean(text);
   const buttonAriaLabel = isLoading ? (ariaLabel ?? text ?? "טוען...") : ariaLabel;
 
   return (
@@ -90,12 +89,7 @@ const Button: FC<IButtonProps> = ({
           </Box>
         </>
       ) : (
-        <ButtonContent
-          text={text}
-          icon={icon}
-          hasIconBadge={hasIconBadge}
-          iconColor={ICON_COLOR_BY_VARIANT[variant]}
-        />
+        <ButtonContent text={text} icon={icon} iconColor={ICON_COLOR_BY_VARIANT[variant]} />
       )}
     </SmartbaseButton>
   );

@@ -112,7 +112,7 @@ const ProjectOverviewTable = ({ rows }: { rows: IProjectOverviewRow[] }) => (
                     sx={{
                       maxWidth: "100%",
                       minWidth: 0,
-                      color: theme.palette.primary,
+                      color: theme.palette.link,
                       fontWeight: 600,
                       "&:hover": { textDecoration: "underline" },
                       "&.Mui-focusVisible": { outline: `2px solid ${theme.palette.primary}` },

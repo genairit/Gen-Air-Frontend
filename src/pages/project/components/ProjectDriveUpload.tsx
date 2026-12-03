@@ -4,6 +4,11 @@ import {
 } from "../../../constants/project-page.constant";
 
 import {
+  useUploadProjectFilesMutation,
+  useRetryArchitectDraftMutation,
+} from "../../../hooks/mutations/project.mutation";
+
+import {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
 } from "../../../components/Button/constants/button.constants";
@@ -24,33 +29,38 @@ import { useDriveUploadPolicyQuery } from "../../../hooks/queries/project.query"
 import type { IDriveFolderLocation } from "../../../interfaces/drive-file.interface";
 import { DRIVE_FILE_COPY, ROOT_DRIVE_LOCATION } from "../../../constants/drive-file.constant";
 import { getUploadAccept, getUploadDescription } from "../../../utilities/drive-upload.utility";
-import {
-  useUploadProjectFilesMutation,
-  useRetryArchitectDraftMutation,
-} from "../../../hooks/mutations/project.mutation";
 
 interface IProjectDriveUploadProps {
   projectId: string;
+  waitingForFolders?: boolean;
+  defaultFolder?: IDriveFolderLocation;
 }
 
-const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId }) => {
+const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({
+  projectId,
+  defaultFolder,
+  waitingForFolders = false,
+}) => {
   const styles = usePageStyles();
   const user = useSessionUser();
   const canUpload = hasPermission(user, PERMISSIONS.DRIVE_UPLOAD);
-  const [path, setPath] = useState<IDriveFolderLocation[]>([ROOT_DRIVE_LOCATION]);
+  const [selectedPath, setSelectedPath] = useState<IDriveFolderLocation[] | null>(null);
+  const path =
+    selectedPath ?? (defaultFolder ? [ROOT_DRIVE_LOCATION, defaultFolder] : [ROOT_DRIVE_LOCATION]);
   const [isChoosing, setIsChoosing] = useState(false);
   const uploadMutation = useUploadProjectFilesMutation();
   const retry = useRetryArchitectDraftMutation();
   const pendingDraft = uploadMutation.data;
   const uploadPolicy = useDriveUploadPolicyQuery();
+  const uploadDisabled = waitingForFolders || uploadMutation.isPending || retry.isPending;
   const location = path.at(-1) ?? ROOT_DRIVE_LOCATION;
   const destinationLabel = `${DRIVE_FILE_COPY.UPLOAD_DESTINATION}: ${path.map(folder => folder.name).join(" / ")}`;
   const chooseFolder = (selectedPath: IDriveFolderLocation[]) => {
-    setPath(selectedPath);
+    setSelectedPath(selectedPath);
     setIsChoosing(false);
   };
   const uploadFiles = (files: File[]) => {
-    if (!uploadMutation.isPending && !retry.isPending) {
+    if (!uploadDisabled) {
       retry.reset();
       uploadMutation.mutate({ projectId, files, folderId: location.folderId });
     }
@@ -67,11 +77,11 @@ const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId }) => {
           {destinationLabel}
         </Box>
         <Button
+          disabled={uploadDisabled}
           size={BUTTON_SIZES.COMPACT}
           variant={BUTTON_VARIANTS.SECONDARY}
           onClick={() => setIsChoosing(true)}
           text={DRIVE_FILE_COPY.CHOOSE_FOLDER}
-          disabled={uploadMutation.isPending || retry.isPending}
         />
       </Box>
       {isChoosing && (
@@ -87,11 +97,11 @@ const ProjectDriveUpload: FC<IProjectDriveUploadProps> = ({ projectId }) => {
       )}
       <DropZone
         compact
+        disabled={uploadDisabled}
         onFilesSelected={uploadFiles}
         title={PROJECT_PAGE_COPY.UPLOAD_TITLE}
         buttonLabel={PROJECT_PAGE_COPY.UPLOAD_BUTTON}
         accept={getUploadAccept(uploadPolicy.data ?? null)}
-        disabled={uploadMutation.isPending || retry.isPending}
         description={getUploadDescription(uploadPolicy.data ?? null)}
       />
       {pendingDraft && !retry.isSuccess && (

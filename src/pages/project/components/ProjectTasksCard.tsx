@@ -5,14 +5,16 @@ import {
   formatAssigneeLabel,
 } from "../../../utilities/task.utility";
 
-import { createPortal } from "react-dom";
 import { Box, Link } from "@mui/material";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
 import Button from "../../../components/Button/Button";
 import { theme } from "../../../constants/theme.constants";
+import { type FC, useState, type MouseEvent } from "react";
 import { useSessionUser } from "../../../store/session.store";
 import { buildTaskPath } from "../../../utilities/route.utility";
+import NextPage from "../../../components/ScrollingList/NextPage";
+import CardHeader from "../../../components/CardHeader/CardHeader";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import ChoiceMenu from "../../../components/ChoiceMenu/ChoiceMenu";
 import type { IApiTask } from "../../../interfaces/task.interface";
@@ -25,7 +27,6 @@ import { getTaskEditButtonId } from "../../../utilities/task.utility";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import { PROJECT_TASKS_COPY } from "../../../constants/task.constant";
-import { type FC, useState, useContext, type MouseEvent } from "react";
 import TaskTypeChip from "../../../components/TaskTypeChip/TaskTypeChip";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
@@ -35,14 +36,12 @@ import TaskUrgentChip from "../../../components/TaskUrgentChip/TaskUrgentChip";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { useTasksQuery, useProjectProtectedTasksQuery } from "../../../hooks/queries/task.query";
 import { TASK_TYPES, TASK_TYPE_LABELS, type TaskType } from "../../../constants/task-type.constant";
-import { WorkspaceToolbarContext } from "../../../components/ProjectWorkspace/WorkspaceToolbar.context";
 
 interface IProjectTasksCardProps {
   project: IApiProject;
 }
 
 const ProjectTasksCard: FC<IProjectTasksCardProps> = ({ project }) => {
-  const toolbar = useContext(WorkspaceToolbarContext);
   const projectId = project.id;
   const [editingTask, setEditingTask] = useState<IApiTask | null>(null);
   const [creatingType, setCreatingType] = useState<TaskType | null>(null);
@@ -110,7 +109,7 @@ const ProjectTasksCard: FC<IProjectTasksCardProps> = ({ project }) => {
 
   return (
     <Card gap="4px" ariaLabel={PROJECT_TASKS_COPY.TITLE}>
-      {action && (toolbar ? createPortal(action, toolbar) : <Box sx={styles.endRow}>{action}</Box>)}
+      <CardHeader action={action} title={PROJECT_TASKS_COPY.TITLE} />
       {isManager && creatingType !== null && (
         <TaskFormPopup
           mode="create"
@@ -155,8 +154,8 @@ const ProjectTasksCard: FC<IProjectTasksCardProps> = ({ project }) => {
             borderBottom: `1px solid ${theme.glass.border}`,
           }}
         >
-          <Box sx={TASK_COLUMN_STYLES.mobileRow}>
-            <Box sx={TASK_COLUMN_STYLES.cell}>
+          <Box sx={TASK_COLUMN_STYLES.projectRow}>
+            <Box sx={[TASK_COLUMN_STYLES.cell, TASK_COLUMN_STYLES.projectTaskName]}>
               <Box component="b" sx={TASK_COLUMN_STYLES.title}>
                 {task.title}
               </Box>
@@ -175,10 +174,15 @@ const ProjectTasksCard: FC<IProjectTasksCardProps> = ({ project }) => {
             <Box component="span" sx={TASK_COLUMN_STYLES.due(isTaskOverdue(task))}>
               {formatTaskDueLabel(task)}
             </Box>
-            {canEdit && <TaskEditButton task={task} onEdit={setEditingTask} />}
+            {canEdit && (
+              <Box sx={TASK_COLUMN_STYLES.projectTaskEdit}>
+                <TaskEditButton task={task} onEdit={setEditingTask} />
+              </Box>
+            )}
           </Box>
         </Card>
       ))}
+      <NextPage query={tasksQuery} />
       {isEmpty && (
         <Box component="span" sx={styles.caption}>
           {PROJECT_TASKS_COPY.EMPTY}

@@ -15,7 +15,7 @@ export const useStyles = () =>
       color: hasError ? theme.palette.danger : theme.palette.charcoal,
     }),
     requiredMark: {
-      color: theme.palette.primary,
+      color: theme.palette.link,
     },
     hint: {
       fontWeight: 400,

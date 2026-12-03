@@ -17,6 +17,7 @@ export const useProjectWorkspaceQuery = () => {
     (key: string, value: string, replace = false) => {
       if ((params.get(key) ?? "") === value) return;
       const next = new URLSearchParams(params);
+      if (key === PROJECT_TAB_PARAM) next.delete(PROJECT_FILE_VIEW_PARAM);
       if (value) next.set(key, value);
       else next.delete(key);
       setParams(next, { replace, state: location.state, preventScrollReset: true });

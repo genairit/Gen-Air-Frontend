@@ -25,15 +25,17 @@ import { QUOTATION_DETAIL_KEY } from "../constants/quotation.constant";
 import { switchActiveRoleAction } from "../actions/role-switch.action";
 import MobileBottomNav from "../components/MobileBottomNav/MobileBottomNav";
 import { refreshSessionUserAction } from "../actions/session-refresh.action";
+import { Outlet, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { SessionBroadcastManager } from "../managers/session-broadcast.manager";
+import { useWorkspaceScrollRestoration } from "../hooks/workspace-scroll-restoration.hook";
 import { filterNavigationByPermissions } from "../utilities/navigation-permission.utility";
-import { Outlet, matchPath, useLocation, useNavigate, ScrollRestoration } from "react-router-dom";
 import { getPageTitle, getBackLinkTarget, getActiveNavigationId } from "../utilities/route.utility";
 
 const AppLayout = () => {
   const styles = useStyles();
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
+  const { viewport, recordScroll } = useWorkspaceScrollRestoration();
   const sessionUser = useSessionUser();
   const quotationId = matchPath(ROUTE_PATHS.QUOTATION, pathname)?.params.quotationId ?? "";
   const { data: quotationProjectId } = useQuery({
@@ -96,13 +98,6 @@ const AppLayout = () => {
 
   return (
     <Box sx={styles.shell}>
-      <ScrollRestoration
-        getKey={location =>
-          location.pathname === ROUTE_PATHS.TASKS
-            ? location.pathname + location.search
-            : location.key
-        }
-      />
       <Box sx={styles.sidebarSlot}>
         <Sidebar
           sx={styles.sidebar}
@@ -110,7 +105,7 @@ const AppLayout = () => {
           onSelect={handleNavigate}
           activeId={activeNavigationId}
           sectionTitle={BRAND.SECTION_TITLE}
-          brand={<BrandLogo width={BRAND_LOGO_WIDTHS.SIDEBAR} />}
+          brand={<BrandLogo adaptToColorMode width={BRAND_LOGO_WIDTHS.SIDEBAR} />}
           footer={
             <SidebarAction
               label={NAVIGATION_LABELS.LOGOUT}
@@ -128,7 +123,14 @@ const AppLayout = () => {
           titleComponent={titleComponent}
           {...accountMenuProps}
         />
-        <Outlet />
+        <Box
+          ref={viewport}
+          sx={styles.viewport}
+          data-app-viewport=""
+          onScrollCapture={recordScroll}
+        >
+          <Outlet />
+        </Box>
       </Box>
 
       <MobileBottomNav

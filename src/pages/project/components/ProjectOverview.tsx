@@ -1,3 +1,5 @@
+import ProjectTasksCard from "./ProjectTasksCard";
+import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { useState } from "react";
 import { Box } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -116,6 +118,8 @@ const overviewRows = ({
 const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: boolean }) => {
   const user = useSessionUser();
   const [creatingTask, setCreatingTask] = useState(false);
+  const [showTasks, setShowTasks] = useState(false);
+  const closeTasks = () => setShowTasks(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { update, openFiles } = useProjectWorkspaceQuery();
@@ -146,9 +150,9 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
       },
     });
   const quotationRows = (accepted: boolean) =>
-    (quotes.data?.pages.flatMap(page => page.items) ?? [])
-      .filter(quote => (quote.customerState === "accepted") === accepted)
-      .map(quote => ({
+    (quotes.data?.pages.flatMap((page) => page.items) ?? [])
+      .filter((quote) => (quote.customerState === "accepted") === accepted)
+      .map((quote) => ({
         id: quote.id,
         name: quote.number,
         detail: `גרסה ${quote.version} · ${quotationMoney(accepted ? quote.totals.total : quote.totals.pretax)}`,
@@ -232,8 +236,8 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           query: estimates,
           items:
             estimates.data?.pages
-              .flatMap(page => page.items)
-              .map(estimate => ({
+              .flatMap((page) => page.items)
+              .map((estimate) => ({
                 id: estimate.id,
                 name: estimate.name,
                 status: ESTIMATE_STATUS_LABELS[estimate.status],
@@ -256,9 +260,9 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           query: tasks,
           items:
             tasks.data?.pages
-              .flatMap(page => page.items)
-              .filter(task => task.taskType === "general" || task.isCaseGeneral)
-              .map(task => ({
+              .flatMap((page) => page.items)
+              .filter((task) => task.taskType === "general" || task.isCaseGeneral)
+              .map((task) => ({
                 id: task.id,
                 name: task.title,
                 status: TASK_STATUS_LABELS[task.status],
@@ -267,8 +271,12 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
                   : undefined,
                 onOpen: () => openTask(task.id),
               })) ?? [],
-          showAll: () => openTab("tasks"),
-          hasMore: tasks.hasNextPage,
+          showAll: () => setShowTasks(true),
+          hasMore:
+            canCreateTask || tasks.hasNextPage ||
+            tasks.data?.pages.some((page) =>
+              page.items.some((task) => task.taskType !== "general" && !task.isCaseGeneral),
+            ),
           action: (
             <>
               {canCreateTask && (
@@ -294,7 +302,10 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           display: "grid",
           gap: { xs: 1.5, md: 3 },
           alignItems: "start",
-          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(250px, 31%)" },
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            md: "minmax(0, 1fr) minmax(250px, 31%)",
+          },
         }}
       >
         <Box sx={{ minWidth: 0, display: "grid", gap: 2 }}>
@@ -310,6 +321,18 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           openDrive={canOpenDrive ? () => openFiles() : undefined}
         />
       </Box>
+      {showTasks && canReadTasks && (
+        <GenericPopup
+          open
+          maxWidth="lg"
+          align="start"
+          title="משימות בפרויקט"
+          onClose={closeTasks}
+          closeAfterAction={false}
+          buttons={{ primary: { text: "סיום", onClick: closeTasks } }}
+          content={<ProjectTasksCard project={project} />}
+        />
+      )}
       {creatingTask && canCreateTask && (
         <TaskFormPopup
           mode="create"

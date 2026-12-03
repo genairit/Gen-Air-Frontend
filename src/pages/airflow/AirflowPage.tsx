@@ -209,7 +209,7 @@ const AirflowPage = () => {
                   padding: "2px 6px",
                   borderBottom: `1px solid ${theme.glass.border}`,
                 },
-                "& thead": { position: "sticky", top: 0, backgroundColor: theme.palette.white },
+                "& thead": { position: "sticky", top: 0, backgroundColor: theme.palette.surface },
               }}
             >
               <Box component="thead">

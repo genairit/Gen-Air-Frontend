@@ -14,7 +14,7 @@ export const useStyles = () =>
         maxHeight: "calc(100% - 32px)",
         margin: "16px",
         borderRadius: "28px !important",
-        backgroundColor: palette.white,
+        backgroundColor: palette.surface,
         fontFamily: theme.font.body,
         boxShadow: glass.shadow,
       },

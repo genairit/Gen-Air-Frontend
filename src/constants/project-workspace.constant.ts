@@ -5,7 +5,6 @@ export const PROJECT_TAB_PARAM = "tab";
 export const PROJECT_TABS = {
   orders: { id: "orders", label: "הזמנות", icon: ICON_NAMES.INVOICE },
   overview: { id: "overview", label: "סקירה", icon: ICON_NAMES.PROGRESS },
-  tasks: { id: "tasks", label: "משימות", icon: ICON_NAMES.TASKS },
   files: { id: "files", label: "קבצים", icon: ICON_NAMES.FOLDER },
   apartments: { id: "apartments", label: "דירות", icon: ICON_NAMES.BUILDING },
   quotations: { id: "quotations", label: "הצעות מחיר", icon: ICON_NAMES.QUOTE },
@@ -22,8 +21,8 @@ export const LEGACY_DRAWING_TAB = "drawings";
 export const LEGACY_ENGINEERING_TAB = "engineering";
 
 export const PROJECT_FILE_VIEWS = {
-  drive: { id: "drive", label: "תיקיות ומסמכים" },
-  review: { id: "review", label: "בדיקת תוכנית" },
+  drive: { id: "drive" },
+  review: { id: "review" },
 } as const;
 
 export type ProjectFileView = keyof typeof PROJECT_FILE_VIEWS;

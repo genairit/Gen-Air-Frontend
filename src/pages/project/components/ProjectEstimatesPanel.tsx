@@ -1,3 +1,8 @@
+import {
+  estimateOrigin,
+  buildEstimateDetailPath,
+} from "../../../utilities/engineering-estimate.utility";
+
 import type { FC } from "react";
 import { Box } from "@mui/material";
 import Card from "../../../components/Card/Card";
@@ -6,6 +11,7 @@ import Button from "../../../components/Button/Button";
 import { useStyles } from "./ProjectQuotationCard.style";
 import { useLocation, useNavigate } from "react-router-dom";
 import badgeStyles from "../../quotations/quotation.module.css";
+import NextPage from "../../../components/ScrollingList/NextPage";
 import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 import { formatRelativeTime } from "../../../utilities/date.utility";
 import { quotationMoney } from "../../../utilities/quotation.utility";
@@ -16,10 +22,6 @@ import { useEstimatesQuery } from "../../../hooks/engineering-estimate.hook";
 import { PROJECT_QUOTATIONS_COPY } from "../../../constants/quotation-sharing.constant";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { ESTIMATE_STATUS_LABELS } from "../../../constants/engineering-estimate.constant";
-import {
-  buildEstimateDetailPath,
-  estimateOrigin,
-} from "../../../utilities/engineering-estimate.utility";
 
 interface IProjectEstimatesPanelProps {
   projectId: string;
@@ -36,9 +38,6 @@ const ProjectEstimatesPanel: FC<IProjectEstimatesPanelProps> = ({ projectId }) =
   const isEmpty = list.isSuccess && estimates.length === 0;
   const retry = async (): Promise<void> => {
     await list.refetch();
-  };
-  const loadMore = async (): Promise<void> => {
-    await list.fetchNextPage();
   };
 
   return (
@@ -106,18 +105,7 @@ const ProjectEstimatesPanel: FC<IProjectEstimatesPanelProps> = ({ projectId }) =
           ))}
         </Box>
       )}
-      {list.hasNextPage && (
-        <Box sx={page.endRow}>
-          <Button
-            size="compact"
-            onClick={loadMore}
-            variant={BUTTON_VARIANTS.NEUTRAL}
-            disabled={list.isFetchingNextPage}
-            isLoading={list.isFetchingNextPage}
-            text={list.isFetchNextPageError ? "נסו שוב" : "טענו עוד"}
-          />
-        </Box>
-      )}
+      <NextPage query={list} />
     </Box>
   );
 };
