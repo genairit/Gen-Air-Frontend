@@ -47,7 +47,6 @@ export const calculateAirflow = ({
   )
     return null;
 
-  // CR: Reject non-finite computed results and cover forward/reverse sizing, factors, and invalid inputs with calculator tests.
   const area = (cfm / fpm) * CM2_PER_SQUARE_FOOT;
   const adjusted = area * selected.factor;
   const dimensions = (netWidth: number, netHeight: number) => ({

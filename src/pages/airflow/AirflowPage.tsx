@@ -130,11 +130,8 @@ const AirflowPage = () => {
               title="מהירויות נפוצות"
               ariaLabel="מהירויות נפוצות"
               items={[{ value: "", label: "מהירות מותאמת" }, ...presets]}
+              onChange={event => setFields({ speed: event.target.value })}
               value={presets.some(preset => preset.value === input.speed) ? input.speed : ""}
-              onChange={event => {
-                // CR: Choosing the custom speed option must exit the preset and allow a new speed.
-                if (event.target.value) setFields({ speed: event.target.value });
-              }}
             />
             <SelectField
               compact
