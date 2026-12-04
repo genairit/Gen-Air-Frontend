@@ -29,8 +29,15 @@ export default function ContactUsage({ contact }: { contact: IDirectoryContact }
   useLayoutEffect(() => {
     const cell = container.current;
     const list = content.current;
-    if (!cell || !list) return;
-    const measure = () => setClipped(list.getBoundingClientRect().width > cell.clientWidth);
+    if (!cell || !list) {
+      setAnchor(null);
+      return;
+    }
+    const measure = () => {
+      const overflows = list.getBoundingClientRect().width > cell.getBoundingClientRect().width;
+      setClipped(overflows);
+      if (!overflows) setAnchor(null);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(cell);
@@ -45,7 +52,7 @@ export default function ContactUsage({ contact }: { contact: IDirectoryContact }
       <Box
         ref={content}
         component="span"
-        aria-hidden={clipped || undefined}
+        aria-hidden={clipped}
         sx={{
           display: "inline-block",
           visibility: clipped ? "hidden" : "visible",

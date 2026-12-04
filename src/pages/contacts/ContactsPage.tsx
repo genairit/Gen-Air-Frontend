@@ -41,7 +41,7 @@ const COLUMNS: IDataTableColumn<IDirectoryContact>[] = [
     header: "תפקיד",
     track: "minmax(80px,.8fr)",
     render: row => (
-      <Box sx={ELLIPSIS_TEXT} title={row.role ?? undefined}>
+      <Box sx={ELLIPSIS_TEXT} title={row.role ?? ""}>
         {row.role || "—"}
       </Box>
     ),
@@ -51,11 +51,7 @@ const COLUMNS: IDataTableColumn<IDirectoryContact>[] = [
     header: "טלפון",
     track: "minmax(104px,.8fr)",
     render: row => (
-      <Box
-        component="bdi"
-        title={row.phone ?? undefined}
-        sx={{ ...ELLIPSIS_TEXT, display: "block" }}
-      >
+      <Box component="bdi" title={row.phone ?? ""} sx={{ ...ELLIPSIS_TEXT, display: "block" }}>
         {row.phone || "—"}
       </Box>
     ),
@@ -65,11 +61,7 @@ const COLUMNS: IDataTableColumn<IDirectoryContact>[] = [
     header: "דוא״ל",
     track: "minmax(128px,1.2fr)",
     render: row => (
-      <Box
-        component="bdi"
-        title={row.email ?? undefined}
-        sx={{ ...ELLIPSIS_TEXT, display: "block" }}
-      >
+      <Box component="bdi" title={row.email ?? ""} sx={{ ...ELLIPSIS_TEXT, display: "block" }}>
         {row.email || "—"}
       </Box>
     ),
