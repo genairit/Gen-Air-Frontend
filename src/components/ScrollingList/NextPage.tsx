@@ -31,8 +31,10 @@ export default function NextPage({ query }: { query: INextPageProps }) {
       />
     );
   }
+  if (!query.hasNextPage) return null;
+
   return (
-    <Box ref={ref} sx={{ minHeight: 1, flexShrink: 0 }}>
+    <Box ref={ref} sx={{ minHeight: "1px", flexShrink: 0 }}>
       {query.isFetchingNextPage && <LoadingState label="טוען תוצאות נוספות" />}
     </Box>
   );
