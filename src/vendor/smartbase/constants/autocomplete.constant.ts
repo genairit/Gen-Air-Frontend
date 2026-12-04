@@ -24,6 +24,9 @@ export const AUTOCOMPLETE_TEXTS = {
 } as const;
 
 export const AUTOCOMPLETE_COLORS = {
+  surface: "#FFFFFF",
+  border: "#E2E8F0",
+  background: "#F8FAFC",
   text: "#0F172A",
   hint: "#64748B",
   label: "#64748B",

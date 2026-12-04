@@ -5,7 +5,6 @@ import {
 
 import { alpha } from "@mui/material";
 import { createStyles } from "../../../../create-styles";
-import { AUTOCOMPLETE_TOKENS as TOKENS } from "../../../../constants/autocomplete.constant";
 
 export const useStyles = ({ colors }: IAutocompleteStyleParams) =>
   createStyles({
@@ -20,9 +19,9 @@ export const useStyles = ({ colors }: IAutocompleteStyleParams) =>
       borderRadius: "999px",
       boxSizing: "border-box",
       paddingInlineEnd: "12px",
-      border: `1px solid ${TOKENS.BORDER}`,
+      border: `1px solid ${colors.border}`,
       paddingInlineStart: "17px",
-      backgroundColor: TOKENS.SURFACE,
+      backgroundColor: colors.surface,
       transition: "border-color 0.18s ease, box-shadow 0.18s ease",
       "&:focus-within": {
         borderColor: colors.accent,

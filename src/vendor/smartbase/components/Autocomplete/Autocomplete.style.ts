@@ -68,7 +68,7 @@ export const useStyles = ({ colors, hasShadow }: IAutocompleteStyleParams) =>
       borderRadius: "22px",
       top: "calc(100% + 6px)",
       animation: `${ANIMATIONS.DROP_DOWN_ENTER} ${MOTION.DROP_DOWN_MS}ms ${TOKENS.EASE_OUT}`,
-      ...getGlassPanel(hasShadow),
+      ...getGlassPanel(hasShadow, colors),
     },
     dropDownExit: {
       pointerEvents: "none",
