@@ -32,7 +32,7 @@ export const useStyles = ({ colors, hasShadow }: IAutocompleteStyleParams, keybo
       backdropFilter: TOKENS.BACKDROP_GLASS,
       WebkitBackdropFilter: TOKENS.BACKDROP_GLASS,
       animation: `${ANIMATIONS.FADE_IN} ${MOTION.BACKDROP_MS}ms ease`,
-      backgroundColor: alpha(TOKENS.BACKGROUND, 0.46),
+      backgroundColor: alpha(colors.background, 0.46),
     },
     top: {
       display: "flex",
@@ -79,7 +79,7 @@ export const useStyles = ({ colors, hasShadow }: IAutocompleteStyleParams, keybo
         paddingInline: "18px",
         backgroundColor: "transparent",
       },
-      ...getGlassPanel(hasShadow),
+      ...getGlassPanel(hasShadow, colors),
     },
     overlayExit: {
       pointerEvents: "none",
