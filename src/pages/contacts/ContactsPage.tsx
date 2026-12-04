@@ -1,16 +1,11 @@
-import {
-  buildProjectPath,
-  buildCustomerPath,
-  buildApartmentPath,
-} from "../../utilities/route.utility";
-
 import { useState } from "react";
 import { Box } from "@mui/material";
-import { Link } from "react-router-dom";
+import ContactUsage from "./ContactUsage";
 import { usePageStyles } from "../page.style";
 import Button from "../../components/Button/Button";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import { useSessionUser } from "../../store/session.store";
+import { ELLIPSIS_TEXT } from "../../styles/templates.style";
 import DataTable from "../../components/DataTable/DataTable";
 import TextField from "../../components/TextField/TextField";
 import ContactDirectoryEditor from "./ContactDirectoryEditor";
@@ -35,21 +30,46 @@ const COLUMNS: IDataTableColumn<IDirectoryContact>[] = [
     id: "name",
     header: "שם",
     track: "minmax(112px,1.2fr)",
-    render: row => <Box component="strong">{row.name}</Box>,
+    render: row => (
+      <Box title={row.name} component="strong" sx={{ ...ELLIPSIS_TEXT, display: "block" }}>
+        {row.name}
+      </Box>
+    ),
   },
-  { id: "role", header: "תפקיד", track: "minmax(80px,.8fr)", render: row => row.role || "—" },
+  {
+    id: "role",
+    header: "תפקיד",
+    track: "minmax(80px,.8fr)",
+    render: row => (
+      <Box sx={ELLIPSIS_TEXT} title={row.role ?? undefined}>
+        {row.role || "—"}
+      </Box>
+    ),
+  },
   {
     id: "phone",
     header: "טלפון",
     track: "minmax(104px,.8fr)",
-    render: row => <Box component="bdi">{row.phone || "—"}</Box>,
+    render: row => (
+      <Box
+        component="bdi"
+        title={row.phone ?? undefined}
+        sx={{ ...ELLIPSIS_TEXT, display: "block" }}
+      >
+        {row.phone || "—"}
+      </Box>
+    ),
   },
   {
     id: "email",
     header: "דוא״ל",
     track: "minmax(128px,1.2fr)",
     render: row => (
-      <Box component="bdi" sx={{ overflowWrap: "anywhere" }}>
+      <Box
+        component="bdi"
+        title={row.email ?? undefined}
+        sx={{ ...ELLIPSIS_TEXT, display: "block" }}
+      >
         {row.email || "—"}
       </Box>
     ),
@@ -58,24 +78,7 @@ const COLUMNS: IDataTableColumn<IDirectoryContact>[] = [
     id: "usage",
     header: "מופיע אצל",
     track: "minmax(106px,1fr)",
-    render: row => (
-      <Box sx={{ display: "grid", gap: "4px" }}>
-        {row.customer && <Link to={buildCustomerPath(row.customer.id)}>{row.customer.name}</Link>}
-        {row.projects.map(p => (
-          <Link
-            key={p.id}
-            to={
-              p.parentProjectId
-                ? buildApartmentPath(p.parentProjectId, p.id)
-                : buildProjectPath(p.id)
-            }
-          >
-            {p.name}
-          </Link>
-        ))}
-        {!row.customer && !row.projects.length && "—"}
-      </Box>
-    ),
+    render: row => <ContactUsage contact={row} />,
   },
 ];
 

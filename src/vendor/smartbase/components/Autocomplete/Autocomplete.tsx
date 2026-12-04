@@ -16,10 +16,10 @@ import { type FC, useImperativeHandle } from "react";
 import OptionList from "./components/OptionList/OptionList";
 import { usePresence } from "../../hooks/use-presence.hook";
 import SearchField from "./components/SearchField/SearchField";
-import { Box, InputBase, ClickAwayListener } from "@mui/material";
 import { useGeneratedId } from "../../hooks/use-generated-id.hook";
 import { useKeyboardInset } from "../../hooks/use-keyboard-inset.hook";
 import { hasRenderableChildren } from "../../utilities/react-node.utility";
+import { Box, useTheme, InputBase, ClickAwayListener } from "@mui/material";
 import { useAutocompleteSearch } from "./hooks/use-autocomplete-search.hook";
 import SearchModeOverlay from "./components/SearchModeOverlay/SearchModeOverlay";
 import { type IAutocompleteProps } from "../../interfaces/autocomplete.interface";
@@ -61,7 +61,19 @@ const Autocomplete: FC<IAutocompleteProps> = ({
   const listId = `${inputId}-list`;
   const hintId = `${inputId}-hint`;
   const searchInputId = `${inputId}-search`;
-  const palette = { ...AUTOCOMPLETE_COLORS, ...colors };
+  const { palette: mui } = useTheme();
+  const palette = {
+    ...AUTOCOMPLETE_COLORS,
+    surface: mui.background.paper,
+    background: mui.background.default,
+    border: mui.divider,
+    text: mui.text.primary,
+    accent: mui.primary.main,
+    label: mui.text.secondary,
+    hint: mui.text.secondary,
+    placeholder: mui.text.secondary,
+    ...colors,
+  };
 
   const styles = useStyles({ colors: palette, hasShadow });
 

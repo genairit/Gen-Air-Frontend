@@ -8,25 +8,26 @@ import { alpha } from "@mui/material";
 import { createStyles } from "../../../../create-styles";
 import { type IAutocompleteColors } from "../../../../interfaces/autocomplete.interface";
 
-const optionRow = {
-  gap: "2px",
-  width: "100%",
-  display: "flex",
-  fontWeight: 600,
-  fontSize: "14px",
-  lineHeight: 1.25,
-  minHeight: "44px",
-  textAlign: "start",
-  padding: "9px 16px",
-  boxSizing: "border-box",
-  flexDirection: "column",
-  justifyContent: "center",
-  fontFamily: TOKENS.FONT_FAMILY,
-  backgroundColor: alpha(TOKENS.SURFACE, 0.4),
-  borderTop: `1px solid ${alpha(TOKENS.BORDER, 0.58)}`,
+const optionRow = (colors: IAutocompleteColors) =>
+  ({
+    gap: "2px",
+    width: "100%",
+    display: "flex",
+    fontWeight: 600,
+    fontSize: "14px",
+    lineHeight: 1.25,
+    minHeight: "44px",
+    textAlign: "start",
+    padding: "9px 16px",
+    boxSizing: "border-box",
+    flexDirection: "column",
+    justifyContent: "center",
+    fontFamily: TOKENS.FONT_FAMILY,
+    backgroundColor: colors.surface,
+    borderTop: `1px solid ${colors.border}`,
 
-  "&:first-of-type": { borderTop: 0 },
-} as const;
+    "&:first-of-type": { borderTop: 0 },
+  }) as const;
 
 export const useStyles = (colors: IAutocompleteColors, maxHeight: number) =>
   createStyles({
@@ -38,14 +39,14 @@ export const useStyles = (colors: IAutocompleteColors, maxHeight: number) =>
       maxHeight: `${maxHeight}px`,
       overscrollBehavior: "contain",
       "&:hover [role='option']:not([aria-disabled]):not(:hover)": {
-        backgroundColor: alpha(TOKENS.SURFACE, 0.4),
+        backgroundColor: colors.surface,
       },
       "& [role='option']:not([aria-disabled]):hover": {
         backgroundColor: alpha(colors.accent, 0.25),
       },
     },
     option: {
-      ...optionRow,
+      ...optionRow(colors),
       cursor: "pointer",
       userSelect: "none",
       position: "relative",
@@ -85,7 +86,7 @@ export const useStyles = (colors: IAutocompleteColors, maxHeight: number) =>
       transform: "translateY(-50%)",
     },
     statusRow: {
-      ...optionRow,
+      ...optionRow(colors),
       alignItems: "flex-start",
       color: colors.placeholder,
     },

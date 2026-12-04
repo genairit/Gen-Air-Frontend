@@ -25,8 +25,11 @@ export interface IAutocompleteColors {
   text: string;
   hint: string;
   label: string;
+  border: string;
   accent: string;
+  surface: string;
   required: string;
+  background: string;
   placeholder: string;
 }
 
