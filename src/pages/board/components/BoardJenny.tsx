@@ -18,7 +18,7 @@ import { useJennyDialog } from "../../../hooks/jenny-dialog.hook";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import InlineError from "../../../components/InlineError/InlineError";
 import { hasPermission } from "../../../utilities/permission.utility";
-import { getProjectKind } from "../../../utilities/apartment.utility";
+import { getProjectKind, isAutomaticQuotationProject } from "../../../utilities/apartment.utility";
 import { useProjectQuery } from "../../../hooks/queries/project.query";
 import JennyChat from "../../../components/Jenny/components/JennyChat";
 import { focusConnectedElement } from "../../../utilities/focus.utility";
@@ -37,7 +37,7 @@ const BoardJenny = () => {
   const styles = useThreadStyles();
   const user = useSessionUser();
   const canBrowse = hasPermission(user, PERMISSIONS.DRIVE_READ);
-  const canEstimate =
+  const canUseEstimates =
     hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ) &&
     hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
   const canPurchase =
@@ -56,6 +56,7 @@ const BoardJenny = () => {
   const scoped = apartmentId ? apartment : parent;
   const project = scoped.data;
   const isBuilding = parent.data && getProjectKind(parent.data) === "building";
+  const canEstimate = canUseEstimates && !!project && isAutomaticQuotationProject(project);
   const chat = useJennyChat(createProjectJennyContext(project?.id ?? ""));
   const activeWorkflow =
     (workflow === "estimate" && !canEstimate) || (workflow === "purchase" && !canPurchase)
