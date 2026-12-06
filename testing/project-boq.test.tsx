@@ -3,9 +3,11 @@ import {
   purchaseBillTotal,
   toPurchaseBillDraft,
   isPurchaseBillDirty,
+  purchaseBillLineCost,
   countMissingQuantities,
   isValidPurchaseBillLine,
   toPurchaseBillSaveLines,
+  purchaseBillPreviewQuantity,
 } from "../src/utilities/purchase-bill-draft.utility";
 
 import { test } from "node:test";
@@ -147,6 +149,20 @@ test("Jenny lines reuse the matching saved row so purchase records stay linked",
   assert.equal(line.estimatedUnitCost, "9");
 });
 
+test("fractional equipment counts are invalid and measured quantities can be fractional", () => {
+  const equipment = { ...draftLine, requiredQuantity: "1.0001" };
+  assert.equal(isValidPurchaseBillLine(equipment), false);
+  assert.equal(purchaseBillLineCost(equipment), null);
+  assert.equal(isValidPurchaseBillLine({ ...equipment, materialUnit: "m" }), true);
+});
+
+test("the preview keeps zero and very small measured amounts in decimal form", () => {
+  const measured = { ...draftLine, materialUnit: "m" };
+  assert.equal(purchaseBillPreviewQuantity({ ...measured, requiredQuantity: "0" }), "0");
+  const [small] = fromJennyLines([{ ...measured, requiredQuantity: "0.00000001" }], []);
+  assert.equal(purchaseBillPreviewQuantity(small), "0.00000001");
+});
+
 test("purchase bill preview marks a partial total when a cost is missing", async () => {
   const state = { renderer: null as ReturnType<typeof create> | null };
   await act(async () => {
@@ -162,6 +178,8 @@ test("purchase bill preview marks a partial total when a cost is missing", async
     assert.ok(text.includes("עלות משוערת חלקית לפני מע״מ"));
     assert.ok(text.includes("חסרה עלות"));
     assert.ok(text.includes("₪50.00"));
+    assert.ok(text.includes("יחידה"));
+    assert.ok(!text.includes('"unit"'));
   } finally {
     await act(async () => state.renderer?.unmount());
   }

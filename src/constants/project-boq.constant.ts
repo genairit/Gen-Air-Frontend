@@ -8,6 +8,18 @@ export const PROJECT_BOQ_BASIS = {
 export type ProjectBoqBasisType = (typeof PROJECT_BOQ_BASIS)[keyof typeof PROJECT_BOQ_BASIS];
 export const PROJECT_BOQ_QUANTITY_PATTERN = /^\d{1,8}(?:\.\d{1,8})?$/;
 export const PROJECT_BOQ_COST_PATTERN = /^\d{1,12}(?:\.\d{1,4})?$/;
+export const PURCHASE_BILL_UNIT = {
+  UNIT: "unit",
+  SET: "set",
+  METRE: "m",
+  SQUARE_METRE: "sqm",
+} as const;
+export const PURCHASE_BILL_UNIT_LABELS: ReadonlyMap<string, string> = new Map([
+  [PURCHASE_BILL_UNIT.UNIT, "יחידה"],
+  [PURCHASE_BILL_UNIT.SET, "ערכה"],
+  [PURCHASE_BILL_UNIT.METRE, "מ׳"],
+  [PURCHASE_BILL_UNIT.SQUARE_METRE, "מ״ר"],
+]);
 export const PURCHASE_BILL_LIMITS = {
   MAX_NOTES_LENGTH: 1000,
   MAX_SYSTEM_LENGTH: 200,
@@ -26,6 +38,7 @@ export const PURCHASE_BILL_COPY = {
   DIRTY: "שינויים שטרם נשמרו",
   CLEAN: "כל השינויים נשמרו",
   INVALID: "יש להשלים חומר, מערכת, רכיב וכמות בכל שורה לפני השמירה.",
+  WHOLE_COUNT: "יש להזין מספר שלם ליחידות ולערכות",
   ADD_LINE: "הוספת שורה",
   REMOVE_LINE: "מחיקת שורה",
   EMPTY_TABLE: "אין עדיין שורות בכתב הרכש. אפשר להוסיף שורה או להיעזר בג׳ני במסך הראשי.",
@@ -55,8 +68,7 @@ export const PURCHASE_BILL_JENNY_COPY = {
   DECLINE: "לא, תודה",
   DECLINED: "בסדר! אפשר לפתוח אותי שוב בכל רגע.",
   WORKING: "עוברת על פריטי הקטלוג של התיק…",
-  MISSING_QUANTITIES: (count: number) =>
-    `${count} שורות דורשות כמות לפי מדידה בתיק — השלימו אותן בטבלה.`,
+  MISSING_QUANTITIES: (count: number) => `${count} שורות דורשות השלמת כמות — השלימו אותן בטבלה.`,
   UNMAPPED: (skus: string) => `לפריטים הבאים אין פירוט חומרים בקטלוג: ${skus}`,
   OPEN_EDITOR: "פתיחה בטבלת כתב הרכש",
   BILL_CHANGED:

@@ -1,5 +1,8 @@
 import {
+  PURCHASE_BILL_COPY,
+  PURCHASE_BILL_UNIT,
   PROJECT_BOQ_COST_PATTERN,
+  PURCHASE_BILL_UNIT_LABELS,
   PROJECT_BOQ_QUANTITY_PATTERN,
 } from "../constants/project-boq.constant";
 
@@ -10,6 +13,8 @@ import type {
   IPurchaseBillJennyLine,
 } from "../interfaces/project-boq.interface";
 
+import Decimal from "decimal.js";
+import { validateDecimal } from "./validators/decimal.validator";
 import { CommandIdentityManager } from "../managers/command-identity.manager";
 
 const MONEY_DECIMALS = 4;
@@ -29,7 +34,7 @@ export const newPurchaseBillLine = (): IPurchaseBillDraftLine => ({
 });
 
 export const toNumberText = (value: string | null): string =>
-  value === null ? "" : String(Number(value));
+  value === null ? "" : new Decimal(value).toFixed();
 
 export const toPurchaseBillDraft = (lines: IBoqLine[]): IPurchaseBillDraftLine[] =>
   lines.map(line => ({
@@ -72,6 +77,31 @@ export const fromJennyLines = (
 const isPositiveQuantity = (value: string): boolean =>
   PROJECT_BOQ_QUANTITY_PATTERN.test(value) && Number(value) > 0;
 
+export const hasFractionalPurchaseBillCount = (unit: string, value: string): boolean => {
+  const counted = unit === PURCHASE_BILL_UNIT.UNIT || unit === PURCHASE_BILL_UNIT.SET;
+  return counted && PROJECT_BOQ_QUANTITY_PATTERN.test(value) && !new Decimal(value).isInteger();
+};
+
+export const purchaseBillUnitLabel = (unit: string): string =>
+  PURCHASE_BILL_UNIT_LABELS.get(unit) ?? unit;
+
+export const validatePurchaseBillQuantity = (unit: string, value: string) => {
+  const result = validateDecimal(value);
+  if (result.isValid && hasFractionalPurchaseBillCount(unit, value)) {
+    return { isValid: false, errorText: PURCHASE_BILL_COPY.WHOLE_COUNT };
+  }
+  return result;
+};
+
+const hasValidQuantity = ({ materialUnit, requiredQuantity }: IPurchaseBillDraftLine): boolean =>
+  isPositiveQuantity(requiredQuantity) &&
+  !hasFractionalPurchaseBillCount(materialUnit, requiredQuantity);
+
+export const purchaseBillPreviewQuantity = (line: IPurchaseBillDraftLine): string =>
+  hasFractionalPurchaseBillCount(line.materialUnit, line.requiredQuantity)
+    ? "—"
+    : line.requiredQuantity || "—";
+
 const isOptionalCost = (value: string): boolean =>
   value === "" || PROJECT_BOQ_COST_PATTERN.test(value);
 
@@ -79,7 +109,7 @@ export const isValidPurchaseBillLine = (line: IPurchaseBillDraftLine): boolean =
   line.materialId.length > 0 &&
   line.systemTitle.trim().length > 0 &&
   line.componentTitle.trim().length > 0 &&
-  isPositiveQuantity(line.requiredQuantity) &&
+  hasValidQuantity(line) &&
   isOptionalCost(line.estimatedUnitCost);
 
 export const isValidPurchaseBill = (lines: IPurchaseBillDraftLine[]): boolean =>
@@ -88,7 +118,7 @@ export const isValidPurchaseBill = (lines: IPurchaseBillDraftLine[]): boolean =>
 export const purchaseBillLineCost = (line: IPurchaseBillDraftLine): number | null => {
   const hasCost = line.estimatedUnitCost !== "" && isOptionalCost(line.estimatedUnitCost);
 
-  if (!hasCost || !isPositiveQuantity(line.requiredQuantity)) {
+  if (!hasCost || !hasValidQuantity(line)) {
     return null;
   }
 
