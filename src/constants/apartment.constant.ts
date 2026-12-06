@@ -84,6 +84,7 @@ export const APARTMENT_TABLE_HEADERS = {
   STAGE: "שלב",
   QUOTATION: "הצעת מחיר",
   ORDER: "הזמנה",
+  ORDER_AMOUNT: "סכום הזמנה",
   PLAN: "תוכנית",
 } as const;
 

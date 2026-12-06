@@ -6,6 +6,7 @@ import {
 import {
   getPlanChip,
   getOrderChip,
+  getOrderAmount,
   getQuotationChip,
 } from "../../../../utilities/apartment-commercial-cell.utility";
 
@@ -45,6 +46,11 @@ const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({
       <Box sx={APARTMENT_COLUMN_STYLES.mobileRow}>
         <ApartmentCommercialCell chip={getQuotationChip(apartment.commercial)} />
         <ApartmentCommercialCell chip={getOrderChip(apartment.commercial)} />
+        {getOrderAmount(apartment.commercial) && (
+          <Box dir="ltr" component="span">
+            {getOrderAmount(apartment.commercial)}
+          </Box>
+        )}
         <ApartmentCommercialCell chip={getPlanChip(apartment.commercial)} />
       </Box>
       {progress && <Box sx={APARTMENT_COLUMN_STYLES.caption}>הנדסה · {progress}</Box>}
