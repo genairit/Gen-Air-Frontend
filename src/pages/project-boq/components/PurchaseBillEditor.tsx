@@ -1,3 +1,9 @@
+import {
+  PURCHASE_BILL_COPY,
+  PURCHASE_BILL_JENNY_COPY,
+  PURCHASE_BILL_QUERY_KEYS,
+} from "../../../constants/project-boq.constant";
+
 import type {
   IProjectBoq,
   IPurchaseBillDraftLine,
@@ -9,6 +15,7 @@ import {
   isPurchaseBillDirty,
   isValidPurchaseBill,
   toPurchaseBillDraft,
+  hasFractionalPurchaseBillCount,
 } from "../../../utilities/purchase-bill-draft.utility";
 
 import {
@@ -29,15 +36,10 @@ import styles from "../../engineering-estimates/estimate-document.module.css";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import type { AuthorizationContext } from "../../../managers/authorization-context.manager";
 import EstimateDraftNavigation from "../../engineering-estimates/components/EstimateDraftNavigation";
-import {
-  PURCHASE_BILL_COPY,
-  PURCHASE_BILL_JENNY_COPY,
-  PURCHASE_BILL_QUERY_KEYS,
-} from "../../../constants/project-boq.constant";
 
 interface IJennyHandoff {
-  id: string | null;
   revision: number;
+  id: string | null;
   draft: IPurchaseBillJennyDraft;
   authorization: AuthorizationContext;
 }
@@ -97,7 +99,10 @@ const PurchaseBillEditor: FC<IPurchaseBillEditorProps> = ({
   const busy = saving || exporting;
   const canSave = valid && dirty && !busy;
   const hasSavedLines = boq.revision > 0 && boq.lines.length > 0;
-  const canStartExport = hasSavedLines && !dirty && !busy;
+  const hasFractionalCount = lines.some(line =>
+    hasFractionalPurchaseBillCount(line.materialUnit, line.requiredQuantity),
+  );
+  const canStartExport = hasSavedLines && !dirty && !busy && !hasFractionalCount;
 
   if (!canEdit) {
     return <PurchaseBillDocument lines={saved} projectName={projectName} />;
