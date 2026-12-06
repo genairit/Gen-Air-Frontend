@@ -25,6 +25,7 @@ interface IDataTableProps<TRow> {
   getRowLabel?: (row: TRow) => string;
   isRowDimmed?: (row: TRow) => boolean;
   renderRowAction?: (row: TRow) => ReactNode;
+  renderRowExpansion?: (row: TRow) => ReactNode;
 }
 
 const getGridTemplate = <TRow,>(columns: IDataTableColumn<TRow>[]) =>
@@ -49,6 +50,7 @@ const DataTable = <TRow,>({
   scrollMaxHeight,
   actionTrack = "48px",
   renderRowAction,
+  renderRowExpansion,
   isRowDimmed = () => false,
 }: IDataTableProps<TRow>) => {
   const styles = useStyles();
@@ -82,6 +84,18 @@ const DataTable = <TRow,>({
         </Box>
         {rows.map((row): React.JSX.Element => {
           const id = getRowId(row);
+          const expansion = renderRowExpansion?.(row);
+          const withExpansion = (element: React.JSX.Element): React.JSX.Element =>
+            expansion ? (
+              <Box key={id} sx={styles.expandedGroup({ minWidth })}>
+                {element}
+                <Box role="region" sx={styles.expansion} data-row-expansion={id}>
+                  {expansion}
+                </Box>
+              </Box>
+            ) : (
+              element
+            );
           const actionCell = renderRowAction && <Box aria-hidden component="span" />;
           const withAction = (element: React.JSX.Element): React.JSX.Element =>
             renderRowAction ? (
@@ -99,33 +113,37 @@ const DataTable = <TRow,>({
             isClickable: Boolean(onRowClick),
           });
           if (getRowLabel && onRowClick) {
-            return withAction(
-              <ChoiceRow
-                key={id}
-                sx={rowSx}
-                data-row-id={id}
-                aria-label={getRowLabel(row)}
-                onClick={(): void => onRowClick(row)}
-              >
+            return withExpansion(
+              withAction(
+                <ChoiceRow
+                  key={id}
+                  sx={rowSx}
+                  data-row-id={id}
+                  aria-label={getRowLabel(row)}
+                  onClick={(): void => onRowClick(row)}
+                >
+                  {columns.map(column => (
+                    <Box key={column.id} component="span">
+                      {column.render(row)}
+                    </Box>
+                  ))}
+                  {actionCell}
+                </ChoiceRow>,
+              ),
+            );
+          }
+
+          return withExpansion(
+            withAction(
+              <Box key={id} role="row" sx={rowSx} onClick={onRowClick && (() => onRowClick(row))}>
                 {columns.map(column => (
-                  <Box key={column.id} component="span">
+                  <Box role="cell" key={column.id}>
                     {column.render(row)}
                   </Box>
                 ))}
                 {actionCell}
-              </ChoiceRow>,
-            );
-          }
-
-          return withAction(
-            <Box key={id} role="row" sx={rowSx} onClick={onRowClick && (() => onRowClick(row))}>
-              {columns.map(column => (
-                <Box role="cell" key={column.id}>
-                  {column.render(row)}
-                </Box>
-              ))}
-              {actionCell}
-            </Box>,
+              </Box>,
+            ),
           );
         })}
         {endAdornment}
