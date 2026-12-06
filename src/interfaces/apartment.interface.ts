@@ -5,9 +5,12 @@ import type { IValidationResult } from "./validation-result.interface";
 import type { ProjectMemberRoleType } from "../constants/user-role.constant";
 import type { TFieldType } from "../components/TextField/constants/textfield.constants";
 
-export interface IApartmentFormValues extends IProjectLightingFormValues {
+export interface IApartmentUnitValues {
   floor: string;
   apartmentNumber: string;
+}
+
+export interface IApartmentFormValues extends IApartmentUnitValues, IProjectLightingFormValues {
   hasOwnLighting: boolean;
   customerId: string | null;
   engineerUserId: string | null;

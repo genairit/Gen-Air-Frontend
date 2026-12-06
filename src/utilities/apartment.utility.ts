@@ -12,6 +12,7 @@ import {
 
 import type {
   IApartmentPosition,
+  IApartmentUnitValues,
   IApartmentFormValues,
   IApartmentTeamCandidate,
 } from "../interfaces/apartment.interface";
@@ -21,13 +22,13 @@ import { getAssignedRoles } from "./user-role.utility";
 import { STAGE_REASON_COPY } from "../constants/project-stage.constant";
 import { APARTMENT_UNIT_FIELDS } from "../constants/apartment.constant";
 import { APARTMENT_LIGHTING_COPY } from "../constants/apartment.constant";
-import type { IApartmentPayload } from "../interfaces/api-request.interface";
 import type { IApiProjectMember, IApiUser } from "../interfaces/api.interface";
 import type { IApiProject, IApiProjectStage } from "../interfaces/api.interface";
 import type { IProjectLightingFormValues } from "../interfaces/project.interface";
 import { PROJECT_CONSTRAINT_COPY } from "../constants/project-constraints.constant";
 import { getLightingHeightError, toLightingPayload } from "./project-constraints.utility";
 import { PROJECT_DETAIL_FIELD_SETS } from "../constants/project-detail-field-set.constant";
+import type { IApartmentChanges, IApartmentPayload } from "../interfaces/api-request.interface";
 
 export type ProjectKindType = "building" | "apartment" | "standalone";
 
@@ -83,6 +84,27 @@ export const formatVisibleApartments = ({ visible, total }: { visible: number; t
 
 export const formatApartmentPosition = (position: IApartmentPosition, buildingName: string) =>
   `דירה ${position.position} מתוך ${position.total} בבניין ${buildingName}`;
+
+export const toApartmentUnitValues = (apartment: IApiProject): IApartmentUnitValues => ({
+  floor: apartment.customerFloor?.toString() ?? "",
+  apartmentNumber: apartment.customerApartment ?? "",
+});
+
+export const toApartmentUnitChanges = (
+  original: IApiProject,
+  values: IApartmentUnitValues,
+): IApartmentChanges => {
+  const customerFloor = Number(values.floor);
+  const customerApartment = values.apartmentNumber.trim();
+  const numberChanged = customerApartment !== original.customerApartment;
+  const hasDefaultName = original.name === formatApartmentNumber(original);
+
+  return {
+    ...(customerFloor !== original.customerFloor && { customerFloor }),
+    ...(numberChanged && { customerApartment }),
+    ...(numberChanged && hasDefaultName && { name: formatApartmentNumberLabel(customerApartment) }),
+  };
+};
 
 export const toApartmentPayload = (values: IApartmentFormValues): IApartmentPayload => ({
   customerId: values.customerId ?? "",
