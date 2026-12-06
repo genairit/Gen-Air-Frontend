@@ -22,10 +22,12 @@ const ROW_DETAILS_BY_ROLE: Record<TQuotationProjectRole, FC<IProjectQuotationRow
 
 const ProjectQuotationRowDetails: FC<IProjectQuotationRowDetailsProps> = ({ quotation }) => {
   const publication = useQuotationPublication(quotation.id, quotation.version);
+  const state = publication.publication?.state ?? null;
   const showPublication =
     publication.error !== null ||
-    (publication.publication !== null &&
-      publication.publication.state !== PUBLICATION_STATE.UNTRACKED);
+    (state !== null &&
+      state !== PUBLICATION_STATE.UNTRACKED &&
+      state !== PUBLICATION_STATE.PUBLISHED);
   const RowDetails = ROW_DETAILS_BY_ROLE[quotation.projectRole];
 
   return (
