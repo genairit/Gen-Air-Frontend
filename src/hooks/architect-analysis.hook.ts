@@ -19,7 +19,8 @@ export const ARCHITECT_ANALYSIS_STATUS_LABEL = {
 
 interface IAnalysisStatus {
   questions: string[];
-  quotationId: string;
+  quotationId: string | null;
+  estimateId?: string | null;
   commercialCosting?: boolean;
   expectedSheets?: IExpectedCommercialSheet[];
   state: keyof typeof ARCHITECT_ANALYSIS_STATUS_LABEL;
