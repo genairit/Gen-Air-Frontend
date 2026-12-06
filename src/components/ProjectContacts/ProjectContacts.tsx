@@ -26,13 +26,13 @@ import LoadingState from "../LoadingState/LoadingState";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import { useSessionUser } from "../../store/session.store";
 import { toTelephoneHref } from "../../utilities/phone.utility";
-import { QUERY_ROOTS } from "../../constants/query-key.constant";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import { hasPermission } from "../../utilities/permission.utility";
 import { useProgressiveRows } from "../../hooks/progressive-rows.hook";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { BUTTON_VARIANTS } from "../Button/constants/button.constants";
 import { FIELD_TYPES } from "../TextField/constants/textfield.constants";
+import { QUERY_KEYS, QUERY_ROOTS } from "../../constants/query-key.constant";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import CustomerContactEditor from "../CustomerContacts/CustomerContactEditor";
 import { projectContactService } from "../../services/project-contact.service";
@@ -63,7 +63,7 @@ const ProjectContacts: FC<IProjectContactsProps> = ({ projectId, canEdit }) => {
   const [draft, setDraft] = useState<ICustomerContactDraft>(toCustomerContactDraft(null));
   const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
   const linksQuery = useQuery({
-    queryKey: ["project-contacts", projectId],
+    queryKey: QUERY_KEYS.projectContacts(projectId),
     queryFn: () => projectContactService.list(projectId),
   });
   const linkMutation = useMutation({

@@ -76,6 +76,11 @@ export const formatFloor = (apartment: IApiProject) => formatFloorLabel(apartmen
 export const formatApartmentHeading = (apartment: IApiProject) =>
   `${formatApartmentNumber(apartment)} · ${formatFloor(apartment)}`;
 
+export const formatApartmentRecordHeading = (apartment: IApiProject) => {
+  const unit = formatApartmentHeading(apartment);
+  return apartment.name === formatApartmentNumber(apartment) ? unit : `${apartment.name} · ${unit}`;
+};
+
 export const formatEndCustomer = (apartment: IApiProject) =>
   apartment.customer?.name ?? apartment.customerName ?? BUILDING_PAGE_COPY.NO_END_CUSTOMER;
 

@@ -137,6 +137,16 @@ export const routes: RouteObject[] = [
             ),
           },
           {
+            path: ROUTE_PATHS.EDIT_APARTMENT,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                <RequireFeature permission={PERMISSIONS.PROJECTS_UPDATE}>
+                  <ApartmentPage isEditing />
+                </RequireFeature>
+              </RequireFeature>
+            ),
+          },
+          {
             path: ROUTE_PATHS.NEW_APARTMENT,
             element: (
               <RequireFeature permission={PERMISSIONS.APARTMENTS_CREATE}>
