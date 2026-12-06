@@ -14,6 +14,7 @@ import Tabs from "../../../components/Tabs/Tabs";
 import Card from "../../../components/Card/Card";
 import Chip from "../../../components/Chip/Chip";
 import Button from "../../../components/Button/Button";
+import ApartmentEditButton from "./ApartmentEditButton";
 import { type FC, useRef, type ReactNode } from "react";
 import { useStyles } from "./ApartmentHeaderCard.style";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -54,6 +55,7 @@ const ApartmentHeaderCard: FC<IApartmentHeaderCardProps> = ({
   const location = useLocation();
   const buildingSearch: unknown = location.state?.buildingSearch;
   const user = useSessionUser();
+  const canEdit = hasPermission(user, PERMISSIONS.PROJECTS_UPDATE);
   const canChangeStatus = hasPermission(user, PERMISSIONS.PROJECTS_STATUS_CHANGE);
   const stageTabsRef = useRef<HTMLDivElement>(null);
   const siblingsQuery = useAllApartmentsQuery(building.id);
@@ -101,6 +103,7 @@ const ApartmentHeaderCard: FC<IApartmentHeaderCardProps> = ({
             {formatApartmentHeading(apartment)}
           </Box>
           <Chip isMonospace label={apartment.code} variant={CHIP_VARIANTS.INSET} />
+          {canEdit && <ApartmentEditButton apartment={apartment} />}
         </Box>
         {canChangeStatus ? (
           <Box sx={styles.stageStrip}>

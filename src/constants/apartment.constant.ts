@@ -124,6 +124,11 @@ export const APARTMENT_PAGE_COPY = {
   WAITING_REASON_CONTEXT: "יש לפרט למה או למי הדירה ממתינה. הסיבה תוצג בעמוד הדירה ובציר הזמן.",
 } as const;
 
+export const EDIT_APARTMENT_COPY = {
+  TITLE: "עריכת דירה",
+  SAVE: "שמור שינויים",
+} as const;
+
 export const ADD_APARTMENT_COPY = {
   TITLE: "הוספת דירה",
   DESCRIPTION: "רק הפרטים של הדירה. כל השאר עובר מהבניין.",

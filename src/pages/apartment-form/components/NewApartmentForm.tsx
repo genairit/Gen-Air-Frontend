@@ -157,11 +157,7 @@ const NewApartmentForm: FC<INewApartmentFormProps> = ({ building }) => {
         <Box sx={styles.grid({ minColumnWidth: 500 })}>
           <ApartmentFieldsCard
             values={values}
-            minColumnWidth={240}
-            icon={ICON_NAMES.HOME}
             onChange={updateValues}
-            fields={APARTMENT_UNIT_FIELDS}
-            title={ADD_APARTMENT_COPY.UNIT_TITLE}
             isSubmitAttempted={isSubmitAttempted}
           >
             <Box data-apartment-folder>
