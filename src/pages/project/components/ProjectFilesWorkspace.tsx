@@ -44,6 +44,10 @@ const ProjectFilesWorkspace = ({
     hasPermission(user, PERMISSIONS.PROJECTS_READ) &&
     (canReadEstimate || hasPermission(user, PERMISSIONS.QUOTATIONS_READ));
   const quoteVisible = automaticQuotation && canReadAnalysis;
+  const canImport =
+    canReadEstimate &&
+    hasPermission(user, PERMISSIONS.PROJECTS_READ) &&
+    hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
   const canRetry =
     canReadEstimate &&
     hasPermission(user, PERMISSIONS.DRIVE_READ) &&
@@ -71,8 +75,14 @@ const ProjectFilesWorkspace = ({
         shareWithApartments={shareWithApartments}
         reviewAction={
           <>
-            {quoteVisible && (
-              <ArchitectQuotationJenny key={projectId} projectId={projectId} canRetry={canRetry} />
+            {(quoteVisible || canImport) && (
+              <ArchitectQuotationJenny
+                key={projectId}
+                projectId={projectId}
+                canRetry={quoteVisible && canRetry}
+                showPlans={quoteVisible}
+                canImport={canImport}
+              />
             )}
             {canDraw && (
               <Button

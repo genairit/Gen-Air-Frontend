@@ -23,7 +23,20 @@ import {
 } from "../utilities/guards/engineering-estimate.guard";
 
 import { httpClient, ensureResponse } from "./http-client.service";
+import { isArrayOf, isRecord } from "../utilities/guards/primitive.guard";
 import { ESTIMATE_ENDPOINT } from "../constants/engineering-estimate.constant";
+
+interface IImportCatalogueItem {
+  id: string;
+  sku: string;
+  description: string;
+}
+
+const isImportCatalogueItem = (value: unknown): value is IImportCatalogueItem =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  typeof value.sku === "string" &&
+  typeof value.description === "string";
 
 const detail = (id: string): string => `${ESTIMATE_ENDPOINT}/${encodeURIComponent(id)}`;
 
@@ -47,6 +60,29 @@ export const engineeringEstimateService = {
   create: async (input: IEstimateCreate): Promise<IEngineeringEstimate> => {
     const response = await httpClient.post<unknown>(ESTIMATE_ENDPOINT, input);
     return ensureResponse(ESTIMATE_ENDPOINT, response.data, isEngineeringEstimate);
+  },
+  importBill: async (
+    projectId: string,
+    requestId: string,
+    file: File,
+  ): Promise<IEngineeringEstimate> => {
+    const data = new FormData();
+    data.set("file", file);
+    const endpoint = `${ESTIMATE_ENDPOINT}/import/${encodeURIComponent(projectId)}/${requestId}`;
+    const response = await httpClient.post<unknown>(endpoint, data, { timeout: 150_000 });
+    return ensureResponse(endpoint, response.data, isEngineeringEstimate);
+  },
+  importCatalogue: async (search: string, signal: AbortSignal): Promise<IImportCatalogueItem[]> => {
+    const endpoint = `${ESTIMATE_ENDPOINT}/import-catalogue`;
+    const response = await httpClient.get<unknown>(endpoint, { params: { search }, signal });
+    return ensureResponse(endpoint, response.data, isArrayOf(isImportCatalogueItem));
+  },
+  reviewImportedRow: async (
+    id: string,
+    rowId: string,
+    input: { version: number; catalogueItemId: string; quantity: string },
+  ): Promise<void> => {
+    await httpClient.patch(`${detail(id)}/imported-rows/${encodeURIComponent(rowId)}`, input);
   },
   patch: async (id: string, input: TEstimatePatch): Promise<void> => {
     await httpClient.patch(detail(id), input);

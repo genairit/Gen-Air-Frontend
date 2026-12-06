@@ -70,6 +70,18 @@ export interface IEstimatePricedLine {
   catalogueItemId: string | null;
 }
 
+export interface IImportedEstimateRow {
+  id: string;
+  location: string;
+  sku: string | null;
+  description: string;
+  unit: string | null;
+  quantity: string | null;
+  filePrice: string | null;
+  catalogueItemId: string | null;
+  reviewedQuantity: string | null;
+}
+
 export interface IEngineeringEstimate {
   id: string;
   name: string;
@@ -90,6 +102,7 @@ export interface IEngineeringEstimate {
   questions: IEstimateQuestion[];
   approvedVersion: number | null;
   quotationCustomerId: string | null;
+  importedRows?: IImportedEstimateRow[];
 }
 
 export interface IEstimateSample {

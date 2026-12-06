@@ -82,6 +82,18 @@ const isEstimatePricedLine = (value: unknown): value is IEstimatePricedLine =>
   isNullableString(value.unitPrice) &&
   isNullableString(value.catalogueItemId);
 
+const isImportedRow = (value: unknown): boolean =>
+  isRecord(value) &&
+  hasStringFields(value, ["id", "description", "location"]) &&
+  [
+    value.sku,
+    value.unit,
+    value.quantity,
+    value.filePrice,
+    value.catalogueItemId,
+    value.reviewedQuantity,
+  ].every(isNullableString);
+
 export const isEngineeringEstimate = (value: unknown): value is IEngineeringEstimate =>
   isRecord(value) &&
   hasStringFields(value, ["id", "name", "subtotal"]) &&
@@ -107,7 +119,11 @@ export const isEngineeringEstimate = (value: unknown): value is IEngineeringEsti
   isArrayOf(isEstimatePlan)(value.plans) &&
   isArrayOf(isEstimateArea)(value.areas) &&
   isArrayOf(isEstimateQuestion)(value.questions) &&
-  isArrayOf(isEstimatePricedLine)(value.lines);
+  isArrayOf(isEstimatePricedLine)(value.lines) &&
+  (value.importedRows === undefined ||
+    (Array.isArray(value.importedRows) &&
+      value.importedRows.length === value.lines.length &&
+      value.importedRows.every(isImportedRow)));
 
 const isEstimateListItem = (value: unknown): value is IEstimateListItem =>
   isRecord(value) &&
