@@ -1,7 +1,6 @@
 import {
   formatEndCustomer,
-  formatApartmentNumber,
-  formatApartmentHeading,
+  formatApartmentRecordHeading,
 } from "../../../../utilities/apartment.utility";
 
 import type { FC } from "react";
@@ -24,11 +23,7 @@ const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({
   onOpen,
   progress,
 }) => {
-  const unitHeading = formatApartmentHeading(apartment);
-  const heading =
-    apartment.name === formatApartmentNumber(apartment)
-      ? unitHeading
-      : `${apartment.name} · ${unitHeading}`;
+  const heading = formatApartmentRecordHeading(apartment);
   return (
     <Card gap="10px" padding="16px" ariaLabel={heading} onClick={() => onOpen(apartment)}>
       <Box sx={APARTMENT_COLUMN_STYLES.mobileRow}>

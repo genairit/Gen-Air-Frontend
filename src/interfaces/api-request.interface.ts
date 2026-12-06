@@ -2,6 +2,7 @@ import type { UserRoleType } from "../constants/user-role.constant";
 import type { IProjectContactInput } from "./project-contact.interface";
 import type { PrioritySyncStatusType } from "../constants/priority-sync.constant";
 import type { IApiProjectIntake, IApiProjectCustomerDetails } from "./api.interface";
+import type { ApartmentOwnershipType } from "../constants/apartment-commercial.constant";
 
 export interface IProjectQuery {
   search: string;
@@ -105,13 +106,21 @@ export interface IApartmentPayload {
 
 export interface IApartmentChanges {
   name?: string;
+  stageId?: string;
+  stageNote?: string;
+  customerId?: string;
   hasOwnTeam?: boolean;
   notes?: string | null;
   customerFloor?: number;
   hasOwnLighting?: boolean;
   customerApartment?: string;
+  customerName?: string | null;
+  customerPhone?: string | null;
   engineerUserId?: string | null;
+  apartmentCredit?: string | null;
+  contacts?: IProjectContactInput[];
   members?: IProjectMemberAssignment[];
   hasGeneralLightingCeilingLowering?: boolean;
+  apartmentOwnership?: ApartmentOwnershipType | null;
   generalLightingCeilingLoweringHeight?: number | null;
 }

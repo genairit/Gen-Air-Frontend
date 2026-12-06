@@ -25,22 +25,25 @@ import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import type { IApiProjectStage } from "../../../interfaces/api.interface";
 import { requiresStageNote } from "../../../utilities/stage-reason.utility";
 import type { IProjectFormValues } from "../../../interfaces/project.interface";
+import { FIELD_INPUT_LIMITS } from "../../../constants/field-validation.constant";
 import StageReasonField from "../../../components/StageReasonPopup/StageReasonField";
 import { validateConstraintField } from "../../../utilities/project-constraints.utility";
 import { PROJECT_CONSTRAINT_COPY } from "../../../constants/project-constraints.constant";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 
+type TProjectDetailsValues = Pick<IProjectFormValues, "name" | "stageId" | "stageNote">;
+
 interface IProjectDetailsCardProps {
-  nameError: string;
-  namePending: boolean;
-  nameCheckFailed: boolean;
+  nameError?: string;
+  namePending?: boolean;
+  nameCheckFailed?: boolean;
   mode: ProjectFormModeType;
   isSubmitAttempted: boolean;
-  values: IProjectFormValues;
   stages: IApiProjectStage[];
-  onRetryNameCheck: () => void;
+  values: TProjectDetailsValues;
+  onRetryNameCheck?: () => void;
   originalStageId: string | null;
-  onChange: (changes: Partial<IProjectFormValues>) => void;
+  onChange: (changes: Partial<TProjectDetailsValues>) => void;
 }
 
 const ProjectDetailsCard: FC<IProjectDetailsCardProps> = ({
@@ -48,7 +51,7 @@ const ProjectDetailsCard: FC<IProjectDetailsCardProps> = ({
   values,
   stages,
   onChange,
-  nameError,
+  nameError = "",
   namePending,
   nameCheckFailed,
   originalStageId,
@@ -80,6 +83,7 @@ const ProjectDetailsCard: FC<IProjectDetailsCardProps> = ({
         startIcon={ICON_NAMES.BUILDING}
         title={PROJECT_FORM_COPY.NAME_LABEL}
         onChange={name => onChange({ name })}
+        maxLength={FIELD_INPUT_LIMITS.PROJECT_NAME_CHARACTERS}
         {...nameInfo}
       />
       {nameCheckFailed && (

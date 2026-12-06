@@ -3,10 +3,10 @@ import { Box } from "@mui/material";
 import Button from "../Button/Button";
 import TextField from "../TextField/TextField";
 import CardHeader from "../CardHeader/CardHeader";
-import { Fragment, type FC, useState } from "react";
 import { usePageStyles } from "../../pages/page.style";
 import LoadingState from "../LoadingState/LoadingState";
 import { ICON_NAMES } from "../../constants/icon.constant";
+import { Fragment, type FC, type ReactNode, useState } from "react";
 import { BUTTON_VARIANTS } from "../Button/constants/button.constants";
 import { FIELD_TYPES } from "../TextField/constants/textfield.constants";
 import type { ICustomerContact } from "../../interfaces/customer-contact.interface";
@@ -20,8 +20,11 @@ interface IDirectoryContactPickerProps {
   disabled?: boolean;
   embedded?: boolean;
   multiple?: boolean;
+  managesPrimary?: boolean;
   selected: ICustomerContact[];
+  excludedContactIds?: string[];
   onChange: (contacts: ICustomerContact[]) => void;
+  renderSelectedFields?: (contact: ICustomerContact) => ReactNode;
 }
 
 const DirectoryContactPicker: FC<IDirectoryContactPickerProps> = ({
@@ -32,6 +35,9 @@ const DirectoryContactPicker: FC<IDirectoryContactPickerProps> = ({
   disabled = false,
   multiple = false,
   embedded = false,
+  managesPrimary = multiple,
+  excludedContactIds = [],
+  renderSelectedFields,
 }) => {
   const Wrapper = embedded ? Fragment : Card;
   const styles = usePageStyles();
@@ -42,7 +48,8 @@ const DirectoryContactPicker: FC<IDirectoryContactPickerProps> = ({
     enabled: !disabled && showSearch,
   });
   const available = directoryQuery.contacts.filter(
-    contact => !selected.some(item => item.id === contact.id),
+    contact =>
+      !excludedContactIds.includes(contact.id) && !selected.some(item => item.id === contact.id),
   );
 
   const showEmpty = directoryQuery.isReady && !directoryQuery.isLoading && available.length === 0;
@@ -54,9 +61,9 @@ const DirectoryContactPicker: FC<IDirectoryContactPickerProps> = ({
         <Box key={contact.id} sx={styles.spacedRow}>
           <Box>
             {contact.name} · {contact.phone ?? contact.email ?? ""}
-            {multiple && selected[0]?.id === contact.id && " · איש קשר ראשי של התיק"}
+            {managesPrimary && selected[0]?.id === contact.id && " · איש קשר ראשי של התיק"}
           </Box>
-          {multiple && selected[0]?.id !== contact.id && (
+          {managesPrimary && selected[0]?.id !== contact.id && (
             <Button
               disabled={disabled}
               variant={BUTTON_VARIANTS.NEUTRAL}
@@ -66,6 +73,7 @@ const DirectoryContactPicker: FC<IDirectoryContactPickerProps> = ({
               }
             />
           )}
+          {renderSelectedFields?.(contact)}
           <Button
             text="הסר בחירה"
             disabled={disabled}

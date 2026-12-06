@@ -55,7 +55,11 @@ export const updateApartmentAction = async ({
   const context = new AuthorizationContext();
   await apartmentService.update(apartmentId, changes);
   context.assertCurrent();
-  await invalidateApartmentQueries();
+  await Promise.all([
+    invalidateApartmentQueries(),
+    changes.contacts &&
+      queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.PROJECT_CONTACTS, apartmentId] }),
+  ]);
   context.assertCurrent();
 };
 

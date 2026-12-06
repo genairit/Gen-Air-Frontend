@@ -4,6 +4,7 @@ import type { IProjectLightingFormValues } from "./project.interface";
 import type { IValidationResult } from "./validation-result.interface";
 import type { ProjectMemberRoleType } from "../constants/user-role.constant";
 import type { TFieldType } from "../components/TextField/constants/textfield.constants";
+import type { ApartmentOwnershipType } from "../constants/apartment-commercial.constant";
 
 export interface IApartmentUnitValues {
   floor: string;
@@ -15,6 +16,17 @@ export interface IApartmentFormValues extends IApartmentUnitValues, IProjectLigh
   customerId: string | null;
   engineerUserId: string | null;
   members: IApiProjectMember[] | null;
+}
+
+export interface IApartmentEditValues extends IApartmentFormValues {
+  name: string;
+  notes: string;
+  stageNote: string;
+  customerName: string;
+  customerPhone: string;
+  stageId: string | null;
+  apartmentCredit: string;
+  apartmentOwnership: ApartmentOwnershipType | null;
 }
 
 export interface IApartmentTeamCandidate {

@@ -45,6 +45,9 @@ export const getActiveNavigationId = (pathname: string) => {
 export const buildApartmentPath = (buildingId: string, apartmentId: string) =>
   generatePath(ROUTE_PATHS.APARTMENT, { projectId: buildingId, apartmentId });
 
+export const buildEditApartmentPath = (buildingId: string, apartmentId: string) =>
+  generatePath(ROUTE_PATHS.EDIT_APARTMENT, { projectId: buildingId, apartmentId });
+
 export const buildNewApartmentPath = (buildingId: string) =>
   generatePath(ROUTE_PATHS.NEW_APARTMENT, { projectId: buildingId });
 
