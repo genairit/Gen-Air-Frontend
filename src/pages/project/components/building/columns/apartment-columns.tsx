@@ -6,9 +6,10 @@ import {
 } from "../../../../../utilities/apartment-commercial-cell.utility";
 
 import { Box } from "@mui/material";
-import ApartmentStageChip from "../ApartmentStageChip";
 import ApartmentUnitCell from "./cells/ApartmentUnitCell";
+import ApartmentStageCell from "./cells/ApartmentStageCell";
 import ApartmentSelectCell from "./cells/ApartmentSelectCell";
+import ApartmentExpandToggle from "./cells/ApartmentExpandToggle";
 import CheckBox from "../../../../../components/CheckBox/CheckBox";
 import ApartmentCommercialCell from "./cells/ApartmentCommercialCell";
 import ApartmentOrderAmountCell from "./cells/ApartmentOrderAmountCell";
@@ -18,13 +19,19 @@ import type { IDataTableColumn } from "../../../../../interfaces/data-table.inte
 import type { IApartmentSelection } from "../../../../../interfaces/apartment.interface";
 import type { IApiProject, IApiProjectStage } from "../../../../../interfaces/api.interface";
 
-export const APARTMENT_TABLE_MIN_WIDTH = 1070;
+export const APARTMENT_TABLE_MIN_WIDTH = 1130;
 
 type ApartmentProgress = ReadonlyMap<string, string>;
+
+interface IApartmentExpansion {
+  toggle: (apartmentId: string) => void;
+  isExpanded: (apartmentId: string) => boolean;
+}
 
 interface IApartmentColumnsOptions {
   stages: IApiProjectStage[];
   progress?: ApartmentProgress;
+  expansion?: IApartmentExpansion;
   selection: IApartmentSelection | null;
 }
 
@@ -51,12 +58,24 @@ const buildSelectColumn = (selection: IApartmentSelection): IDataTableColumn<IAp
 const buildDetailColumns = (
   stages: IApiProjectStage[],
   progress?: ApartmentProgress,
+  expansion?: IApartmentExpansion,
 ): IDataTableColumn<IApiProject>[] => [
   {
     id: "apartment",
     track: "minmax(140px, 1fr)",
     header: APARTMENT_TABLE_HEADERS.APARTMENT,
-    render: apartment => <ApartmentUnitCell apartment={apartment} />,
+    render: apartment =>
+      expansion ? (
+        <Box sx={{ gap: "10px", display: "flex", alignItems: "center" }}>
+          <ApartmentExpandToggle
+            isExpanded={expansion.isExpanded(apartment.id)}
+            onToggle={() => expansion.toggle(apartment.id)}
+          />
+          <ApartmentUnitCell apartment={apartment} />
+        </Box>
+      ) : (
+        <ApartmentUnitCell apartment={apartment} />
+      ),
   },
   {
     id: "endCustomer",
@@ -66,11 +85,11 @@ const buildDetailColumns = (
   },
   {
     id: "stage",
-    track: "minmax(150px, 1fr)",
+    track: "minmax(170px, 1fr)",
     header: APARTMENT_TABLE_HEADERS.STAGE,
     render: apartment => (
       <>
-        <ApartmentStageChip stages={stages} apartment={apartment} />
+        <ApartmentStageCell stages={stages} apartment={apartment} />
         {progress?.has(apartment.id) && (
           <Box component="small" sx={{ display: "block" }}>
             הנדסה · {progress.get(apartment.id)}
@@ -109,8 +128,9 @@ export const buildApartmentColumns = ({
   stages,
   selection,
   progress,
+  expansion,
 }: IApartmentColumnsOptions) => {
-  const detailColumns = buildDetailColumns(stages, progress);
+  const detailColumns = buildDetailColumns(stages, progress, expansion);
 
   if (!selection) {
     return detailColumns;
