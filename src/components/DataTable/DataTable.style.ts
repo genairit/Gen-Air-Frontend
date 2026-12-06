@@ -78,6 +78,17 @@ export const useStyles = () =>
       position: "relative",
       flexDirection: "column",
     }),
+    expandedGroup: ({ minWidth }: { minWidth: number }) => ({
+      minWidth,
+      display: "flex",
+      flexDirection: "column",
+    }),
+    expansion: {
+      cursor: "default",
+      padding: "16px 20px",
+      borderBlockEnd: `1px solid ${theme.glass.border}`,
+      backgroundColor: theme.palette.surfaceHover,
+    },
     rowAction: {
       top: 0,
       bottom: 0,

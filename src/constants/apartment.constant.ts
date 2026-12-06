@@ -88,6 +88,30 @@ export const APARTMENT_TABLE_HEADERS = {
   PLAN: "תוכנית",
 } as const;
 
+export const APARTMENT_ROW_COPY = {
+  EXPAND: "תקציר הדירה",
+  COLLAPSE: "סגירת התקציר",
+  CHANGE_STATUS: "שינוי סטטוס הדירה",
+  OPEN_FILE: "פתיחת התיק",
+  OPEN_FILE_TITLE: "תיק הלקוח",
+  STATUS: "סטטוס",
+  CUSTOMER: "לקוח",
+  NO_PHONE: "אין טלפון",
+  NO_EMAIL: "אין מייל",
+  CONTACT: "איש קשר",
+  CREDIT: "מחיר זיכוי",
+  ORDER_AMOUNT: "סכום ההזמנה",
+  ORDER_AMOUNT_HINT: "כולל מע״מ",
+  DRIVE_FOLDER: "תיקיית הלקוח",
+  DRIVE_LINKED: "מקושרת",
+  NO_DRIVE_FOLDER: "אין תיקייה",
+  NOTES: "הערות לדירה",
+  NO_NOTES: "אין הערות",
+  WAITING_REASON: "סיבת ההמתנה",
+  TAMA: "תמ״א",
+  EMPTY: "—",
+} as const;
+
 export const APARTMENT_COMMERCIAL_COPY = {
   NONE: "אין",
   HAS_ORDER: "יש הזמנה",

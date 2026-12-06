@@ -3,14 +3,15 @@ import {
   formatVisibleApartments,
 } from "../../../../utilities/apartment.utility";
 
-import { type FC, type ReactNode } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { Box, useMediaQuery } from "@mui/material";
 import { usePageStyles } from "../../../page.style";
 import Card from "../../../../components/Card/Card";
 import ApartmentMobileRow from "./ApartmentMobileRow";
+import { useState, type FC, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ApartmentSelectionBar from "./ApartmentSelectionBar";
+import ApartmentExpandedPanel from "./ApartmentExpandedPanel";
 import { useSessionUser } from "../../../../store/session.store";
 import { ICON_NAMES } from "../../../../constants/icon.constant";
 import TextField from "../../../../components/TextField/TextField";
@@ -96,7 +97,22 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
   const isFiltered = Boolean(debouncedSearch.trim()) || stageId !== null;
   const isEmpty = apartmentsQuery.isSuccess && apartments.length === 0;
 
-  const columns = buildApartmentColumns({ stages, selection, progress });
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
+  const toggleExpanded = (apartmentId: string) =>
+    setExpandedIds(current => {
+      const next = new Set(current);
+      if (!next.delete(apartmentId)) {
+        next.add(apartmentId);
+      }
+      return next;
+    });
+
+  const columns = buildApartmentColumns({
+    stages,
+    selection,
+    progress,
+    expansion: { toggle: toggleExpanded, isExpanded: id => expandedIds.has(id) },
+  });
   const openApartment = (apartment: IApiProject) =>
     navigate(buildApartmentPath(buildingId, apartment.id), {
       state: { buildingSearch: location.search },
@@ -216,6 +232,11 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
       scrollingToolbar={scrollingToolbar}
       minWidth={APARTMENT_TABLE_MIN_WIDTH}
       endAdornment={<NextPage query={apartmentsQuery} />}
+      renderRowExpansion={apartment =>
+        expandedIds.has(apartment.id) ? (
+          <ApartmentExpandedPanel stages={stages} apartment={apartment} onOpen={openApartment} />
+        ) : null
+      }
     />
   );
 };
