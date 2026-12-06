@@ -16,6 +16,7 @@ export const approveEngineeringEstimateAction = async (id: string, version: numb
       queryKey: QUOTATION_SHARING_KEYS.projectQuotations(projectId),
     }),
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.engineeringFile(projectId) }),
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.architectAnalysis(projectId) }),
   ]);
   context.assertCurrent();
 };

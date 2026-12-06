@@ -72,3 +72,36 @@ test("the row action has its own click target and does not open the row", () => 
   assert.deepEqual(removals, ["a"]);
   assert.deepEqual(clicks, []);
 });
+
+test("the fitted apartment table keeps the page sentinel with its rows in the named scroll region", async () => {
+  const state = { renderer: null as ReturnType<typeof create> | null };
+  await act(async () => {
+    state.renderer = create(
+      <DataTable
+        fitViewport
+        rows={ROWS}
+        columns={COLUMNS}
+        getRowId={row => row.id}
+        scrollRegion="apartment-rows"
+        toolbar={<span data-fixed-toolbar />}
+        endAdornment={<span data-pagination-sentinel />}
+        scrollingToolbar={<span data-short-viewport-controls />}
+      />,
+    );
+  });
+  try {
+    const scroller = state.renderer!.root.findAll(
+      node => node.type === "div" && node.props["data-app-scroll-region"] === "apartment-rows",
+    )[0];
+    assert.ok(scroller);
+    assert.equal(
+      scroller.findAll(node => node.type === "div" && node.props.role === "row").length,
+      ROWS.length + 1,
+    );
+    assert.equal(scroller.findAll(node => node.props["data-fixed-toolbar"]).length, 0);
+    assert.equal(scroller.findAll(node => node.props["data-pagination-sentinel"]).length, 1);
+    assert.equal(scroller.findAll(node => node.props["data-short-viewport-controls"]).length, 1);
+  } finally {
+    await act(async () => state.renderer?.unmount());
+  }
+});

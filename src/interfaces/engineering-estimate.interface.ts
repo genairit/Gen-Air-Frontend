@@ -84,6 +84,7 @@ export interface IEngineeringEstimate {
   quotationId: string | null;
   setupStep: EstimateSetupType;
   lines: IEstimatePricedLine[];
+  generatedFromPlans?: boolean;
   automaticQuotation?: boolean;
   quotationUnavailable: boolean;
   questions: IEstimateQuestion[];

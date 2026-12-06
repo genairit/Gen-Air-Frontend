@@ -7,9 +7,9 @@ import { Box } from "@mui/material";
 import { Link } from "react-router-dom";
 import Button from "../../../components/Button/Button";
 import CardHeader from "../../../components/CardHeader/CardHeader";
+import { buildProjectPath } from "../../../utilities/route.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
-import { buildProjectPath, buildQuotationPath } from "../../../utilities/route.utility";
 import { PROJECT_TABS, PROJECT_TAB_PARAM } from "../../../constants/project-workspace.constant";
 
 export default function ArchitectAnalysisStatus(
@@ -40,9 +40,9 @@ export function ArchitectAnalysisContent({
     canRetry && (state === "idle" || state === "failed" || state === "needs_information");
 
   return (
-    <Box component="section" sx={{ display: "grid", gap: 1 }} aria-label="הצעה אוטומטית מהתוכניות">
+    <Box component="section" sx={{ display: "grid", gap: 1 }} aria-label="כתב כמויות מהתוכניות">
       <CardHeader
-        title="הצעה אוטומטית מהתוכניות"
+        title="כתב כמויות מהתוכניות"
         action={
           allowRetry && (
             <Button
@@ -71,20 +71,10 @@ export function ArchitectAnalysisContent({
           ))}
         </Box>
       )}
-      {quotationId ? (
+      {quotationId && (
         <Link to={`${buildProjectPath(projectId)}?${PROJECT_TAB_PARAM}=${PROJECT_TABS.files.id}`}>
           לקובצי האדריכל בתיק
         </Link>
-      ) : (query.data.commercialLinks?.length ?? 0) > 1 ? (
-        query.data.commercialLinks?.map(link => (
-          <Link key={link.quotationId} to={buildQuotationPath(link.quotationId)}>
-            פתיחת טיוטת הצעת המחיר · {link.name}
-          </Link>
-        ))
-      ) : (
-        query.data.quotationId && (
-          <Link to={buildQuotationPath(query.data.quotationId)}>פתיחת טיוטת הצעת המחיר</Link>
-        )
       )}
       {retry.isError && <InlineError message={getApiErrorMessage(retry.error)} />}
     </Box>
