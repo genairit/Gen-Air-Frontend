@@ -83,12 +83,14 @@ export const useStyles = () =>
       minWidth,
       display: "flex",
       flexDirection: "column",
+      marginBlockStart: "-1px",
+      borderBlockStart: `1px solid ${theme.palette.airBlueOutline}`,
+      borderBlockEnd: `1px solid ${theme.palette.airBlueOutline}`,
     }),
     expansion: {
       cursor: "default",
       padding: "16px 20px",
       borderInlineStart: `3px solid ${theme.palette.primary}`,
-      borderBlockEnd: `1px solid ${theme.glass.border}`,
       backgroundColor: theme.palette.surfaceHover,
     },
     rowAction: {
