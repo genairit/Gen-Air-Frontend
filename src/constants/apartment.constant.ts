@@ -112,6 +112,12 @@ export const APARTMENT_ROW_COPY = {
   EMPTY: "—",
 } as const;
 
+export const APARTMENT_DOCUMENT_COPY = {
+  OPEN_IN_DRIVE: "פתיחה ב־Google Drive",
+  ALL_FILES: "כל הקבצים ב־Drive",
+  OPEN_ARROW: "↗",
+} as const;
+
 export const APARTMENT_COMMERCIAL_COPY = {
   NONE: "אין",
   HAS_ORDER: "יש הזמנה",

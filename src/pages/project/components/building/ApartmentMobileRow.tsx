@@ -44,14 +44,23 @@ const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({
         {formatEndCustomer(apartment)}
       </Box>
       <Box sx={APARTMENT_COLUMN_STYLES.mobileRow}>
-        <ApartmentCommercialCell chip={getQuotationChip(apartment.commercial)} />
-        <ApartmentCommercialCell chip={getOrderChip(apartment.commercial)} />
+        <ApartmentCommercialCell
+          chip={getQuotationChip(apartment.commercial)}
+          documents={apartment.commercial?.documents?.quotations}
+        />
+        <ApartmentCommercialCell
+          chip={getOrderChip(apartment.commercial)}
+          documents={apartment.commercial?.documents?.orders}
+        />
         {getOrderAmount(apartment.commercial) && (
           <Box dir="ltr" component="span">
             {getOrderAmount(apartment.commercial)}
           </Box>
         )}
-        <ApartmentCommercialCell chip={getPlanChip(apartment.commercial)} />
+        <ApartmentCommercialCell
+          chip={getPlanChip(apartment.commercial)}
+          documents={apartment.commercial?.documents?.plans}
+        />
       </Box>
       {progress && <Box sx={APARTMENT_COLUMN_STYLES.caption}>הנדסה · {progress}</Box>}
     </Card>
