@@ -1,18 +1,14 @@
-import {
-  APARTMENT_ROW_COPY,
-  APARTMENT_PAGE_COPY,
-} from "../../../../../../constants/apartment.constant";
-
 import type { FC } from "react";
 import { Box } from "@mui/material";
+import ApartmentStagePill from "./ApartmentStagePill";
 import ApartmentStageChip from "../../ApartmentStageChip";
 import { useSessionUser } from "../../../../../../store/session.store";
 import { PERMISSIONS } from "../../../../../../constants/permission.constant";
-import SelectField from "../../../../../../components/SelectField/SelectField";
 import { hasPermission } from "../../../../../../utilities/permission.utility";
 import InlineError from "../../../../../../components/InlineError/InlineError";
 import { getApiErrorMessage } from "../../../../../../utilities/api-error.utility";
 import { useStageReasonGate } from "../../../../../../hooks/stage-reason-gate.hook";
+import { APARTMENT_PAGE_COPY } from "../../../../../../constants/apartment.constant";
 import { STAGE_REASON_COPY } from "../../../../../../constants/project-stage.constant";
 import StageReasonPopup from "../../../../../../components/StageReasonPopup/StageReasonPopup";
 import type { IApiProject, IApiProjectStage } from "../../../../../../interfaces/api.interface";
@@ -42,13 +38,11 @@ const ApartmentStageCell: FC<IApartmentStageCellProps> = ({ apartment, stages })
 
   return (
     <Box sx={{ minWidth: 0 }} onClick={stopRowClick}>
-      <SelectField
-        compact
-        value={apartment.stageId}
-        disabled={moveMutation.isPending}
-        ariaLabel={APARTMENT_ROW_COPY.CHANGE_STATUS}
-        onChange={event => stageGate.requestStage(event.target.value)}
-        items={stages.map(stage => ({ value: stage.id, label: stage.name }))}
+      <ApartmentStagePill
+        stages={stages}
+        apartment={apartment}
+        onSelect={stageGate.requestStage}
+        isPending={moveMutation.isPending}
       />
       {moveMutation.isError && !stageGate.isReasonOpen && (
         <InlineError message={getApiErrorMessage(moveMutation.error)} />

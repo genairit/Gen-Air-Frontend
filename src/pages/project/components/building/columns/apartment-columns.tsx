@@ -88,7 +88,7 @@ const buildDetailColumns = (
   },
   {
     id: "stage",
-    track: "minmax(170px, 1fr)",
+    track: "minmax(150px, 1fr)",
     header: APARTMENT_TABLE_HEADERS.STAGE,
     render: apartment => (
       <>
