@@ -10,6 +10,7 @@ import { useSessionUser } from "../../../../store/session.store";
 import { PERMISSIONS } from "../../../../constants/permission.constant";
 import type { IApiProject } from "../../../../interfaces/api.interface";
 import { hasPermission } from "../../../../utilities/permission.utility";
+import { MOBILE_LAYOUT_QUERY } from "../../../../constants/layout.constant";
 import { buildNewApartmentPath } from "../../../../utilities/route.utility";
 import { useApartmentImport } from "../../../../hooks/apartment-import.hook";
 import { BUILDING_PAGE_COPY } from "../../../../constants/apartment.constant";
@@ -28,6 +29,7 @@ interface IBuildingApartmentsPanelProps {
 
 const BuildingApartmentsPanel: FC<IBuildingApartmentsPanelProps> = ({ project }) => {
   const navigate = useNavigate();
+  const isMobile = useMediaQuery(MOBILE_LAYOUT_QUERY);
   const compactHeight = useMediaQuery("(max-height: 680px)");
   const styles = usePageStyles();
   const sessionUser = useSessionUser();
@@ -74,12 +76,15 @@ const BuildingApartmentsPanel: FC<IBuildingApartmentsPanelProps> = ({ project })
 
   const stageControls = (
     <Box sx={[styles.spacedRow, { flexShrink: 0 }]}>
-      <Tabs
-        activeId={activeTileId}
-        onChange={setActiveTileId}
-        items={toStageTiles(stages, stageCounts)}
-        ariaLabel={BUILDING_PAGE_COPY.STAGES_TITLE}
-      />
+      <Box sx={{ maxWidth: "100%", minWidth: 0, overflowX: "auto" }}>
+        <Tabs
+          isScrollable={isMobile}
+          activeId={activeTileId}
+          onChange={setActiveTileId}
+          items={toStageTiles(stages, stageCounts)}
+          ariaLabel={BUILDING_PAGE_COPY.STAGES_TITLE}
+        />
+      </Box>
       <Box sx={styles.row({ gap: "8px" })}>{addApartmentAction}</Box>
     </Box>
   );
@@ -113,13 +118,14 @@ const BuildingApartmentsPanel: FC<IBuildingApartmentsPanelProps> = ({ project })
         onDownloadReport={apartmentImport.downloadReport}
         onDownloadTemplate={apartmentImport.downloadTemplate}
       />
-      {!compactHeight && stageControls}
+      {!compactHeight && !isMobile && stageControls}
 
       <ApartmentsTable
         stages={stages}
         buildingId={project.id}
+        scrollToolbar={compactHeight}
         stageId={toStageFilter(activeTileId)}
-        scrollingControls={compactHeight ? stageControls : null}
+        scrollingControls={compactHeight || isMobile ? stageControls : null}
       />
     </Box>
   );

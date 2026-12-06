@@ -39,6 +39,7 @@ import { buildApartmentColumns, APARTMENT_TABLE_MIN_WIDTH } from "./columns/apar
 interface IApartmentsTableProps {
   buildingId: string;
   stageId: string | null;
+  scrollToolbar?: boolean;
   stages: IApiProjectStage[];
   scrollingControls?: ReactNode;
 }
@@ -49,6 +50,7 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
   buildingId,
   stageId,
   stages,
+  scrollToolbar = false,
   scrollingControls,
 }) => {
   const navigate = useNavigate();
@@ -129,7 +131,7 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
             defaultLabel="סדר ברירת מחדל"
             onChange={value => update("apartmentSort", value ?? "", true)}
           />
-          <Box sx={{ flex: "1 1 160px", minWidth: 0, maxWidth: 460 }}>
+          <Box sx={{ flex: "1 1 130px", minWidth: 0, maxWidth: 460 }}>
             <TextField
               value={search}
               onChange={setSearch}
@@ -167,11 +169,11 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
     </Box>
   );
 
-  const fixedToolbar = scrollingControls ? null : toolbar;
+  const fixedToolbar = scrollToolbar ? null : toolbar;
   const scrollingToolbar = scrollingControls ? (
     <Box sx={styles.stack({ gap: "8px" })}>
       {scrollingControls}
-      {toolbar}
+      {scrollToolbar && toolbar}
     </Box>
   ) : null;
 
