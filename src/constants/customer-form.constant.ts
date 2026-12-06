@@ -67,7 +67,7 @@ export const CUSTOMER_IDENTITY_FIELDS: ICustomerFormField[] = [
     field: "taxId",
     label: "ח.פ / ת.פ / ת.ז",
     placeholder: "9 ספרות",
-    hint: "9 ספרות, נבדק מול ספרת ביקורת",
+    hint: "לא חובה · 9 ספרות, נבדק מול ספרת ביקורת",
     maxLength: 9,
     inputType: FIELD_TYPES.TEXT,
     validator: validateCompanyNumber,

@@ -19,6 +19,7 @@ export const CUSTOMERS_COPY = {
   LOADING: "טוען לקוחות...",
   EMPTY: "לא נמצאו לקוחות שמתאימים לחיפוש או לסינון",
   NO_PRIORITY_ID: "ללא מזהה Priority",
+  NO_TAX_ID: "ללא מספר מזהה",
   NEXT_PAGE: "העמוד הבא",
   PREVIOUS_PAGE: "העמוד הקודם",
 } as const;

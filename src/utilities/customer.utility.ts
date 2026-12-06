@@ -21,7 +21,9 @@ import type { ICustomerSyncFilter, ICustomerSyncStep } from "../interfaces/custo
 export const getCustomerId = (customer: IApiCustomer) => customer.id;
 
 export const formatCustomerTaxId = (customer: IApiCustomer) =>
-  `${TAX_ID_LABEL_BY_CUSTOMER_TYPE[customer.customerType]} ${customer.taxId}`;
+  customer.taxId
+    ? `${TAX_ID_LABEL_BY_CUSTOMER_TYPE[customer.customerType]} ${customer.taxId}`
+    : CUSTOMERS_COPY.NO_TAX_ID;
 
 export const formatPriorityId = (customer: IApiCustomer) =>
   customer.priorityId ?? CUSTOMERS_COPY.NO_PRIORITY_ID;
