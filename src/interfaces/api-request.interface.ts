@@ -85,9 +85,9 @@ export interface IAddressLookup {
 }
 
 export interface IApartmentQuery {
-  nameSort?: "asc" | "desc";
   search: string;
   stageId: string | null;
+  nameSort?: "asc" | "desc";
 }
 
 export interface IApartmentPayload {
@@ -104,9 +104,12 @@ export interface IApartmentPayload {
 }
 
 export interface IApartmentChanges {
+  name?: string;
   hasOwnTeam?: boolean;
   notes?: string | null;
+  customerFloor?: number;
   hasOwnLighting?: boolean;
+  customerApartment?: string;
   engineerUserId?: string | null;
   members?: IProjectMemberAssignment[];
   hasGeneralLightingCeilingLowering?: boolean;
