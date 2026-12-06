@@ -1,3 +1,4 @@
+import { isProjectOrder } from "../../../utilities/quotation-sharing.utility";
 import { Box } from "@mui/material";
 import Card from "../../../components/Card/Card";
 import { useStyles } from "./ProjectQuotationCard.style";
@@ -22,7 +23,7 @@ const ProjectQuotationCard = ({ quotation, onOpen }: IProjectQuotationCardProps)
   const needsCorrection = quotationNeedsCorrection(quotation);
   const status = needsCorrection
     ? "נדרש תיקון"
-    : quotation.customerState === "accepted"
+    : isProjectOrder(quotation)
       ? "הזמנה"
       : quotation.customerState === "waiting"
         ? "מחכה לתשובה"

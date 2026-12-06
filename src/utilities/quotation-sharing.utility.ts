@@ -122,3 +122,7 @@ export const buildProjectQuotationPath = (quotation: IProjectQuotation) => {
 
   return `${path}#${QUOTATION_SHARING_ANCHOR.CARD_ID}`;
 };
+
+export const isProjectOrder = (quotation: Pick<IProjectQuotation, "status" | "customerState">): boolean =>
+  quotation.customerState === "accepted" ||
+  (quotation.customerState == null && quotation.status === QUOTATION_STATUS.APPROVED);
