@@ -54,6 +54,18 @@ export const useCreateEstimate = () => {
   });
 };
 
+export const useImportEstimate = (projectId: string) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ file, requestId }: { file: File; requestId: string }) =>
+      engineeringEstimateService.importBill(projectId, requestId, file),
+    onSuccess: estimate => {
+      client.setQueryData(detailKey(estimate.id), estimate);
+      void client.invalidateQueries({ queryKey: listKey });
+    },
+  });
+};
+
 export const useEstimateCommand = (id: string) => {
   const client = useQueryClient();
   const mutationKey = commandKey(id);
