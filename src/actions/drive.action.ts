@@ -2,7 +2,6 @@ import type {
   IDriveFileMove,
   IDriveFileAction,
   IArchitectDraftInput,
-  TArchitectUploadResult,
 } from "../interfaces/drive-file.interface";
 
 import { queryClient } from "../providers/query-client";
@@ -24,7 +23,7 @@ const refreshProjectQuotation = (projectId: string) =>
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.architectAnalysis(projectId) }),
   ]);
 
-export const retryProjectArchitectDraftAction = async ({
+export const startProjectArchitectDraftAction = async ({
   projectId,
   input,
 }: {
@@ -32,7 +31,7 @@ export const retryProjectArchitectDraftAction = async ({
   input: IArchitectDraftInput;
 }): Promise<void> => {
   const context = new AuthorizationContext();
-  await projectActivityService.retryArchitectDraft(projectId, input);
+  await projectActivityService.startArchitectDraft(projectId, input);
   context.assertCurrent();
   await refreshProjectQuotation(projectId);
   context.assertCurrent();
@@ -46,18 +45,15 @@ export const uploadProjectFilesAction = async ({
   projectId: string;
   files: File[];
   folderId?: string | null;
-}): Promise<TArchitectUploadResult | null> => {
+}) => {
   const context = new AuthorizationContext();
   useDriveFeedbackStore.getState().clear(projectId);
-  const architectUpload = await projectActivityService.uploadFiles(projectId, files, folderId);
+  const uploaded = await projectActivityService.uploadFiles(projectId, files, folderId);
   context.assertCurrent();
   useDriveFeedbackStore.getState().show(projectId, DRIVE_FILE_COPY.UPLOAD_SUCCESS);
-  await Promise.all([
-    queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.PROJECT_DRIVE, projectId] }),
-    refreshProjectQuotation(projectId),
-  ]);
+  await queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.PROJECT_DRIVE, projectId] });
   context.assertCurrent();
-  return architectUpload;
+  return uploaded;
 };
 
 export const provisionProjectDriveAction = async (projectId: string): Promise<void> => {
