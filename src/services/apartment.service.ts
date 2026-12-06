@@ -12,6 +12,7 @@ import type {
 
 import { httpClient, ensureResponse } from "./http-client.service";
 import { API_ENDPOINTS, API_PAGE_SIZE } from "../constants/api.constant";
+import { isApartmentFolderDocumentsList } from "../utilities/guards/apartment-documents.guard";
 
 interface IApartmentPageRequest {
   buildingId: string;
@@ -41,6 +42,15 @@ class ApartmentService {
     });
 
     return ensureResponse(endpoint, response.data, isApiApartmentPage).items;
+  }
+
+  async getDocuments(buildingId: string, apartmentIds: string[]) {
+    const endpoint = API_ENDPOINTS.apartmentDocuments(buildingId);
+    const response = await httpClient.get<unknown>(endpoint, {
+      params: { ids: apartmentIds.join(",") },
+    });
+
+    return ensureResponse(endpoint, response.data, isApartmentFolderDocumentsList);
   }
 
   async getStageCounts(buildingId: string) {

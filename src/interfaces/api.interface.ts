@@ -116,6 +116,11 @@ export interface IApiApartmentDocuments {
   quotations: IApiApartmentDocumentLink[];
 }
 
+export interface IApiApartmentFolderDocuments {
+  apartmentId: string;
+  documents: IApiApartmentDocuments;
+}
+
 export interface IApiApartmentCommercial {
   hasOrder: boolean;
   orderTotal: string | null;
