@@ -3,8 +3,14 @@ import type {
   IProjectContactInput,
 } from "../interfaces/project-contact.interface";
 
+import {
+  PROJECT_CONTACT_ROLES,
+  PROJECT_CONTACT_ROLE_LABELS,
+} from "../constants/project-contact-role.constant";
+
+import { toCustomerContactDraft } from "./customer-contact.utility";
 import type { ICustomerContact } from "../interfaces/customer-contact.interface";
-import { PROJECT_CONTACT_ROLES } from "../constants/project-contact-role.constant";
+import type { ICustomerContactDraft } from "../interfaces/customer-contact.interface";
 import type { ICustomerContactInput } from "../interfaces/customer-contact.interface";
 import type { ProjectContactRoleType } from "../constants/project-contact-role.constant";
 import type { TProjectRoleContacts } from "../interfaces/project-contact-role.interface";
@@ -74,3 +80,11 @@ export const isContactInputEqual = (
   contact.phone === input.phone &&
   contact.email === input.email &&
   contact.role === input.role;
+
+export const toRoleContactDraft = (
+  role: ProjectContactRoleType,
+  contact: ICustomerContact | null,
+): ICustomerContactDraft => {
+  const draft = toCustomerContactDraft(contact);
+  return contact ? draft : { ...draft, role: PROJECT_CONTACT_ROLE_LABELS[role] };
+};

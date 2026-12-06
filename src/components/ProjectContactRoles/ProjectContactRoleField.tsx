@@ -1,4 +1,9 @@
 import {
+  toRoleContactDraft,
+  contactAutocompleteItem,
+} from "../../utilities/project-contact-role.utility";
+
+import {
   PROJECT_CONTACT_ROLE_COPY,
   PROJECT_CONTACT_ROLE_LABELS,
 } from "../../constants/project-contact-role.constant";
@@ -19,11 +24,9 @@ import Autocomplete from "../Autocomplete/Autocomplete";
 import { toTelephoneHref } from "../../utilities/phone.utility";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import CustomerContactEditor from "../CustomerContacts/CustomerContactEditor";
-import { toCustomerContactDraft } from "../../utilities/customer-contact.utility";
 import { saveRoleContactAction } from "../../actions/project-contact-role.action";
 import type { ICustomerContact } from "../../interfaces/customer-contact.interface";
 import { BUTTON_VARIANTS, BUTTON_SIZES } from "../Button/constants/button.constants";
-import { contactAutocompleteItem } from "../../utilities/project-contact-role.utility";
 import { useContactDirectorySearch } from "../../hooks/queries/contact-directory.query";
 import type { ProjectContactRoleType } from "../../constants/project-contact-role.constant";
 import { CONTACT_DIRECTORY_SEARCH_COPY } from "../../constants/contact-directory-search.constant";
@@ -59,7 +62,7 @@ const ProjectContactRoleField: FC<IProjectContactRoleFieldProps> = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editedContact, setEditedContact] = useState<ICustomerContact | null>(null);
   const [createdContact, setCreatedContact] = useState<ICustomerContact | null>(null);
-  const [draft, setDraft] = useState(toCustomerContactDraft(null));
+  const [draft, setDraft] = useState(toRoleContactDraft(role, null));
   const selectMutation = useMutation({
     onMutate: () => onActivityChange?.(true),
     onSettled: () => onActivityChange?.(isEditing),
@@ -116,7 +119,7 @@ const ProjectContactRoleField: FC<IProjectContactRoleFieldProps> = ({
   const startEditor = (selected: ICustomerContact | null) => {
     setEditedContact(selected);
     setCreatedContact(null);
-    setDraft(toCustomerContactDraft(selected));
+    setDraft(toRoleContactDraft(role, selected));
     setIsEditing(true);
     onActivityChange?.(true);
     saveMutation.reset();
