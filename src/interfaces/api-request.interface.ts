@@ -85,6 +85,7 @@ export interface IAddressLookup {
 }
 
 export interface IApartmentQuery {
+  nameSort?: "asc" | "desc";
   search: string;
   stageId: string | null;
 }
