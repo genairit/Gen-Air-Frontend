@@ -23,7 +23,7 @@ interface IArchitectQuotationJennyProps {
   canRetry: boolean;
 }
 
-const QUOTATION_LABEL = "כתב כמויות והצעת מחיר מהתוכניות";
+const QUOTATION_LABEL = "כתב כמויות מהתוכניות";
 
 export default function ArchitectQuotationJenny({
   projectId,
@@ -35,16 +35,20 @@ export default function ArchitectQuotationJenny({
   const focusRef = useRef<HTMLDivElement | null>(null);
   const analysis = useArchitectAnalysis(projectId);
   const location = useLocation();
-  const estimateId = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ)
-    ? analysis.query.data?.estimateId
-    : null;
+  const canReadEstimate = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
+  const options =
+    analysis.query.data?.commercialLinks?.flatMap(option =>
+      option.estimateId ? [{ id: option.estimateId, name: option.name }] : [],
+    ) ?? [];
+  const primary = analysis.query.data?.estimateId;
+  const estimates = options.length ? options : primary ? [{ id: primary, name: "" }] : [];
   const costing = useMutation({ mutationFn: downloadCommercialCostingAction });
   const dialog = useJennyDialog();
   return (
     <JennyDialog
       dialog={dialog}
       inputRef={focusRef}
-      launcherText="כתב כמויות והצעה עם ג׳ני"
+      launcherText="כתב כמויות עם ג׳ני"
       showLauncher={Boolean(canRetry || analysis.query.data || analysis.query.isError)}
     >
       <JennyHeader
@@ -57,18 +61,20 @@ export default function ArchitectQuotationJenny({
       <Box tabIndex={-1} ref={focusRef} sx={{ minHeight: 0, overflowY: "auto", p: 2 }}>
         {canRetry && <JennyPlanSelection projectId={projectId} />}
         <ArchitectAnalysisContent canRetry={canRetry} analysis={analysis} projectId={projectId} />
-        {estimateId && (
-          <Link
-            to={buildEstimateDetailPath(estimateId)}
-            state={{
-              estimateProject: projectId,
-              returnPath: location.pathname + location.search,
-              buildingSearch: location.state?.buildingSearch,
-            }}
-          >
-            פתיחת כתב הכמויות
-          </Link>
-        )}
+        {canReadEstimate &&
+          estimates.map(estimate => (
+            <Link
+              key={estimate.id}
+              to={buildEstimateDetailPath(estimate.id)}
+              state={{
+                estimateProject: projectId,
+                returnPath: location.pathname + location.search,
+                buildingSearch: location.state?.buildingSearch,
+              }}
+            >
+              {estimate.name ? `פתיחת כתב הכמויות · ${estimate.name}` : "פתיחת כתב הכמויות"}
+            </Link>
+          ))}
         {canEditSheets && analysis.query.data?.expectedSheets && (
           <Box sx={{ mt: 2 }}>
             <CommercialExpectedSheets

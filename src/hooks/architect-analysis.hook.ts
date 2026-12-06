@@ -10,11 +10,11 @@ export const ARCHITECT_ANALYSIS_STATUS_LABEL = {
   waiting_for_files: "בחרו תוכניות בג׳ני ולחצו על יצירה כדי להתחיל.",
   idle: "תוכניות קודמות מוכנות לקריאה",
   queued: "התוכניות בתור לקריאה",
-  running: "קורא תוכניות ומחשב הצעת מחיר…",
-  ready: "טיוטת הצעת המחיר מוכנה",
+  running: "ג׳ני קוראת את התוכניות ומכינה כתב כמויות…",
+  ready: "כתב הכמויות מוכן לבדיקה",
   needs_information: "חסר מידע בחומר האדריכל",
   failed: "קריאת התוכניות נכשלה",
-  edited: "טיוטת ההצעה כבר נערכה",
+  edited: "כתב הכמויות כבר נערך",
 } as const;
 
 interface IAnalysisStatus {
@@ -24,8 +24,8 @@ interface IAnalysisStatus {
   commercialCosting?: boolean;
   expectedSheets?: IExpectedCommercialSheet[];
   state: keyof typeof ARCHITECT_ANALYSIS_STATUS_LABEL;
-  commercialLinks?: { name: string; quotationId: string }[];
   commercialSheets?: { expected: number; received: number };
+  commercialLinks?: { name: string; estimateId?: string; quotationId: string | null }[];
 }
 
 export const useArchitectAnalysis = (projectId: string) => {

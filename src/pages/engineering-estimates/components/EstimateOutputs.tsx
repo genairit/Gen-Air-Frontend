@@ -57,7 +57,9 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
   const styles = usePageStyles();
   const navigate = useNavigate();
   const [sampleByArea, setSampleByArea] = useState<Record<string, string>>({});
-  const quotationId = estimate.quotationId ?? "";
+  const generated = estimate.generatedFromPlans === true;
+  const quotationId =
+    generated && estimate.status !== "approved" ? "" : (estimate.quotationId ?? "");
   const quotation = useQuery({
     enabled: canReadQuotation && quotationId !== "" && !estimate.quotationUnavailable,
     queryKey: QUOTATION_DETAIL_KEY(quotationId),
@@ -108,6 +110,7 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
   const canCreateSketch = canEdit && !hasSketch && readyForSketch && !busy;
   const automatic = estimate.automaticQuotation;
   const showQuotationCreation =
+    !generated &&
     canEdit &&
     canReadQuotation &&
     canCreateQuotation &&
@@ -126,15 +129,16 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
       ? "להפקת ההצעה ללקוח, צרו טיוטת הצעת מחיר ואשרו אותה."
       : "להפקת ההצעה ללקוח נדרש משתמש שמורשה ליצור ולאשר הצעות מחיר.";
   const showCommercialHint =
+    (!generated || Boolean(quotationId)) &&
     approved &&
     (mayExport || (canReadQuotation && automatic)) &&
     quotationAvailable &&
     !canDownloadProposal &&
     !quotation.isFetching;
   const canOpenLinkedQuote =
-    Boolean(estimate.quotationId) && canReadQuotation && quotationAvailable;
+    !generated && Boolean(estimate.quotationId) && canReadQuotation && quotationAvailable;
   const showCommercialSection =
-    estimate.quotationUnavailable ||
+    (estimate.quotationUnavailable && (!generated || approved)) ||
     showCommercialHint ||
     canDownloadProposal ||
     showQuotationCreation ||
@@ -175,33 +179,38 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
 
   return (
     <Box sx={styles.stack({ gap: "12px" })}>
-      <EstimateSection title={`שלב ${milestone} מתוך 8 · ${ESTIMATE_MILESTONES[milestone - 1]}`}>
-        {milestone < 5 && mayAdvance && (
-          <Button
-            disabled={busy || missingProject || (milestone === 4 && questionsOpen)}
-            text={
-              milestone === 2
-                ? "אישור הוצאה לפירוק תוכניות"
-                : `המשך לשלב ${ESTIMATE_MILESTONES[milestone]}`
-            }
-            onClick={() =>
-              run(() =>
-                engineeringEstimateService.advance(estimate.id, estimate.version, milestone + 1),
-              )
-            }
-          />
-        )}
-        {milestone === 2 && !canApprove && (
-          <Typography role="status">ממתין לאישור להוצאה</Typography>
-        )}
-        {milestone < 5 && missingProject && <Typography>בחרו תיק בעריכת כתב הכמויות.</Typography>}
-        {milestone === 4 && questionsOpen && (
-          <Typography>השלימו את התשובות בלשונית שאלות לבירור.</Typography>
-        )}
-        {(quotation.isError || deliveries.isError) && (
-          <InlineError message={getApiErrorMessage(quotation.error ?? deliveries.error)} />
-        )}
-      </EstimateSection>
+      {!generated && (
+        <EstimateSection title={`שלב ${milestone} מתוך 8 · ${ESTIMATE_MILESTONES[milestone - 1]}`}>
+          {milestone < 5 && mayAdvance && (
+            <Button
+              disabled={busy || missingProject || (milestone === 4 && questionsOpen)}
+              text={
+                milestone === 2
+                  ? "אישור הוצאה לפירוק תוכניות"
+                  : `המשך לשלב ${ESTIMATE_MILESTONES[milestone]}`
+              }
+              onClick={() =>
+                run(() =>
+                  engineeringEstimateService.advance(estimate.id, estimate.version, milestone + 1),
+                )
+              }
+            />
+          )}
+          {milestone === 2 && !canApprove && (
+            <Typography role="status">ממתין לאישור להוצאה</Typography>
+          )}
+          {milestone < 5 && missingProject && <Typography>בחרו תיק בעריכת כתב הכמויות.</Typography>}
+          {milestone === 4 && questionsOpen && (
+            <Typography>השלימו את התשובות בלשונית שאלות לבירור.</Typography>
+          )}
+          {(quotation.isError || deliveries.isError) && (
+            <InlineError message={getApiErrorMessage(quotation.error ?? deliveries.error)} />
+          )}
+        </EstimateSection>
+      )}
+      {generated && (quotation.isError || deliveries.isError) && (
+        <InlineError message={getApiErrorMessage(quotation.error ?? deliveries.error)} />
+      )}
       <EstimateSection title="תוכניות">
         <EstimatePlans
           run={run}
@@ -212,7 +221,7 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
           key={estimate.projectId ?? ""}
         />
       </EstimateSection>
-      {milestone >= 5 && (
+      {!generated && milestone >= 5 && (
         <EstimateSection title="סקיצה ואישור">
           {canEdit && !hasSketch && (
             <>
@@ -287,7 +296,7 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
             </Box>
           )}
           {showCommercialHint && <Typography>{commercialHint}</Typography>}
-          {showCommercialHint && automatic && linkedProjectId && (
+          {!generated && showCommercialHint && automatic && linkedProjectId && (
             <Link to={buildProjectQuotationsPath(linkedProjectId)}>הצעות המחיר בתיק</Link>
           )}
           {canDownloadProposal && (

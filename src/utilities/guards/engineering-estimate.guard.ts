@@ -99,6 +99,7 @@ export const isEngineeringEstimate = (value: unknown): value is IEngineeringEsti
   Object.hasOwn(ESTIMATE_STATUS_LABELS, value.status) &&
   isNullableString(value.projectId) &&
   isNullableString(value.quotationId) &&
+  (value.generatedFromPlans === undefined || typeof value.generatedFromPlans === "boolean") &&
   (value.automaticQuotation === undefined || typeof value.automaticQuotation === "boolean") &&
   isNullableString(value.quotationCustomerId) &&
   typeof value.quotationUnavailable === "boolean" &&

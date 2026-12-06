@@ -34,6 +34,7 @@ import ProjectQuotationCreatePage from "../src/pages/quotations/ProjectQuotation
 import type { IEngineeringEstimate } from "../src/interfaces/engineering-estimate.interface";
 import { ESTIMATE_ENDPOINT, ESTIMATE_SETUP } from "../src/constants/engineering-estimate.constant";
 import ProjectQuotationCreateButton from "../src/pages/project/components/ProjectQuotationCreateButton";
+import GeneratedEstimateApproval from "../src/pages/engineering-estimates/components/GeneratedEstimateApproval";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 Reflect.set(globalThis, "window", new EventTarget());
@@ -524,6 +525,96 @@ const renderEstimate = (estimate: IEngineeringEstimate) =>
       run={command => command()}
     />,
   );
+
+test("Jenny shows one engineering approval before any quotation link, and permits zero-priced items without a sketch", async () => {
+  const approve = mock.fn();
+  const draft = {
+    ...approvedEstimate,
+    generatedFromPlans: true,
+    status: "draft" as const,
+    lines: approvedEstimate.lines.map(line => ({ ...line, unitPrice: "0" })),
+    quotationId: "legacy-quote",
+  };
+  const panel = (estimate: IEngineeringEstimate, canApprove = true, canReadQuotation = true) =>
+    renderAt(
+      <GeneratedEstimateApproval
+        busy={false}
+        dirty={false}
+        estimate={estimate}
+        onApprove={approve}
+        canApprove={canApprove}
+        canReadQuotation={canReadQuotation}
+      />,
+    );
+  const view = await panel(draft);
+  try {
+    const button = view.root().findByType(Button);
+    assert.equal(button.props.text, "אישור כתב הכמויות");
+    assert.equal(button.props.disabled, false);
+    await act(() => button.props.onClick());
+    assert.equal(approve.mock.callCount(), 1);
+    assert.equal(view.root().findAllByType("a").length, 0);
+  } finally {
+    await view.close();
+  }
+  for (const estimate of [
+    { ...draft, lines: [] },
+    { ...draft, questions: [{ id: "q", prompt: "?", options: ["yes"], answer: null }] },
+    { ...draft, lines: draft.lines.map(line => ({ ...line, quantity: "0" })) },
+  ]) {
+    const blocked = await panel(estimate);
+    try {
+      assert.equal(blocked.root().findByType(Button).props.disabled, true);
+    } finally {
+      await blocked.close();
+    }
+  }
+  const reader = await panel(draft, false);
+  try {
+    assert.equal(reader.root().findAllByType(Button).length, 0);
+  } finally {
+    await reader.close();
+  }
+  for (const canRead of [true, false]) {
+    const approved = await panel(
+      { ...draft, status: "approved", quotationId: "approved-quote" },
+      true,
+      canRead,
+    );
+    try {
+      assert.equal(approved.root().findAllByType(Button).length, 0);
+      assert.deepEqual(
+        approved
+          .root()
+          .findAllByType("a")
+          .map(node => node.props.href),
+        canRead ? ["/quotations/approved-quote"] : [],
+      );
+    } finally {
+      await approved.close();
+    }
+  }
+});
+
+test("a generated estimate never offers manual quote creation or a required sketch", async () => {
+  const view = await renderEstimate({
+    ...approvedEstimate,
+    generatedFromPlans: true,
+    automaticQuotation: true,
+    projectId: "project",
+    quotationId: null,
+  });
+  try {
+    const buttons = view
+      .root()
+      .findAllByType(Button)
+      .map(node => node.props.text);
+    assert.ok(!buttons.includes("יצירת טיוטת הצעת מחיר"));
+    assert.ok(!buttons.includes("הורדת הסקיצה השמורה"));
+  } finally {
+    await view.close();
+  }
+});
 
 test("dropping several estimate plans validates the batch and submits each file with the returned version", async t => {
   const submitted: { name: string; version: string }[] = [];

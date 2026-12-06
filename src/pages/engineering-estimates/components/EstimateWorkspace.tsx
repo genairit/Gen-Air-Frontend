@@ -36,6 +36,7 @@ import { CHIP_SIZES } from "../../../constants/chip.constant";
 import EstimateDraftNavigation from "./EstimateDraftNavigation";
 import TextField from "../../../components/TextField/TextField";
 import { useEstimateStyles } from "../engineering-estimates.style";
+import GeneratedEstimateApproval from "./GeneratedEstimateApproval";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
@@ -44,6 +45,7 @@ import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.con
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 import { ESTIMATE_TYPOGRAPHY } from "../../../styles/engineering-estimate-typography.style";
 import { engineeringEstimateService } from "../../../services/engineering-estimate.service";
+import { approveEngineeringEstimateAction } from "../../../actions/engineering-estimate.action";
 import { WorkspaceToolbarContext } from "../../../components/ProjectWorkspace/WorkspaceToolbar.context";
 
 interface IEstimateWorkspaceProps {
@@ -243,6 +245,18 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
           הגרסה השמורה השתנתה. השינויים שלכם נשמרו בעורך. בטלו עריכה ופתחו את הגרסה המעודכנת לפני
           שמירה נוספת.
         </Typography>
+      )}
+      {estimate.generatedFromPlans && (
+        <GeneratedEstimateApproval
+          busy={busy}
+          dirty={dirty}
+          estimate={estimate}
+          canReadQuotation={hasPermission(user, PERMISSIONS.QUOTATIONS_READ)}
+          canApprove={hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_APPROVE)}
+          onApprove={() =>
+            run(() => approveEngineeringEstimateAction(estimate.id, estimate.version))
+          }
+        />
       )}
       <EstimateDraftNavigation pending={dirty} />
       <Tabs
