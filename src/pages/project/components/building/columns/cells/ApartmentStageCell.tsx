@@ -1,3 +1,8 @@
+import {
+  APARTMENT_ROW_COPY,
+  APARTMENT_PAGE_COPY,
+} from "../../../../../../constants/apartment.constant";
+
 import type { FC } from "react";
 import { Box } from "@mui/material";
 import ApartmentStageChip from "../../ApartmentStageChip";
@@ -12,10 +17,6 @@ import { STAGE_REASON_COPY } from "../../../../../../constants/project-stage.con
 import StageReasonPopup from "../../../../../../components/StageReasonPopup/StageReasonPopup";
 import type { IApiProject, IApiProjectStage } from "../../../../../../interfaces/api.interface";
 import { useMoveApartmentsMutation } from "../../../../../../hooks/mutations/apartment.mutation";
-import {
-  APARTMENT_ROW_COPY,
-  APARTMENT_PAGE_COPY,
-} from "../../../../../../constants/apartment.constant";
 
 interface IApartmentStageCellProps {
   apartment: IApiProject;

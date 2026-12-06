@@ -26,7 +26,10 @@ import { ESTIMATE_STATUS_LABELS } from "../../../constants/engineering-estimate.
 import { QUOTATION_STATUS_LABELS } from "../../../constants/quotation.constant";
 import { TASK_STATUS_LABELS } from "../../../constants/task.constant";
 import { buildTaskPath, projectQuotationOrigin } from "../../../utilities/route.utility";
-import { buildProjectQuotationPath } from "../../../utilities/quotation-sharing.utility";
+import {
+  isProjectOrder,
+  buildProjectQuotationPath,
+} from "../../../utilities/quotation-sharing.utility";
 import { quotationNeedsCorrection } from "../../../utilities/quotation-rejection.utility";
 import { quotationMoney } from "../../../utilities/quotation.utility";
 import { formatDateInputDisplay } from "../../../utilities/date.utility";
@@ -154,13 +157,15 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
     });
   const quotationRows = (accepted: boolean) =>
     (quotes.data?.pages.flatMap((page) => page.items) ?? [])
-      .filter((quote) => (quote.customerState === "accepted") === accepted)
+      .filter((quote) => isProjectOrder(quote) === accepted)
       .map((quote) => ({
         id: quote.id,
         name: quote.number,
         detail: `גרסה ${quote.version} · ${quotationMoney(accepted ? quote.totals.total : quote.totals.pretax)}`,
         status: accepted
-          ? "אושרה על ידי הלקוח"
+          ? quote.customerState === "accepted"
+            ? "אושרה על ידי הלקוח"
+            : "הזמנה"
           : quote.customerState === "waiting"
             ? "ממתינה ללקוח"
             : quotationNeedsCorrection(quote)

@@ -13,7 +13,10 @@ import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { useProjectQuotationsQuery } from "../../../hooks/queries/quotation.query";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { PROJECT_QUOTATIONS_COPY } from "../../../constants/quotation-sharing.constant";
-import { buildProjectQuotationPath } from "../../../utilities/quotation-sharing.utility";
+import {
+  isProjectOrder,
+  buildProjectQuotationPath,
+} from "../../../utilities/quotation-sharing.utility";
 
 interface IProjectQuotationsCardProps {
   orders?: boolean;
@@ -30,7 +33,7 @@ const ProjectQuotationsCard: FC<IProjectQuotationsCardProps> = ({ projectId, ord
   const pages = quotationsQuery.data?.pages ?? [];
   const quotations = pages
     .flatMap(page => page.items)
-    .filter(quotation => (quotation.customerState === "accepted") === orders);
+    .filter(quotation => isProjectOrder(quotation) === orders);
   const isEmpty =
     quotationsQuery.isSuccess && quotations.length === 0 && !quotationsQuery.hasNextPage;
   const returnState = projectQuotationOrigin(location);
