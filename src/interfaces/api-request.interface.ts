@@ -11,6 +11,7 @@ export interface IProjectQuery {
 
 export interface IProjectPageQuery extends IProjectQuery {
   stageId: string | null;
+  nameSort?: "asc" | "desc";
 }
 
 export interface IProjectStageMovePayload {
@@ -84,6 +85,7 @@ export interface IAddressLookup {
 }
 
 export interface IApartmentQuery {
+  nameSort?: "asc" | "desc";
   search: string;
   stageId: string | null;
 }

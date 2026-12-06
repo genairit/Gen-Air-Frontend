@@ -11,9 +11,11 @@ interface IApartmentUnitCellProps {
 const ApartmentUnitCell: FC<IApartmentUnitCellProps> = ({ apartment }) => (
   <Box sx={APARTMENT_COLUMN_STYLES.cell}>
     <Box component="b" sx={APARTMENT_COLUMN_STYLES.title}>
-      {formatApartmentNumber(apartment)}
+      {apartment.name}
     </Box>
     <Box component="span" sx={APARTMENT_COLUMN_STYLES.caption}>
+      {apartment.name !== formatApartmentNumber(apartment) &&
+        `${formatApartmentNumber(apartment)} · `}
       {formatFloor(apartment)}
     </Box>
   </Box>

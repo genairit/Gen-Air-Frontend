@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import { Box } from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import JennyPlanSelection from "./JennyPlanSelection";
 import Button from "../../../components/Button/Button";
 import { useSessionUser } from "../../../store/session.store";
 import CommercialExpectedSheets from "./CommercialExpectedSheets";
@@ -9,54 +11,41 @@ import { PERMISSIONS } from "../../../constants/permission.constant";
 import { ArchitectAnalysisContent } from "./ArchitectAnalysisStatus";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
-import { DRIVE_FILE_COPY } from "../../../constants/drive-file.constant";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import JennyDialog from "../../../components/Jenny/components/JennyDialog";
 import JennyHeader from "../../../components/Jenny/components/JennyHeader";
 import { useArchitectAnalysis } from "../../../hooks/architect-analysis.hook";
 import { downloadCommercialCostingAction } from "../../../actions/drive.action";
-import type { TArchitectUploadResult } from "../../../interfaces/drive-file.interface";
-import { useRetryArchitectDraftMutation } from "../../../hooks/mutations/project.mutation";
+import { buildEstimateDetailPath } from "../../../utilities/engineering-estimate.utility";
 
 interface IArchitectQuotationJennyProps {
   projectId: string;
   canRetry: boolean;
-  upload: TArchitectUploadResult | null;
 }
 
-const QUOTATION_LABEL = "הצעה אוטומטית מהתוכניות";
+const QUOTATION_LABEL = "כתב כמויות והצעת מחיר מהתוכניות";
 
 export default function ArchitectQuotationJenny({
   projectId,
   canRetry,
-  upload,
 }: IArchitectQuotationJennyProps) {
   const user = useSessionUser();
   const canReadCosting = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
   const canEditSheets = canReadCosting && hasPermission(user, PERMISSIONS.PROJECTS_UPDATE);
   const focusRef = useRef<HTMLDivElement | null>(null);
-  const [recoveredUpload, setRecoveredUpload] = useState<TArchitectUploadResult | null>(null);
   const analysis = useArchitectAnalysis(projectId);
-  const recovery = useRetryArchitectDraftMutation();
+  const location = useLocation();
+  const estimateId = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ)
+    ? analysis.query.data?.estimateId
+    : null;
   const costing = useMutation({ mutationFn: downloadCommercialCostingAction });
   const dialog = useJennyDialog();
-  const { open } = dialog;
-  const { reset } = recovery;
-  const pending = upload?.state === "pending" && upload !== recoveredUpload ? upload : null;
-
-  useEffect(() => {
-    if (upload) {
-      reset();
-      open();
-    }
-  }, [upload, open, reset]);
-
   return (
     <JennyDialog
       dialog={dialog}
       inputRef={focusRef}
-      launcherText="מעקב הצעת מחיר"
-      showLauncher={Boolean(upload || analysis.query.data || analysis.query.isError)}
+      launcherText="כתב כמויות והצעה עם ג׳ני"
+      showLauncher={Boolean(canRetry || analysis.query.data || analysis.query.isError)}
     >
       <JennyHeader
         subtitlePrefix=""
@@ -66,31 +55,21 @@ export default function ArchitectQuotationJenny({
         isFullScreen={dialog.isMobile}
       />
       <Box tabIndex={-1} ref={focusRef} sx={{ minHeight: 0, overflowY: "auto", p: 2 }}>
-        {pending ? (
-          <Box sx={{ display: "grid", gap: 1, justifyItems: "start" }}>
-            <InlineError message={DRIVE_FILE_COPY.ARCHITECT_DRAFT_PENDING} />
-            {canRetry && (
-              <Button
-                size="compact"
-                isLoading={recovery.isPending}
-                text={DRIVE_FILE_COPY.ARCHITECT_DRAFT_RETRY}
-                onClick={() =>
-                  recovery.mutate(
-                    { projectId, input: pending.input },
-                    { onSuccess: () => setRecoveredUpload(pending) },
-                  )
-                }
-              />
-            )}
-            {recovery.isError && <InlineError message={getApiErrorMessage(recovery.error)} />}
-          </Box>
-        ) : (
-          <ArchitectAnalysisContent canRetry={canRetry} analysis={analysis} projectId={projectId} />
+        {canRetry && <JennyPlanSelection projectId={projectId} />}
+        <ArchitectAnalysisContent canRetry={canRetry} analysis={analysis} projectId={projectId} />
+        {estimateId && (
+          <Link
+            to={buildEstimateDetailPath(estimateId)}
+            state={{
+              estimateProject: projectId,
+              returnPath: location.pathname + location.search,
+              buildingSearch: location.state?.buildingSearch,
+            }}
+          >
+            פתיחת כתב הכמויות
+          </Link>
         )}
-        {!pending && !analysis.query.isError && !analysis.query.data && (
-          <Box role="status">ממתינה לעדכון על קריאת התוכניות…</Box>
-        )}
-        {!pending && canEditSheets && analysis.query.data?.expectedSheets && (
+        {canEditSheets && analysis.query.data?.expectedSheets && (
           <Box sx={{ mt: 2 }}>
             <CommercialExpectedSheets
               projectId={projectId}
@@ -98,7 +77,7 @@ export default function ArchitectQuotationJenny({
             />
           </Box>
         )}
-        {!pending && canReadCosting && analysis.query.data?.commercialCosting && (
+        {canReadCosting && analysis.query.data?.commercialCosting && (
           <Box sx={{ mt: 2 }}>
             <Button
               size="compact"
@@ -110,7 +89,7 @@ export default function ArchitectQuotationJenny({
             {costing.isError && <InlineError message={getApiErrorMessage(costing.error)} />}
           </Box>
         )}
-        {!pending && analysis.query.isError && (
+        {analysis.query.isError && (
           <Button size="compact" text="טעינה מחדש" onClick={() => void analysis.query.refetch()} />
         )}
       </Box>

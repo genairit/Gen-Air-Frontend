@@ -67,12 +67,7 @@ export const useEstimateCommand = (id: string) => {
   const mutation = useMutation({
     mutationKey,
     mutationFn: async (command: () => Promise<void>): Promise<void> => command(),
-    onSuccess: refresh,
-    onError: async (error): Promise<void> => {
-      if (isEstimateConflict(error)) {
-        await refresh();
-      }
-    },
+    onSettled: refresh,
   });
   return { ...mutation, isPending };
 };

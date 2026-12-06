@@ -119,3 +119,35 @@ test("fails closed when upload policy is unavailable or malformed", async () => 
     httpClient.post = originalPost;
   }
 });
+test("a batch upload only stores the files and Jenny starts generation separately", async () => {
+  const originalGet = httpClient.get;
+  const originalPost = httpClient.post;
+  const posts = [];
+  const plans = [pdf, new File(["%PDF-1.7\nsecond"], "plan-2.pdf")];
+  const items = plans.map((file, index) => ({
+    id: `plan-${index}`,
+    name: file.name,
+    mimeType: "application/pdf",
+  }));
+  httpClient.get = async () => ({ data: policy });
+  httpClient.post = async (...args) => {
+    posts.push(args);
+    return { data: items };
+  };
+  try {
+    const uploaded = await projectActivityService.uploadFiles("project", plans, "folder");
+    assert.deepEqual(uploaded, items);
+    assert.equal(posts.length, 1);
+    assert.equal(posts[0][0], "/project-drive/project/files");
+    assert.deepEqual(
+      posts[0][1].getAll("files").map(file => file.name),
+      plans.map(file => file.name),
+    );
+    const input = { folderId: "folder", fileIds: uploaded.map(file => file.id) };
+    await projectActivityService.startArchitectDraft("project", input);
+    assert.deepEqual(posts[1], ["/project-drive/project/architect-draft/retry", input]);
+  } finally {
+    httpClient.get = originalGet;
+    httpClient.post = originalPost;
+  }
+});

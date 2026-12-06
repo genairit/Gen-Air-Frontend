@@ -13,6 +13,9 @@ import { MOBILE_LAYOUT_QUERY } from "../../../constants/layout.constant";
 import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import type { IDropdownOption } from "../../../interfaces/dropdown.interface";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
+import ProjectNameSort, {
+  type NameSort,
+} from "../../../components/ProjectNameSort/ProjectNameSort";
 import type { IAutocompleteOption } from "../../../vendor/smartbase/interfaces/autocomplete.interface";
 
 interface IBoardFilter {
@@ -23,11 +26,13 @@ interface IBoardFilter {
 
 interface IBoardToolbarProps {
   search: string;
+  nameSort?: NameSort;
   canUseAirflow: boolean;
   typeFilter: IBoardFilter;
   canCreateProject: boolean;
   initialProjectTypeId?: string;
   onSearchChange: (search: string) => void;
+  onSortChange: (value: NameSort | undefined) => void;
   statusFilter: {
     value: string;
     items: IAutocompleteOption[];
@@ -37,6 +42,8 @@ interface IBoardToolbarProps {
 
 const BoardToolbar: FC<IBoardToolbarProps> = ({
   search,
+  nameSort,
+  onSortChange,
   typeFilter,
   statusFilter,
   onSearchChange,
@@ -59,6 +66,15 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
             startIcon={ICON_NAMES.SEARCH}
             placeholder={BOARD_COPY.SEARCH_PLACEHOLDER}
             slotProps={{ htmlInput: { "aria-label": BOARD_COPY.SEARCH_PLACEHOLDER } }}
+          />
+        </Box>
+        <Box sx={styles.statusFilter}>
+          <ProjectNameSort
+            value={nameSort}
+            label="מיון תיקים"
+            nameLabel="שם התיק"
+            onChange={onSortChange}
+            defaultLabel="נוצרו לאחרונה"
           />
         </Box>
         <Box sx={styles.statusFilter}>
