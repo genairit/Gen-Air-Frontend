@@ -4,6 +4,13 @@ import type {
 } from "../../../interfaces/project-boq.interface";
 
 import {
+  toNumberText,
+  purchaseBillUnitLabel,
+  isValidPurchaseBillLine,
+  validatePurchaseBillQuantity,
+} from "../../../utilities/purchase-bill-draft.utility";
+
+import {
   BUTTON_SHAPES,
   BUTTON_VARIANTS,
 } from "../../../components/Button/constants/button.constants";
@@ -20,7 +27,6 @@ import { SEARCH_DEBOUNCE_MS } from "../../../constants/search.constant";
 import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import { projectBoqService } from "../../../services/project-boq.service";
 import { validateDecimal, validateFreeText } from "../../../utilities/validators";
-import { toNumberText, isValidPurchaseBillLine } from "../../../utilities/purchase-bill-draft.utility";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 import { PURCHASE_BILL_COPY, PURCHASE_BILL_LIMITS } from "../../../constants/project-boq.constant";
 
@@ -126,11 +132,11 @@ const PurchaseBillLine: FC<IPurchaseBillLineProps> = ({
           compact
           disabled={busy}
           type={FIELD_TYPES.NUMBER}
-          validator={validateDecimal}
           value={line.requiredQuantity}
-          titleHint={line.materialUnit}
           title={PURCHASE_BILL_COPY.QUANTITY}
+          titleHint={purchaseBillUnitLabel(line.materialUnit)}
           onChange={requiredQuantity => onChange({ ...line, requiredQuantity })}
+          validator={value => validatePurchaseBillQuantity(line.materialUnit, value)}
         />
       </Box>
       <Box component="td">

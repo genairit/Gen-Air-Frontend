@@ -6,7 +6,9 @@ import {
 import {
   purchaseBillTotal,
   purchaseBillLineCost,
+  purchaseBillUnitLabel,
   hasMissingPurchaseBillCost,
+  purchaseBillPreviewQuantity,
 } from "../../../utilities/purchase-bill-draft.utility";
 
 import type { FC } from "react";
@@ -90,7 +92,7 @@ const PurchaseBillDocument: FC<IPurchaseBillDocumentProps> = ({ projectName, lin
                 </Box>
                 <Box component="td" className={styles.number}>
                   <Box component="bdi">
-                    {line.requiredQuantity || "—"} {line.materialUnit}
+                    {purchaseBillPreviewQuantity(line)} {purchaseBillUnitLabel(line.materialUnit)}
                   </Box>
                 </Box>
                 <Box
