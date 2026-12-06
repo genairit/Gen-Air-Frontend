@@ -19,18 +19,12 @@ import ApartmentCommercialCell from "./columns/cells/ApartmentCommercialCell";
 import type { IApiProject, IApiProjectStage } from "../../../../interfaces/api.interface";
 
 interface IApartmentMobileRowProps {
-  progress?: string;
   apartment: IApiProject;
   stages: IApiProjectStage[];
   onOpen: (apartment: IApiProject) => void;
 }
 
-const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({
-  stages,
-  apartment,
-  onOpen,
-  progress,
-}) => {
+const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({ stages, apartment, onOpen }) => {
   const heading = formatApartmentRecordHeading(apartment);
   return (
     <Card gap="10px" padding="16px" ariaLabel={heading} onClick={() => onOpen(apartment)}>
@@ -62,7 +56,6 @@ const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({
           documents={apartment.commercial?.documents?.plans}
         />
       </Box>
-      {progress && <Box sx={APARTMENT_COLUMN_STYLES.caption}>הנדסה · {progress}</Box>}
     </Card>
   );
 };
