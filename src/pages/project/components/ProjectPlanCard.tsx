@@ -11,12 +11,11 @@ import type { IEngineeringDrawing } from "../../../interfaces/engineering-drawin
 interface IProjectPlanCardProps {
   onOpen: () => void;
   drawing: IEngineeringDrawing;
-  quotationNumber: string | null;
 }
 
 const BADGE_WRAP = { whiteSpace: "normal", textAlign: "start", maxWidth: "100%" } as const;
 
-const ProjectPlanCard = ({ drawing, quotationNumber, onOpen }: IProjectPlanCardProps) => {
+const ProjectPlanCard = ({ drawing, onOpen }: IProjectPlanCardProps) => {
   const styles = useStyles();
   const status = DRAWING_STATUS_LABELS[drawing.status];
   const last = [...drawing.events].sort((a, b) => a.at.localeCompare(b.at)).at(-1);
@@ -51,11 +50,6 @@ const ProjectPlanCard = ({ drawing, quotationNumber, onOpen }: IProjectPlanCardP
           {status}
         </Box>
       </Box>
-      {quotationNumber && (
-        <Box component="span" sx={styles.updated}>
-          {PROJECT_PLANS_COPY.QUOTATION} <Box component="bdi">{quotationNumber}</Box>
-        </Box>
-      )}
       {last && (
         <Box sx={styles.footer}>
           <Box component="bdi" sx={styles.amount}>
