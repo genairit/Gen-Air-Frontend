@@ -107,8 +107,8 @@ test("customer form trims every text field and sends no Priority-controlled fiel
   assert.deepEqual(getCustomerFormErrors(padded), {});
 });
 
-test("identity fields are required while own contact details are optional and every supported customer type is valid", () => {
-  const requiredFields = ["name", "taxId", "address"];
+test("name and address are required while tax ID and own contact details are optional and every supported customer type is valid", () => {
+  const requiredFields = ["name", "address"];
   for (const field of requiredFields) {
     const errors = getCustomerFormErrors({ ...payload, [field]: "   " });
     assert.deepEqual(Object.keys(errors), [field]);
@@ -133,7 +133,7 @@ test("error count drives the fields-to-fix banner and is zero for a valid form",
     phone: "",
     email: "",
   };
-  assert.equal(countCustomerFormErrors(emptyForm), 3);
+  assert.equal(countCustomerFormErrors(emptyForm), 2);
   assert.equal(countCustomerFormErrors({ ...payload, phone: "123" }), 1);
   assert.equal(countCustomerFormErrors(payload), 0);
 });
@@ -143,6 +143,17 @@ test("tax IDs require nine digits and a valid check digit", () => {
     assert.ok(getCustomerFormErrors({ ...payload, taxId }).taxId);
   }
   assert.deepEqual(getCustomerFormErrors({ ...payload, taxId: "123456782" }), {});
+});
+
+test("a blank tax ID is valid, sent as null, and clearing an existing one is a change", () => {
+  assert.deepEqual(getCustomerFormErrors({ ...payload, taxId: "   " }), {});
+  assert.equal(normalizeCustomerForm({ ...payload, taxId: "  " }).taxId, null);
+  const record = { ...customer, primaryContact: null };
+  const values = customerFormValues(record);
+  assert.deepEqual(customerFormChanges(record, { ...values, taxId: "" }), { taxId: null });
+  const noTaxId = { ...record, taxId: null };
+  assert.equal(customerFormValues(noTaxId).taxId, "");
+  assert.deepEqual(customerFormChanges(noTaxId, customerFormValues(noTaxId)), {});
 });
 
 test("contact validation supports Israeli landlines and mobiles and rejects malformed contacts", () => {

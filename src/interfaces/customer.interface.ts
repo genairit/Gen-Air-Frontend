@@ -37,7 +37,8 @@ export interface ICreateCustomerPayload {
   customerType: ProjectDetailFieldSetType;
 }
 
-export type ICustomerCreateRequest = Omit<ICreateCustomerPayload, "phone" | "email"> & {
+export type ICustomerCreateRequest = Omit<ICreateCustomerPayload, "phone" | "email" | "taxId"> & {
+  taxId: string | null;
   primaryContactId?: string | null;
   contactName?: string | null;
   phone: string | null;

@@ -209,9 +209,9 @@ export interface IApiPlaceAddress {
 export interface IApiCustomer {
   id: string;
   name: string;
-  taxId: string;
   address: string;
   createdAt: string;
+  taxId: string | null;
   phone: string | null;
   email: string | null;
   createdBy?: IApiUser;

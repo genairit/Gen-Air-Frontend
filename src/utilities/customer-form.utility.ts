@@ -17,7 +17,7 @@ import { PROJECT_DETAIL_FIELD_SET_VALUES } from "../constants/project-detail-fie
 export const normalizeCustomerForm = (values: ICreateCustomerPayload): ICustomerCreateRequest => ({
   ...customerPaymentConfiguration(values),
   name: values.name.trim(),
-  taxId: values.taxId.trim(),
+  taxId: values.taxId.trim() || null,
   address: values.address.trim(),
   phone: values.phone.trim() || null,
   email: values.email.trim() || null,
@@ -26,7 +26,7 @@ export const normalizeCustomerForm = (values: ICreateCustomerPayload): ICustomer
 
 export const customerFormValues = (customer: IApiCustomer): ICreateCustomerPayload => ({
   name: customer.name,
-  taxId: customer.taxId,
+  taxId: customer.taxId ?? "",
   address: customer.address,
   customerType: customer.customerType,
   phone: (customer.primaryContact ? customer.primaryContact.phone : customer.phone) ?? "",
@@ -64,9 +64,10 @@ export const customerFormChanges = (
 export const getCustomerFormErrors = (values: ICreateCustomerPayload): TCustomerFormErrors => {
   const fieldErrors = CUSTOMER_FORM_FIELDS.flatMap(field => {
     const value = values[field.field].trim();
-    const isOptionalContactDetail = field.field === "phone" || field.field === "email";
-    const isEmptyOptionalContact = !value && isOptionalContactDetail;
-    if (isEmptyOptionalContact) {
+    const isOptionalField =
+      field.field === "phone" || field.field === "email" || field.field === "taxId";
+    const isEmptyOptional = !value && isOptionalField;
+    if (isEmptyOptional) {
       return [];
     }
 
