@@ -28,6 +28,7 @@ import { PERMISSIONS } from "../../../../constants/permission.constant";
 import { hasPermission } from "../../../../utilities/permission.utility";
 import { buildApartmentPath } from "../../../../utilities/route.utility";
 import InlineError from "../../../../components/InlineError/InlineError";
+import { apartmentService } from "../../../../services/apartment.service";
 import { SEARCH_DEBOUNCE_MS } from "../../../../constants/search.constant";
 import { useDebouncedValue } from "../../../../hooks/debounced-value.hook";
 import { MOBILE_LAYOUT_QUERY } from "../../../../constants/layout.constant";
@@ -41,6 +42,7 @@ import { engineeringFileService } from "../../../../services/engineering-file.se
 import { useProjectWorkspaceQuery } from "../../../../hooks/project-workspace-query.hook";
 import type { IApiProject, IApiProjectStage } from "../../../../interfaces/api.interface";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
+import { withFolderDocuments } from "../../../../utilities/apartment-commercial-cell.utility";
 
 interface IApartmentsTableProps {
   buildingId: string;
@@ -49,6 +51,8 @@ interface IApartmentsTableProps {
   stages: IApiProjectStage[];
   scrollingControls?: ReactNode;
 }
+
+const DOCUMENTS_STALE_MS = 5 * 60 * 1000;
 
 const getApartmentId = (apartment: IApiProject) => apartment.id;
 
@@ -95,7 +99,28 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
       page => page.data?.map(row => [row.id, CASE_MILESTONES[row.milestone]] as const) ?? [],
     ),
   );
-  const apartments = pages.flatMap(page => page.items);
+  const showDocuments =
+    hasPermission(user, PERMISSIONS.DRIVE_READ) && hasPermission(user, PERMISSIONS.PROJECTS_READ);
+  const documentPages = useQueries({
+    queries: pages.map(page => {
+      const ids = page.items.map(getApartmentId);
+      return {
+        retry: false,
+        staleTime: DOCUMENTS_STALE_MS,
+        queryKey: ["apartment-documents", buildingId, ids],
+        enabled: showDocuments && ids.length > 0,
+        queryFn: () => apartmentService.getDocuments(buildingId, ids),
+      };
+    }),
+  });
+  const folderDocuments = new Map(
+    documentPages.flatMap(
+      page => page.data?.map(entry => [entry.apartmentId, entry.documents] as const) ?? [],
+    ),
+  );
+  const apartments = pages
+    .flatMap(page => page.items)
+    .map(apartment => withFolderDocuments(apartment, folderDocuments.get(apartment.id)));
   const total = pages[0]?.total ?? 0;
   const selection = useIdSelection(apartments.map(getApartmentId));
   const hasSelection = selection.selectedIds.length > 0;
