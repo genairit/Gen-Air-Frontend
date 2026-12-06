@@ -82,6 +82,30 @@ export const APARTMENT_TABLE_HEADERS = {
   APARTMENT: "דירה",
   END_CUSTOMER: "לקוח קצה",
   STAGE: "שלב",
+  QUOTATION: "הצעת מחיר",
+  ORDER: "הזמנה",
+  PLAN: "תוכנית",
+} as const;
+
+export const APARTMENT_COMMERCIAL_COPY = {
+  NONE: "אין",
+  HAS_ORDER: "יש הזמנה",
+  ORDERED: "עבר להזמנה",
+  PLAN_VERSION: "גרסה",
+  QUOTATION: {
+    draft: "טיוטה",
+    review: "בבדיקה",
+    approved: "מאושרת",
+    cancelled: "מבוטלת",
+  },
+  PLAN: {
+    review: "ממתינה לאישור מנהל",
+    ready: "מוכנה לשליחה",
+    sent: "נשלחה ללקוח",
+    returned: "הוחזרה לתיקון",
+    accepted: "אושרה על ידי הלקוח",
+    complete: "הושלמה",
+  },
 } as const;
 
 export const APARTMENT_PAGE_COPY = {

@@ -105,6 +105,12 @@ export interface IApiProjectReference {
   customer?: IApiCustomerReference | null;
 }
 
+export interface IApiApartmentCommercial {
+  hasOrder: boolean;
+  plan: { status: string; version: number } | null;
+  quotation: { status: string; number: string } | null;
+}
+
 export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectIntake {
   id: string;
   code: string;
@@ -130,6 +136,7 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   apartmentCredit?: string | null;
   prioritySyncedAt: string | null;
   linkedCustomerName?: string | null;
+  commercial?: IApiApartmentCommercial;
   sharedDocumentFileId?: string | null;
   parentProject?: IApiProjectReference;
   hasGeneralLightingCeilingLowering?: boolean;

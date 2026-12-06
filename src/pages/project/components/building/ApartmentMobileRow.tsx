@@ -3,11 +3,18 @@ import {
   formatApartmentRecordHeading,
 } from "../../../../utilities/apartment.utility";
 
+import {
+  getPlanChip,
+  getOrderChip,
+  getQuotationChip,
+} from "../../../../utilities/apartment-commercial-cell.utility";
+
 import type { FC } from "react";
 import { Box } from "@mui/material";
 import Card from "../../../../components/Card/Card";
 import ApartmentStageChip from "./ApartmentStageChip";
 import { APARTMENT_COLUMN_STYLES } from "./columns/apartment-columns.style";
+import ApartmentCommercialCell from "./columns/cells/ApartmentCommercialCell";
 import type { IApiProject, IApiProjectStage } from "../../../../interfaces/api.interface";
 
 interface IApartmentMobileRowProps {
@@ -34,6 +41,11 @@ const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({
       </Box>
       <Box component="span" sx={APARTMENT_COLUMN_STYLES.caption}>
         {formatEndCustomer(apartment)}
+      </Box>
+      <Box sx={APARTMENT_COLUMN_STYLES.mobileRow}>
+        <ApartmentCommercialCell chip={getQuotationChip(apartment.commercial)} />
+        <ApartmentCommercialCell chip={getOrderChip(apartment.commercial)} />
+        <ApartmentCommercialCell chip={getPlanChip(apartment.commercial)} />
       </Box>
       {progress && <Box sx={APARTMENT_COLUMN_STYLES.caption}>הנדסה · {progress}</Box>}
     </Card>
