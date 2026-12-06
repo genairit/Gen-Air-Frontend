@@ -9,6 +9,7 @@ import Chip from "../../../../../../components/Chip/Chip";
 import { theme } from "../../../../../../constants/theme.constants";
 import { APARTMENT_COLUMN_STYLES } from "../apartment-columns.style";
 import type { IApiApartmentDocumentLink } from "../../../../../../interfaces/api.interface";
+import { getFileOnlyChip } from "../../../../../../utilities/apartment-commercial-cell.utility";
 import type { IApartmentCommercialChip } from "../../../../../../utilities/apartment-commercial-cell.utility";
 
 interface IApartmentCommercialCellProps {
@@ -121,7 +122,12 @@ const DocumentChip: FC<{
   );
 };
 
-const ApartmentCommercialCell: FC<IApartmentCommercialCellProps> = ({ chip, documents = [] }) => {
+const ApartmentCommercialCell: FC<IApartmentCommercialCellProps> = ({
+  chip: statusChip,
+  documents = [],
+}) => {
+  const chip = statusChip ?? getFileOnlyChip(documents);
+
   if (!chip) {
     return (
       <Box component="span" sx={APARTMENT_COLUMN_STYLES.caption}>

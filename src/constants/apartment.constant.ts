@@ -120,6 +120,7 @@ export const APARTMENT_DOCUMENT_COPY = {
 
 export const APARTMENT_COMMERCIAL_COPY = {
   NONE: "אין",
+  FILE_ONLY: "קובץ PDF",
   HAS_ORDER: "יש הזמנה",
   ORDERED: "עבר להזמנה",
   PLAN_VERSION: "גרסה",

@@ -42,3 +42,27 @@ test("shows the order amount only for apartments with an order", () => {
   assert.equal(getOrderAmount({ ...EMPTY, hasOrder: true, orderTotal: "12345.5" }), "₪12,345.50");
   assert.equal(getOrderAmount({ ...EMPTY, orderTotal: "99.00" }), null);
 });
+
+test("merges Drive folder files into the published links without duplicates", async () => {
+  const { withFolderDocuments, getFileOnlyChip } =
+    await import("../src/utilities/apartment-commercial-cell.utility.ts");
+  const link = (id: string) => ({ label: id, url: `https://drive.google.com/open?id=${id}` });
+  const apartment = {
+    id: "a",
+    commercial: { ...EMPTY, documents: { plans: [], orders: [], quotations: [link("q1")] } },
+  } as never;
+  const merged = withFolderDocuments(apartment, {
+    plans: [link("p1")],
+    orders: [],
+    quotations: [link("q1"), link("q2")],
+  });
+  const documents = (
+    merged as unknown as {
+      commercial: { documents: { quotations: unknown[]; plans: unknown[] } };
+    }
+  ).commercial.documents;
+  assert.deepEqual(documents.quotations, [link("q1"), link("q2")]);
+  assert.deepEqual(documents.plans, [link("p1")]);
+  assert.equal(getFileOnlyChip([link("p1")])?.label, "קובץ PDF");
+  assert.equal(getFileOnlyChip([]), null);
+});
