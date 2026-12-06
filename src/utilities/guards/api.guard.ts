@@ -315,9 +315,10 @@ export const isApiPlaceAddress = (value: unknown): value is IApiPlaceAddress => 
 export const isPrioritySyncStatus = (value?: unknown): value is PrioritySyncStatusType =>
   PRIORITY_SYNC_STATUS_VALUES.some(status => status === value);
 
-const CUSTOMER_REQUIRED_TEXT_FIELDS = ["id", "name", "taxId", "address", "createdAt"] as const;
+const CUSTOMER_REQUIRED_TEXT_FIELDS = ["id", "name", "address", "createdAt"] as const;
 
 const CUSTOMER_NULLABLE_TEXT_FIELDS = [
+  "taxId",
   "phone",
   "email",
   "contactName",
