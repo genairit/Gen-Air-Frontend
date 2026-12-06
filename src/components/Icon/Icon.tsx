@@ -18,13 +18,7 @@ const Icon: FC<IIconProps> = ({ name, size = 24, color = theme.palette.charcoal 
 
   if (color === theme.palette.charcoal) {
     return (
-      <Box
-        alt=""
-        aria-hidden
-        component="img"
-        src={ICON_IMAGES[name]}
-        sx={{ ...styles.image(size), filter: "var(--genair-icon-filter, none)" }}
-      />
+      <Box alt="" aria-hidden component="img" src={ICON_IMAGES[name]} sx={styles.image(size)} />
     );
   }
 
