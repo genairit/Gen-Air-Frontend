@@ -6,6 +6,7 @@ export const PROJECT_TABS = {
   orders: { id: "orders", label: "הזמנות", icon: ICON_NAMES.INVOICE },
   overview: { id: "overview", label: "סקירה", icon: ICON_NAMES.PROGRESS },
   files: { id: "files", label: "קבצים", icon: ICON_NAMES.FOLDER },
+  plans: { id: "plans", label: "תכניות", icon: ICON_NAMES.VIEW },
   apartments: { id: "apartments", label: "דירות", icon: ICON_NAMES.BUILDING },
   quotations: { id: "quotations", label: "הצעות מחיר", icon: ICON_NAMES.QUOTE },
   estimates: { id: "estimates", label: "כתבי כמויות", icon: ICON_NAMES.REPORT },

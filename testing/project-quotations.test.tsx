@@ -22,6 +22,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useHashTargetFocus } from "../src/hooks/hash-target-focus.hook";
 import { drawingService } from "../src/services/engineering-drawing.service";
 import type { IProjectQuotation } from "../src/interfaces/quotation.interface";
+import ProjectPlansCard from "../src/pages/project/components/ProjectPlansCard";
 import { projectActivityService } from "../src/services/project-activity.service";
 import ProjectWorkspace from "../src/components/ProjectWorkspace/ProjectWorkspace";
 import { buildProjectQuotationCreatePath } from "../src/constants/navigation.constant";
@@ -32,6 +33,7 @@ import ProjectQuotationsCard from "../src/pages/project/components/ProjectQuotat
 import EstimateOutputs from "../src/pages/engineering-estimates/components/EstimateOutputs";
 import ProjectQuotationCreatePage from "../src/pages/quotations/ProjectQuotationCreatePage";
 import type { IEngineeringEstimate } from "../src/interfaces/engineering-estimate.interface";
+import EngineeringDrawingReview from "../src/pages/project/components/EngineeringDrawingReview";
 import { ESTIMATE_ENDPOINT, ESTIMATE_SETUP } from "../src/constants/engineering-estimate.constant";
 import ProjectQuotationCreateButton from "../src/pages/project/components/ProjectQuotationCreateButton";
 import GeneratedEstimateApproval from "../src/pages/engineering-estimates/components/GeneratedEstimateApproval";
@@ -824,4 +826,66 @@ test("legacy drawing links open review only for drawing readers; switching back 
         drive.mock.restore();
       }
     });
+});
+
+test("project plans card lists drawing versions and opens the review popup", async () => {
+  const drawing = (id: string, version: number, status: "returned" | "complete") => ({
+    id,
+    version,
+    status,
+    driveId: "d",
+    checklist: [],
+    submitterId: "u",
+    quotationId: null,
+    driveVersion: "1",
+    quotationVersion: null,
+    fileName: `plan-${version}.pdf`,
+    events: [
+      {
+        checks: [],
+        note: "",
+        status,
+        recipient: "",
+        actorId: "u",
+        actorName: "דנה",
+        at: "2026-12-01T10:00:00.000Z",
+      },
+    ],
+  });
+  mock.method(drawingService, "list", async () => [
+    drawing("b", 2, "returned"),
+    drawing("a", 1, "complete"),
+  ]);
+  const view = await renderAt(<ProjectPlansCard projectId="p1" />);
+  try {
+    await settle();
+    const cards = view.root().findAllByType(Card);
+    assert.equal(cards.length, 2);
+    assert.match(String(cards[0].props.ariaLabel), /plan-2\.pdf/);
+    await act(async () => cards[0].props.onClick());
+    assert.ok(view.root().findAllByType(EngineeringDrawingReview).length === 1);
+  } finally {
+    await view.close();
+    mock.restoreAll();
+  }
+});
+
+test("project plans card shows the empty state", async () => {
+  mock.method(drawingService, "list", async () => []);
+  const view = await renderAt(<ProjectPlansCard projectId="p1" />);
+  try {
+    await settle();
+    assert.equal(view.root().findAllByType(Card).length, 0);
+    assert.ok(
+      JSON.stringify(
+        view
+          .root()
+          .findAllByType("span")
+          .map(n => n.children),
+      ).includes("טרם הוגשו תוכניות"),
+    );
+  } finally {
+    await view.close();
+    mock.restoreAll();
+  }
 });
