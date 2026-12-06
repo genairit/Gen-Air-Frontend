@@ -16,6 +16,8 @@ import { useProjectDriveQuery } from "../../../hooks/queries/project.query";
 import { ROOT_DRIVE_LOCATION } from "../../../constants/drive-file.constant";
 import { FileDownloadManager } from "../../../managers/file-download.manager";
 import type { IDriveFolderLocation } from "../../../interfaces/drive-file.interface";
+import { ESTIMATE_MAX_PLANS } from "../../../constants/engineering-estimate.constant";
+import { AuthorizationContext } from "../../../managers/authorization-context.manager";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { engineeringEstimateService } from "../../../services/engineering-estimate.service";
 import type { IEngineeringEstimate } from "../../../interfaces/engineering-estimate.interface";
@@ -44,21 +46,35 @@ const EstimatePlans: FC<IEstimatePlansProps> = ({ estimate, busy, canEdit, canBr
   );
   const hasParentFolder = path.length > 1;
   const planType = marked ? "marked" : "source";
-  const upload = ([file]: File[]): void => {
-    if (!file) {
+  const upload = (selected: File[]): void => {
+    if (!selected.length || busy) return;
+    if (selected.length + estimate.plans.length > ESTIMATE_MAX_PLANS) {
+      setUploadError(`אפשר לצרף עד ${ESTIMATE_MAX_PLANS} תוכניות לכתב כמויות.`);
       return;
     }
-
-    const validation = validateEstimatePlanSelection(file, marked);
-    if (validation) {
-      setUploadError(validation);
-      return;
+    for (const file of selected) {
+      const validation = validateEstimatePlanSelection(file, marked);
+      if (validation) {
+        setUploadError(`${file.name} · ${validation}`);
+        return;
+      }
     }
-
     setUploadError(null);
-    run((): Promise<void> =>
-      engineeringEstimateService.upload(estimate.id, estimate.version, file, marked),
-    );
+    run(async () => {
+      const context = new AuthorizationContext();
+      let version = estimate.version;
+      for (const [index, file] of selected.entries()) {
+        try {
+          context.assertCurrent();
+          version = await engineeringEstimateService.upload(estimate.id, version, file, marked);
+        } catch (error) {
+          setUploadError(
+            `ההעלאה נעצרה בקובץ ${file.name}. הועלו ${index} מתוך ${selected.length} קבצים.`,
+          );
+          throw error;
+        }
+      }
+    });
   };
   const download = (id: string, name: string): void => {
     run(async (): Promise<void> => {
@@ -92,11 +108,11 @@ const EstimatePlans: FC<IEstimatePlansProps> = ({ estimate, busy, canEdit, canBr
           />
           <DropZone
             compact
+            multiple
             disabled={busy}
-            multiple={false}
-            title="העלאת תוכנית"
             onFilesSelected={upload}
-            buttonLabel="בחירת קובץ"
+            buttonLabel="בחירת קבצים"
+            title="גררו תוכנית אחת או כמה תוכניות"
             description={marked ? "PNG או JPEG" : "PDF, PNG או JPEG"}
             accept={marked ? "image/png,image/jpeg" : "application/pdf,image/png,image/jpeg"}
           />
