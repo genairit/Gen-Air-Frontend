@@ -14,8 +14,10 @@ interface IDataTableProps<TRow> {
   toolbar?: ReactNode;
   actionTrack?: string;
   fitViewport?: boolean;
+  scrollRegion?: string;
   scrollMaxHeight?: string;
   endAdornment?: ReactNode;
+  scrollingToolbar?: ReactNode;
   getRowId: (row: TRow) => string;
   onRowClick?: (row: TRow) => void;
   scrollerRef?: Ref<HTMLDivElement>;
@@ -40,7 +42,9 @@ const DataTable = <TRow,>({
   minWidth = 700,
   padding = "24px",
   fitViewport = false,
+  scrollingToolbar,
   scrollerRef,
+  scrollRegion = "table",
   endAdornment,
   scrollMaxHeight,
   actionTrack = "48px",
@@ -66,7 +70,8 @@ const DataTable = <TRow,>({
       sx={fitViewport ? styles.fittedCard : undefined}
     >
       {toolbar && <Box sx={styles.toolbar}>{toolbar}</Box>}
-      <Box ref={scrollerRef} sx={scrollerStyles} data-app-scroll-region="table">
+      <Box ref={scrollerRef} sx={scrollerStyles} data-app-scroll-region={scrollRegion}>
+        {scrollingToolbar}
         <Box role="row" sx={headerStyles}>
           {columns.map(column => (
             <Box key={column.id} component="span" role="columnheader">

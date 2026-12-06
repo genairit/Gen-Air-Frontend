@@ -68,7 +68,7 @@ export default function JennyPlanSelection({ projectId }: { projectId: string })
     <Box component="section" aria-label="בחירת תוכניות" sx={{ display: "grid", gap: 1, mb: 2 }}>
       <Box component="p" sx={{ m: 0 }}>
         בחרו תוכניות מהתיק או גררו מספר קבצים יחד. לאחר הבחירה לחצו על יצירה כדי שג׳ני תכין כתב
-        כמויות והצעת מחיר.
+        כמויות לבדיקה הנדסית.
       </Box>
       <Button
         size="compact"
@@ -129,8 +129,8 @@ export default function JennyPlanSelection({ projectId }: { projectId: string })
       <Button
         size="compact"
         onClick={start}
+        text="יצירת כתב כמויות"
         isLoading={generate.isPending}
-        text="יצירת כתב כמויות והצעת מחיר"
         disabled={!ready || ids.length === 0}
       />
       {generate.isError && <InlineError message={getApiErrorMessage(generate.error)} />}
