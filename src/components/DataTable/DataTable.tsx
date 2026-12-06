@@ -24,6 +24,8 @@ interface IDataTableProps<TRow> {
   columns: IDataTableColumn<TRow>[];
   getRowLabel?: (row: TRow) => string;
   isRowDimmed?: (row: TRow) => boolean;
+  getExpansionId?: (row: TRow) => string;
+  isRowExpanded?: (row: TRow) => boolean;
   renderRowAction?: (row: TRow) => ReactNode;
   renderRowExpansion?: (row: TRow) => ReactNode;
 }
@@ -51,6 +53,8 @@ const DataTable = <TRow,>({
   actionTrack = "48px",
   renderRowAction,
   renderRowExpansion,
+  getExpansionId,
+  isRowExpanded = () => false,
   isRowDimmed = () => false,
 }: IDataTableProps<TRow>) => {
   const styles = useStyles();
@@ -89,7 +93,12 @@ const DataTable = <TRow,>({
             expansion ? (
               <Box key={id} sx={styles.expandedGroup({ minWidth })}>
                 {element}
-                <Box role="region" sx={styles.expansion} data-row-expansion={id}>
+                <Box
+                  role="region"
+                  sx={styles.expansion}
+                  data-row-expansion={id}
+                  id={getExpansionId?.(row)}
+                >
                   {expansion}
                 </Box>
               </Box>
@@ -110,6 +119,7 @@ const DataTable = <TRow,>({
             minWidth,
             gridTemplate,
             isDimmed: isRowDimmed(row),
+            isExpanded: isRowExpanded(row),
             isClickable: Boolean(onRowClick),
           });
           if (getRowLabel && onRowClick) {
