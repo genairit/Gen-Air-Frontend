@@ -32,7 +32,6 @@ const GLOBAL_STYLES = {
       Object.entries(DARK_COLORS).map(([role, value]) => [`--genair-${role}`, value]),
     ),
     colorScheme: "dark",
-    "--genair-icon-filter": "brightness(0) invert(0.9)",
   },
   "@keyframes genair-menu-enter": {
     from: { opacity: 0, transform: "translateY(-4px) scale(0.985)" },
