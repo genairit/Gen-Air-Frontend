@@ -13,19 +13,23 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GenericPopup from "../../components/GenericPopup/GenericPopup";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { contactDirectoryService } from "../../services/contact-directory.service";
-import type { IDirectoryContact } from "../../interfaces/customer-contact.interface";
+import type { ICustomerContact } from "../../interfaces/customer-contact.interface";
 import { useContactDirectorySearch } from "../../hooks/queries/contact-directory.query";
 import CustomerContactEditor from "../../components/CustomerContacts/CustomerContactEditor";
 
 interface IContactEditorProps {
   onClose: () => void;
-  onLocate: (name: string) => void;
-  contact: IDirectoryContact | null;
+  contact: ICustomerContact | null;
+  onLocate?: (name: string) => void;
+  onSaved?: (contact: ICustomerContact) => void;
+  onSelectExisting?: (contact: ICustomerContact) => void;
 }
 export default function ContactDirectoryEditor({
   contact,
   onClose,
   onLocate,
+  onSaved,
+  onSelectExisting,
 }: IContactEditorProps) {
   const client = useQueryClient();
   const [draft, setDraft] = useState(() => toCustomerContactDraft(contact));
@@ -66,8 +70,9 @@ export default function ContactDirectoryEditor({
     onSuccess: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: [QUERY_ROOTS.CONTACT_DIRECTORY] }),
-        client.invalidateQueries({ queryKey: ["project-contacts"] }),
+        client.invalidateQueries({ queryKey: [QUERY_ROOTS.PROJECT_CONTACTS] }),
         client.invalidateQueries({ queryKey: [QUERY_ROOTS.PROJECT] }),
+        client.invalidateQueries({ queryKey: [QUERY_ROOTS.CUSTOMER] }),
       ]),
   });
   return (
@@ -79,17 +84,14 @@ export default function ContactDirectoryEditor({
       closeDisabled={save.isPending}
       getActionErrorMessage={getApiErrorMessage}
       title={contact ? "עריכת איש קשר" : "איש קשר חדש"}
-      guidelines={
-        contact?.projects.length || contact?.customer
-          ? "עדכון הפרטים יחול בכל התיקים המקושרים."
-          : ""
-      }
+      guidelines={contact ? "עדכון הפרטים יחול בכל התיקים המקושרים." : ""}
       buttons={{
         primary: {
           text: "שמירה",
           isDisabled: save.isPending || validateCustomerContactDraft(draft).length > 0,
           onClick: async () => {
-            await save.mutateAsync();
+            const saved = await save.mutateAsync();
+            onSaved?.(saved);
           },
         },
         secondary: { text: "ביטול", onClick: onClose, isDisabled: save.isPending },
@@ -111,7 +113,13 @@ export default function ContactDirectoryEditor({
                   text={[row.name, row.phone ?? row.email].filter(Boolean).join(" · ")}
                   variant="neutral"
                   disabled={save.isPending}
-                  onClick={() => onLocate(row.name)}
+                  onClick={() => {
+                    onLocate?.(row.name);
+                    if (onSelectExisting) {
+                      onSelectExisting(row);
+                      onClose();
+                    }
+                  }}
                 />
               ))}
             </Box>

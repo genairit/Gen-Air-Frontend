@@ -8,6 +8,7 @@ import { theme } from "../../../constants/theme.constants";
 import { useSessionUser } from "../../../store/session.store";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import { QUERY_KEYS } from "../../../constants/query-key.constant";
 import { toTelephoneHref } from "../../../utilities/phone.utility";
 import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -84,7 +85,7 @@ const ProjectOverviewDetails = ({
   const user = useSessionUser();
   const contacts = useQuery({
     enabled: hasPermission(user, PERMISSIONS.PROJECTS_READ),
-    queryKey: ["project-contacts", project.id],
+    queryKey: QUERY_KEYS.projectContacts(project.id),
     queryFn: () => projectContactService.list(project.id),
   });
   const canReadCustomer = hasPermission(user, PERMISSIONS.CUSTOMERS_READ);

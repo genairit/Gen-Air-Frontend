@@ -32,5 +32,6 @@ export const ROUTE_PATHS = {
   NEW_TASK: "/tasks/new",
   TASK: `/tasks/:${ROUTE_PARAMS.TASK_ID}`,
   NEW_APARTMENT: `/projects/:${ROUTE_PARAMS.PROJECT_ID}/apartments/new`,
+  EDIT_APARTMENT: `/projects/:${ROUTE_PARAMS.PROJECT_ID}/apartments/:${ROUTE_PARAMS.APARTMENT_ID}/edit`,
   APARTMENT: `/projects/:${ROUTE_PARAMS.PROJECT_ID}/apartments/:${ROUTE_PARAMS.APARTMENT_ID}`,
 } as const;

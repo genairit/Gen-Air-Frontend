@@ -1,7 +1,7 @@
 import {
   toStageTabs,
   findApartmentPosition,
-  formatApartmentHeading,
+  formatApartmentRecordHeading,
 } from "../../../utilities/apartment.utility";
 
 import {
@@ -14,10 +14,10 @@ import Tabs from "../../../components/Tabs/Tabs";
 import Card from "../../../components/Card/Card";
 import Chip from "../../../components/Chip/Chip";
 import Button from "../../../components/Button/Button";
-import ApartmentEditButton from "./ApartmentEditButton";
 import { type FC, useRef, type ReactNode } from "react";
 import { useStyles } from "./ApartmentHeaderCard.style";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ICON_NAMES } from "../../../constants/icon.constant";
 import { useSessionUser } from "../../../store/session.store";
 import { TABS_VARIANTS } from "../../../constants/tabs.constant";
 import { CHIP_VARIANTS } from "../../../constants/chip.constant";
@@ -26,16 +26,16 @@ import { SURFACE_DEPTHS } from "../../../constants/surface.constant";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
-import { buildApartmentPath } from "../../../utilities/route.utility";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { useStageReasonGate } from "../../../hooks/stage-reason-gate.hook";
-import { APARTMENT_PAGE_COPY } from "../../../constants/apartment.constant";
 import { STAGE_REASON_COPY } from "../../../constants/project-stage.constant";
 import WaitingReasonBanner from "../../project/components/WaitingReasonBanner";
 import { useAllApartmentsQuery } from "../../../hooks/queries/apartment.query";
 import StageReasonPopup from "../../../components/StageReasonPopup/StageReasonPopup";
 import type { IApiProject, IApiProjectStage } from "../../../interfaces/api.interface";
 import { useMoveApartmentsMutation } from "../../../hooks/mutations/apartment.mutation";
+import { buildApartmentPath, buildEditApartmentPath } from "../../../utilities/route.utility";
+import { APARTMENT_PAGE_COPY, EDIT_APARTMENT_COPY } from "../../../constants/apartment.constant";
 
 interface IApartmentHeaderCardProps {
   children?: ReactNode;
@@ -82,6 +82,11 @@ const ApartmentHeaderCard: FC<IApartmentHeaderCardProps> = ({
     );
   };
 
+  const openEditor = () =>
+    navigate(buildEditApartmentPath(building.id, apartment.id), {
+      state: { buildingSearch, apartmentSearch: location.search },
+    });
+
   const moveToStage = (stageId: string) => {
     if (stageId === apartment.stageId || moveMutation.isPending) {
       return;
@@ -100,10 +105,18 @@ const ApartmentHeaderCard: FC<IApartmentHeaderCardProps> = ({
       <Box sx={styles.identity}>
         <Box sx={styles.titleRow}>
           <Box component="h1" sx={styles.title}>
-            {formatApartmentHeading(apartment)}
+            {formatApartmentRecordHeading(apartment)}
           </Box>
           <Chip isMonospace label={apartment.code} variant={CHIP_VARIANTS.INSET} />
-          {canEdit && <ApartmentEditButton apartment={apartment} />}
+          {canEdit && (
+            <Button
+              onClick={openEditor}
+              icon={ICON_NAMES.EDIT}
+              size={BUTTON_SIZES.COMPACT}
+              text={EDIT_APARTMENT_COPY.TITLE}
+              variant={BUTTON_VARIANTS.NEUTRAL}
+            />
+          )}
         </Box>
         {canChangeStatus ? (
           <Box sx={styles.stageStrip}>
