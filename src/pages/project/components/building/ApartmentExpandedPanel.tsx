@@ -47,6 +47,12 @@ const Link: FC<{ href: string; text: string }> = ({ href, text }) => (
   </Box>
 );
 
+const SECTION_STYLE = {
+  paddingBlock: "16px",
+  alignItems: "flex-start",
+  borderBlockStart: `1px solid ${theme.palette.airBlueOutline}`,
+} as const;
+
 const ApartmentExpandedPanel: FC<IApartmentExpandedPanelProps> = ({
   stages,
   apartment,
@@ -57,92 +63,96 @@ const ApartmentExpandedPanel: FC<IApartmentExpandedPanelProps> = ({
   const contact = [apartment.contactName, apartment.contactRole].filter(Boolean).join(" · ");
 
   return (
-    <Box sx={{ gap: "24px", display: "flex", flexWrap: "wrap", alignItems: "flex-start" }}>
-      <Field label={APARTMENT_ROW_COPY.OPEN_FILE_TITLE}>
-        <Button
-          variant={BUTTON_VARIANTS.NEUTRAL}
-          onClick={() => onOpen(apartment)}
-          text={APARTMENT_ROW_COPY.OPEN_FILE}
-        />
-      </Field>
-      <Field label={APARTMENT_ROW_COPY.STATUS}>
-        <Box sx={{ gap: "6px", display: "flex", flexWrap: "wrap", alignItems: "center" }}>
-          <Chip
-            label={stage?.name ?? APARTMENT_ROW_COPY.EMPTY}
-            dotColor={stage?.color ?? theme.palette.statusGray}
+    <Box sx={{ display: "flex", flexDirection: "column" }}>
+      <Box sx={{ ...SECTION_STYLE, gap: "24px", display: "flex", flexWrap: "wrap" }}>
+        <Field label={APARTMENT_ROW_COPY.OPEN_FILE_TITLE}>
+          <Button
+            variant={BUTTON_VARIANTS.NEUTRAL}
+            onClick={() => onOpen(apartment)}
+            text={APARTMENT_ROW_COPY.OPEN_FILE}
           />
-          {hasTamaNote(apartment.notes) && <Chip label={APARTMENT_ROW_COPY.TAMA} />}
-        </Box>
-      </Field>
-      <Field label={APARTMENT_ROW_COPY.CUSTOMER}>
-        {apartment.customerName ? (
-          <Box sx={APARTMENT_COLUMN_STYLES.cell}>
-            <Box component="b">{apartment.customerName}</Box>
-            {apartment.customerPhone ? (
-              <Link text={apartment.customerPhone} href={`tel:${apartment.customerPhone}`} />
-            ) : (
-              <Muted text={APARTMENT_ROW_COPY.NO_PHONE} />
-            )}
-            {apartment.customerEmail ? (
-              <Link text={apartment.customerEmail} href={`mailto:${apartment.customerEmail}`} />
-            ) : (
-              <Muted text={APARTMENT_ROW_COPY.NO_EMAIL} />
-            )}
-          </Box>
-        ) : (
-          APARTMENT_ROW_COPY.EMPTY
-        )}
-      </Field>
-      <Field label={APARTMENT_ROW_COPY.CONTACT}>
-        {contact ? (
-          <Box sx={APARTMENT_COLUMN_STYLES.cell}>
-            <Box component="b">{contact}</Box>
-            {apartment.contactPhone && (
-              <Link text={apartment.contactPhone} href={`tel:${apartment.contactPhone}`} />
-            )}
-          </Box>
-        ) : (
-          APARTMENT_ROW_COPY.EMPTY
-        )}
-      </Field>
-      <Field label={APARTMENT_ROW_COPY.CREDIT}>
-        {apartment.apartmentCredit ? (
-          <Box dir="ltr" component="b">
-            {apartment.apartmentCredit}
-          </Box>
-        ) : (
-          APARTMENT_ROW_COPY.EMPTY
-        )}
-      </Field>
-      {orderAmount && (
-        <Field label={APARTMENT_ROW_COPY.ORDER_AMOUNT}>
-          <Box sx={APARTMENT_COLUMN_STYLES.cell}>
-            <Box dir="ltr" component="b">
-              {orderAmount}
-            </Box>
-            <Box component="span" sx={APARTMENT_COLUMN_STYLES.caption}>
-              {APARTMENT_ROW_COPY.ORDER_AMOUNT_HINT}
-            </Box>
+        </Field>
+        <Field label={APARTMENT_ROW_COPY.STATUS}>
+          <Box sx={{ gap: "6px", display: "flex", flexWrap: "wrap", alignItems: "center" }}>
+            <Chip
+              label={stage?.name ?? APARTMENT_ROW_COPY.EMPTY}
+              dotColor={stage?.color ?? theme.palette.statusGray}
+            />
+            {hasTamaNote(apartment.notes) && <Chip label={APARTMENT_ROW_COPY.TAMA} />}
           </Box>
         </Field>
-      )}
-      <Field label={APARTMENT_ROW_COPY.DRIVE_FOLDER}>
-        {apartment.driveFolderLinked ? (
-          APARTMENT_ROW_COPY.DRIVE_LINKED
-        ) : (
-          <Muted text={APARTMENT_ROW_COPY.NO_DRIVE_FOLDER} />
+        <Field label={APARTMENT_ROW_COPY.CUSTOMER}>
+          {apartment.customerName ? (
+            <Box sx={APARTMENT_COLUMN_STYLES.cell}>
+              <Box component="b">{apartment.customerName}</Box>
+              {apartment.customerPhone ? (
+                <Link text={apartment.customerPhone} href={`tel:${apartment.customerPhone}`} />
+              ) : (
+                <Muted text={APARTMENT_ROW_COPY.NO_PHONE} />
+              )}
+              {apartment.customerEmail ? (
+                <Link text={apartment.customerEmail} href={`mailto:${apartment.customerEmail}`} />
+              ) : (
+                <Muted text={APARTMENT_ROW_COPY.NO_EMAIL} />
+              )}
+            </Box>
+          ) : (
+            APARTMENT_ROW_COPY.EMPTY
+          )}
+        </Field>
+        <Field label={APARTMENT_ROW_COPY.CONTACT}>
+          {contact ? (
+            <Box sx={APARTMENT_COLUMN_STYLES.cell}>
+              <Box component="b">{contact}</Box>
+              {apartment.contactPhone && (
+                <Link text={apartment.contactPhone} href={`tel:${apartment.contactPhone}`} />
+              )}
+            </Box>
+          ) : (
+            APARTMENT_ROW_COPY.EMPTY
+          )}
+        </Field>
+        <Field label={APARTMENT_ROW_COPY.CREDIT}>
+          {apartment.apartmentCredit ? (
+            <Box dir="ltr" component="b">
+              {apartment.apartmentCredit}
+            </Box>
+          ) : (
+            APARTMENT_ROW_COPY.EMPTY
+          )}
+        </Field>
+        {orderAmount && (
+          <Field label={APARTMENT_ROW_COPY.ORDER_AMOUNT}>
+            <Box sx={APARTMENT_COLUMN_STYLES.cell}>
+              <Box dir="ltr" component="b">
+                {orderAmount}
+              </Box>
+              <Box component="span" sx={APARTMENT_COLUMN_STYLES.caption}>
+                {APARTMENT_ROW_COPY.ORDER_AMOUNT_HINT}
+              </Box>
+            </Box>
+          </Field>
         )}
-      </Field>
-      {apartment.waitingReason && (
-        <Field label={APARTMENT_ROW_COPY.WAITING_REASON}>{apartment.waitingReason}</Field>
-      )}
-      <Field label={APARTMENT_ROW_COPY.NOTES}>
-        {apartment.notes ? (
-          <Box sx={{ whiteSpace: "pre-wrap", maxWidth: 360 }}>{apartment.notes}</Box>
-        ) : (
-          <Muted text={APARTMENT_ROW_COPY.NO_NOTES} />
+        <Field label={APARTMENT_ROW_COPY.DRIVE_FOLDER}>
+          {apartment.driveFolderLinked ? (
+            APARTMENT_ROW_COPY.DRIVE_LINKED
+          ) : (
+            <Muted text={APARTMENT_ROW_COPY.NO_DRIVE_FOLDER} />
+          )}
+        </Field>
+        {apartment.waitingReason && (
+          <Field label={APARTMENT_ROW_COPY.WAITING_REASON}>{apartment.waitingReason}</Field>
         )}
-      </Field>
+      </Box>
+      <Box sx={SECTION_STYLE}>
+        <Field label={APARTMENT_ROW_COPY.NOTES}>
+          {apartment.notes ? (
+            <Box sx={{ whiteSpace: "pre-wrap", maxWidth: 360 }}>{apartment.notes}</Box>
+          ) : (
+            <Muted text={APARTMENT_ROW_COPY.NO_NOTES} />
+          )}
+        </Field>
+      </Box>
     </Box>
   );
 };
