@@ -35,11 +35,5 @@ export interface IDrawingDecision {
 }
 export interface IDrawingSubmission {
   driveFileId: string;
-  quotationId?: string;
   previousVersion: number;
-}
-export interface IDrawingOrder {
-  id: string;
-  number: string;
-  version: number;
 }

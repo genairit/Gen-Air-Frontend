@@ -14,12 +14,6 @@ export const useEngineeringDrawingsQuery = (projectId: string, enabled = true) =
     queryFn: () => drawingService.list(projectId),
     enabled: Boolean(projectId) && enabled,
   });
-export const useDrawingOrders = (projectId: string, enabled: boolean) =>
-  useQuery({
-    queryKey: ["drawing-orders", projectId],
-    queryFn: () => drawingService.orders(projectId),
-    enabled,
-  });
 
 export const useDrawingMutation = (projectId: string) => {
   const client = useQueryClient();

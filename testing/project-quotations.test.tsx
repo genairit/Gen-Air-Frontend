@@ -16,6 +16,7 @@ import { projectService } from "../src/services/project.service";
 import { httpClient } from "../src/services/http-client.service";
 import { PERMISSIONS } from "../src/constants/permission.constant";
 import InlineError from "../src/components/InlineError/InlineError";
+import SelectField from "../src/components/SelectField/SelectField";
 import { quotationService } from "../src/services/quotation.service";
 import LoadingState from "../src/components/LoadingState/LoadingState";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -33,6 +34,7 @@ import ProjectQuotationsCard from "../src/pages/project/components/ProjectQuotat
 import EstimateOutputs from "../src/pages/engineering-estimates/components/EstimateOutputs";
 import ProjectQuotationCreatePage from "../src/pages/quotations/ProjectQuotationCreatePage";
 import type { IEngineeringEstimate } from "../src/interfaces/engineering-estimate.interface";
+import ProjectPlanUploadButton from "../src/pages/project/components/ProjectPlanUploadButton";
 import EngineeringDrawingReview from "../src/pages/project/components/EngineeringDrawingReview";
 import { ESTIMATE_ENDPOINT, ESTIMATE_SETUP } from "../src/constants/engineering-estimate.constant";
 import ProjectQuotationCreateButton from "../src/pages/project/components/ProjectQuotationCreateButton";
@@ -887,5 +889,87 @@ test("project plans card shows the empty state", async () => {
   } finally {
     await view.close();
     mock.restoreAll();
+  }
+});
+
+test("plan upload lists PDFs from the PDF folder and submits without an order", async () => {
+  setSession({
+    accessToken: "plan-upload-test",
+    user: {
+      id: "engineer",
+      email: "",
+      phone: "",
+      lastName: "",
+      firstName: "",
+      employeeNumber: "",
+      deletedAt: null,
+      role: USER_ROLES.SECRETARY,
+      assignedRoles: [USER_ROLES.SECRETARY],
+      permissions: [PERMISSIONS.EXECUTION_PLANS_SUBMIT],
+    },
+  });
+  mock.method(drawingService, "list", async () => []);
+  const submit = mock.method(drawingService, "submit", async () => {
+    throw new Error("stop");
+  });
+  const drive = mock.method(
+    projectActivityService,
+    "getDriveContents",
+    async (_projectId: string, folderId: string | null) =>
+      folderId === null
+        ? {
+            folderId: "root",
+            files: [{ id: "root-pdf", name: "elsewhere.pdf" }],
+            folders: [
+              { id: "dwg", name: "DWG", fileCount: 0, contentStatus: "ready" },
+              { id: "pdf", name: "PDF", fileCount: 2, contentStatus: "ready" },
+            ],
+          }
+        : {
+            folderId,
+            folders: [],
+            files: [
+              { id: "plan", name: "plan.pdf" },
+              { id: "zip", name: "plans.zip" },
+            ],
+          },
+  );
+  const view = await renderAt(<ProjectPlanUploadButton projectId="p1" />);
+  try {
+    await settle();
+    const upload = view
+      .root()
+      .findAllByType(Button)
+      .find(node => node.props.text === "העלאת תכנית");
+    assert.ok(upload);
+    assert.equal(upload.props.disabled, false);
+    await act(async () => upload.props.onClick());
+    await settle();
+    await settle();
+    assert.deepEqual(
+      drive.mock.calls.map(call => call.arguments[1]),
+      [null, "pdf"],
+    );
+    const select = view.root().findAllByType(SelectField)[0];
+    assert.deepEqual(
+      select.props.items.map((item: { value: string }) => item.value),
+      ["", "plan"],
+    );
+    assert.equal(view.root().findAll(node => node.props.ariaLabel === "הזמנה מקושרת").length, 0);
+    await act(async () => select.props.onChange({ target: { value: "plan" } }));
+    const send = view
+      .root()
+      .findAllByType(Button)
+      .find(node => node.props.text === "הגשת תוכנית לאישור מנהל");
+    await act(async () => send?.props.onClick());
+    await settle();
+    assert.deepEqual(submit.mock.calls[0].arguments, [
+      "p1",
+      { driveFileId: "plan", previousVersion: 0 },
+    ]);
+  } finally {
+    await view.close();
+    mock.restoreAll();
+    setSession(null);
   }
 });

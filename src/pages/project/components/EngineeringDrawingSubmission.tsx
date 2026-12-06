@@ -1,88 +1,62 @@
-import {
-  useDrawingOrders,
-  useDrawingMutation,
-} from "../../../hooks/queries/engineering-drawing.query";
-
 import { useState } from "react";
-import DriveFolderPicker from "./DriveFolderPicker";
+import { Box } from "@mui/material";
+import { usePageStyles } from "../../page.style";
 import Button from "../../../components/Button/Button";
-import { useSessionUser } from "../../../store/session.store";
-import { PERMISSIONS } from "../../../constants/permission.constant";
 import InlineError from "../../../components/InlineError/InlineError";
 import SelectField from "../../../components/SelectField/SelectField";
-import { hasPermission } from "../../../utilities/permission.utility";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
-import { useProjectDriveQuery } from "../../../hooks/queries/project.query";
-import { ROOT_DRIVE_LOCATION } from "../../../constants/drive-file.constant";
+import { PROJECT_PLANS_COPY } from "../../../constants/project-plans.constant";
+import { useDrawingMutation } from "../../../hooks/queries/engineering-drawing.query";
+import { usePlanFolderFilesQuery } from "../../../hooks/queries/plan-folder.query";
 
 export default function EngineeringDrawingSubmission({
   projectId,
   version,
-  orderId,
+  onSubmitted,
 }: {
   projectId: string;
   version: number;
-  orderId: string | null;
+  onSubmitted?: () => void;
 }) {
-  const [path, setPath] = useState([ROOT_DRIVE_LOCATION]);
+  const page = usePageStyles();
   const [fileId, setFileId] = useState("");
-  const [quotationId, setQuotationId] = useState(orderId ?? "");
-  const files = useProjectDriveQuery(projectId, path.at(-1)?.folderId ?? null);
-  const canReadOrders = hasPermission(useSessionUser(), PERMISSIONS.QUOTATIONS_READ);
-  const orders = useDrawingOrders(projectId, canReadOrders);
+  const folder = usePlanFolderFilesQuery(projectId);
   const save = useDrawingMutation(projectId);
-  const choices = (files.data?.files ?? [])
-    .filter(f => /\.pdf$/i.test(f.name))
-    .map(f => ({ value: f.id, label: f.name }));
+  const choices = folder.files.map(f => ({ value: f.id, label: f.name }));
+
+  if (folder.isPending) return <LoadingState label={PROJECT_PLANS_COPY.LOADING_FOLDER} />;
+  if (folder.error) return <InlineError message={getApiErrorMessage(folder.error)} />;
+  if (folder.missing) return <InlineError message={PROJECT_PLANS_COPY.MISSING_FOLDER} />;
   return (
     <>
-      <DriveFolderPicker
-        path={path}
-        projectId={projectId}
-        disabled={save.isPending}
-        onChange={next => {
-          setFileId("");
-          setPath(next);
-        }}
-      />
+      <Box component="span" sx={page.caption}>
+        {PROJECT_PLANS_COPY.FOLDER_HINT}
+      </Box>
       <SelectField
         value={fileId}
-        title="תוכנית PDF מדרייב"
+        title={PROJECT_PLANS_COPY.FILE}
         disabled={save.isPending}
-        ariaLabel="תוכנית PDF מדרייב"
+        ariaLabel={PROJECT_PLANS_COPY.FILE}
         onChange={e => setFileId(e.target.value)}
         items={[
-          { value: "", label: choices.length ? "בחרו קובץ" : "אין קובצי PDF בתיקייה" },
+          {
+            value: "",
+            label: choices.length ? PROJECT_PLANS_COPY.CHOOSE_FILE : PROJECT_PLANS_COPY.NO_FILES,
+          },
           ...choices,
         ]}
       />
-      {canReadOrders && (
-        <SelectField
-          value={quotationId}
-          title="הזמנה מקושרת"
-          ariaLabel="הזמנה מקושרת"
-          disabled={orders.isPending || save.isPending}
-          onChange={e => setQuotationId(e.target.value)}
-          items={[
-            { value: "", label: "תכנון ללא הזמנה" },
-            ...(orders.data ?? []).map(o => ({ value: o.id, label: o.number })),
-          ]}
-        />
-      )}
-      {orders.isError && <InlineError message={getApiErrorMessage(orders.error)} />}
       {save.isError && <InlineError message={getApiErrorMessage(save.error)} />}
       <Button
         isLoading={save.isPending}
-        text="הגשת תוכנית לאישור מנהל"
+        text={PROJECT_PLANS_COPY.SUBMIT}
         disabled={!fileId || save.isPending}
         onClick={() =>
-          save.mutate({
-            submission: {
-              driveFileId: fileId,
-              previousVersion: version,
-              ...(quotationId && canReadOrders ? { quotationId } : {}),
-            },
-          })
+          save.mutate(
+            { submission: { driveFileId: fileId, previousVersion: version } },
+            { onSuccess: () => onSubmitted?.() },
+          )
         }
       />
     </>
