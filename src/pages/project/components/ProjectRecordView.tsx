@@ -11,6 +11,7 @@ import ProjectCustomerCard from "./ProjectCustomerCard";
 import ProjectFilesWorkspace from "./ProjectFilesWorkspace";
 import ProjectEstimatesPanel from "./ProjectEstimatesPanel";
 import ProjectPlansCard from "./ProjectPlansCard";
+import ProjectPlanUploadButton from "./ProjectPlanUploadButton";
 import ProjectQuotationsCard from "./ProjectQuotationsCard";
 import { useSessionUser } from "../../../store/session.store";
 import ArchitectQuotationJenny from "./ArchitectQuotationJenny";
@@ -151,6 +152,7 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
       ? [
           {
             ...PROJECT_TABS.plans,
+            action: <ProjectPlanUploadButton projectId={project.id} />,
             content: <ProjectPlansCard projectId={project.id} constraints={constraints} />,
           },
         ]

@@ -1,9 +1,5 @@
-import {
-  useDrawingOrders,
-  useEngineeringDrawingsQuery,
-} from "../../../hooks/queries/engineering-drawing.query";
-
 import { useState } from "react";
+import { useEngineeringDrawingsQuery } from "../../../hooks/queries/engineering-drawing.query";
 import { Box } from "@mui/material";
 import ProjectPlanCard from "./ProjectPlanCard";
 import { usePageStyles } from "../../page.style";
@@ -29,9 +25,6 @@ const ProjectPlansCard = ({ projectId, constraints }: IProjectPlansCardProps) =>
   const query = useEngineeringDrawingsQuery(projectId);
   const [openId, setOpenId] = useState<string | null>(null);
   const drawings = query.data ?? [];
-  const linked = drawings.some(drawing => drawing.quotationId);
-  const orders = useDrawingOrders(projectId, linked);
-  const numbers = new Map((orders.data ?? []).map(order => [order.id, order.number]));
   const opened = drawings.find(drawing => drawing.id === openId) ?? null;
   const close = () => setOpenId(null);
 
@@ -62,7 +55,6 @@ const ProjectPlansCard = ({ projectId, constraints }: IProjectPlansCardProps) =>
               key={drawing.id}
               drawing={drawing}
               onOpen={() => setOpenId(drawing.id)}
-              quotationNumber={(drawing.quotationId && numbers.get(drawing.quotationId)) || null}
             />
           ))}
         </Box>
