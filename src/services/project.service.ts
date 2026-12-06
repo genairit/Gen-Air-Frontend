@@ -33,6 +33,7 @@ class ProjectService {
         ...toQueryParams(query),
         batchCursor,
         stageId: query.stageId,
+        nameSort: query.nameSort,
         batchSize: PROJECT_BOARD_PAGE_SIZE,
       },
     });

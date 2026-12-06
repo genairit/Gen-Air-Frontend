@@ -427,7 +427,7 @@ for (const [label, canHaveApartments, detailFieldSet] of [
   ["building", true, "company"],
   ["commercial", false, "company"],
 ] as const) {
-  test(`a direct manual quotation route for a ${label} project explains automatic generation`, async t => {
+  test(`a direct manual quotation route for a ${label} project offers manual creation without creating on mount`, async t => {
     t.mock.method(projectService, "getById", async () => ({
       ...project,
       parentProjectId: null,
@@ -440,18 +440,8 @@ for (const [label, canHaveApartments, detailFieldSet] of [
       assert.ok(
         view
           .root()
-          .findAll(
-            node =>
-              node.props.role === "status" &&
-              node.children.some(child => typeof child === "string" && child.includes("אוטומטית")),
-          ).length,
-      );
-      assert.equal(
-        view
-          .root()
           .findAllByType(Button)
           .some(node => node.props.text === "יצירת הצעה"),
-        false,
       );
       assert.equal(post.mock.callCount(), 0);
     } finally {
@@ -535,6 +525,44 @@ const renderEstimate = (estimate: IEngineeringEstimate) =>
     />,
   );
 
+test("dropping several estimate plans validates the batch and submits each file with the returned version", async t => {
+  const submitted: { name: string; version: string }[] = [];
+  t.mock.method(httpClient, "post", async (_url: string, data: FormData) => {
+    submitted.push({ name: (data.get("file") as File).name, version: String(data.get("version")) });
+    return { data: { ...approvedEstimate, version: 100 + submitted.length } };
+  });
+  const view = await renderEstimate(approvedEstimate);
+  const file = (name: string) => new File(["sample"], name);
+  const drop = async (names: string[]) => {
+    const target = view
+      .root()
+      .findAllByType("div")
+      .find(node => typeof node.props.onDrop === "function")!;
+    await act(() =>
+      target.props.onDrop({ preventDefault() {}, dataTransfer: { files: names.map(file) } }),
+    );
+    await settle();
+  };
+  try {
+    assert.equal(
+      view
+        .root()
+        .findAllByType("input")
+        .find(node => node.props.type === "file")?.props.multiple,
+      true,
+    );
+    await drop(["first.pdf", "invalid.txt"]);
+    assert.deepEqual(submitted, []);
+    await drop(["first.pdf", "second.png"]);
+    assert.deepEqual(submitted, [
+      { name: "first.pdf", version: "5" },
+      { name: "second.png", version: "101" },
+    ]);
+  } finally {
+    await view.close();
+  }
+});
+
 test("a projectless approved estimate offers a new revision and cannot create a quotation", async t => {
   const post = t.mock.method(httpClient, "post");
   const patch = t.mock.method(httpClient, "patch", async () => ({}));
@@ -556,11 +584,12 @@ test("a projectless approved estimate offers a new revision and cannot create a 
   }
 });
 
-test("an automatic project estimate opens project quotations without a manual conversion", async () => {
+test("an automatic project estimate also offers manual conversion", async () => {
   const view = await renderEstimate({
     ...approvedEstimate,
     projectId: "commercial",
     automaticQuotation: true,
+    quotationCustomerId: "saved-customer",
   });
   try {
     await settle();
@@ -569,7 +598,7 @@ test("an automatic project estimate opens project quotations without a manual co
         .root()
         .findAllByType(Button)
         .some(node => node.props.text === "יצירת טיוטת הצעת מחיר"),
-      false,
+      true,
     );
     assert.ok(
       view

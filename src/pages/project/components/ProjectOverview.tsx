@@ -1,4 +1,3 @@
-import { isAutomaticQuotationProject } from "../../../utilities/apartment.utility";
 import ProjectTasksCard from "./ProjectTasksCard";
 import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { useState } from "react";
@@ -130,8 +129,7 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
   const canReadQuotes = hasPermission(user, PERMISSIONS.QUOTATIONS_READ);
   const canReadEstimates = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
   const showQuoteAction =
-    isAutomaticQuotationProject(project) ||
-    (Boolean(project.customerId) && hasPermission(user, PERMISSIONS.QUOTATIONS_CREATE));
+    Boolean(project.customerId) && hasPermission(user, PERMISSIONS.QUOTATIONS_CREATE);
   const canCreateEstimate = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
   const canSubmitDrawing = hasPermission(user, PERMISSIONS.EXECUTION_PLANS_SUBMIT);
   const canCreateTask = hasPermission(user, PERMISSIONS.TASKS_CREATE);
