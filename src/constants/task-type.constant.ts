@@ -9,8 +9,8 @@ export type TaskType = (typeof TASK_TYPES)[keyof typeof TASK_TYPES];
 export type ProtectedTaskType = typeof TASK_TYPES.QUOTATION | typeof TASK_TYPES.PLANNING;
 export const TASK_TYPE_VALUES = Object.values(TASK_TYPES);
 export const TASK_TYPE_LABELS: Record<TaskType, string> = {
-  quotation: "הצעת מחיר",
-  planning: "תכנון",
+  quotation: "הצעת מחיר הזמנה",
+  planning: "תכנית",
   general: "כללי",
 };
 export const TASK_TYPE_CHIP_VARIANTS = {
