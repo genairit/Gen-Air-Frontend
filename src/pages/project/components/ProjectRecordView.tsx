@@ -10,6 +10,7 @@ import ProjectTimelineCard from "./ProjectTimelineCard";
 import ProjectCustomerCard from "./ProjectCustomerCard";
 import ProjectFilesWorkspace from "./ProjectFilesWorkspace";
 import ProjectEstimatesPanel from "./ProjectEstimatesPanel";
+import ProjectPlansCard from "./ProjectPlansCard";
 import ProjectQuotationsCard from "./ProjectQuotationsCard";
 import { useSessionUser } from "../../../store/session.store";
 import ArchitectQuotationJenny from "./ArchitectQuotationJenny";
@@ -143,6 +144,14 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
                 automaticQuotation={isAutomaticQuotationProject(project)}
               />
             ),
+          },
+        ]
+      : []),
+    ...(canDraw
+      ? [
+          {
+            ...PROJECT_TABS.plans,
+            content: <ProjectPlansCard projectId={project.id} constraints={constraints} />,
           },
         ]
       : []),
