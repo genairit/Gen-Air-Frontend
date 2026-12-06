@@ -6,6 +6,7 @@ import {
 
 import { useState } from "react";
 import BoardJenny from "./components/BoardJenny";
+import { useSearchParams } from "react-router-dom";
 import BoardToolbar from "./components/BoardToolbar";
 import ProjectCards from "./components/ProjectCards";
 import { useSessionUser } from "../../store/session.store";
@@ -20,6 +21,9 @@ import { ALL_OPTION_ID, BOARD_FILTER_ALL } from "../../constants/board.constant"
 import { toStageFilter, toStageFilterOptions } from "../../utilities/stage-tile.utility";
 
 const BoardPage = () => {
+  const [params, setParams] = useSearchParams();
+  const order = params.get("projectSort");
+  const nameSort = order === "asc" || order === "desc" ? order : undefined;
   const sessionUser = useSessionUser();
   const [search, setSearch] = useState("");
   const [typeFilterId, setTypeFilterId] = useState<string | null>(null);
@@ -48,6 +52,7 @@ const BoardPage = () => {
   const toolbar = (
     <BoardToolbar
       search={search}
+      nameSort={nameSort}
       onSearchChange={setSearch}
       canCreateProject={canCreate}
       initialProjectTypeId={selectedBuilding?.id}
@@ -62,12 +67,23 @@ const BoardPage = () => {
         value: selectedStageId,
         onChange: id => setSelectedStageId(id ?? ALL_STAGES_TILE_ID),
       }}
+      onSortChange={next =>
+        setParams(
+          prev => {
+            const result = new URLSearchParams(prev);
+            if (next) result.set("projectSort", next);
+            else result.delete("projectSort");
+            return result;
+          },
+          { replace: true, preventScrollReset: true },
+        )
+      }
     />
   );
 
   return (
     <>
-      <ProjectCards toolbar={toolbar} query={{ ...query, stageId }} />
+      <ProjectCards toolbar={toolbar} query={{ ...query, stageId, nameSort }} />
       {hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && <BoardJenny />}
     </>
   );
