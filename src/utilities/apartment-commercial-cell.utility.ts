@@ -1,7 +1,13 @@
+import type {
+  IApiProject,
+  IApiApartmentDocuments,
+  IApiApartmentCommercial,
+  IApiApartmentDocumentLink,
+} from "../interfaces/api.interface";
+
 import { quotationMoney } from "./quotation.utility";
 import { theme } from "../constants/theme.constants";
 import { QUOTATION_STATUS } from "../constants/quotation.constant";
-import type { IApiApartmentCommercial } from "../interfaces/api.interface";
 import { APARTMENT_COMMERCIAL_COPY } from "../constants/apartment.constant";
 
 export interface IApartmentCommercialChip {
@@ -75,3 +81,51 @@ export const getPlanChip = (
 
 export const getOrderAmount = (commercial: IApiApartmentCommercial | undefined): string | null =>
   commercial?.hasOrder && commercial.orderTotal ? quotationMoney(commercial.orderTotal) : null;
+
+const EMPTY_DOCUMENTS: IApiApartmentDocuments = { plans: [], orders: [], quotations: [] };
+
+const mergeLinks = (
+  primary: IApiApartmentDocumentLink[],
+  extra: IApiApartmentDocumentLink[],
+): IApiApartmentDocumentLink[] => {
+  const known = new Set(primary.map(link => link.url));
+
+  return [...primary, ...extra.filter(link => !known.has(link.url))];
+};
+
+export const withFolderDocuments = (
+  apartment: IApiProject,
+  folderDocuments: IApiApartmentDocuments | undefined,
+): IApiProject => {
+  if (!folderDocuments) {
+    return apartment;
+  }
+  const commercial = apartment.commercial;
+  const published = commercial?.documents ?? EMPTY_DOCUMENTS;
+
+  return {
+    ...apartment,
+    commercial: {
+      hasOrder: commercial?.hasOrder ?? false,
+      orderTotal: commercial?.orderTotal ?? null,
+      plan: commercial?.plan ?? null,
+      quotation: commercial?.quotation ?? null,
+      documents: {
+        plans: mergeLinks(published.plans, folderDocuments.plans),
+        orders: mergeLinks(published.orders, folderDocuments.orders),
+        quotations: mergeLinks(published.quotations, folderDocuments.quotations),
+      },
+    },
+  };
+};
+
+export const getFileOnlyChip = (
+  documents: IApiApartmentDocumentLink[] | undefined,
+): IApartmentCommercialChip | null =>
+  documents && documents.length > 0
+    ? {
+        caption: null,
+        label: APARTMENT_COMMERCIAL_COPY.FILE_ONLY,
+        dotColor: theme.palette.statusGray,
+      }
+    : null;
