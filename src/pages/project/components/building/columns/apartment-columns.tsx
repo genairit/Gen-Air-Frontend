@@ -1,6 +1,7 @@
 import {
   getPlanChip,
   getOrderChip,
+  getOrderAmount,
   getQuotationChip,
 } from "../../../../../utilities/apartment-commercial-cell.utility";
 
@@ -10,13 +11,14 @@ import ApartmentUnitCell from "./cells/ApartmentUnitCell";
 import ApartmentSelectCell from "./cells/ApartmentSelectCell";
 import CheckBox from "../../../../../components/CheckBox/CheckBox";
 import ApartmentCommercialCell from "./cells/ApartmentCommercialCell";
+import ApartmentOrderAmountCell from "./cells/ApartmentOrderAmountCell";
 import ApartmentEndCustomerCell from "./cells/ApartmentEndCustomerCell";
 import { APARTMENT_TABLE_HEADERS } from "../../../../../constants/apartment.constant";
 import type { IDataTableColumn } from "../../../../../interfaces/data-table.interface";
 import type { IApartmentSelection } from "../../../../../interfaces/apartment.interface";
 import type { IApiProject, IApiProjectStage } from "../../../../../interfaces/api.interface";
 
-export const APARTMENT_TABLE_MIN_WIDTH = 960;
+export const APARTMENT_TABLE_MIN_WIDTH = 1070;
 
 type ApartmentProgress = ReadonlyMap<string, string>;
 
@@ -88,6 +90,12 @@ const buildDetailColumns = (
     track: "minmax(100px, 0.7fr)",
     header: APARTMENT_TABLE_HEADERS.ORDER,
     render: apartment => <ApartmentCommercialCell chip={getOrderChip(apartment.commercial)} />,
+  },
+  {
+    id: "orderAmount",
+    track: "minmax(110px, 0.8fr)",
+    header: APARTMENT_TABLE_HEADERS.ORDER_AMOUNT,
+    render: apartment => <ApartmentOrderAmountCell amount={getOrderAmount(apartment.commercial)} />,
   },
   {
     id: "plan",

@@ -1,3 +1,4 @@
+import { quotationMoney } from "./quotation.utility";
 import { theme } from "../constants/theme.constants";
 import { QUOTATION_STATUS } from "../constants/quotation.constant";
 import type { IApiApartmentCommercial } from "../interfaces/api.interface";
@@ -71,3 +72,6 @@ export const getPlanChip = (
     caption: `${APARTMENT_COMMERCIAL_COPY.PLAN_VERSION} ${plan.version}`,
   };
 };
+
+export const getOrderAmount = (commercial: IApiApartmentCommercial | undefined): string | null =>
+  commercial?.hasOrder && commercial.orderTotal ? quotationMoney(commercial.orderTotal) : null;
