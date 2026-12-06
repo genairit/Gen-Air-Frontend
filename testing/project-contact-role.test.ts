@@ -1,4 +1,5 @@
 import {
+  toRoleContactDraft,
   setProjectRoleContact,
   emptyProjectRoleContacts,
   projectRoleContactsFromLinks,
@@ -266,4 +267,16 @@ test("inline editor keeps the containing form blocked until save completes or th
     client.clear();
     restoreDom();
   }
+});
+
+test("creating a contact from a project role prefills the role label", () => {
+  assert.equal(toRoleContactDraft(PROJECT_CONTACT_ROLES.ARCHITECT, null).role, "אדריכל");
+  assert.equal(toRoleContactDraft(PROJECT_CONTACT_ROLES.CONSULTANT, null).role, "יועץ");
+  assert.equal(toRoleContactDraft(PROJECT_CONTACT_ROLES.ARCHITECT, null).name, "");
+});
+
+test("editing an existing role contact keeps its stored role untouched", () => {
+  const existing = { ...contact, role: "אדריכל נוף" };
+  assert.equal(toRoleContactDraft(PROJECT_CONTACT_ROLES.ARCHITECT, existing).role, "אדריכל נוף");
+  assert.equal(toRoleContactDraft(PROJECT_CONTACT_ROLES.ARCHITECT, contact).role, "");
 });
