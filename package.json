@@ -35,7 +35,8 @@
     "test:popup-focus": "node testing/run-popup-focus-tests.mjs",
     "test:jenny": "node testing/run-jenny-tests.mjs",
     "test:data-table": "node testing/run-data-table-tests.mjs",
-    "test:apartment-commercial": "node testing/run-apartment-commercial-tests.mjs"
+    "test:apartment-commercial": "node testing/run-apartment-commercial-tests.mjs",
+    "test:apartment-commercial-documents": "node testing/run-apartment-commercial-documents-tests.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

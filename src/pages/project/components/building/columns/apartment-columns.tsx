@@ -105,13 +105,23 @@ const buildDetailColumns = (
     id: "quotation",
     track: "minmax(120px, 0.9fr)",
     header: APARTMENT_TABLE_HEADERS.QUOTATION,
-    render: apartment => <ApartmentCommercialCell chip={getQuotationChip(apartment.commercial)} />,
+    render: apartment => (
+      <ApartmentCommercialCell
+        chip={getQuotationChip(apartment.commercial)}
+        documents={apartment.commercial?.documents?.quotations}
+      />
+    ),
   },
   {
     id: "order",
     track: "minmax(100px, 0.7fr)",
     header: APARTMENT_TABLE_HEADERS.ORDER,
-    render: apartment => <ApartmentCommercialCell chip={getOrderChip(apartment.commercial)} />,
+    render: apartment => (
+      <ApartmentCommercialCell
+        chip={getOrderChip(apartment.commercial)}
+        documents={apartment.commercial?.documents?.orders}
+      />
+    ),
   },
   {
     id: "orderAmount",
@@ -123,7 +133,12 @@ const buildDetailColumns = (
     id: "plan",
     track: "minmax(130px, 0.9fr)",
     header: APARTMENT_TABLE_HEADERS.PLAN,
-    render: apartment => <ApartmentCommercialCell chip={getPlanChip(apartment.commercial)} />,
+    render: apartment => (
+      <ApartmentCommercialCell
+        chip={getPlanChip(apartment.commercial)}
+        documents={apartment.commercial?.documents?.plans}
+      />
+    ),
   },
 ];
 
