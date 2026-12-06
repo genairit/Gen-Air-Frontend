@@ -143,11 +143,6 @@ const ApartmentCommercialCell: FC<IApartmentCommercialCellProps> = ({
       ) : (
         <Chip label={chip.label} dotColor={chip.dotColor} />
       )}
-      {chip.caption && (
-        <Box component="span" sx={APARTMENT_COLUMN_STYLES.caption}>
-          {chip.caption}
-        </Box>
-      )}
     </Box>
   );
 };
