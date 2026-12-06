@@ -19,6 +19,8 @@ import type { IDataTableColumn } from "../../../../../interfaces/data-table.inte
 import type { IApartmentSelection } from "../../../../../interfaces/apartment.interface";
 import type { IApiProject, IApiProjectStage } from "../../../../../interfaces/api.interface";
 
+export const getApartmentPanelId = (apartmentId: string) => `apartment-panel-${apartmentId}`;
+
 export const APARTMENT_TABLE_MIN_WIDTH = 1130;
 
 type ApartmentProgress = ReadonlyMap<string, string>;
@@ -68,6 +70,7 @@ const buildDetailColumns = (
       expansion ? (
         <Box sx={{ gap: "10px", display: "flex", alignItems: "center" }}>
           <ApartmentExpandToggle
+            panelId={getApartmentPanelId(apartment.id)}
             isExpanded={expansion.isExpanded(apartment.id)}
             onToggle={() => expansion.toggle(apartment.id)}
           />

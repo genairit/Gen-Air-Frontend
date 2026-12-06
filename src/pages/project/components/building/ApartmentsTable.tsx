@@ -1,4 +1,10 @@
 import {
+  getApartmentPanelId,
+  buildApartmentColumns,
+  APARTMENT_TABLE_MIN_WIDTH,
+} from "./columns/apartment-columns";
+
+import {
   formatApartmentResults,
   formatVisibleApartments,
 } from "../../../../utilities/apartment.utility";
@@ -35,7 +41,6 @@ import { engineeringFileService } from "../../../../services/engineering-file.se
 import { useProjectWorkspaceQuery } from "../../../../hooks/project-workspace-query.hook";
 import type { IApiProject, IApiProjectStage } from "../../../../interfaces/api.interface";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
-import { buildApartmentColumns, APARTMENT_TABLE_MIN_WIDTH } from "./columns/apartment-columns";
 
 interface IApartmentsTableProps {
   buildingId: string;
@@ -232,6 +237,8 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
       scrollingToolbar={scrollingToolbar}
       minWidth={APARTMENT_TABLE_MIN_WIDTH}
       endAdornment={<NextPage query={apartmentsQuery} />}
+      isRowExpanded={apartment => expandedIds.has(apartment.id)}
+      getExpansionId={apartment => getApartmentPanelId(apartment.id)}
       renderRowExpansion={apartment =>
         expandedIds.has(apartment.id) ? (
           <ApartmentExpandedPanel stages={stages} apartment={apartment} onOpen={openApartment} />
