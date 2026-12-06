@@ -105,9 +105,21 @@ export interface IApiProjectReference {
   customer?: IApiCustomerReference | null;
 }
 
+export interface IApiApartmentDocumentLink {
+  url: string;
+  label: string;
+}
+
+export interface IApiApartmentDocuments {
+  plans: IApiApartmentDocumentLink[];
+  orders: IApiApartmentDocumentLink[];
+  quotations: IApiApartmentDocumentLink[];
+}
+
 export interface IApiApartmentCommercial {
   hasOrder: boolean;
   orderTotal: string | null;
+  documents?: IApiApartmentDocuments;
   plan: { status: string; version: number } | null;
   quotation: { status: string; number: string } | null;
 }
