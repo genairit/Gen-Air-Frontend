@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Box } from "@mui/material";
 import Card from "../../../components/Card/Card";
 import Button from "../../../components/Button/Button";
+import CheckBox from "../../../components/CheckBox/CheckBox";
 import TextField from "../../../components/TextField/TextField";
 import InlineError from "../../../components/InlineError/InlineError";
 import LoadingState from "../../../components/LoadingState/LoadingState";
@@ -33,6 +34,8 @@ interface Props {
   canDownload: boolean;
 }
 
+const MAX_RECIPIENTS = 20;
+
 const QuotationCustomerDecision: FC<Props> = ({
   id,
   version,
@@ -46,6 +49,8 @@ const QuotationCustomerDecision: FC<Props> = ({
 }) => {
   const [followUpDate, setFollowUpDate] = useState("");
   const [recipient, setRecipient] = useState("");
+  const [selectedEmails, setSelectedEmails] = useState<string[]>([]);
+  const [recordManually, setRecordManually] = useState(false);
   const cache = useQueryClient();
   const authorization = SessionRequestManager.getAuthorizationGeneration();
   const key = quotationCustomerKey(authorization, id, version);
@@ -60,12 +65,39 @@ const QuotationCustomerDecision: FC<Props> = ({
   });
   const current = history.data?.find(row => row.sourceVersion === version);
   const outstanding = attempts.data?.find(row => row.sourceVersion === version);
+  const showRecipients =
+    approved &&
+    published &&
+    canSend &&
+    history.isSuccess &&
+    !current &&
+    attempts.isSuccess &&
+    !outstanding;
+  const recipients = useQuery({
+    queryKey: [...key, "recipients"],
+    queryFn: () => quotationCustomerService.recipients(id),
+    enabled: showRecipients,
+  });
+  const selected = recipients.data?.filter(contact => selectedEmails.includes(contact.email)) ?? [];
+  const selectionLimitReached = selected.length >= MAX_RECIPIENTS;
+  const toggleRecipient = (email: string, checked: boolean) =>
+    setSelectedEmails(previous =>
+      checked ? [...previous, email] : previous.filter(value => value !== email),
+    );
   const address = outstanding?.recipient ?? recipient.trim();
   const action = useMutation({
-    mutationFn: (kind: CustomerQuotationAction | "reschedule") =>
-      kind === "reschedule"
-        ? quotationCustomerService.reschedule(id, version, followUpDate)
-        : quotationCustomerService.act(id, version, kind, address),
+    mutationFn: (kind: CustomerQuotationAction | "reschedule" | "send") => {
+      if (kind === "send") {
+        return quotationCustomerService.send(
+          id,
+          version,
+          selected.map(contact => contact.email),
+        );
+      }
+      if (kind === "reschedule")
+        return quotationCustomerService.reschedule(id, version, followUpDate);
+      return quotationCustomerService.act(id, version, kind, address);
+    },
     onSuccess: async rows => {
       if (authorization !== SessionRequestManager.getAuthorizationGeneration()) return;
       cache.setQueryData([...key, "deliveries"], rows);
@@ -75,10 +107,11 @@ const QuotationCustomerDecision: FC<Props> = ({
         cache.invalidateQueries({ queryKey: ["engineering-estimates"] }),
       ]);
     },
-    onError: async () => {
+    onError: async (_error, kind) => {
       await Promise.all([
         history.refetch(),
         approved && canRecord ? attempts.refetch() : Promise.resolve(),
+        kind === "send" ? recipients.refetch() : Promise.resolve(),
       ]);
     },
   });
@@ -128,8 +161,14 @@ const QuotationCustomerDecision: FC<Props> = ({
                 : "טרם זמין PDF מאושר לגרסה זו. יש לבדוק את מצב הפרסום ב-Drive."}
           </Box>
           {outstanding && (
-            <Box role="alert">
-              מסירה אל {outstanding.recipient} לא אומתה. יש לבדוק עם הנמען לפני אישור המסירה.
+            <Box role="alert" sx={{ overflowWrap: "anywhere" }}>
+              המסירה אל{" "}
+              <Box dir="ltr" component="bdi">
+                {outstanding.recipient}
+              </Box>{" "}
+              לא אומתה. יש לבדוק עם כל הנמענים לפני אישור המסירה או ניסיון שליחה נוסף. אם רק חלק
+              מהנמענים קיבלו את ההצעה, יש לשלוח את ה-PDF ידנית למי שלא קיבל ולאחר מכן לאשר מסירה
+              לכולם.
             </Box>
           )}
           {published && canDownload && (
@@ -142,36 +181,89 @@ const QuotationCustomerDecision: FC<Props> = ({
           )}
           {canRecord && published && (
             <>
-              <TextField
-                title="נמען"
-                maxLength={254}
-                type={FIELD_TYPES.TEXT}
-                onChange={setRecipient}
-                disabled={locked || Boolean(outstanding)}
-                value={outstanding?.recipient ?? recipient}
-              />
+              {showRecipients && (
+                <Box component="fieldset" sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+                  <Box component="legend" sx={{ fontWeight: 700, p: 0 }}>
+                    נמענים לשליחה
+                  </Box>
+                  {recipients.isPending && <LoadingState label="טוען נמענים…" />}
+                  {recipients.isError && (
+                    <InlineError message={getApiErrorMessage(recipients.error)} />
+                  )}
+                  {recipients.isSuccess && !recipients.data.length && (
+                    <Box component="p" role="status">
+                      אין ללקוח או לאנשי הקשר בפרויקט כתובת דוא״ל תקינה. יש לעדכן את פרטי הקשר.
+                    </Box>
+                  )}
+                  {recipients.data?.map(contact => {
+                    const checked = selectedEmails.includes(contact.email);
+                    return (
+                      <Box key={contact.email} sx={{ overflowWrap: "anywhere" }}>
+                        <CheckBox
+                          value={checked}
+                          disabled={locked || (selectionLimitReached && !checked)}
+                          onChange={value => toggleRecipient(contact.email, value)}
+                          text={
+                            <Box component="span">
+                              {contact.name}
+                              {contact.isCustomer && " (לקוח)"} ·{" "}
+                              <Box component="bdi" dir="ltr">
+                                {contact.email}
+                              </Box>
+                            </Box>
+                          }
+                        />
+                      </Box>
+                    );
+                  })}
+                  {selectionLimitReached && (
+                    <Box component="p" role="status">
+                      אפשר לבחור עד {MAX_RECIPIENTS} נמענים.
+                    </Box>
+                  )}
+                </Box>
+              )}
+              {recordManually && !outstanding && (
+                <TextField
+                  maxLength={254}
+                  disabled={locked}
+                  value={recipient}
+                  type={FIELD_TYPES.TEXT}
+                  onChange={setRecipient}
+                  title="נמען לשליחה שבוצעה ידנית"
+                />
+              )}
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
                 {canSend && !outstanding && (
                   <Button
                     text="שליחת PDF בדוא״ל"
                     onClick={() => action.mutate("send")}
-                    disabled={locked || !address.includes("@")}
+                    disabled={locked || !recipients.isSuccess || !selected.length}
                   />
                 )}
                 {outstanding && (
                   <Button
                     disabled={locked}
                     variant={BUTTON_VARIANTS.SECONDARY}
-                    text="בדקתי עם הנמען – ההצעה לא התקבלה"
+                    text="בדקתי עם כל הנמענים – ההצעה לא התקבלה"
                     onClick={() => verify.mutate(outstanding.requestId)}
                   />
                 )}
-                <Button
-                  disabled={locked || !address}
-                  variant={BUTTON_VARIANTS.SECONDARY}
-                  onClick={() => action.mutate("record")}
-                  text={outstanding ? "אימתתי מסירה לנמען" : "תיעוד שליחה ידנית"}
-                />
+                {outstanding || recordManually ? (
+                  <Button
+                    disabled={locked || !address}
+                    variant={BUTTON_VARIANTS.SECONDARY}
+                    onClick={() => action.mutate("record")}
+                    text={outstanding ? "אימתתי מסירה לכל הנמענים" : "שמירת תיעוד השליחה"}
+                  />
+                ) : (
+                  <Button
+                    disabled={locked}
+                    text="תיעוד שליחה ידנית"
+                    variant={BUTTON_VARIANTS.SECONDARY}
+                    onClick={() => setRecordManually(true)}
+                  />
+                )}
               </Box>
             </>
           )}
@@ -187,8 +279,9 @@ const QuotationCustomerDecision: FC<Props> = ({
                 : "נשלחה ללקוח"}{" "}
             · גרסה {row.sourceVersion}
           </Box>
-          <Box component="span">
-            {row.recipient} · {new Date(row.sentAt).toLocaleDateString("he-IL")}
+          <Box component="span" sx={{ overflowWrap: "anywhere" }}>
+            <Box component="bdi">{row.recipient}</Box> ·{" "}
+            {new Date(row.sentAt).toLocaleDateString("he-IL")}
           </Box>
           {canDownload && (
             <Button
