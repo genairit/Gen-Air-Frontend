@@ -3,7 +3,7 @@ import {
   formatVisibleApartments,
 } from "../../../../utilities/apartment.utility";
 
-import { type FC } from "react";
+import { type FC, type ReactNode } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { Box, useMediaQuery } from "@mui/material";
 import { usePageStyles } from "../../../page.style";
@@ -39,12 +39,20 @@ import { buildApartmentColumns, APARTMENT_TABLE_MIN_WIDTH } from "./columns/apar
 interface IApartmentsTableProps {
   buildingId: string;
   stageId: string | null;
+  scrollToolbar?: boolean;
   stages: IApiProjectStage[];
+  scrollingControls?: ReactNode;
 }
 
 const getApartmentId = (apartment: IApiProject) => apartment.id;
 
-const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stages }) => {
+const ApartmentsTable: FC<IApartmentsTableProps> = ({
+  buildingId,
+  stageId,
+  stages,
+  scrollToolbar = false,
+  scrollingControls,
+}) => {
   const navigate = useNavigate();
   const styles = usePageStyles();
   const isMobile = useMediaQuery(MOBILE_LAYOUT_QUERY);
@@ -103,21 +111,35 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
             {formatApartmentResults(total)}
           </Box>
         </Box>
-        <ProjectNameSort
-          value={nameSort}
-          label="מיון דירות"
-          nameLabel="שם הדירה"
-          defaultLabel="סדר ברירת מחדל"
-          onChange={value => update("apartmentSort", value ?? "", true)}
-        />
-        <Box sx={styles.flexItem({ basis: "0 1 460px" })}>
-          <TextField
-            value={search}
-            onChange={setSearch}
-            type={FIELD_TYPES.SEARCH}
-            startIcon={ICON_NAMES.SEARCH}
-            placeholder={BUILDING_PAGE_COPY.SEARCH_PLACEHOLDER}
+        <Box
+          data-apartment-filters=""
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            flexWrap: "wrap",
+            gap: "6px",
+            flex: "1 1 320px",
+            minWidth: 0,
+            "& > :first-child": { flexShrink: 0 },
+          }}
+        >
+          <ProjectNameSort
+            value={nameSort}
+            label="מיון דירות"
+            nameLabel="שם הדירה"
+            defaultLabel="סדר ברירת מחדל"
+            onChange={value => update("apartmentSort", value ?? "", true)}
           />
+          <Box sx={{ flex: "1 1 130px", minWidth: 0, maxWidth: 460 }}>
+            <TextField
+              value={search}
+              onChange={setSearch}
+              type={FIELD_TYPES.SEARCH}
+              startIcon={ICON_NAMES.SEARCH}
+              placeholder={BUILDING_PAGE_COPY.SEARCH_PLACEHOLDER}
+            />
+          </Box>
         </Box>
       </Box>
       {hasSelection && (
@@ -147,20 +169,36 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
     </Box>
   );
 
+  const fixedToolbar = scrollToolbar ? null : toolbar;
+  const scrollingToolbar = scrollingControls ? (
+    <Box sx={styles.stack({ gap: "8px" })}>
+      {scrollingControls}
+      {scrollToolbar && toolbar}
+    </Box>
+  ) : null;
+
   if (isMobile) {
     return (
-      <Card gap="16px">
-        {toolbar}
-        {apartments.map(apartment => (
-          <ApartmentMobileRow
-            stages={stages}
-            key={apartment.id}
-            apartment={apartment}
-            onOpen={openApartment}
-            progress={progress.get(apartment.id)}
-          />
-        ))}
-        <NextPage query={apartmentsQuery} />
+      <Card gap="12px">
+        {fixedToolbar}
+        <Box
+          tabIndex={0}
+          data-app-scroll-region="apartment-rows"
+          aria-label={BUILDING_PAGE_COPY.APARTMENTS_TITLE}
+          sx={{ display: "grid", alignContent: "start", gap: "10px" }}
+        >
+          {scrollingToolbar}
+          {apartments.map(apartment => (
+            <ApartmentMobileRow
+              stages={stages}
+              key={apartment.id}
+              apartment={apartment}
+              onOpen={openApartment}
+              progress={progress.get(apartment.id)}
+            />
+          ))}
+          <NextPage query={apartmentsQuery} />
+        </Box>
         {footer}
       </Card>
     );
@@ -168,12 +206,15 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
 
   return (
     <DataTable
+      fitViewport
       footer={footer}
       columns={columns}
-      toolbar={toolbar}
       rows={apartments}
+      toolbar={fixedToolbar}
       getRowId={getApartmentId}
       onRowClick={openApartment}
+      scrollRegion="apartment-rows"
+      scrollingToolbar={scrollingToolbar}
       minWidth={APARTMENT_TABLE_MIN_WIDTH}
       endAdornment={<NextPage query={apartmentsQuery} />}
     />

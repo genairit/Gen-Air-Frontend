@@ -39,11 +39,16 @@ const ProjectFilesWorkspace = ({
   shareWithApartments = false,
 }: IProjectFilesWorkspaceProps) => {
   const user = useSessionUser();
-  const quoteVisible = automaticQuotation && hasPermission(user, PERMISSIONS.QUOTATIONS_READ);
+  const canReadEstimate = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
+  const canReadAnalysis =
+    hasPermission(user, PERMISSIONS.PROJECTS_READ) &&
+    (canReadEstimate || hasPermission(user, PERMISSIONS.QUOTATIONS_READ));
+  const quoteVisible = automaticQuotation && canReadAnalysis;
   const canRetry =
+    canReadEstimate &&
+    hasPermission(user, PERMISSIONS.DRIVE_READ) &&
     hasPermission(user, PERMISSIONS.DRIVE_UPLOAD) &&
-    (hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE) ||
-      hasPermission(user, PERMISSIONS.QUOTATIONS_CREATE));
+    hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
   const { params, openFiles } = useProjectWorkspaceQuery();
   const tab = params.get(PROJECT_TAB_PARAM);
   const legacy = tab === LEGACY_DRAWING_TAB;
