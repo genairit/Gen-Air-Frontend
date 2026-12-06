@@ -62,18 +62,18 @@ const EstimatePlans: FC<IEstimatePlansProps> = ({ estimate, busy, canEdit, canBr
     setUploadError(null);
     run(async () => {
       const context = new AuthorizationContext();
-      let version = estimate.version;
-      for (const [index, file] of selected.entries()) {
+      await selected.reduce(async (previous, file, index) => {
+        const version = await previous;
         try {
           context.assertCurrent();
-          version = await engineeringEstimateService.upload(estimate.id, version, file, marked);
+          return await engineeringEstimateService.upload(estimate.id, version, file, marked);
         } catch (error) {
           setUploadError(
             `ההעלאה נעצרה בקובץ ${file.name}. הועלו ${index} מתוך ${selected.length} קבצים.`,
           );
           throw error;
         }
-      }
+      }, Promise.resolve(estimate.version));
     });
   };
   const download = (id: string, name: string): void => {
