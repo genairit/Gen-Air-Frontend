@@ -44,7 +44,9 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
   const canReadTasks = hasPermission(sessionUser, PERMISSIONS.TASKS_READ);
   const canEdit = hasPermission(sessionUser, PERMISSIONS.PROJECTS_UPDATE);
   const canReadQuotations = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_READ);
-  const canReadEstimates = hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
+  const canReadEstimates =
+    isAutomaticQuotationProject(project) &&
+    hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
   const canImportWithoutDrive =
     !canReadDrive &&
     hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) &&
