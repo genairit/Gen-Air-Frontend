@@ -12,7 +12,6 @@ import type {
   IDrawingDecision,
   IDrawingEvent,
   IEngineeringDrawing,
-  IDrawingOrder,
   IDrawingSubmission,
 } from "../interfaces/engineering-drawing.interface";
 
@@ -33,18 +32,12 @@ const isDrawing = (x: unknown): x is IEngineeringDrawing =>
   isNumber(x.version) &&
   strings(x.checklist) &&
   isArrayOf(isEvent)(x.events);
-const isOrder = (x: unknown): x is IDrawingOrder =>
-  isRecord(x) && hasStringFields(x, ["id", "number"]) && isNumber(x.version);
 const path = (projectId: string) => `/engineering-drawings/${projectId}`;
 
 export const drawingService = {
   async list(projectId: string) {
     const url = path(projectId);
     return ensureResponse(url, (await httpClient.get<unknown>(url)).data, isArrayOf(isDrawing));
-  },
-  async orders(projectId: string) {
-    const url = path(projectId) + "/orders";
-    return ensureResponse(url, (await httpClient.get<unknown>(url)).data, isArrayOf(isOrder));
   },
   async submit(projectId: string, input: IDrawingSubmission) {
     const url = path(projectId);

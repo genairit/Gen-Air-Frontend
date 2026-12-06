@@ -37,7 +37,6 @@ import QuotationProjectPicker from "./QuotationProjectPicker";
 import { useSessionUser } from "../../../store/session.store";
 import TextField from "../../../components/TextField/TextField";
 import QuotationCustomerPicker from "./QuotationCustomerPicker";
-import ExecutionPlanReviewCard from "./ExecutionPlanReviewCard";
 import { buildTaskPath } from "../../../utilities/route.utility";
 import { USER_ROLES } from "../../../constants/user-role.constant";
 import { useElementFocus } from "../../../hooks/element-focus.hook";
@@ -660,11 +659,6 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
           publication.publication.documentKind === "quotation"
         }
       />
-      {hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_READ) &&
-        hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_READ) &&
-        hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) && (
-          <ExecutionPlanReviewCard blocked={blocked} quotationId={quotation.id} />
-        )}
       {sharing.isBuilding && (
         <QuotationApartmentSharingCard sharing={sharing} canEdit={editable} quotation={quotation} />
       )}

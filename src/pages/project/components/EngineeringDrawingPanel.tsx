@@ -81,7 +81,7 @@ export default function EngineeringDrawingPanel({
           projectId={projectId}
           key={latest?.version ?? 0}
           version={latest?.version ?? 0}
-          orderId={latest?.quotationId ?? null}
+          onSubmitted={() => setOpenVersion(null)}
         />
       )}
     </Card>
