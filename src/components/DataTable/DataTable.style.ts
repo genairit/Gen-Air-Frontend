@@ -12,6 +12,7 @@ interface IGridStyleOptions {
 
 interface IRowStyleOptions extends IGridStyleOptions {
   isDimmed: boolean;
+  isExpanded: boolean;
   isClickable: boolean;
 }
 
@@ -86,6 +87,7 @@ export const useStyles = () =>
     expansion: {
       cursor: "default",
       padding: "16px 20px",
+      borderInlineStart: `3px solid ${theme.palette.primary}`,
       borderBlockEnd: `1px solid ${theme.glass.border}`,
       backgroundColor: theme.palette.surfaceHover,
     },
@@ -97,8 +99,13 @@ export const useStyles = () =>
       alignItems: "center",
       insetInlineEnd: ROW_INLINE_PADDING,
     },
-    row: ({ isDimmed, isClickable, ...options }: IRowStyleOptions) => ({
+    row: ({ isDimmed, isClickable, isExpanded, ...options }: IRowStyleOptions) => ({
       ...createGridRow(options),
       ...getTableRowSurfaceStyle({ isDimmed, isClickable }),
+      ...(isExpanded && {
+        borderBlockEnd: "none",
+        backgroundColor: theme.palette.surfaceHover,
+        borderInlineStart: `3px solid ${theme.palette.primary}`,
+      }),
     }),
   });
