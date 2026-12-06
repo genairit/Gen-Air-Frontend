@@ -1,6 +1,7 @@
 import {
   getPlanChip,
   getOrderChip,
+  getOrderAmount,
   getQuotationChip,
 } from "../src/utilities/apartment-commercial-cell.utility.ts";
 
@@ -8,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { theme } from "../src/constants/theme.constants.ts";
 
-const EMPTY = { hasOrder: false, plan: null, quotation: null };
+const EMPTY = { hasOrder: false, orderTotal: null, plan: null, quotation: null };
 
 test("shows no chips for an apartment without quotation, order or plan", () => {
   assert.equal(getQuotationChip(EMPTY), null);
@@ -33,4 +34,11 @@ test("shows the latest plan status with its version", () => {
   assert.equal(chip?.label, "הוחזרה לתיקון");
   assert.equal(chip?.caption, "גרסה 3");
   assert.equal(chip?.dotColor, theme.colors.error);
+});
+
+test("shows the order amount only for apartments with an order", () => {
+  assert.equal(getOrderAmount(EMPTY), null);
+  assert.equal(getOrderAmount(undefined), null);
+  assert.equal(getOrderAmount({ ...EMPTY, hasOrder: true, orderTotal: "12345.5" }), "₪12,345.50");
+  assert.equal(getOrderAmount({ ...EMPTY, orderTotal: "99.00" }), null);
 });

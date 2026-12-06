@@ -107,6 +107,7 @@ export interface IApiProjectReference {
 
 export interface IApiApartmentCommercial {
   hasOrder: boolean;
+  orderTotal: string | null;
   plan: { status: string; version: number } | null;
   quotation: { status: string; number: string } | null;
 }
