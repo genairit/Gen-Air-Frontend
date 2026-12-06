@@ -17,7 +17,9 @@ export const useProjectWorkspaceQuery = () => {
   const currentParams = useCallback(
     () =>
       new URLSearchParams(
-        window.location.pathname === location.pathname ? window.location.search : params,
+        globalThis.window?.location?.pathname === location.pathname
+          ? window.location.search
+          : params,
       ),
     [location.pathname, params],
   );
