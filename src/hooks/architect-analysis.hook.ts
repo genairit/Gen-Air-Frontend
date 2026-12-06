@@ -2,11 +2,12 @@ import { useEffect } from "react";
 import { QUERY_KEYS } from "../constants/query-key.constant";
 import { httpClient } from "../services/http-client.service";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ESTIMATE_QUERY_KEY } from "../constants/engineering-estimate.constant";
 import { QUOTATION_SHARING_KEYS } from "../constants/quotation-sharing.constant";
 import type { IExpectedCommercialSheet } from "../interfaces/drive-file.interface";
 
 export const ARCHITECT_ANALYSIS_STATUS_LABEL = {
-  waiting_for_files: "ממתינה לקבלת תוכניות והיקף עבודה",
+  waiting_for_files: "בחרו תוכניות בג׳ני ולחצו על יצירה כדי להתחיל.",
   idle: "תוכניות קודמות מוכנות לקריאה",
   queued: "התוכניות בתור לקריאה",
   running: "קורא תוכניות ומחשב הצעת מחיר…",
@@ -37,9 +38,7 @@ export const useArchitectAnalysis = (projectId: string) => {
     },
     refetchInterval: query => {
       const state = query.state.data?.state;
-      return state === "queued" || state === "running" || state === "waiting_for_files"
-        ? 4000
-        : false;
+      return state === "queued" || state === "running" ? 4000 : false;
     },
   });
   const retry = useMutation({
@@ -62,6 +61,7 @@ export const useArchitectAnalysis = (projectId: string) => {
       queryKey: QUOTATION_SHARING_KEYS.projectQuotations(projectId),
     });
     void client.invalidateQueries({ queryKey: QUERY_KEYS.engineeringFile(projectId) });
+    void client.invalidateQueries({ queryKey: [ESTIMATE_QUERY_KEY, "list", projectId] });
   }, [state, client, projectId]);
 
   return { query, retry };
