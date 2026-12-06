@@ -5,15 +5,13 @@ import Card from "../../components/Card/Card";
 import Button from "./components/QuotationButton";
 import type { IApiProject } from "../../interfaces/api.interface";
 import InlineError from "../../components/InlineError/InlineError";
+import { buildQuotationPath } from "../../utilities/route.utility";
 import { useProjectQuery } from "../../hooks/queries/project.query";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import QuotationSalesAgentPicker from "./components/QuotationSalesAgentPicker";
-import { isAutomaticQuotationProject } from "../../utilities/apartment.utility";
 import { useCreateProjectQuotation } from "../../hooks/queries/quotation.query";
-import { AUTOMATIC_QUOTATION_MESSAGE } from "../../constants/quotation-sharing.constant";
-import { buildQuotationPath, buildProjectQuotationsPath } from "../../utilities/route.utility";
 
 const ProjectQuotationCreateForm = ({ project }: { project: IApiProject }) => {
   const navigate = useNavigate();
@@ -74,14 +72,7 @@ const ProjectQuotationCreatePage = () => {
 
   return (
     <Box component="main" className={styles.page}>
-      {isAutomaticQuotationProject(project.data) ? (
-        <Card ariaLabel="הצעת מחיר אוטומטית">
-          <Box role="status">{AUTOMATIC_QUOTATION_MESSAGE}</Box>
-          <Link to={buildProjectQuotationsPath(project.data.id)}>הצעות המחיר בתיק</Link>
-        </Card>
-      ) : (
-        <ProjectQuotationCreateForm key={project.data.id} project={project.data} />
-      )}
+      <ProjectQuotationCreateForm key={project.data.id} project={project.data} />
     </Box>
   );
 };

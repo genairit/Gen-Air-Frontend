@@ -27,7 +27,6 @@ import { quotationCustomerKey } from "../../../constants/quotation-customer.cons
 import { ESTIMATE_MILESTONES } from "../../../constants/engineering-estimate.constant";
 import { quotationCustomerService } from "../../../services/quotation-customer.service";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
-import { AUTOMATIC_QUOTATION_MESSAGE } from "../../../constants/quotation-sharing.constant";
 import { engineeringEstimateService } from "../../../services/engineering-estimate.service";
 import { QUOTATION_DETAIL_KEY, QUOTATION_STATUS } from "../../../constants/quotation.constant";
 import { approveEngineeringEstimateAction } from "../../../actions/engineering-estimate.action";
@@ -109,7 +108,6 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
   const canCreateSketch = canEdit && !hasSketch && readyForSketch && !busy;
   const automatic = estimate.automaticQuotation;
   const showQuotationCreation =
-    !automatic &&
     canEdit &&
     canReadQuotation &&
     canCreateQuotation &&
@@ -124,11 +122,9 @@ const EstimateOutputs: FC<IEstimateOutputsProps> = ({
     missingLinkedCustomer && linkedProjectId ? buildProjectPath(linkedProjectId) : null;
   const commercialHint = estimate.quotationId
     ? "ה־PDF ללקוח זמין לאחר אישור הצעת המחיר המקושרת."
-    : automatic
-      ? AUTOMATIC_QUOTATION_MESSAGE
-      : showQuotationCreation
-        ? "להפקת ההצעה ללקוח, צרו טיוטת הצעת מחיר ואשרו אותה."
-        : "להפקת ההצעה ללקוח נדרש משתמש שמורשה ליצור ולאשר הצעות מחיר.";
+    : showQuotationCreation
+      ? "להפקת ההצעה ללקוח, צרו טיוטת הצעת מחיר ואשרו אותה."
+      : "להפקת ההצעה ללקוח נדרש משתמש שמורשה ליצור ולאשר הצעות מחיר.";
   const showCommercialHint =
     approved &&
     (mayExport || (canReadQuotation && automatic)) &&

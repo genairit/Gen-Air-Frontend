@@ -6,16 +6,12 @@ import {
   isApiStageTransition,
 } from "../utilities/guards/api.guard";
 
-import type {
-  IArchitectDraftInput,
-  TArchitectUploadResult,
-} from "../interfaces/drive-file.interface";
-
 import type { IApiProject } from "../interfaces/api.interface";
 import { isArrayOf } from "../utilities/guards/primitive.guard";
 import { httpClient, ensureResponse } from "./http-client.service";
 import { validateProjectFiles } from "../utilities/drive-upload.utility";
 import { isDriveUploadPolicy } from "../utilities/guards/drive-upload.guard";
+import type { IArchitectDraftInput } from "../interfaces/drive-file.interface";
 import { API_ENDPOINTS, DRIVE_UPLOAD_FIELD_NAME } from "../constants/api.constant";
 import { isExistingDriveFolderPreview } from "../utilities/guards/existing-drive-folder.guard";
 import type { IExistingDriveFolderPreview } from "../interfaces/existing-drive-folder.interface";
@@ -93,11 +89,7 @@ class ProjectActivityService {
     await httpClient.delete(API_ENDPOINTS.projectDriveFile(projectId, fileId));
   }
 
-  async uploadFiles(
-    projectId: string,
-    files: File[],
-    folderId: string | null = null,
-  ): Promise<TArchitectUploadResult | null> {
+  async uploadFiles(projectId: string, files: File[], folderId: string | null = null) {
     const policy = await this.getUploadPolicy();
     await validateProjectFiles(files, policy);
     const formData = new FormData();
@@ -108,15 +100,10 @@ class ProjectActivityService {
     const response = await httpClient.post<unknown>(endpoint, formData, {
       params: toFolderParams(folderId),
     });
-    const state = response.headers?.["x-genair-architect-draft"];
-    if (state === "queued") return { state };
-    if (!folderId || state !== "pending") return null;
-
-    const uploaded = ensureResponse(endpoint, response.data, isArrayOf(isApiDriveItem));
-    return { state, input: { folderId, fileIds: uploaded.map(file => file.id) } };
+    return ensureResponse(endpoint, response.data, isArrayOf(isApiDriveItem));
   }
 
-  async retryArchitectDraft(projectId: string, input: IArchitectDraftInput) {
+  async startArchitectDraft(projectId: string, input: IArchitectDraftInput) {
     await httpClient.post(API_ENDPOINTS.projectArchitectDraftRetry(projectId), input);
   }
 }

@@ -54,12 +54,14 @@ export const engineeringEstimateService = {
   advance: async (id: string, version: number, nextStep: number): Promise<void> => {
     await httpClient.post(`${detail(id)}/preparation`, { version, nextStep });
   },
-  upload: async (id: string, version: number, file: File, marked: boolean): Promise<void> => {
+  upload: async (id: string, version: number, file: File, marked: boolean): Promise<number> => {
     const data = new FormData();
     data.set("file", file);
     data.set("version", String(version));
     data.set("marked", String(marked));
-    await httpClient.post(`${detail(id)}/plans`, data);
+    const endpoint = `${detail(id)}/plans`;
+    const response = await httpClient.post<unknown>(endpoint, data);
+    return ensureResponse(endpoint, response.data, isEngineeringEstimate).version;
   },
   attach: async (id: string, version: number, fileId: string): Promise<void> => {
     await httpClient.post(`${detail(id)}/plans/link`, { version, fileId });

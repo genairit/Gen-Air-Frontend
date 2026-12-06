@@ -1,10 +1,15 @@
+import {
+  formatEndCustomer,
+  formatApartmentNumber,
+  formatApartmentHeading,
+} from "../../../../utilities/apartment.utility";
+
 import type { FC } from "react";
 import { Box } from "@mui/material";
 import Card from "../../../../components/Card/Card";
 import ApartmentStageChip from "./ApartmentStageChip";
 import { APARTMENT_COLUMN_STYLES } from "./columns/apartment-columns.style";
 import type { IApiProject, IApiProjectStage } from "../../../../interfaces/api.interface";
-import { formatEndCustomer, formatApartmentHeading } from "../../../../utilities/apartment.utility";
 
 interface IApartmentMobileRowProps {
   progress?: string;
@@ -18,24 +23,26 @@ const ApartmentMobileRow: FC<IApartmentMobileRowProps> = ({
   apartment,
   onOpen,
   progress,
-}) => (
-  <Card
-    gap="10px"
-    padding="16px"
-    onClick={() => onOpen(apartment)}
-    ariaLabel={formatApartmentHeading(apartment)}
-  >
-    <Box sx={APARTMENT_COLUMN_STYLES.mobileRow}>
-      <Box component="b" sx={APARTMENT_COLUMN_STYLES.title}>
-        {formatApartmentHeading(apartment)}
+}) => {
+  const unitHeading = formatApartmentHeading(apartment);
+  const heading =
+    apartment.name === formatApartmentNumber(apartment)
+      ? unitHeading
+      : `${apartment.name} · ${unitHeading}`;
+  return (
+    <Card gap="10px" padding="16px" ariaLabel={heading} onClick={() => onOpen(apartment)}>
+      <Box sx={APARTMENT_COLUMN_STYLES.mobileRow}>
+        <Box component="b" sx={APARTMENT_COLUMN_STYLES.title}>
+          {heading}
+        </Box>
+        <ApartmentStageChip stages={stages} apartment={apartment} />
       </Box>
-      <ApartmentStageChip stages={stages} apartment={apartment} />
-    </Box>
-    <Box component="span" sx={APARTMENT_COLUMN_STYLES.caption}>
-      {formatEndCustomer(apartment)}
-    </Box>
-    {progress && <Box sx={APARTMENT_COLUMN_STYLES.caption}>הנדסה · {progress}</Box>}
-  </Card>
-);
+      <Box component="span" sx={APARTMENT_COLUMN_STYLES.caption}>
+        {formatEndCustomer(apartment)}
+      </Box>
+      {progress && <Box sx={APARTMENT_COLUMN_STYLES.caption}>הנדסה · {progress}</Box>}
+    </Card>
+  );
+};
 
 export default ApartmentMobileRow;

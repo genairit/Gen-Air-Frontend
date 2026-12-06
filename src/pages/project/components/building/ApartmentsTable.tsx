@@ -29,6 +29,7 @@ import { getApiErrorMessage } from "../../../../utilities/api-error.utility";
 import { BUILDING_PAGE_COPY } from "../../../../constants/apartment.constant";
 import { CASE_MILESTONES } from "../../../../constants/engineering-file.constant";
 import { useApartmentPagesQuery } from "../../../../hooks/queries/apartment.query";
+import ProjectNameSort from "../../../../components/ProjectNameSort/ProjectNameSort";
 import { engineeringFileService } from "../../../../services/engineering-file.service";
 import { useProjectWorkspaceQuery } from "../../../../hooks/project-workspace-query.hook";
 import type { IApiProject, IApiProjectStage } from "../../../../interfaces/api.interface";
@@ -53,7 +54,13 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
   const setSearch = (value: string) => update("apartmentSearch", value, true);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
 
-  const apartmentsQuery = useApartmentPagesQuery(buildingId, { search: debouncedSearch, stageId });
+  const requestedSort = params.get("apartmentSort");
+  const nameSort = requestedSort === "asc" || requestedSort === "desc" ? requestedSort : undefined;
+  const apartmentsQuery = useApartmentPagesQuery(buildingId, {
+    search: debouncedSearch,
+    stageId,
+    nameSort,
+  });
 
   const pages = apartmentsQuery.data?.pages ?? [];
   const user = useSessionUser();
@@ -96,6 +103,13 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({ buildingId, stageId, stage
             {formatApartmentResults(total)}
           </Box>
         </Box>
+        <ProjectNameSort
+          value={nameSort}
+          label="מיון דירות"
+          nameLabel="שם הדירה"
+          defaultLabel="סדר ברירת מחדל"
+          onChange={value => update("apartmentSort", value ?? "", true)}
+        />
         <Box sx={styles.flexItem({ basis: "0 1 460px" })}>
           <TextField
             value={search}

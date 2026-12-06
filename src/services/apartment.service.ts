@@ -23,7 +23,12 @@ class ApartmentService {
   async getPage({ buildingId, query, batchCursor }: IApartmentPageRequest) {
     const endpoint = API_ENDPOINTS.projectApartments(buildingId);
     const response = await httpClient.get<unknown>(endpoint, {
-      params: { search: query.search.trim() || null, stageId: query.stageId, batchCursor },
+      params: {
+        search: query.search.trim() || null,
+        stageId: query.stageId,
+        batchCursor,
+        ...(query.nameSort && { nameSort: query.nameSort }),
+      },
     });
 
     return ensureResponse(endpoint, response.data, isApiApartmentPage);

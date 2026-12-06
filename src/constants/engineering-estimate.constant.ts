@@ -50,6 +50,7 @@ export const ESTIMATE_DISTRIBUTION_LABELS = {
   duct: "תעלת פח",
 } as const;
 
+export const ESTIMATE_MAX_PLANS = 10;
 export const ESTIMATE_MAX_PLAN_BYTES = 4 * 1024 * 1024;
 export const ESTIMATE_MAX_MARKED_BYTES = ESTIMATE_MAX_PLAN_BYTES / 8;
 
