@@ -63,7 +63,7 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
 
   const requestedSort = params.get("apartmentSort");
-  const nameSort = requestedSort === "asc" || requestedSort === "desc" ? requestedSort : undefined;
+  const nameSort = requestedSort === "desc" ? "desc" : "asc";
   const apartmentsQuery = useApartmentPagesQuery(buildingId, {
     search: debouncedSearch,
     stageId,
@@ -128,7 +128,6 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
             value={nameSort}
             label="מיון דירות"
             nameLabel="שם הדירה"
-            defaultLabel="סדר ברירת מחדל"
             onChange={value => update("apartmentSort", value ?? "", true)}
           />
           <Box sx={{ flex: "1 1 130px", minWidth: 0, maxWidth: 460 }}>
