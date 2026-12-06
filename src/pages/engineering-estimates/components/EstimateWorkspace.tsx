@@ -33,6 +33,7 @@ import EstimateProjectPicker from "./EstimateProjectPicker";
 import { TAB_MODES } from "../../../constants/tabs.constant";
 import { useSessionUser } from "../../../store/session.store";
 import { CHIP_SIZES } from "../../../constants/chip.constant";
+import ImportedEstimateReview from "./ImportedEstimateReview";
 import EstimateDraftNavigation from "./EstimateDraftNavigation";
 import TextField from "../../../components/TextField/TextField";
 import { useEstimateStyles } from "../engineering-estimates.style";
@@ -70,6 +71,7 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
   const [editing, setEditing] = useState(initialEditing);
   const [baseline, setBaseline] = useState(estimate);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [editingRow, setEditingRow] = useState<string | null>(null);
   const command = useEstimateCommand(estimate.id);
   const busy = command.isPending;
   const run = command.mutate;
@@ -150,6 +152,44 @@ const EstimateWorkspace: FC<IEstimateWorkspaceProps> = ({
       />
     ),
   };
+
+  if (estimate.importedRows) {
+    return (
+      <Box sx={styles.stack({ gap: "12px" })}>
+        <GeneratedEstimateApproval
+          busy={busy}
+          estimate={estimate}
+          dirty={editingRow !== null}
+          canReadQuotation={hasPermission(user, PERMISSIONS.QUOTATIONS_READ)}
+          canApprove={hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_APPROVE)}
+          onApprove={() =>
+            run(() => approveEngineeringEstimateAction(estimate.id, estimate.version))
+          }
+        />
+        {command.isError && <InlineError message={getEstimateCommandErrorMessage(command.error)} />}
+        <ImportedEstimateReview
+          busy={busy}
+          estimate={estimate}
+          editingRow={editingRow}
+          canEdit={canEdit && estimate.status === "draft"}
+          onEdit={rowId => {
+            command.reset();
+            setEditingRow(rowId);
+          }}
+          onSave={(rowId, catalogueItemId, quantity) =>
+            run(async () => {
+              await engineeringEstimateService.reviewImportedRow(estimate.id, rowId, {
+                version: estimate.version,
+                catalogueItemId,
+                quantity,
+              });
+              setEditingRow(null);
+            })
+          }
+        />
+      </Box>
+    );
+  }
 
   return (
     <Box sx={styles.stack({ gap: "12px" })}>

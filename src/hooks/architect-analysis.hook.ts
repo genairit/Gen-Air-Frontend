@@ -28,10 +28,11 @@ interface IAnalysisStatus {
   commercialLinks?: { name: string; estimateId?: string; quotationId: string | null }[];
 }
 
-export const useArchitectAnalysis = (projectId: string) => {
+export const useArchitectAnalysis = (projectId: string, enabled = true) => {
   const client = useQueryClient();
   const endpoint = `/quotation/project/${projectId}/architect-analysis`;
   const query = useQuery({
+    enabled,
     queryKey: QUERY_KEYS.architectAnalysis(projectId),
     queryFn: async ({ signal }) => {
       const response = await httpClient.get<IAnalysisStatus | null>(endpoint, { signal });

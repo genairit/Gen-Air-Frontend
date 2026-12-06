@@ -12,11 +12,11 @@ import ProjectFilesWorkspace from "./ProjectFilesWorkspace";
 import ProjectEstimatesPanel from "./ProjectEstimatesPanel";
 import ProjectQuotationsCard from "./ProjectQuotationsCard";
 import { useSessionUser } from "../../../store/session.store";
+import ArchitectQuotationJenny from "./ArchitectQuotationJenny";
 import ProjectPurchaseDocuments from "./ProjectPurchaseDocuments";
 import BuildingInheritedCard from "./building/BuildingInheritedCard";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
-import { getProjectKind, isAutomaticQuotationProject } from "../../../utilities/apartment.utility";
 import { hasPermission } from "../../../utilities/permission.utility";
 import ProjectPurchaseCreateButton from "./ProjectPurchaseCreateButton";
 import ProjectEstimateCreateButton from "./ProjectEstimateCreateButton";
@@ -29,6 +29,7 @@ import ProjectWorkspace from "../../../components/ProjectWorkspace/ProjectWorksp
 import ProjectPeoplePanel from "../../../components/ProjectPeoplePanel/ProjectPeoplePanel";
 import ProjectHeaderDetails from "../../../components/ProjectHeaderDetails/ProjectHeaderDetails";
 import CustomerContactSummary from "../../../components/CustomerContacts/CustomerContactSummary";
+import { getProjectKind, isAutomaticQuotationProject } from "../../../utilities/apartment.utility";
 
 interface IProjectRecordViewProps {
   project: IApiProject;
@@ -44,6 +45,10 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
   const canEdit = hasPermission(sessionUser, PERMISSIONS.PROJECTS_UPDATE);
   const canReadQuotations = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_READ);
   const canReadEstimates = hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
+  const canImportWithoutDrive =
+    !canReadDrive &&
+    hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) &&
+    hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
   const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
   const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
@@ -92,7 +97,20 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
       ? [
           {
             ...PROJECT_TABS.estimates,
-            action: <ProjectEstimateCreateButton projectId={project.id} />,
+            action: (
+              <Box sx={styles.row({ gap: "8px" })}>
+                <ProjectEstimateCreateButton projectId={project.id} />
+                {canImportWithoutDrive && (
+                  <ArchitectQuotationJenny
+                    canImport
+                    key={project.id}
+                    canRetry={false}
+                    showPlans={false}
+                    projectId={project.id}
+                  />
+                )}
+              </Box>
+            ),
             content: <ProjectEstimatesPanel projectId={project.id} />,
           },
         ]
@@ -117,10 +135,10 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
             content: (
               <ProjectFilesWorkspace
                 canDraw={canDraw}
-                automaticQuotation={isAutomaticQuotationProject(project)}
                 projectId={project.id}
                 constraints={constraints}
                 shareWithApartments={building}
+                automaticQuotation={isAutomaticQuotationProject(project)}
               />
             ),
           },
