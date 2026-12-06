@@ -35,10 +35,8 @@ import { MOBILE_LAYOUT_QUERY } from "../../../../constants/layout.constant";
 import LoadingState from "../../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../../utilities/api-error.utility";
 import { BUILDING_PAGE_COPY } from "../../../../constants/apartment.constant";
-import { CASE_MILESTONES } from "../../../../constants/engineering-file.constant";
 import { useApartmentPagesQuery } from "../../../../hooks/queries/apartment.query";
 import ProjectNameSort from "../../../../components/ProjectNameSort/ProjectNameSort";
-import { engineeringFileService } from "../../../../services/engineering-file.service";
 import { useProjectWorkspaceQuery } from "../../../../hooks/project-workspace-query.hook";
 import type { IApiProject, IApiProjectStage } from "../../../../interfaces/api.interface";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
@@ -82,23 +80,6 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
 
   const pages = apartmentsQuery.data?.pages ?? [];
   const user = useSessionUser();
-  const showProgress =
-    hasPermission(user, PERMISSIONS.TASKS_READ) && hasPermission(user, PERMISSIONS.PROJECTS_READ);
-  const progressPages = useQueries({
-    queries: pages.map(page => {
-      const ids = page.items.map(getApartmentId);
-      return {
-        queryKey: ["engineering-apartments", buildingId, ids],
-        enabled: showProgress && ids.length > 0,
-        queryFn: () => engineeringFileService.apartmentProgress(buildingId, ids),
-      };
-    }),
-  });
-  const progress = new Map(
-    progressPages.flatMap(
-      page => page.data?.map(row => [row.id, CASE_MILESTONES[row.milestone]] as const) ?? [],
-    ),
-  );
   const showDocuments =
     hasPermission(user, PERMISSIONS.DRIVE_READ) && hasPermission(user, PERMISSIONS.PROJECTS_READ);
   const documentPages = useQueries({
@@ -140,7 +121,6 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
   const columns = buildApartmentColumns({
     stages,
     selection,
-    progress,
     expansion: { toggle: toggleExpanded, isExpanded: id => expandedIds.has(id) },
   });
   const openApartment = (apartment: IApiProject) =>
@@ -239,7 +219,6 @@ const ApartmentsTable: FC<IApartmentsTableProps> = ({
               key={apartment.id}
               apartment={apartment}
               onOpen={openApartment}
-              progress={progress.get(apartment.id)}
             />
           ))}
           <NextPage query={apartmentsQuery} />

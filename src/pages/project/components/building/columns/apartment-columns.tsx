@@ -23,8 +23,6 @@ export const getApartmentPanelId = (apartmentId: string) => `apartment-panel-${a
 
 export const APARTMENT_TABLE_MIN_WIDTH = 1130;
 
-type ApartmentProgress = ReadonlyMap<string, string>;
-
 interface IApartmentExpansion {
   toggle: (apartmentId: string) => void;
   isExpanded: (apartmentId: string) => boolean;
@@ -32,7 +30,6 @@ interface IApartmentExpansion {
 
 interface IApartmentColumnsOptions {
   stages: IApiProjectStage[];
-  progress?: ApartmentProgress;
   expansion?: IApartmentExpansion;
   selection: IApartmentSelection | null;
 }
@@ -59,7 +56,6 @@ const buildSelectColumn = (selection: IApartmentSelection): IDataTableColumn<IAp
 
 const buildDetailColumns = (
   stages: IApiProjectStage[],
-  progress?: ApartmentProgress,
   expansion?: IApartmentExpansion,
 ): IDataTableColumn<IApiProject>[] => [
   {
@@ -90,16 +86,7 @@ const buildDetailColumns = (
     id: "stage",
     track: "minmax(150px, 1fr)",
     header: APARTMENT_TABLE_HEADERS.STAGE,
-    render: apartment => (
-      <>
-        <ApartmentStageCell stages={stages} apartment={apartment} />
-        {progress?.has(apartment.id) && (
-          <Box component="small" sx={{ display: "block" }}>
-            הנדסה · {progress.get(apartment.id)}
-          </Box>
-        )}
-      </>
-    ),
+    render: apartment => <ApartmentStageCell stages={stages} apartment={apartment} />,
   },
   {
     id: "quotation",
@@ -145,10 +132,9 @@ const buildDetailColumns = (
 export const buildApartmentColumns = ({
   stages,
   selection,
-  progress,
   expansion,
 }: IApartmentColumnsOptions) => {
-  const detailColumns = buildDetailColumns(stages, progress, expansion);
+  const detailColumns = buildDetailColumns(stages, expansion);
 
   if (!selection) {
     return detailColumns;
