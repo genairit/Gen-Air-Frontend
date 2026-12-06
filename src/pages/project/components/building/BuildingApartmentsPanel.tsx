@@ -1,6 +1,6 @@
 import { type FC } from "react";
-import { Box } from "@mui/material";
 import ApartmentsTable from "./ApartmentsTable";
+import { Box, useMediaQuery } from "@mui/material";
 import { usePageStyles } from "../../../page.style";
 import Tabs from "../../../../components/Tabs/Tabs";
 import Button from "../../../../components/Button/Button";
@@ -28,6 +28,7 @@ interface IBuildingApartmentsPanelProps {
 
 const BuildingApartmentsPanel: FC<IBuildingApartmentsPanelProps> = ({ project }) => {
   const navigate = useNavigate();
+  const compactHeight = useMediaQuery("(max-height: 680px)");
   const styles = usePageStyles();
   const sessionUser = useSessionUser();
   const location = useLocation();
@@ -71,8 +72,35 @@ const BuildingApartmentsPanel: FC<IBuildingApartmentsPanelProps> = ({ project })
     </>
   );
 
+  const stageControls = (
+    <Box sx={[styles.spacedRow, { flexShrink: 0 }]}>
+      <Tabs
+        activeId={activeTileId}
+        onChange={setActiveTileId}
+        items={toStageTiles(stages, stageCounts)}
+        ariaLabel={BUILDING_PAGE_COPY.STAGES_TITLE}
+      />
+      <Box sx={styles.row({ gap: "8px" })}>{addApartmentAction}</Box>
+    </Box>
+  );
+
   return (
-    <Box sx={styles.stack({ gap: "12px" })}>
+    <Box
+      sx={[
+        styles.stack({ gap: "12px" }),
+        {
+          minHeight: 0,
+          flex: "1 1 auto",
+          "& > section": { minHeight: 0, flex: "1 1 auto" },
+          '& [data-app-scroll-region="apartment-rows"]': {
+            minHeight: 0,
+            flex: "1 1 auto",
+            overflow: "auto",
+            overscrollBehavior: "contain",
+          },
+        },
+      ]}
+    >
       <ApartmentImport
         open={importOpen}
         view={apartmentImport.view}
@@ -85,20 +113,13 @@ const BuildingApartmentsPanel: FC<IBuildingApartmentsPanelProps> = ({ project })
         onDownloadReport={apartmentImport.downloadReport}
         onDownloadTemplate={apartmentImport.downloadTemplate}
       />
-      <Box sx={styles.spacedRow}>
-        <Tabs
-          activeId={activeTileId}
-          onChange={setActiveTileId}
-          items={toStageTiles(stages, stageCounts)}
-          ariaLabel={BUILDING_PAGE_COPY.STAGES_TITLE}
-        />
-        <Box sx={styles.row({ gap: "8px" })}>{addApartmentAction}</Box>
-      </Box>
+      {!compactHeight && stageControls}
 
       <ApartmentsTable
         stages={stages}
         buildingId={project.id}
         stageId={toStageFilter(activeTileId)}
+        scrollingControls={compactHeight ? stageControls : null}
       />
     </Box>
   );

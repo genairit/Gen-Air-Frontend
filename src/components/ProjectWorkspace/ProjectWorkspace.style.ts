@@ -12,6 +12,7 @@ export const useStyles = () =>
       flexDirection: "column",
       gap: { xs: "12px", md: "16px" },
       [WORKSPACE_DESKTOP]: { flex: "1 1 0" },
+      '&:has([data-project-panel="apartments"]:not([hidden]))': { flex: "1 1 0" },
       "@media (pointer: coarse)": {
         "& button:not([role=tab])": { minHeight: 44, minWidth: 44 },
         "& [role=tab]": { minHeight: 44 },
@@ -25,6 +26,7 @@ export const useStyles = () =>
     projectSurface: {
       minHeight: 0,
       minWidth: 0,
+      '&:has(> [data-project-panel="apartments"]:not([hidden]))': { flex: "1 1 0" },
       background: "transparent",
       border: 0,
       boxShadow: "none",
@@ -68,6 +70,13 @@ export const useStyles = () =>
       outlineOffset: "-2px",
       "&:focus-visible": { outline: `2px solid ${theme.palette.primary}` },
       "&[hidden]": { display: "none" },
+      '&[data-project-panel="apartments"]:not([hidden])': {
+        display: "flex",
+        flexDirection: "column",
+        flex: "1 1 0",
+        overflow: "hidden",
+        scrollbarGutter: "auto",
+      },
       "& > section, & > div > section": {
         boxShadow: "none",
         border: 0,
