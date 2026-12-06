@@ -34,6 +34,7 @@ import {
   buildEstimateDetailPath,
   estimateOrigin,
 } from "../../../utilities/engineering-estimate.utility";
+import { isAutomaticQuotationProject } from "../../../utilities/apartment.utility";
 import type { IApiProject } from "../../../interfaces/api.interface";
 import type { ReactNode } from "react";
 
@@ -127,7 +128,9 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
   const canReadTasks = hasPermission(user, PERMISSIONS.TASKS_READ);
   const canReadFile = canReadTasks && hasPermission(user, PERMISSIONS.PROJECTS_READ);
   const canReadQuotes = hasPermission(user, PERMISSIONS.QUOTATIONS_READ);
-  const canReadEstimates = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
+  const canReadEstimates =
+    isAutomaticQuotationProject(project) &&
+    hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
   const showQuoteAction =
     Boolean(project.customerId) && hasPermission(user, PERMISSIONS.QUOTATIONS_CREATE);
   const canCreateEstimate = hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);

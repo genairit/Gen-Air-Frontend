@@ -12,6 +12,12 @@ export interface IQuotationCustomerDelivery {
   acceptedBy: string | null;
 }
 
+interface IQuotationCustomerRecipient {
+  name: string;
+  email: string;
+  isCustomer: boolean;
+}
+
 interface IOutstandingAttempt {
   requestId: string;
   recipient: string;
@@ -30,14 +36,28 @@ const isDelivery = (value: unknown): value is IQuotationCustomerDelivery =>
   typeof value.followUpAt === "string" &&
   isNullableString(value.acceptedAt) &&
   isNullableString(value.acceptedBy);
-export type CustomerQuotationAction = "record" | "send" | "accept";
+const isRecipient = (value: unknown): value is IQuotationCustomerRecipient =>
+  isRecord(value) &&
+  typeof value.name === "string" &&
+  typeof value.email === "string" &&
+  typeof value.isCustomer === "boolean";
+export type CustomerQuotationAction = "record" | "accept";
 const paths = {
   record: "customer-deliveries",
-  send: "customer-deliveries/send",
   accept: "customer-acceptance",
 };
 
 export const quotationCustomerService = {
+  async recipients(id: string) {
+    const url = `${API_ENDPOINTS.quotationById(id)}/customer-deliveries/recipients`;
+    const { data } = await httpClient.get<unknown>(url);
+    return ensureResponse(url, data, isArrayOf(isRecipient));
+  },
+  async send(id: string, version: number, recipients: string[]) {
+    const url = `${API_ENDPOINTS.quotationById(id)}/customer-deliveries/send`;
+    const { data } = await httpClient.post<unknown>(url, { version, recipients });
+    return ensureResponse(url, data, isArrayOf(isDelivery));
+  },
   async history(id: string) {
     const url = `${API_ENDPOINTS.quotationById(id)}/customer-deliveries`;
     const { data } = await httpClient.get<unknown>(url);

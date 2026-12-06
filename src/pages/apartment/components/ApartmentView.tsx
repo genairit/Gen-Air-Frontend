@@ -19,14 +19,12 @@ import { PROJECT_TABS } from "../../../constants/project-workspace.constant";
 import ProjectTimelineCard from "../../project/components/ProjectTimelineCard";
 import ProjectContacts from "../../../components/ProjectContacts/ProjectContacts";
 import ProjectFilesWorkspace from "../../project/components/ProjectFilesWorkspace";
-import ProjectEstimatesPanel from "../../project/components/ProjectEstimatesPanel";
 import ProjectQuotationsCard from "../../project/components/ProjectQuotationsCard";
 import ProjectWorkspace from "../../../components/ProjectWorkspace/ProjectWorkspace";
 import type { IApiProject, IApiProjectStage } from "../../../interfaces/api.interface";
 import ProjectPurchaseDocuments from "../../project/components/ProjectPurchaseDocuments";
 import ProjectPeoplePanel from "../../../components/ProjectPeoplePanel/ProjectPeoplePanel";
 import ProjectPurchaseCreateButton from "../../project/components/ProjectPurchaseCreateButton";
-import ProjectEstimateCreateButton from "../../project/components/ProjectEstimateCreateButton";
 import ProjectHeaderDetails from "../../../components/ProjectHeaderDetails/ProjectHeaderDetails";
 import ProjectQuotationCreateButton from "../../project/components/ProjectQuotationCreateButton";
 import CustomerContactSummary from "../../../components/CustomerContacts/CustomerContactSummary";
@@ -45,7 +43,6 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
   const canEdit = hasPermission(sessionUser, PERMISSIONS.PROJECTS_UPDATE);
   const canReadQuotations = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_READ);
 
-  const canReadEstimates = hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ);
   const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
   const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
@@ -75,15 +72,6 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
       ...PROJECT_TABS.overview,
       content: <ProjectOverview canDraw={canDraw} project={apartment} />,
     },
-    ...(canReadEstimates
-      ? [
-          {
-            ...PROJECT_TABS.estimates,
-            action: <ProjectEstimateCreateButton projectId={apartment.id} />,
-            content: <ProjectEstimatesPanel projectId={apartment.id} />,
-          },
-        ]
-      : []),
     ...(canReadQuotations
       ? [
           {

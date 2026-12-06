@@ -45,6 +45,7 @@ const ProjectFilesWorkspace = ({
     (canReadEstimate || hasPermission(user, PERMISSIONS.QUOTATIONS_READ));
   const quoteVisible = automaticQuotation && canReadAnalysis;
   const canImport =
+    automaticQuotation &&
     canReadEstimate &&
     hasPermission(user, PERMISSIONS.PROJECTS_READ) &&
     hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
