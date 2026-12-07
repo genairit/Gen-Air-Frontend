@@ -23,7 +23,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | A9 | Project kinds (8) + groups | `KINDS`, `PKIND_GROUPS` 2342 | todo |
 | A10 | Project phases טרם התחיל/בתכנון/בביצוע/בוצע + computed journey | `PHASES`, `projPhase` 2326, `projectStage` 2282 | todo |
 | A11 | Client kinds פרטי/יזם/קבלן/אדריכל/מוסד | `CLIENT_KINDS` | partial (backend `customers.client_kind` + form select done; list kind chips and company backfill by hand todo) |
-| A12 | Sale/payment terms (11) + cancel clause | `SALE_TYPES` 638 | todo |
+| A12 | Sale/payment terms (11) + cancel clause | `SALE_TYPES` 638 | partial (backend `quotations.sale_type` + picker in the quote payment card done; printed paragraph per type, cancel clause, customer default and mapping from the old payment terms todo) |
 | A13 | Occupant types רוכש/בעל קרקע/השכרה; unit-status auto transitions | `OCC_TYPES`, `syncUnitStatus` 622 | partial (unit statuses done) |
 | A14 | Editable lists: cancel reasons, plan checklist, NEXT_CHIPS, ITEM_STAGES, MS_TRIG, EXEC_DEFAULT, FOLDER_STD | 636–675, 3001 | todo |
 | A15 | Catalogue parity with `items.json` (+ classify, nosale, hidden, overrides, change log) | `loadCatalog` 1365, `classify` 1292 | partial |

@@ -9,3 +9,8 @@ await runBundledTest({
   input: "testing/greeting.test.ts",
   output: "greeting.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/sale-type.test.ts",
+  output: "sale-type.test.mjs",
+});

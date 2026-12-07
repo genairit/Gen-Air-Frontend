@@ -1,3 +1,15 @@
+import {
+  getOptionLabels,
+  findOptionIdByLabel,
+  findOptionLabelById,
+} from "../../../utilities/option.utility";
+
+import {
+  isSaleType,
+  SALE_TYPE_COPY,
+  SALE_TYPE_OPTIONS,
+} from "../../../constants/sale-type.constant";
+
 import { Box } from "@mui/material";
 import type { FC, ReactNode } from "react";
 import styles from "../quotation.module.css";
@@ -5,6 +17,7 @@ import QuotationInput from "./QuotationInput";
 import Card from "../../../components/Card/Card";
 import Icon from "../../../components/Icon/Icon";
 import { ICON_NAMES } from "../../../constants/icon.constant";
+import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import type { IQuotation } from "../../../interfaces/quotation.interface";
 import { quotationPaymentRows } from "../../../utilities/quotation-presentation.utility";
 import { quotationPaymentConfiguration } from "../../../utilities/quotation-payment.utility";
@@ -24,6 +37,11 @@ const QuotationPayments: FC<IQuotationPaymentsProps> = ({
   customerDefault,
 }) => {
   const amounts = quotationPaymentRows(quotation).map(stage => stage.amount);
+  const changeSaleType = (label: string | null) => {
+    const saleType = findOptionIdByLabel(SALE_TYPE_OPTIONS, label);
+
+    onChange({ ...quotation, saleType: isSaleType(saleType) ? saleType : null });
+  };
   const isUnset = quotation.paymentSchedule.length === 0 && quotation.paymentTerms === null;
   return (
     <Card>
@@ -39,6 +57,14 @@ const QuotationPayments: FC<IQuotationPaymentsProps> = ({
         </Box>
       </Box>
       {customerDefault}
+      <Autocomplete
+        disabled={disabled}
+        isAutocomplete={false}
+        onChange={changeSaleType}
+        title={SALE_TYPE_COPY.TITLE}
+        options={getOptionLabels(SALE_TYPE_OPTIONS)}
+        value={findOptionLabelById(SALE_TYPE_OPTIONS, quotation.saleType ?? null)}
+      />
       <PaymentConfigurationEditor
         amounts={amounts}
         disabled={disabled}

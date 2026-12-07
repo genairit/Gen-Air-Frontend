@@ -12,6 +12,7 @@ import type {
 } from "../constants/quotation-sharing.constant";
 
 import type { ITimelineEntry } from "./project.interface";
+import type { SaleTypeType } from "../constants/sale-type.constant";
 import type { IQuotationTaskLink } from "./task-quotation.interface";
 import type { IPaymentStage } from "./payment-configuration.interface";
 
@@ -126,6 +127,7 @@ export interface IQuotation {
   sections: IQuotationSection[];
   warnings: IQuotationWarning[];
   salesAgentName?: string | null;
+  saleType?: SaleTypeType | null;
   taskLinks?: IQuotationTaskLink[];
   paymentSchedule: IPaymentStage[];
   targetPretaxAmount: string | null;
@@ -280,6 +282,7 @@ export interface IQuotationSavePayload extends Pick<
   | "discountPercent"
   | "targetPretaxAmount"
   | "apartmentOfferType"
+  | "saleType"
   | "internalNotes"
 > {
   sections: IQuotationSaveSection[];
