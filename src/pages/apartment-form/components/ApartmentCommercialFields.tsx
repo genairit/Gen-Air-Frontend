@@ -78,6 +78,7 @@ const ApartmentCommercialFields: FC<IApartmentCommercialFieldsProps> = ({
         <TextField
           isLtr
           type={FIELD_TYPES.TEXT}
+          validator={toErrorValidator()}
           value={values.customerBuilding}
           id="apartment-customer-building"
           title={APARTMENT_COMMERCIAL_FIELDS.BUILDING}
