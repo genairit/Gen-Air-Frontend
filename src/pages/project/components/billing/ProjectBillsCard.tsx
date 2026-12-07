@@ -106,6 +106,13 @@ const ProjectBillsCard: FC<IProjectBillsCardProps> = ({ projectId, canEdit }) =>
             value={formatMoney(summary.balance)}
             label={PROJECT_BILLING_COPY.BALANCE}
           />
+          {summary.dueNow !== null && (
+            <DetailTile
+              isLtr
+              value={formatMoney(summary.dueNow)}
+              label={PROJECT_BILLING_COPY.DUE_NOW}
+            />
+          )}
         </Box>
       )}
       {isEmpty && (

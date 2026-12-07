@@ -81,7 +81,9 @@ const DeveloperOrdersCard: FC<IDeveloperOrdersCardProps> = ({ projectId, canEdit
           {PROJECT_BILLING_COPY.ORDERS_EMPTY}
         </Box>
       )}
-      {agreedPrices && <AgreedPricesSummary summary={agreedPrices} />}
+      {agreedPrices && (
+        <AgreedPricesSummary canEdit={canEdit} projectId={projectId} summary={agreedPrices} />
+      )}
       {orders.length > 0 && (
         <Box sx={styles.stack({ gap: "10px" })}>
           {hasSeveralOrders && (
