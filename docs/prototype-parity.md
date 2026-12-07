@@ -13,9 +13,9 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
 | A1 | App settings store (company, templates, lists, wizard memory) + admin editing | `DEFAULT_SETTINGS` 683, settings view | partial (backend `app-setting` module done; admin UI todo) |
-| A2 | Per-entity activity log (יומן) | `logTo` 1088 | todo |
-| A3 | Trash with restore / permanent delete | `softDelete` 897, `restoreTrash` | todo |
-| A4 | User attributes: signature text/image, consultant, quote approver, plan approver | `settings.people` | todo |
+| A2 | Per-entity activity log (יומן) | `logTo` 1088 | partial (backend `activity-log` module done; not yet written to by other modules; UI todo) |
+| A3 | Trash with restore / permanent delete | `softDelete` 897, `restoreTrash` | todo (design change: entities already use paranoid `deleted_at`; build a read/restore view over those instead of a copy table) |
+| A4 | User attributes: signature text/image, consultant, quote approver, plan approver | `settings.people` | partial (backend `user-profile` module done; employee form UI todo) |
 | A5 | Task statuses לביצוע/בעבודה/מחכה לתשובה(+who)/נשלחה לאישור(+who)/הושלם | `TASK_STATUSES` | todo |
 | A6 | Task types הצעת מחיר/תוכנית/הזמנה/כתב כמויות/גבייה/כללי + case slots | `TASK_TYPES`, `SLOTS` | todo |
 | A7 | Quote statuses (8) + `archived`, `kind:order` | `Q_STATUSES`, `qStatusLabel` | todo |
