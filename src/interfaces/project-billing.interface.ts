@@ -10,9 +10,42 @@ export interface IApiDeveloperOrder {
   orderDate: string | null;
 }
 
+export interface IApiAgreedPricesSummary {
+  sum: number;
+  apartmentCount: number;
+  difference: number | null;
+  pricedApartmentCount: number;
+}
+
+export interface IApiBuildingDeveloperDetails {
+  profitPct: string | null;
+  paymentTerms: string | null;
+  tenantSheetUrl: string | null;
+  retentionTerms: string | null;
+  insuranceTerms: string | null;
+}
+
+export interface IBuildingDeveloperDetailsInput {
+  tenantSheetUrl: string | null;
+  developerProfitPct: string | null;
+  developerPaymentTerms: string | null;
+  developerRetentionTerms: string | null;
+  developerInsuranceTerms: string | null;
+}
+
+export interface IBuildingDeveloperDetailsFormValues {
+  profitPct: string;
+  paymentTerms: string;
+  tenantSheetUrl: string;
+  retentionTerms: string;
+  insuranceTerms: string;
+}
+
 export interface IApiDeveloperOrdersRead {
   total: number | null;
   orders: IApiDeveloperOrder[];
+  agreedPrices: IApiAgreedPricesSummary;
+  details: IApiBuildingDeveloperDetails;
 }
 
 export interface IDeveloperOrderInput {
