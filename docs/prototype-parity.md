@@ -12,7 +12,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
-| A1 | App settings store (company, templates, lists, wizard memory) + admin editing | `DEFAULT_SETTINGS` 683, settings view | todo |
+| A1 | App settings store (company, templates, lists, wizard memory) + admin editing | `DEFAULT_SETTINGS` 683, settings view | partial (backend `app-setting` module done; admin UI todo) |
 | A2 | Per-entity activity log (יומן) | `logTo` 1088 | todo |
 | A3 | Trash with restore / permanent delete | `softDelete` 897, `restoreTrash` | todo |
 | A4 | User attributes: signature text/image, consultant, quote approver, plan approver | `settings.people` | todo |
