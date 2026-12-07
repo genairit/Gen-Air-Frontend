@@ -46,7 +46,6 @@ import { countStageNoteErrors } from "../../../utilities/stage-reason.utility";
 import { STAGE_REASON_FIELD_ID } from "../../../constants/project-stage.constant";
 import { FIELD_INPUT_LIMITS } from "../../../constants/field-validation.constant";
 import ProjectDetailsCard from "../../project-form/components/ProjectDetailsCard";
-import { isApartmentCredit } from "../../../utilities/apartment-commercial.utility";
 import { validatePhoneNumber } from "../../../utilities/validators/phone.validator";
 import type { IApartmentEditValues } from "../../../interfaces/apartment.interface";
 import ProjectWorkspace from "../../../components/ProjectWorkspace/ProjectWorkspace";
@@ -56,6 +55,7 @@ import { getLightingHeightError } from "../../../utilities/project-constraints.u
 import type { IProjectContactLink } from "../../../interfaces/project-contact.interface";
 import { useUpdateApartmentMutation } from "../../../hooks/mutations/apartment.mutation";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
+import { isApartmentAmountInvalid } from "../../../utilities/apartment-commercial.utility";
 import type { ProjectContactRoleType } from "../../../constants/project-contact-role.constant";
 import ProjectCustomerPickerCard from "../../project-form/components/ProjectCustomerPickerCard";
 import { getProjectMutationError } from "../../../utilities/existing-drive-folder-error.utility";
@@ -113,7 +113,6 @@ const EditApartmentForm: FC<IEditApartmentFormProps> = ({
     stageNote: values.stageNote,
     originalStageId: original.stageId,
   });
-  const credit = values.apartmentCredit.trim();
   const invalidPhone =
     isLegacyCustomer &&
     !!values.customerPhone.trim() &&
@@ -153,9 +152,14 @@ const EditApartmentForm: FC<IEditApartmentFormProps> = ({
     },
     { invalid: invalidPhone, tab: PROJECT_TABS.details.id, selector: "#apartment-legacy-phone" },
     {
-      invalid: !!credit && !isApartmentCredit(credit),
+      invalid: isApartmentAmountInvalid(values.apartmentCredit),
       tab: PROJECT_TABS.details.id,
       selector: "#apartment-credit",
+    },
+    {
+      invalid: isApartmentAmountInvalid(values.developerAgreedPrice),
+      tab: PROJECT_TABS.details.id,
+      selector: "#apartment-agreed-price",
     },
     {
       invalid: values.hasOwnLighting && Boolean(getLightingHeightError(values)),

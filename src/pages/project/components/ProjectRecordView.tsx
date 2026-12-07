@@ -4,16 +4,17 @@ import ProjectJourney from "./ProjectJourney";
 import ProjectOverview from "./ProjectOverview";
 import ProjectTeamCard from "./ProjectTeamCard";
 import { usePageStyles } from "../../page.style";
+import ProjectPlansCard from "./ProjectPlansCard";
 import ProjectPageHeader from "./ProjectPageHeader";
 import ProjectIntakeCard from "./ProjectIntakeCard";
 import ProjectTimelineCard from "./ProjectTimelineCard";
 import ProjectCustomerCard from "./ProjectCustomerCard";
 import ProjectFilesWorkspace from "./ProjectFilesWorkspace";
 import ProjectEstimatesPanel from "./ProjectEstimatesPanel";
-import ProjectPlansCard from "./ProjectPlansCard";
-import ProjectPlanUploadButton from "./ProjectPlanUploadButton";
 import ProjectQuotationsCard from "./ProjectQuotationsCard";
 import { useSessionUser } from "../../../store/session.store";
+import ProjectPlanUploadButton from "./ProjectPlanUploadButton";
+import ProjectBillingPanel from "./billing/ProjectBillingPanel";
 import ArchitectQuotationJenny from "./ArchitectQuotationJenny";
 import ProjectPurchaseDocuments from "./ProjectPurchaseDocuments";
 import BuildingInheritedCard from "./building/BuildingInheritedCard";
@@ -54,6 +55,7 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
     hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) &&
     hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
   const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
+  const canReadProject = hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
     <ProjectHeaderDetails
@@ -96,6 +98,14 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
     },
     ...(building
       ? [{ ...PROJECT_TABS.apartments, content: <BuildingApartmentsPanel project={project} /> }]
+      : []),
+    ...(building && canReadProject
+      ? [
+          {
+            ...PROJECT_TABS.developerOrder,
+            content: <ProjectBillingPanel canEdit={canEdit} projectId={project.id} />,
+          },
+        ]
       : []),
     ...(canReadEstimates
       ? [

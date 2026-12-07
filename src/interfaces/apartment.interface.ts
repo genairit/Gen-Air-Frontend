@@ -26,6 +26,8 @@ export interface IApartmentEditValues extends IApartmentFormValues {
   customerPhone: string;
   stageId: string | null;
   apartmentCredit: string;
+  customerBuilding: string;
+  developerAgreedPrice: string;
   apartmentOwnership: ApartmentOwnershipType | null;
 }
 

@@ -1,0 +1,177 @@
+import {
+  isRecord,
+  isNumber,
+  isArrayOf,
+  isNullableNumber,
+  isNullableString,
+} from "./guards/primitive.guard";
+
+import {
+  BILL_STATUS,
+  type BillStatusType,
+  MONEY_AMOUNT_PATTERN,
+  PROJECT_BILLING_COPY,
+} from "../constants/project-billing.constant";
+
+import type {
+  IBillFormValues,
+  IApiProjectBill,
+  IProjectBillInput,
+  IApiDeveloperOrder,
+  IDeveloperOrderInput,
+  IApiProjectBillingRead,
+  IApiDeveloperOrdersRead,
+  IDeveloperOrderFormValues,
+} from "../interfaces/project-billing.interface";
+
+const MONEY_FORMAT = new Intl.NumberFormat("he-IL", {
+  style: "currency",
+  currency: "ILS",
+  maximumFractionDigits: 2,
+});
+
+export const isBillStatus = (value: unknown): value is BillStatusType =>
+  Object.values<unknown>(BILL_STATUS).includes(value);
+
+export const isMoneyAmount = (value: string): boolean => MONEY_AMOUNT_PATTERN.test(value);
+
+export const joinNonEmpty = (parts: (string | null)[]): string =>
+  parts.filter(part => part !== null && part !== "").join(" · ");
+
+export const getMoneyAmountError = ({
+  amount,
+  isRequired,
+  isSubmitAttempted,
+}: {
+  amount: string;
+  isRequired: boolean;
+  isSubmitAttempted: boolean;
+}): string => {
+  const value = amount.trim();
+  const isMissing = value.length === 0;
+  const isInvalid = isMissing ? isRequired : !isMoneyAmount(value);
+
+  return isSubmitAttempted && isInvalid ? PROJECT_BILLING_COPY.INVALID_AMOUNT : "";
+};
+
+export const formatMoney = (amount: number | string | null): string =>
+  amount === null || amount === ""
+    ? PROJECT_BILLING_COPY.NOT_SET
+    : MONEY_FORMAT.format(Number(amount));
+
+export const isApiDeveloperOrder = (value: unknown): value is IApiDeveloperOrder =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  typeof value.amount === "string" &&
+  typeof value.isMain === "boolean" &&
+  typeof value.projectId === "string" &&
+  isNullableString(value.notes) &&
+  isNullableString(value.reference) &&
+  isNullableString(value.orderDate);
+
+export const isApiDeveloperOrdersRead = (value: unknown): value is IApiDeveloperOrdersRead =>
+  isRecord(value) && isNullableNumber(value.total) && isArrayOf(isApiDeveloperOrder)(value.orders);
+
+export const isApiProjectBill = (value: unknown): value is IApiProjectBill =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  typeof value.projectId === "string" &&
+  typeof value.details === "string" &&
+  isBillStatus(value.status) &&
+  isNullableString(value.notes) &&
+  isNullableString(value.paidAt) &&
+  isNullableString(value.dealNo) &&
+  isNullableString(value.billDate) &&
+  isNullableString(value.receiptNo) &&
+  isNullableString(value.approvedAt) &&
+  isNullableString(value.paidAmount) &&
+  isNullableString(value.taxInvoiceNo) &&
+  isNullableString(value.submittedAmount);
+
+export const isApiProjectBillingRead = (value: unknown): value is IApiProjectBillingRead =>
+  isRecord(value) &&
+  isArrayOf(isApiProjectBill)(value.bills) &&
+  isRecord(value.summary) &&
+  isNumber(value.summary.paid) &&
+  isNumber(value.summary.submitted) &&
+  isNullableNumber(value.summary.balance) &&
+  isNullableNumber(value.summary.orderTotal);
+
+const toOptionalText = (value: string): string | null => value.trim() || null;
+
+export const toEmptyDeveloperOrderValues = (hasOrders: boolean): IDeveloperOrderFormValues => ({
+  notes: "",
+  amount: "",
+  reference: "",
+  orderDate: "",
+  isMain: !hasOrders,
+});
+
+export const toDeveloperOrderValues = (order: IApiDeveloperOrder): IDeveloperOrderFormValues => ({
+  amount: order.amount,
+  isMain: order.isMain,
+  notes: order.notes ?? "",
+  reference: order.reference ?? "",
+  orderDate: order.orderDate ?? "",
+});
+
+export const isDeveloperOrderValid = (values: IDeveloperOrderFormValues): boolean =>
+  isMoneyAmount(values.amount.trim());
+
+export const toDeveloperOrderInput = (values: IDeveloperOrderFormValues): IDeveloperOrderInput => ({
+  amount: values.amount.trim(),
+  isMain: values.isMain,
+  notes: toOptionalText(values.notes),
+  reference: toOptionalText(values.reference),
+  orderDate: toOptionalText(values.orderDate),
+});
+
+export const toEmptyBillValues = (): IBillFormValues => ({
+  notes: "",
+  paidAt: "",
+  dealNo: "",
+  details: "",
+  billDate: "",
+  receiptNo: "",
+  approvedAt: "",
+  paidAmount: "",
+  taxInvoiceNo: "",
+  submittedAmount: "",
+  status: BILL_STATUS.PENDING_APPROVAL,
+});
+
+export const toBillValues = (bill: IApiProjectBill): IBillFormValues => ({
+  status: bill.status,
+  details: bill.details,
+  notes: bill.notes ?? "",
+  paidAt: bill.paidAt ?? "",
+  dealNo: bill.dealNo ?? "",
+  billDate: bill.billDate ?? "",
+  receiptNo: bill.receiptNo ?? "",
+  approvedAt: bill.approvedAt ?? "",
+  paidAmount: bill.paidAmount ?? "",
+  taxInvoiceNo: bill.taxInvoiceNo ?? "",
+  submittedAmount: bill.submittedAmount ?? "",
+});
+
+const isOptionalMoneyValid = (value: string): boolean =>
+  !value.trim() || isMoneyAmount(value.trim());
+
+export const isBillValid = (values: IBillFormValues): boolean =>
+  values.details.trim().length > 0 &&
+  isOptionalMoneyValid(values.paidAmount) &&
+  isOptionalMoneyValid(values.submittedAmount);
+
+export const toBillInput = (values: IBillFormValues): IProjectBillInput => ({
+  status: values.status,
+  details: values.details.trim(),
+  notes: toOptionalText(values.notes),
+  paidAt: toOptionalText(values.paidAt),
+  dealNo: toOptionalText(values.dealNo),
+  billDate: toOptionalText(values.billDate),
+  receiptNo: toOptionalText(values.receiptNo),
+  approvedAt: toOptionalText(values.approvedAt),
+  paidAmount: toOptionalText(values.paidAmount),
+  taxInvoiceNo: toOptionalText(values.taxInvoiceNo),
+  submittedAmount: toOptionalText(values.submittedAmount),
+});

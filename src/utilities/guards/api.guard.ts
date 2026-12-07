@@ -182,6 +182,7 @@ export const isApiProject = (value: unknown): value is IApiProject => {
     !("sharedDocumentFileId" in value) || isNullableString(value.sharedDocumentFileId);
   const hasValidCredit = isOptionalOf(isApartmentCredit)(value.apartmentCredit);
   const hasValidOwnership = isOptionalOf(isApartmentOwnership)(value.apartmentOwnership);
+  const hasValidAgreedPrice = isOptionalOf(isApartmentCredit)(value.developerAgreedPrice);
   const hasValidLinkedFolder =
     !("driveFolderLinked" in value) || typeof value.driveFolderLinked === "boolean";
   const hasValidOwnTeam = !("hasOwnTeam" in value) || typeof value.hasOwnTeam === "boolean";
@@ -202,6 +203,7 @@ export const isApiProject = (value: unknown): value is IApiProject => {
     hasValidOwnTeam &&
     hasValidLinkedFolder &&
     hasValidCredit &&
+    hasValidAgreedPrice &&
     hasValidOwnership &&
     hasValidWaitingReason &&
     hasValidProjectLighting(value)
