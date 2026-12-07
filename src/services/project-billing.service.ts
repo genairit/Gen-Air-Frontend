@@ -8,8 +8,10 @@ import {
 import type {
   IProjectBillInput,
   IDeveloperOrderInput,
+  IBuildingDeveloperDetailsInput,
 } from "../interfaces/project-billing.interface";
 
+import { isApiProject } from "../utilities/guards/api.guard";
 import { httpClient, ensureResponse } from "./http-client.service";
 
 const ordersEndpoint = (projectId: string) => `/project/${projectId}/developer-orders`;
@@ -36,6 +38,12 @@ class ProjectBillingService {
 
   async deleteOrder(projectId: string, orderId: string): Promise<void> {
     await httpClient.delete(`${ordersEndpoint(projectId)}/${orderId}`);
+  }
+
+  async updateBuildingDetails(projectId: string, input: IBuildingDeveloperDetailsInput) {
+    const endpoint = `/project/${projectId}`;
+    const response = await httpClient.patch<unknown>(endpoint, input);
+    return ensureResponse(endpoint, response.data, isApiProject);
   }
 
   async getBilling(projectId: string) {
