@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import { Box } from "@mui/material";
+import BillingItemCard from "./BillingItemCard";
 import BillingQueryState from "./BillingQueryState";
 import BillingRowActions from "./BillingRowActions";
 import { usePageStyles } from "../../../page.style";
@@ -33,6 +34,7 @@ const DeveloperOrdersCard: FC<IDeveloperOrdersCardProps> = ({ projectId, canEdit
   const orders = ordersQuery.data?.orders ?? [];
   const total = ordersQuery.data?.total ?? null;
   const isEmpty = ordersQuery.isSuccess && orders.length === 0;
+  const hasSeveralOrders = orders.length > 1;
   const addButton = canEdit && (
     <Button
       icon={ICON_NAMES.ADD}
@@ -49,20 +51,19 @@ const DeveloperOrdersCard: FC<IDeveloperOrdersCardProps> = ({ projectId, canEdit
   };
 
   const renderOrder = (order: IApiDeveloperOrder) => (
-    <Box key={order.id} sx={styles.row({ gap: "12px" })}>
-      <Box dir="ltr" component="b">
-        {formatMoney(order.amount)}
-      </Box>
-      {order.isMain && <Chip label={PROJECT_BILLING_COPY.MAIN_ORDER} />}
-      <Box component="span" sx={styles.caption}>
-        {joinNonEmpty([order.reference, order.orderDate, order.notes])}
-      </Box>
-      <BillingRowActions
-        canEdit={canEdit}
-        onEdit={() => dialogs.openEdit(order)}
-        onDelete={() => dialogs.openDelete(order)}
-      />
-    </Box>
+    <BillingItemCard
+      key={order.id}
+      title={<Box component="bdi">{formatMoney(order.amount)}</Box>}
+      meta={joinNonEmpty([order.reference, order.orderDate, order.notes])}
+      badge={order.isMain && <Chip label={PROJECT_BILLING_COPY.MAIN_ORDER} />}
+      actions={
+        <BillingRowActions
+          canEdit={canEdit}
+          onEdit={() => dialogs.openEdit(order)}
+          onDelete={() => dialogs.openDelete(order)}
+        />
+      }
+    />
   );
 
   return (
@@ -80,7 +81,13 @@ const DeveloperOrdersCard: FC<IDeveloperOrdersCardProps> = ({ projectId, canEdit
       )}
       {orders.length > 0 && (
         <Box sx={styles.stack({ gap: "10px" })}>
-          <DetailTile isLtr value={formatMoney(total)} label={PROJECT_BILLING_COPY.ORDERS_TOTAL} />
+          {hasSeveralOrders && (
+            <DetailTile
+              isLtr
+              value={formatMoney(total)}
+              label={PROJECT_BILLING_COPY.ORDERS_TOTAL}
+            />
+          )}
           {orders.map(renderOrder)}
         </Box>
       )}

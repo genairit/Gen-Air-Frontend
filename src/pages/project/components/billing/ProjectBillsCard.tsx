@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import { Box } from "@mui/material";
+import BillingItemCard from "./BillingItemCard";
 import BillingQueryState from "./BillingQueryState";
 import BillingRowActions from "./BillingRowActions";
 import ProjectBillDialog from "./ProjectBillDialog";
@@ -49,21 +50,34 @@ const ProjectBillsCard: FC<IProjectBillsCardProps> = ({ projectId, canEdit }) =>
   };
 
   const renderBill = (bill: IApiProjectBill) => (
-    <Box key={bill.id} sx={styles.row({ gap: "12px" })}>
-      <Box component="b">{bill.details}</Box>
-      <Chip label={bill.status} />
-      <Box dir="ltr" component="span">
-        {formatMoney(bill.submittedAmount)} / {formatMoney(bill.paidAmount)}
+    <BillingItemCard
+      key={bill.id}
+      title={bill.details}
+      badge={<Chip label={bill.status} />}
+      meta={joinNonEmpty([
+        bill.billDate,
+        bill.dealNo,
+        bill.taxInvoiceNo,
+        bill.receiptNo,
+        bill.notes,
+      ])}
+      actions={
+        <BillingRowActions
+          canEdit={canEdit}
+          onEdit={() => dialogs.openEdit(bill)}
+          onDelete={() => dialogs.openDelete(bill)}
+        />
+      }
+    >
+      <Box sx={styles.grid({ minColumnWidth: 140, gap: "10px" })}>
+        <DetailTile
+          isLtr
+          label={PROJECT_BILLING_COPY.SUBMITTED}
+          value={formatMoney(bill.submittedAmount)}
+        />
+        <DetailTile isLtr label={PROJECT_BILLING_COPY.PAID} value={formatMoney(bill.paidAmount)} />
       </Box>
-      <Box component="span" sx={styles.caption}>
-        {joinNonEmpty([bill.billDate, bill.dealNo, bill.taxInvoiceNo, bill.receiptNo, bill.notes])}
-      </Box>
-      <BillingRowActions
-        canEdit={canEdit}
-        onEdit={() => dialogs.openEdit(bill)}
-        onDelete={() => dialogs.openDelete(bill)}
-      />
-    </Box>
+    </BillingItemCard>
   );
 
   return (
@@ -99,7 +113,7 @@ const ProjectBillsCard: FC<IProjectBillsCardProps> = ({ projectId, canEdit }) =>
           {PROJECT_BILLING_COPY.BILLS_EMPTY}
         </Box>
       )}
-      {bills.map(renderBill)}
+      <Box sx={styles.stack({ gap: "10px" })}>{bills.map(renderBill)}</Box>
       {dialogs.isFormOpen && (
         <ProjectBillDialog
           bill={dialogs.edited}
