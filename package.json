@@ -38,6 +38,7 @@
     "test:apartment-commercial": "node testing/run-apartment-commercial-tests.mjs",
     "test:apartment-commercial-documents": "node testing/run-apartment-commercial-documents-tests.mjs",
     "test:apartment-developer-order": "node testing/run-apartment-developer-order-tests.mjs",
+    "test:project-collection": "node testing/run-project-collection-tests.mjs",
     "test:project-billing": "node testing/run-project-billing-tests.mjs"
   },
   "dependencies": {

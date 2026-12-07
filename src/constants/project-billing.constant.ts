@@ -28,7 +28,68 @@ export const BUILDING_DETAILS_FIELDS = {
   TENANT_SHEET: "טבלת דיירים",
 } as const;
 
+export const PRICE_IMPORT_STATUS = {
+  MATCHED: "matched",
+  UNKNOWN: "unknown",
+  INVALID: "invalid",
+  UNCHANGED: "unchanged",
+  DUPLICATE: "duplicate",
+} as const;
+
+export type PriceImportStatusType = (typeof PRICE_IMPORT_STATUS)[keyof typeof PRICE_IMPORT_STATUS];
+
+export const PRICE_IMPORT_LABELS = {
+  [PRICE_IMPORT_STATUS.MATCHED]: "יתעדכן",
+  [PRICE_IMPORT_STATUS.UNKNOWN]: "דירה לא נמצאה בבניין",
+  [PRICE_IMPORT_STATUS.INVALID]: "שורה לא תקינה",
+  [PRICE_IMPORT_STATUS.UNCHANGED]: "ללא שינוי",
+  [PRICE_IMPORT_STATUS.DUPLICATE]: "דירה מופיעה יותר מפעם אחת",
+} as const;
+
+export const MILESTONE_LIMITS = {
+  MAX_COUNT: 20,
+  LABEL_MAX_LENGTH: 100,
+  TOTAL_PERCENT: 100,
+} as const;
+
+export const MILESTONE_PARSING = {
+  PART_SEPARATOR: /[\n,;+]+/,
+  PERCENT_IN_TEXT: /(\d{1,3}(?:\.\d{1,2})?)\s*%/,
+  LABEL_EDGES: /^[\s\-–:]+|[\s\-–:]+$/g,
+} as const;
+
+export const PRICE_IMPORT_PARSING = {
+  LINE_SEPARATOR: /\r?\n/,
+  TAB: "\t",
+  KEY_AND_PRICE: /^(.+?)[\s,;:]+([\d.,]+)$/,
+  THOUSANDS: /^\d{1,3}(,\d{3})+(\.\d+)?$/,
+  CURRENCY: /[₪\s]+$/,
+} as const;
+
 export const PROJECT_BILLING_COPY = {
+  IMPORT_PRICES: "מחירון דירות מהיזם",
+  IMPORT_TITLE: "עדכון מחירי דירות מהמחירון של היזם",
+  IMPORT_HINT: "הדביקו שורות של מספר דירה ומחיר (אפשר להעתיק מאקסל), שורה לכל דירה",
+  IMPORT_APPLY: "עדכון המחירים",
+  IMPORT_NOTHING: "אין שורות לעדכון",
+  IMPORT_PARTIAL_LIST: "הבניין גדול מ־200 דירות, חלק מהדירות לא נטענו ולכן יסומנו כלא נמצאו",
+  IMPORT_LOADING: "טוען את דירות הבניין",
+  IMPORT_COUNTS: "שורות לעדכון",
+  MISSING_PRICES: "דירות ללא מחיר מוסכם",
+  MILESTONES_TITLE: "שלבי גבייה",
+  MILESTONES_EMPTY: "לא הוגדרו שלבי גבייה",
+  EDIT_MILESTONES: "עריכת שלבים",
+  SPLIT_FROM_TERMS: "פירוק מתנאי התשלום",
+  ADD_MILESTONE: "הוספת שלב",
+  REMOVE_MILESTONE: "הסרת שלב",
+  MILESTONE_PERCENT: "אחוז",
+  MILESTONE_LABEL: "שלב",
+  MILESTONE_AMOUNT: "סכום",
+  MILESTONE_REACHED: "הגיע זמן הגבייה",
+  MILESTONE_PENDING: "טרם",
+  MILESTONES_NOT_100: "סכום האחוזים אינו 100",
+  INVALID_MILESTONE: "יש להזין שם שלב ואחוז בין 0 ל־100",
+  DUE_NOW: "לגבות עכשיו",
   OPEN_SHEET: "פתיחת הטבלה",
   DETAILS_TITLE: "תנאי הזמנת יזם",
   EDIT_DETAILS: "עריכת תנאים",

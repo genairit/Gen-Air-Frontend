@@ -126,9 +126,10 @@ test("validates the developer orders and billing responses", () => {
     isApiDeveloperOrdersRead({ total: 1, orders: [{ ...ORDER, isMain: "yes" }] }),
     false,
   );
-  const summary = { paid: 0, submitted: 0, orderTotal: null, balance: null };
-  assert.equal(isApiProjectBillingRead({ bills: [], summary }), true);
-  assert.equal(isApiProjectBillingRead({ bills: [{ id: "x" }], summary }), false);
+  const summary = { paid: 0, submitted: 0, orderTotal: null, balance: null, dueNow: null };
+  assert.equal(isApiProjectBillingRead({ bills: [], milestones: [], summary }), true);
+  assert.equal(isApiProjectBillingRead({ bills: [], summary }), false);
+  assert.equal(isApiProjectBillingRead({ bills: [{ id: "x" }], milestones: [], summary }), false);
 });
 
 test("recognises only known bill statuses", () => {

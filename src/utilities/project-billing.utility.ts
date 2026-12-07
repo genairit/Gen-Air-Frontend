@@ -17,6 +17,7 @@ import {
 } from "../constants/project-billing.constant";
 
 import type {
+  IApiMilestone,
   IBillFormValues,
   IApiProjectBill,
   IProjectBillInput,
@@ -114,10 +115,22 @@ export const isApiProjectBill = (value: unknown): value is IApiProjectBill =>
   isNullableString(value.taxInvoiceNo) &&
   isNullableString(value.submittedAmount);
 
+const isApiMilestone = (value: unknown): value is IApiMilestone =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  typeof value.label === "string" &&
+  typeof value.percent === "string" &&
+  typeof value.projectId === "string" &&
+  typeof value.isReached === "boolean" &&
+  isNumber(value.position) &&
+  isNullableNumber(value.amount);
+
 export const isApiProjectBillingRead = (value: unknown): value is IApiProjectBillingRead =>
   isRecord(value) &&
   isArrayOf(isApiProjectBill)(value.bills) &&
+  isArrayOf(isApiMilestone)(value.milestones) &&
   isRecord(value.summary) &&
+  isNullableNumber(value.summary.dueNow) &&
   isNumber(value.summary.paid) &&
   isNumber(value.summary.submitted) &&
   isNullableNumber(value.summary.balance) &&
