@@ -23,7 +23,10 @@ import { useEstimatesQuery } from "../../../hooks/engineering-estimate.hook";
 import { useTasksQuery } from "../../../hooks/queries/task.query";
 import { DRAWING_STATUS_LABELS } from "../../../constants/engineering-drawing.constant";
 import { ESTIMATE_STATUS_LABELS } from "../../../constants/engineering-estimate.constant";
-import { QUOTATION_STATUS_LABELS } from "../../../constants/quotation.constant";
+import {
+  QUOTATION_STATUS_LABELS,
+  QUOTATION_DERIVED_STATUS_LABELS,
+} from "../../../constants/quotation.constant";
 import { TASK_STATUS_LABELS } from "../../../constants/task.constant";
 import { buildTaskPath, projectQuotationOrigin } from "../../../utilities/route.utility";
 import {
@@ -167,9 +170,9 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
             ? "אושרה על ידי הלקוח"
             : "הזמנה"
           : quote.customerState === "waiting"
-            ? "ממתינה ללקוח"
+            ? QUOTATION_DERIVED_STATUS_LABELS.SENT
             : quotationNeedsCorrection(quote)
-              ? "הוחזרה לתיקון"
+              ? QUOTATION_DERIVED_STATUS_LABELS.NEEDS_FIX
               : QUOTATION_STATUS_LABELS[quote.status],
         onOpen: () => navigate(buildProjectQuotationPath(quote), { state: quotationReturn }),
       }));

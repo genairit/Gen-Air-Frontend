@@ -81,9 +81,15 @@ export type TQuotationCommand = (typeof QUOTATION_COMMAND)[keyof typeof QUOTATIO
 export type TQuotationSystem = (typeof QUOTATION_SYSTEM)[keyof typeof QUOTATION_SYSTEM];
 export const QUOTATION_STATUS_LABELS = {
   [QUOTATION_STATUS.DRAFT]: "טיוטה",
-  [QUOTATION_STATUS.REVIEW]: "בבדיקה",
-  [QUOTATION_STATUS.APPROVED]: "מאושרת לשליחה",
-  [QUOTATION_STATUS.CANCELLED]: "מבוטלת",
+  [QUOTATION_STATUS.REVIEW]: "ממתינה לאישור",
+  [QUOTATION_STATUS.APPROVED]: "אושרה – לשליחה",
+  [QUOTATION_STATUS.CANCELLED]: "בוטלה",
+} as const;
+/** Derived states of the prototype's qStatusLabel that sit on top of the stored status. */
+export const QUOTATION_DERIVED_STATUS_LABELS = {
+  NEEDS_FIX: "נדרש תיקון",
+  SENT: "נשלחה ללקוח",
+  ORDER: "הזמנה",
 } as const;
 export const QUOTATION_SYSTEM_LABELS = {
   VRF: "מערכת VRF",
