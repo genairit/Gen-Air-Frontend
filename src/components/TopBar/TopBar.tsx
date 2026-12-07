@@ -9,6 +9,7 @@ import type { UserRoleType } from "../../constants/user-role.constant";
 interface ITopBarProps {
   title: string;
   user: IPerson;
+  subtitle?: string;
   leading?: ReactNode;
   activeRole: UserRoleType;
   titleComponent?: "h1" | "b";
@@ -18,6 +19,7 @@ interface ITopBarProps {
 
 const TopBar: FC<ITopBarProps> = ({
   title,
+  subtitle,
   user,
   leading,
   titleComponent = "b",
@@ -27,8 +29,11 @@ const TopBar: FC<ITopBarProps> = ({
 }) => {
   const styles = useStyles();
   const titleElement = (
-    <Box sx={styles.title} component={titleComponent}>
-      {title}
+    <Box sx={styles.titleBlock}>
+      <Box sx={styles.title} component={titleComponent}>
+        {title}
+      </Box>
+      {subtitle && <Box sx={styles.subtitle}>{subtitle}</Box>}
     </Box>
   );
 

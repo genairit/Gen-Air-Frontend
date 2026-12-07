@@ -4,3 +4,8 @@ await runBundledTest({
   input: "testing/global-search.test.ts",
   output: "global-search.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/greeting.test.ts",
+  output: "greeting.test.mjs",
+});

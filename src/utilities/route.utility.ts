@@ -2,6 +2,7 @@ import {
   NAVIGATION_LABELS,
   BACK_LINK_BY_ROUTE,
   PAGE_TITLE_BY_ROUTE,
+  PAGE_SUBTITLE_BY_ROUTE,
   ACTIVE_NAVIGATION_BY_ROUTE,
 } from "../constants/navigation.constant";
 
@@ -30,6 +31,12 @@ export const getPageTitle = (pathname: string) => {
   }
 
   return PAGE_TITLE_BY_ROUTE[route];
+};
+
+export const getPageSubtitle = (pathname: string) => {
+  const route = findMatchingRoute(pathname, Object.keys(PAGE_SUBTITLE_BY_ROUTE));
+
+  return route ? PAGE_SUBTITLE_BY_ROUTE[route] : "";
 };
 
 export const getActiveNavigationId = (pathname: string) => {

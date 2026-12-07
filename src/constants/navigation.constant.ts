@@ -53,6 +53,15 @@ export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.COMPONENTS]: "ספריית רכיבים",
 };
 
+export const PAGE_SUBTITLE_BY_ROUTE: Record<string, string> = {
+  [ROUTE_PATHS.AIRFLOW]: "חישוב ספיקות אוויר",
+  [ROUTE_PATHS.TASKS]: "כל משימה מקושרת ללקוח, פרויקט או דירה",
+  [ROUTE_PATHS.CONTACTS]: "כל איש קשר נשמר פעם אחת ומקושר לכל המקומות",
+  [ROUTE_PATHS.CATALOGUE]: "מחירי לקוח לפני מע״מ",
+  [ROUTE_PATHS.SETTINGS]: "רשימות, נוסחים, מחירונים ומבנה תיקיות",
+  [ROUTE_PATHS.ENGINEERING_ESTIMATES]: "כל כתבי הכמויות של כל הפרויקטים",
+};
+
 export const ACTIVE_NAVIGATION_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.CATALOGUE]: ROUTE_PATHS.CATALOGUE,
   [ROUTE_PATHS.QUOTATION]: ROUTE_PATHS.BOARD,

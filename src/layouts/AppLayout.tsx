@@ -1,4 +1,11 @@
 import {
+  getPageTitle,
+  getPageSubtitle,
+  getBackLinkTarget,
+  getActiveNavigationId,
+} from "../utilities/route.utility";
+
+import {
   BRAND,
   NAVIGATION_LABELS,
   APP_NAVIGATION_ITEMS,
@@ -21,6 +28,7 @@ import SidebarAction from "../components/Sidebar/SidebarAction";
 import { quotationService } from "../services/quotation.service";
 import { BRAND_LOGO_WIDTHS } from "../constants/brand-logo.constant";
 import { clearSessionAction } from "../actions/session-reset.action";
+import { buildGreetingSubtitle } from "../utilities/greeting.utility";
 import { QUOTATION_DETAIL_KEY } from "../constants/quotation.constant";
 import { switchActiveRoleAction } from "../actions/role-switch.action";
 import MobileBottomNav from "../components/MobileBottomNav/MobileBottomNav";
@@ -29,7 +37,6 @@ import { Outlet, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { SessionBroadcastManager } from "../managers/session-broadcast.manager";
 import { useWorkspaceScrollRestoration } from "../hooks/workspace-scroll-restoration.hook";
 import { filterNavigationByPermissions } from "../utilities/navigation-permission.utility";
-import { getPageTitle, getBackLinkTarget, getActiveNavigationId } from "../utilities/route.utility";
 
 const AppLayout = () => {
   const styles = useStyles();
@@ -121,6 +128,11 @@ const AppLayout = () => {
           leading={topBarLeading}
           title={getPageTitle(pathname)}
           titleComponent={titleComponent}
+          subtitle={
+            pathname === ROUTE_PATHS.BOARD
+              ? buildGreetingSubtitle(accountMenuProps.user.name, new Date().getHours())
+              : getPageSubtitle(pathname)
+          }
           {...accountMenuProps}
         />
         <Box
