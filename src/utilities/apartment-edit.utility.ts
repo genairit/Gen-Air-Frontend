@@ -38,6 +38,8 @@ export const toApartmentEditValues = (apartment: IApiProject): IApartmentEditVal
   hasOwnLighting: apartment.hasOwnLighting ?? false,
   customerPhone: apartment.customerPhone ?? "",
   apartmentCredit: apartment.apartmentCredit ?? "",
+  customerBuilding: apartment.customerBuilding ?? "",
+  developerAgreedPrice: apartment.developerAgreedPrice ?? "",
   apartmentOwnership: apartment.apartmentOwnership ?? null,
   engineerUserId:
     apartment.members?.find(member => member.role === USER_ROLES.ENGINEER)?.userId ?? null,
@@ -76,6 +78,8 @@ export const toApartmentEditChanges = (
   const customerName = toOptionalText(values.customerName);
   const customerPhone = toOptionalText(values.customerPhone);
   const apartmentCredit = toOptionalText(values.apartmentCredit);
+  const customerBuilding = toOptionalText(values.customerBuilding);
+  const developerAgreedPrice = toOptionalText(values.developerAgreedPrice);
   const lighting = toLightingPayload(values);
   const originalLighting = toLightingPayload(original);
   const lightingChanged =
@@ -100,6 +104,10 @@ export const toApartmentEditChanges = (
     ...(!values.customerId &&
       customerPhone !== toOptionalText(original.customerPhone) && { customerPhone }),
     ...(apartmentCredit !== toOptionalText(original.apartmentCredit) && { apartmentCredit }),
+    ...(customerBuilding !== toOptionalText(original.customerBuilding) && { customerBuilding }),
+    ...(developerAgreedPrice !== toOptionalText(original.developerAgreedPrice) && {
+      developerAgreedPrice,
+    }),
     ...(values.apartmentOwnership !== original.apartmentOwnership && {
       apartmentOwnership: values.apartmentOwnership,
     }),
