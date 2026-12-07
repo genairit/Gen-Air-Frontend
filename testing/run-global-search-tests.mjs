@@ -24,3 +24,8 @@ await runBundledTest({
   input: "testing/project-phase.test.ts",
   output: "project-phase.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/task-type.test.ts",
+  output: "task-type.test.mjs",
+});
