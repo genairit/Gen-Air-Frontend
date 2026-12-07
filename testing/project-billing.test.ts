@@ -1,4 +1,6 @@
 import {
+  isHttpsUrl,
+  isProfitPct,
   toBillInput,
   isBillValid,
   formatMoney,
@@ -7,17 +9,38 @@ import {
   joinNonEmpty,
   isMoneyAmount,
   toEmptyBillValues,
+  getDifferenceLabel,
   getMoneyAmountError,
   toDeveloperOrderInput,
   isDeveloperOrderValid,
+  toBuildingDetailTiles,
+  toBuildingDetailsInput,
+  isBuildingDetailsValid,
   toDeveloperOrderValues,
+  toBuildingDetailsValues,
   isApiProjectBillingRead,
+  getBuildingDetailsErrors,
   isApiDeveloperOrdersRead,
   toEmptyDeveloperOrderValues,
+  getFirstBuildingDetailsError,
 } from "../src/utilities/project-billing.utility.ts";
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+
+const DETAILS = {
+  profitPct: "10",
+  paymentTerms: "עכבון",
+  tenantSheetUrl: null,
+  retentionTerms: null,
+  insuranceTerms: null,
+};
+const AGREED_PRICES = {
+  sum: 3030339,
+  apartmentCount: 57,
+  difference: 269661,
+  pricedApartmentCount: 54,
+};
 
 const ORDER = {
   id: "order-1",
@@ -71,9 +94,34 @@ test("requires bill details and valid optional amounts", () => {
 });
 
 test("validates the developer orders and billing responses", () => {
-  assert.equal(isApiDeveloperOrdersRead({ total: 3300000, orders: [ORDER] }), true);
-  assert.equal(isApiDeveloperOrdersRead({ total: null, orders: [] }), true);
-  assert.equal(isApiDeveloperOrdersRead({ total: "x", orders: [] }), false);
+  assert.equal(
+    isApiDeveloperOrdersRead({
+      total: 3300000,
+      orders: [ORDER],
+      details: DETAILS,
+      agreedPrices: AGREED_PRICES,
+    }),
+    true,
+  );
+  assert.equal(
+    isApiDeveloperOrdersRead({
+      total: null,
+      orders: [],
+      details: DETAILS,
+      agreedPrices: { ...AGREED_PRICES, difference: null },
+    }),
+    true,
+  );
+  assert.equal(isApiDeveloperOrdersRead({ total: null, orders: [], details: DETAILS }), false);
+  assert.equal(
+    isApiDeveloperOrdersRead({
+      total: "x",
+      orders: [],
+      details: DETAILS,
+      agreedPrices: AGREED_PRICES,
+    }),
+    false,
+  );
   assert.equal(
     isApiDeveloperOrdersRead({ total: 1, orders: [{ ...ORDER, isMain: "yes" }] }),
     false,
@@ -134,4 +182,89 @@ test("round-trips an order and a bill through the form values", () => {
 
 test("formats a numeric amount in shekels", () => {
   assert.match(formatMoney(3425000.5), /3,425,000\.5/);
+});
+
+test("accepts a profit percentage from 0 to 100 with two decimals", () => {
+  assert.equal(isProfitPct("10"), true);
+  assert.equal(isProfitPct("100"), true);
+  assert.equal(isProfitPct("12.5"), true);
+  assert.equal(isProfitPct("101"), false);
+  assert.equal(isProfitPct("10.123"), false);
+});
+
+test("accepts only https links for the tenant sheet", () => {
+  assert.equal(isHttpsUrl("https://docs.google.com/spreadsheets/d/1"), true);
+  assert.equal(isHttpsUrl("http://example.com"), false);
+  assert.equal(isHttpsUrl("not a link"), false);
+});
+
+test("validates the building developer details and trims empty text to null", () => {
+  const values = toBuildingDetailsValues(DETAILS);
+  assert.equal(values.profitPct, "10");
+  assert.equal(isBuildingDetailsValid(values), true);
+  assert.deepEqual(toBuildingDetailsInput({ ...values, paymentTerms: "  " }), {
+    developerProfitPct: "10",
+    tenantSheetUrl: null,
+    developerPaymentTerms: null,
+    developerRetentionTerms: null,
+    developerInsuranceTerms: null,
+  });
+  assert.notEqual(getBuildingDetailsErrors({ ...values, profitPct: "abc" }).profitPct, "");
+  assert.notEqual(
+    getBuildingDetailsErrors({ ...values, tenantSheetUrl: "ftp://x" }).tenantSheetUrl,
+    "",
+  );
+  assert.notEqual(
+    getBuildingDetailsErrors({ ...values, paymentTerms: "א".repeat(501) }).paymentTerms,
+    "",
+  );
+  assert.notEqual(
+    getBuildingDetailsErrors({ ...values, retentionTerms: "א".repeat(501) }).retentionTerms,
+    "",
+  );
+  assert.notEqual(
+    getBuildingDetailsErrors({ ...values, insuranceTerms: "א".repeat(501) }).insuranceTerms,
+    "",
+  );
+  assert.notEqual(
+    getBuildingDetailsErrors({ ...values, tenantSheetUrl: `https://x.com/${"a".repeat(2000)}` })
+      .tenantSheetUrl,
+    "",
+  );
+});
+
+test("ignores whitespace-only details and reports the first error", () => {
+  const blank = { ...toBuildingDetailsValues(DETAILS), profitPct: "  ", paymentTerms: " " };
+  assert.equal(isBuildingDetailsValid(blank), true);
+  assert.equal(getFirstBuildingDetailsError(blank), "");
+  assert.notEqual(getFirstBuildingDetailsError({ ...blank, profitPct: "x" }), "");
+});
+
+test("builds the building detail tiles with the not-entered fallback", () => {
+  const tiles = toBuildingDetailTiles({
+    ...DETAILS,
+    tenantSheetUrl: "https://docs.google.com/spreadsheets/d/1",
+  });
+  assert.equal(tiles.length, 5);
+  assert.equal(tiles[0].value, "10%");
+  assert.equal(tiles[2].value, "לא הוזן");
+  assert.equal(tiles[4].href, "https://docs.google.com/spreadsheets/d/1");
+  assert.equal(toBuildingDetailTiles({ ...DETAILS, profitPct: null })[0].value, "לא הוזן");
+});
+
+test("labels a zero or missing difference as a match", () => {
+  assert.equal(getDifferenceLabel(0), getDifferenceLabel(null));
+  assert.match(getDifferenceLabel(269661), /269,661/);
+});
+
+test("rejects malformed details and agreed prices in the orders read", () => {
+  const base = { total: null, orders: [], details: DETAILS, agreedPrices: AGREED_PRICES };
+  assert.equal(
+    isApiDeveloperOrdersRead({ ...base, details: { ...DETAILS, profitPct: 10 } }),
+    false,
+  );
+  assert.equal(
+    isApiDeveloperOrdersRead({ ...base, agreedPrices: { ...AGREED_PRICES, sum: "1" } }),
+    false,
+  );
 });

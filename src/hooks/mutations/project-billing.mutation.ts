@@ -1,6 +1,7 @@
 import type {
   IProjectBillInput,
   IDeveloperOrderInput,
+  IBuildingDeveloperDetailsInput,
 } from "../../interfaces/project-billing.interface";
 
 import { QUERY_KEYS } from "../../constants/query-key.constant";
@@ -13,6 +14,13 @@ const useRefreshBilling = (projectId: string) => {
   return (): Promise<void> =>
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projectBilling(projectId) });
 };
+
+export const useUpdateBuildingDetailsMutation = (projectId: string) =>
+  useMutation({
+    mutationFn: (input: IBuildingDeveloperDetailsInput) =>
+      projectBillingService.updateBuildingDetails(projectId, input),
+    onSuccess: useRefreshBilling(projectId),
+  });
 
 export const useCreateDeveloperOrderMutation = (projectId: string) =>
   useMutation({
