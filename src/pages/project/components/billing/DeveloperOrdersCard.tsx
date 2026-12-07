@@ -6,6 +6,7 @@ import BillingRowActions from "./BillingRowActions";
 import { usePageStyles } from "../../../page.style";
 import Card from "../../../../components/Card/Card";
 import Chip from "../../../../components/Chip/Chip";
+import AgreedPricesSummary from "./AgreedPricesSummary";
 import BillingDeleteDialog from "./BillingDeleteDialog";
 import DeveloperOrderDialog from "./DeveloperOrderDialog";
 import Button from "../../../../components/Button/Button";
@@ -33,6 +34,7 @@ const DeveloperOrdersCard: FC<IDeveloperOrdersCardProps> = ({ projectId, canEdit
 
   const orders = ordersQuery.data?.orders ?? [];
   const total = ordersQuery.data?.total ?? null;
+  const agreedPrices = ordersQuery.data?.agreedPrices ?? null;
   const isEmpty = ordersQuery.isSuccess && orders.length === 0;
   const hasSeveralOrders = orders.length > 1;
   const addButton = canEdit && (
@@ -79,6 +81,7 @@ const DeveloperOrdersCard: FC<IDeveloperOrdersCardProps> = ({ projectId, canEdit
           {PROJECT_BILLING_COPY.ORDERS_EMPTY}
         </Box>
       )}
+      {agreedPrices && <AgreedPricesSummary summary={agreedPrices} />}
       {orders.length > 0 && (
         <Box sx={styles.stack({ gap: "10px" })}>
           {hasSeveralOrders && (

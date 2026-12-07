@@ -8,9 +8,11 @@ import {
 
 import {
   BILL_STATUS,
+  PROFIT_PCT_PATTERN,
   type BillStatusType,
   MONEY_AMOUNT_PATTERN,
   PROJECT_BILLING_COPY,
+  BUILDING_DETAILS_LIMITS,
 } from "../constants/project-billing.constant";
 
 import type {
@@ -20,8 +22,12 @@ import type {
   IApiDeveloperOrder,
   IDeveloperOrderInput,
   IApiProjectBillingRead,
+  IApiAgreedPricesSummary,
   IApiDeveloperOrdersRead,
   IDeveloperOrderFormValues,
+  IApiBuildingDeveloperDetails,
+  IBuildingDeveloperDetailsInput,
+  IBuildingDeveloperDetailsFormValues,
 } from "../interfaces/project-billing.interface";
 
 const MONEY_FORMAT = new Intl.NumberFormat("he-IL", {
@@ -69,8 +75,27 @@ export const isApiDeveloperOrder = (value: unknown): value is IApiDeveloperOrder
   isNullableString(value.reference) &&
   isNullableString(value.orderDate);
 
+const isApiAgreedPrices = (value: unknown): value is IApiAgreedPricesSummary =>
+  isRecord(value) &&
+  isNumber(value.sum) &&
+  isNumber(value.apartmentCount) &&
+  isNullableNumber(value.difference) &&
+  isNumber(value.pricedApartmentCount);
+
+const isApiBuildingDetails = (value: unknown): value is IApiBuildingDeveloperDetails =>
+  isRecord(value) &&
+  isNullableString(value.profitPct) &&
+  isNullableString(value.paymentTerms) &&
+  isNullableString(value.tenantSheetUrl) &&
+  isNullableString(value.retentionTerms) &&
+  isNullableString(value.insuranceTerms);
+
 export const isApiDeveloperOrdersRead = (value: unknown): value is IApiDeveloperOrdersRead =>
-  isRecord(value) && isNullableNumber(value.total) && isArrayOf(isApiDeveloperOrder)(value.orders);
+  isRecord(value) &&
+  isNullableNumber(value.total) &&
+  isApiBuildingDetails(value.details) &&
+  isApiAgreedPrices(value.agreedPrices) &&
+  isArrayOf(isApiDeveloperOrder)(value.orders);
 
 export const isApiProjectBill = (value: unknown): value is IApiProjectBill =>
   isRecord(value) &&
@@ -174,4 +199,53 @@ export const toBillInput = (values: IBillFormValues): IProjectBillInput => ({
   paidAmount: toOptionalText(values.paidAmount),
   taxInvoiceNo: toOptionalText(values.taxInvoiceNo),
   submittedAmount: toOptionalText(values.submittedAmount),
+});
+
+export const isProfitPct = (value: string): boolean => PROFIT_PCT_PATTERN.test(value);
+
+export const isHttpsUrl = (value: string): boolean => {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+export const toBuildingDetailsValues = (
+  details: IApiBuildingDeveloperDetails,
+): IBuildingDeveloperDetailsFormValues => ({
+  profitPct: details.profitPct ?? "",
+  paymentTerms: details.paymentTerms ?? "",
+  tenantSheetUrl: details.tenantSheetUrl ?? "",
+  retentionTerms: details.retentionTerms ?? "",
+  insuranceTerms: details.insuranceTerms ?? "",
+});
+
+export const getBuildingDetailsErrors = (values: IBuildingDeveloperDetailsFormValues) => ({
+  profitPct:
+    values.profitPct.trim() && !isProfitPct(values.profitPct.trim())
+      ? PROJECT_BILLING_COPY.INVALID_PCT
+      : "",
+  tenantSheetUrl:
+    values.tenantSheetUrl.trim() && !isHttpsUrl(values.tenantSheetUrl.trim())
+      ? PROJECT_BILLING_COPY.INVALID_URL
+      : "",
+  terms: [values.paymentTerms, values.retentionTerms, values.insuranceTerms].some(
+    terms => terms.trim().length > BUILDING_DETAILS_LIMITS.TERMS_MAX_LENGTH,
+  )
+    ? PROJECT_BILLING_COPY.TOO_LONG
+    : "",
+});
+
+export const isBuildingDetailsValid = (values: IBuildingDeveloperDetailsFormValues): boolean =>
+  Object.values(getBuildingDetailsErrors(values)).every(error => error === "");
+
+export const toBuildingDetailsInput = (
+  values: IBuildingDeveloperDetailsFormValues,
+): IBuildingDeveloperDetailsInput => ({
+  developerProfitPct: toOptionalText(values.profitPct),
+  tenantSheetUrl: toOptionalText(values.tenantSheetUrl),
+  developerPaymentTerms: toOptionalText(values.paymentTerms),
+  developerRetentionTerms: toOptionalText(values.retentionTerms),
+  developerInsuranceTerms: toOptionalText(values.insuranceTerms),
 });

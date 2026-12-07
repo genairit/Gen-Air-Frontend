@@ -13,7 +13,33 @@ export const BILL_STATUS_OPTIONS = Object.values(BILL_STATUS).map(status => ({
   label: status,
 }));
 
+export const PROFIT_PCT_PATTERN = /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/;
+
+export const BUILDING_DETAILS_LIMITS = {
+  TERMS_MAX_LENGTH: 500,
+  URL_MAX_LENGTH: 2000,
+} as const;
+
+export const BUILDING_DETAILS_FIELDS = {
+  PROFIT_PCT: "אחוז רווח יזם",
+  PAYMENT_TERMS: "תנאי תשלום",
+  RETENTION_TERMS: "עכבון",
+  INSURANCE_TERMS: "ביטוח",
+  TENANT_SHEET: "טבלת דיירים",
+  OPEN_SHEET: "פתיחת הטבלה",
+} as const;
+
 export const PROJECT_BILLING_COPY = {
+  DETAILS_TITLE: "תנאי הזמנת יזם",
+  EDIT_DETAILS: "עריכת תנאים",
+  INVALID_PCT: "יש להזין אחוז בין 0 ל־100 עם עד שתי ספרות אחרי הנקודה",
+  INVALID_URL: "יש להזין קישור תקין שמתחיל ב־https",
+  TOO_LONG: "הטקסט ארוך מדי",
+  APARTMENTS: "דירות בבניין",
+  PRICED_APARTMENTS: "דירות עם מחיר הזמנה",
+  PRICES_SUM: "סכום מחירי הדירות",
+  PRICES_DIFFERENCE: "הפרש מהזמנת היזם",
+  PRICES_MATCH: "הסכום תואם להזמנה",
   ADD_ORDER: "הוספת הזמנת יזם",
   ADD_BILL: "הוספת חשבון חלקי",
   EDIT: "עריכה",
