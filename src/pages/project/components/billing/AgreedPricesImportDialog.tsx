@@ -18,6 +18,7 @@ import InlineError from "../../../../components/InlineError/InlineError";
 import GenericPopup from "../../../../components/GenericPopup/GenericPopup";
 import LoadingState from "../../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../../utilities/api-error.utility";
+import { toErrorValidator } from "../../../../utilities/field-feedback.utility";
 import { useAllApartmentsQuery } from "../../../../hooks/queries/apartment.query";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
 import { useSetAgreedPricesMutation } from "../../../../hooks/mutations/project-billing.mutation";
@@ -77,6 +78,7 @@ const AgreedPricesImportDialog: FC<IAgreedPricesImportDialogProps> = ({ projectI
             id="agreed-prices-import"
             type={FIELD_TYPES.TEXT}
             onChange={setText}
+            validator={toErrorValidator()}
             title={PROJECT_BILLING_COPY.IMPORT_PRICES}
           />
           {rows.length > 0 && (

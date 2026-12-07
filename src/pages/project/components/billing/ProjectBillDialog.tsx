@@ -85,6 +85,7 @@ const ProjectBillDialog: FC<IProjectBillDialogProps> = ({ bill, onClose, project
           <TextField
             isRequired
             id="bill-details"
+            validator={toErrorValidator()}
             type={FIELD_TYPES.TEXT}
             value={values.details}
             title={BILL_FIELDS.DETAILS}
@@ -139,6 +140,7 @@ const ProjectBillDialog: FC<IProjectBillDialogProps> = ({ bill, onClose, project
           <TextField
             isLtr
             id="bill-deal-no"
+            validator={toErrorValidator()}
             type={FIELD_TYPES.TEXT}
             value={values.dealNo}
             title={BILL_FIELDS.DEAL_NO}
@@ -147,6 +149,7 @@ const ProjectBillDialog: FC<IProjectBillDialogProps> = ({ bill, onClose, project
           <TextField
             isLtr
             id="bill-tax-invoice"
+            validator={toErrorValidator()}
             type={FIELD_TYPES.TEXT}
             value={values.taxInvoiceNo}
             title={BILL_FIELDS.TAX_INVOICE_NO}
@@ -155,6 +158,7 @@ const ProjectBillDialog: FC<IProjectBillDialogProps> = ({ bill, onClose, project
           <TextField
             isLtr
             id="bill-receipt"
+            validator={toErrorValidator()}
             type={FIELD_TYPES.TEXT}
             value={values.receiptNo}
             title={BILL_FIELDS.RECEIPT_NO}
@@ -162,6 +166,7 @@ const ProjectBillDialog: FC<IProjectBillDialogProps> = ({ bill, onClose, project
           />
           <TextField
             id="bill-notes"
+            validator={toErrorValidator()}
             type={FIELD_TYPES.TEXT}
             value={values.notes}
             title={BILL_FIELDS.NOTES}
