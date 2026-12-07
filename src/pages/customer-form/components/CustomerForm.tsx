@@ -5,6 +5,12 @@ import {
 } from "../../../utilities/option.utility";
 
 import {
+  isClientKind,
+  CLIENT_KIND_COPY,
+  CLIENT_KIND_OPTIONS,
+} from "../../../constants/client-kind.constant";
+
+import {
   customerFormValues,
   getCustomerFormErrors,
   getCustomerEditErrors,
@@ -85,6 +91,12 @@ const CustomerForm: FC<ICustomerFormProps> = ({
     updateValues({ customerType });
   };
 
+  const changeClientKind = (label: string | null) => {
+    const clientKind = findOptionIdByLabel(CLIENT_KIND_OPTIONS, label);
+
+    updateValues({ clientKind: isClientKind(clientKind) ? clientKind : null });
+  };
+
   const save = () => {
     setIsSubmitAttempted(true);
 
@@ -121,6 +133,14 @@ const CustomerForm: FC<ICustomerFormProps> = ({
           title={CUSTOMER_FORM_COPY.TYPE}
           options={getOptionLabels(CUSTOMER_TYPE_OPTIONS)}
           value={findOptionLabelById(CUSTOMER_TYPE_OPTIONS, values.customerType)}
+        />
+        <Autocomplete
+          isAutocomplete={false}
+          onChange={changeClientKind}
+          disabled={mutation.isPending}
+          title={CLIENT_KIND_COPY.TITLE}
+          options={getOptionLabels(CLIENT_KIND_OPTIONS)}
+          value={findOptionLabelById(CLIENT_KIND_OPTIONS, values.clientKind)}
         />
       </CustomerFieldsCard>
       <CustomerFieldsCard

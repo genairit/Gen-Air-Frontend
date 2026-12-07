@@ -50,6 +50,7 @@ export const EMPTY_CUSTOMER_FORM = {
   phone: "",
   email: "",
   customerType: PROJECT_DETAIL_FIELD_SETS.COMPANY,
+  clientKind: null,
 };
 
 export const CUSTOMER_IDENTITY_FIELDS: ICustomerFormField[] = [
