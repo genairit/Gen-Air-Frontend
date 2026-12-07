@@ -219,7 +219,7 @@ test("task history displays recorded role snapshots and omits unknown legacy rol
     changedById: author.id,
     changedByRole: USER_ROLES.ENGINEER,
     changedBy: author,
-    fromStatus: TASK_STATUSES.NOT_STARTED,
+    fromStatus: TASK_STATUSES.TO_DO,
     toStatus: TASK_STATUSES.IN_PROGRESS,
     createdAt: "2026-10-14T10:00:00.000Z",
   };

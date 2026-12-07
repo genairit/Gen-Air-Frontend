@@ -541,7 +541,7 @@ for (const statusSucceeds of [true, false]) {
       PERMISSIONS.DRIVE_READ,
     ]);
     const task = createTask({ taskType: TASK_TYPES.QUOTATION });
-    const sentTask = { ...task, status: TASK_STATUSES.PROPOSAL_SENT };
+    const sentTask = { ...task, status: TASK_STATUSES.COMPLETED };
     const read = mock.method(taskService, "getQuotations", async () => context());
     const history = mock.method(taskService, "getTransitions", async () => []);
     const status = mock.method(taskService, "updateStatus", async () => {
@@ -639,10 +639,10 @@ for (const statusSucceeds of [true, false]) {
         renderer.root.findAllByType(GenericPopup).filter(dialog => dialog.props.open);
       assert.equal(dialogs().length, 0);
       await act(async () =>
-        renderer.root.findByType(TaskHeaderCard).props.onStatusChange(TASK_STATUSES.PROPOSAL_SENT),
+        renderer.root.findByType(TaskHeaderCard).props.onStatusChange(TASK_STATUSES.COMPLETED),
       );
       await settle();
-      assert.deepEqual(status.mock.calls[0].arguments, [task.id, TASK_STATUSES.PROPOSAL_SENT]);
+      assert.deepEqual(status.mock.calls[0].arguments, [task.id, TASK_STATUSES.COMPLETED]);
       assert.equal(dialogs().length, 0);
       assert.equal(emailContext.mock.callCount(), 0);
       assert.equal(send.mock.callCount(), 0);

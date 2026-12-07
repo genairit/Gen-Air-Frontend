@@ -170,13 +170,13 @@ test("selected order travels with status, urgency and search without changing le
   );
   assert.deepEqual(
     toSortedTaskQuery({
-      filterId: TASK_STATUSES.IN_REVIEW,
+      filterId: TASK_STATUSES.SENT_FOR_APPROVAL,
       search: "בדיקה",
       sort: TASK_SORTS.DUE_DATE_ASC,
     }),
     {
       search: "בדיקה",
-      status: TASK_STATUSES.IN_REVIEW,
+      status: TASK_STATUSES.SENT_FOR_APPROVAL,
       isUrgent: null,
       sort: TASK_SORTS.DUE_DATE_ASC,
     },
@@ -370,7 +370,7 @@ test("status and search changes retain selected sort while restarting its cursor
   try {
     await harness.settle(context);
     const filtered = toSortedTaskQuery({
-      filterId: TASK_STATUSES.IN_REVIEW,
+      filterId: TASK_STATUSES.SENT_FOR_APPROVAL,
       search: "לקוח",
       sort: TASK_SORTS.DUE_DATE_ASC,
     });

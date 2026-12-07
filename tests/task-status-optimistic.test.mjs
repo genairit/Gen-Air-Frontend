@@ -51,7 +51,7 @@ const sample = {
   description: null,
   dueDate: null,
   isUrgent: false,
-  status: "not_started",
+  status: "to_do",
   urgencyMarkedById: null,
   urgencyMarkedAt: null,
   createdAt: "2026-10-14T00:00:00Z",
@@ -68,7 +68,7 @@ const deferred = () => {
     reject: error => callbacks.reject(error),
   };
 };
-const personalKey = QUERY_KEYS.myTasks("worker", { status: "not_started" });
+const personalKey = QUERY_KEYS.myTasks("worker", { status: "to_do" });
 const projectKey = QUERY_KEYS.tasks({ projectId: "project-1" });
 const other = { ...sample, id: "task-2" };
 const pageData = () => ({
@@ -117,7 +117,7 @@ test("status updates every loaded page and detail before response; retains filte
     assert.equal(queryClient.getQueryData(QUERY_KEYS.task(sample.id)).status, "in_progress");
     for (const key of [personalKey, projectKey]) {
       assert.equal(readTask(key).status, "in_progress");
-      assert.equal(queryClient.getQueryData(key).pages[0].items[0].status, "not_started");
+      assert.equal(queryClient.getQueryData(key).pages[0].items[0].status, "to_do");
       assert.deepEqual(queryClient.getQueryData(key).pageParams, [null, "cursor-1"]);
     }
     assert.equal(reads.counts, 0);
@@ -148,7 +148,7 @@ test("rejection rolls back only the changed task status, preserving concurrent e
   taskService.updateStatus = taskId => (taskId === sample.id ? first.promise : second.promise);
   try {
     const failed = updateTaskStatusAction({ taskId: sample.id, status: "in_progress" });
-    const succeeded = updateTaskStatusAction({ taskId: other.id, status: "in_review" });
+    const succeeded = updateTaskStatusAction({ taskId: other.id, status: "sent_for_approval" });
     await turn();
     queryClient.setQueryData(QUERY_KEYS.task(sample.id), current => ({
       ...current,
@@ -161,15 +161,15 @@ test("rejection rolls back only the changed task status, preserving concurrent e
         items: page.items.map(task => ({ ...task, isUrgent: true })),
       })),
     }));
-    second.resolve({ ...other, status: "in_review" });
+    second.resolve({ ...other, status: "sent_for_approval" });
     await succeeded;
     first.reject(new Error("Permission denied"));
     await assert.rejects(failed, /Permission denied/);
-    assert.equal(queryClient.getQueryData(QUERY_KEYS.task(sample.id)).status, "not_started");
+    assert.equal(queryClient.getQueryData(QUERY_KEYS.task(sample.id)).status, "to_do");
     assert.equal(queryClient.getQueryData(QUERY_KEYS.task(sample.id)).title, "Edited title");
     for (const key of [personalKey, projectKey]) {
-      assert.equal(readTask(key).status, "not_started");
-      assert.equal(queryClient.getQueryData(key).pages[0].items[0].status, "in_review");
+      assert.equal(readTask(key).status, "to_do");
+      assert.equal(queryClient.getQueryData(key).pages[0].items[0].status, "sent_for_approval");
     }
     assert.equal(readTask(personalKey).isUrgent, true);
   } finally {
@@ -181,9 +181,9 @@ test("rejection rolls back only the changed task status, preserving concurrent e
 test("uncached tasks do not create partial details or phantom lists", async () => {
   queryClient.clear();
   const originalUpdate = taskService.updateStatus;
-  taskService.updateStatus = async () => ({ ...sample, status: "in_review" });
+  taskService.updateStatus = async () => ({ ...sample, status: "sent_for_approval" });
   try {
-    await updateTaskStatusAction({ taskId: sample.id, status: "in_review" });
+    await updateTaskStatusAction({ taskId: sample.id, status: "sent_for_approval" });
     assert.equal(queryClient.getQueryData(QUERY_KEYS.task(sample.id)) == null, true);
     assert.deepEqual(queryClient.getQueriesData({ queryKey: [QUERY_ROOTS.TASKS] }), []);
   } finally {

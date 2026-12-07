@@ -22,7 +22,7 @@ export const createTask = (changes: Partial<IApiTask> = {}): IApiTask => ({
   updatedAt: "2026-10-30T00:00:00.000Z",
   createdById: "creator-1",
   dueDate: null,
-  status: TASK_STATUSES.NOT_STARTED,
+  status: TASK_STATUSES.TO_DO,
   projectId: "project-1",
   deletedAt: null,
   customerId: null,

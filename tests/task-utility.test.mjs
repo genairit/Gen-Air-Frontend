@@ -52,7 +52,7 @@ const day = offset => moment().add(offset, "day").format("YYYY-MM-DD");
 const task = overrides => ({
   id: "task-1",
   title: "Task",
-  status: "not_started",
+  status: "to_do",
   isUrgent: false,
   dueDate: day(3),
   assignee: null,
@@ -143,10 +143,10 @@ test("tabs map to status and urgency filters", () => {
     isUrgent: true,
     status: null,
   });
-  assert.deepEqual(utility.toTaskQuery("in_review", ""), {
+  assert.deepEqual(utility.toTaskQuery("sent_for_approval", ""), {
     search: "",
     isUrgent: null,
-    status: "in_review",
+    status: "sent_for_approval",
   });
   assert.deepEqual(utility.toTaskQuery("all", ""), { search: "", isUrgent: null, status: null });
 });
@@ -224,7 +224,7 @@ const transition = overrides => ({
   id: "t",
   taskId: "task-1",
   toStatus: "in_progress",
-  fromStatus: "not_started",
+  fromStatus: "to_do",
   changedById: "u",
   changedBy: null,
   createdAt: "2026-10-14T10:00:00.000Z",
@@ -232,7 +232,7 @@ const transition = overrides => ({
 });
 
 test("the status history counts updates and knows when it is partial", () => {
-  const created = transition({ id: "c", fromStatus: null, toStatus: "not_started" });
+  const created = transition({ id: "c", fromStatus: null, toStatus: "to_do" });
   assert.equal(utility.formatHistoryCount(1), "1 עדכון");
   assert.equal(utility.formatHistoryCount(6), "6 עדכונים");
   assert.equal(utility.isHistoryPartial([]), false);

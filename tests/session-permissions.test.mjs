@@ -632,7 +632,7 @@ const pendingCustomer = { id: "restricted-customer", name: "Restricted customer"
 const customerPayload = { name: "New customer" };
 const pendingTask = {
   id: "restricted-task",
-  status: TASK_STATUSES.NOT_STARTED,
+  status: TASK_STATUSES.TO_DO,
   updatedAt: "2026-11-02T10:00:00.000Z",
 };
 const adminMutationUser = () =>
@@ -745,7 +745,7 @@ for (const outcome of ["success", "failure"]) {
         ...adminMutationUser(),
         permissions: [PERMISSIONS.TASKS_READ],
       });
-      const currentTask = { ...pendingTask, status: TASK_STATUSES.IN_REVIEW };
+      const currentTask = { ...pendingTask, status: TASK_STATUSES.SENT_FOR_APPROVAL };
       queryClient.setQueryData(QUERY_KEYS.task(pendingTask.id), currentTask);
       if (outcome === "failure") {
         response.reject(new Error("old-context write rejected"));

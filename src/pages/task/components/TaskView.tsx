@@ -87,7 +87,7 @@ const TaskView: FC<ITaskViewProps> = ({
         <TaskFollowUp task={task} key={task.id} canEdit={canChangeStatus} />
       )}
       {task.taskType === TASK_TYPES.QUOTATION && <TaskQuotations taskId={task.id} />}
-      {canPrepareEmail && task.status === TASK_STATUSES.PROPOSAL_SENT && (
+      {canPrepareEmail && task.status === TASK_STATUSES.COMPLETED && (
         <Button text="שליחת תוכנית לביצוע במייל" onClick={() => setEmailOpen(true)} />
       )}
       {emailOpen && (

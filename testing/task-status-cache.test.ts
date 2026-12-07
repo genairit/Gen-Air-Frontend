@@ -36,10 +36,10 @@ test("task status update leaves protected slot cache intact and restores paged t
   assert.deepEqual(queryClient.getQueryData(slotKey), slots);
 
   restoreTaskStatusAction(task.id, snapshot);
-  assert.equal(queryClient.getQueryData<typeof task>(taskKey)?.status, TASK_STATUSES.NOT_STARTED);
+  assert.equal(queryClient.getQueryData<typeof task>(taskKey)?.status, TASK_STATUSES.TO_DO);
   assert.equal(
     queryClient.getQueryData<typeof pages>(listKey)?.pages[0].items[0].status,
-    TASK_STATUSES.NOT_STARTED,
+    TASK_STATUSES.TO_DO,
   );
   assert.deepEqual(queryClient.getQueryData(slotKey), slots);
   queryClient.clear();
