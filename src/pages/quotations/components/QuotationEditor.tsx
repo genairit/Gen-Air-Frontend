@@ -38,6 +38,7 @@ import { useSessionUser } from "../../../store/session.store";
 import TextField from "../../../components/TextField/TextField";
 import QuotationCustomerPicker from "./QuotationCustomerPicker";
 import { buildTaskPath } from "../../../utilities/route.utility";
+import { useListSetting } from "../../../hooks/app-setting.hook";
 import { USER_ROLES } from "../../../constants/user-role.constant";
 import { useElementFocus } from "../../../hooks/element-focus.hook";
 import QuotationSalesAgentPicker from "./QuotationSalesAgentPicker";
@@ -56,6 +57,7 @@ import { QUOTATION_STATUS } from "../../../constants/quotation.constant";
 import { useQuotationEditor } from "../../../hooks/quotation-editor.hook";
 import { useHashTargetFocus } from "../../../hooks/hash-target-focus.hook";
 import { useQuotationRebrand } from "../../../hooks/quotation-rebrand.hook";
+import { APP_SETTING_LIST_KEYS } from "../../../constants/app-setting.constant";
 import QuotationCustomerPaymentDefault from "./QuotationCustomerPaymentDefault";
 import { buildQuotationClonePath } from "../../../constants/navigation.constant";
 import { QUOTATION_LIFECYCLE_COPY } from "../../../constants/quotation.constant";
@@ -121,6 +123,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const [editingStatus, setEditingStatus] = useState<TQuotationStatus | null>(null);
   const [confirmation, setConfirmation] = useState<TQuotationConfirmation | null>(null);
   const [cancellationReason, setCancellationReason] = useState("");
+  const cancelReasonOptions = useListSetting(APP_SETTING_LIST_KEYS.CANCEL_REASONS);
   const [rejectionReason, setRejectionReason] = useState("");
   const [rejecting, setRejecting] = useState(false);
   const [latestLoadedAfterConflict, setLatestLoadedAfterConflict] = useState(false);
@@ -795,6 +798,20 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
             {latestLoadedAfterConflict && (
               <Box component="p" role="status" className={styles.muted}>
                 הגרסה העדכנית נטענה. בדקו את הפרטים לפני אישור מחדש.
+              </Box>
+            )}
+            {confirmation === QUOTATION_CONFIRMATION.CANCEL && (
+              <Box component="div" role="group" aria-label="סיבות ביטול נפוצות">
+                {cancelReasonOptions.map(reason => (
+                  <Button
+                    key={reason}
+                    text={reason}
+                    size="compact"
+                    variant={BUTTON_VARIANTS.NEUTRAL}
+                    disabled={editor.commandBusy}
+                    onClick={() => changeCancellationReason(reason)}
+                  />
+                ))}
               </Box>
             )}
             {confirmation === QUOTATION_CONFIRMATION.CANCEL && (

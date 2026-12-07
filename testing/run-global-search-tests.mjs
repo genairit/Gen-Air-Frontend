@@ -29,3 +29,8 @@ await runBundledTest({
   input: "testing/task-type.test.ts",
   output: "task-type.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/app-setting.test.ts",
+  output: "app-setting.test.mjs",
+});

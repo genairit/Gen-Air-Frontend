@@ -3,13 +3,16 @@ import PasswordCard from "./PasswordCard";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
 import Tabs from "../../../components/Tabs/Tabs";
+import ListSettingsCard from "./ListSettingsCard";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import { useColorMode } from "../../../context/color-mode.context";
+import { useCanManageSettings } from "../../../hooks/app-setting.hook";
 import { SETTINGS_COPY, COLOR_MODE_ITEMS } from "../../../constants/settings.constant";
 
 const SettingsContent = () => {
   const styles = usePageStyles();
   const { mode, setMode } = useColorMode();
+  const canManageSettings = useCanManageSettings();
 
   return (
     <Box sx={styles.page}>
@@ -24,6 +27,7 @@ const SettingsContent = () => {
           />
         </Box>
       </Card>
+      {canManageSettings && <ListSettingsCard />}
       <PasswordCard />
     </Box>
   );

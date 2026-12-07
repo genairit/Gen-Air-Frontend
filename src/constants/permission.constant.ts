@@ -31,6 +31,7 @@ export const PERMISSIONS = {
   EMPLOYEES_READ: "employees.read",
   EMPLOYEES_CREATE: "employees.create",
   EMPLOYEES_UPDATE: "employees.update",
+  SETTINGS_MANAGE: "settings.manage",
   EMPLOYEES_DELETE: "employees.delete",
   EMPLOYEES_ROLES_ASSIGN: "employees.roles.assign",
   DRIVE_READ: "drive.read",

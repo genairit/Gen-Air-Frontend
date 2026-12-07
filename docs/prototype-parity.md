@@ -12,7 +12,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
-| A1 | App settings store (company, templates, lists, wizard memory) + admin editing | `DEFAULT_SETTINGS` 683, settings view | partial (backend `app-setting` module done; admin UI todo) |
+| A1 | App settings store (company, templates, lists, wizard memory) + admin editing | `DEFAULT_SETTINGS` 683, settings view | partial (backend module + list editor for 5 lists done; company, mail templates, quote terms, agents/managers, wizard memory editors todo) |
 | A2 | Per-entity activity log (יומן) | `logTo` 1088 | partial (backend `activity-log` module done; not yet written to by other modules; UI todo) |
 | A3 | Trash with restore / permanent delete | `softDelete` 897, `restoreTrash` | todo (design change: entities already use paranoid `deleted_at`; build a read/restore view over those instead of a copy table) |
 | A4 | User attributes: signature text/image, consultant, quote approver, plan approver | `settings.people` | partial (backend `user-profile` module done; employee form UI todo) |
@@ -25,7 +25,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | A11 | Client kinds פרטי/יזם/קבלן/אדריכל/מוסד | `CLIENT_KINDS` | partial (backend `customers.client_kind` + form select done; list kind chips and company backfill by hand todo) |
 | A12 | Sale/payment terms (11) + cancel clause | `SALE_TYPES` 638 | partial (backend `quotations.sale_type` + picker in the quote payment card done; printed paragraph per type, cancel clause, customer default and mapping from the old payment terms todo) |
 | A13 | Occupant types רוכש/בעל קרקע/השכרה; unit-status auto transitions | `OCC_TYPES`, `syncUnitStatus` 622 | partial (unit statuses done; occupant types already exist as `apartment_ownership` landowner/buyer/renter — label now "בעל קרקע" as in the prototype; Excel import header and backend labels keep "בעל קרקע בתמ״א" so existing templates still work; default-by-TAMA and `syncUnitStatus` auto-transitions todo) |
-| A14 | Editable lists: cancel reasons, plan checklist, NEXT_CHIPS, ITEM_STAGES, MS_TRIG, EXEC_DEFAULT, FOLDER_STD | 636–675, 3001 | todo |
+| A14 | Editable lists: cancel reasons, plan checklist, NEXT_CHIPS, ITEM_STAGES, MS_TRIG, EXEC_DEFAULT, FOLDER_STD | 636–675, 3001 | partial (prototype defaults + admin editor for cancelReasons, planChecklist, unitStatuses, nextStepChips, itemStages; cancel reasons are used as quick picks in the quote cancel step. The other four lists are stored but no screen reads them yet — their screens are todo; MS_TRIG, EXEC_DEFAULT, FOLDER_STD not started) |
 | A15 | Catalogue parity with `items.json` (+ classify, nosale, hidden, overrides, change log) | `loadCatalog` 1365, `classify` 1292 | partial |
 | A16 | Static engineering data (pipe limits, connection tables, kinds, components, TAMA, drilling, repair, heating, smoke, BOQ prices/params) | 5444–5590, 6259–6347, 1379–1393 | todo |
 

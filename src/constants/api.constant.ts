@@ -73,6 +73,8 @@ export const API_ENDPOINTS = {
   projectApartments: (projectId: string) => `/project/${projectId}/apartments`,
   apartmentStageCounts: (projectId: string) => `/project/${projectId}/apartments/stage-counts`,
   apartmentDocuments: (buildingId: string) => `/project-drive/${buildingId}/apartment-documents`,
+  APP_SETTINGS: "/app-setting",
+  appSetting: (key: string) => `/app-setting/${key}`,
   PROJECT_STAGES: "/project-stage",
   PROJECT_TYPES: "/project-type",
   projectTransitions: (projectId: string) => `/project-stage-transition/by-project/${projectId}`,
