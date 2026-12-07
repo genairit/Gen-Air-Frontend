@@ -104,6 +104,7 @@ const DeveloperOrderDialog: FC<IDeveloperOrderDialogProps> = ({
           <TextField
             isLtr
             id="developer-order-reference"
+            validator={toErrorValidator()}
             type={FIELD_TYPES.TEXT}
             value={values.reference}
             title={DEVELOPER_ORDER_FIELDS.REFERENCE}
@@ -111,6 +112,7 @@ const DeveloperOrderDialog: FC<IDeveloperOrderDialogProps> = ({
           />
           <TextField
             id="developer-order-notes"
+            validator={toErrorValidator()}
             type={FIELD_TYPES.TEXT}
             value={values.notes}
             title={DEVELOPER_ORDER_FIELDS.NOTES}
