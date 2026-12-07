@@ -126,6 +126,7 @@ const MilestonesDialog: FC<IMilestonesDialogProps> = ({
               <TextField
                 value={row.label}
                 id={`${row.key}-label`}
+                validator={toErrorValidator()}
                 type={FIELD_TYPES.TEXT}
                 title={PROJECT_BILLING_COPY.MILESTONE_LABEL}
                 onChange={label => changeRow(row.key, { label })}
