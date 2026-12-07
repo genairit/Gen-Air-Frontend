@@ -33,7 +33,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
-| B1 | Nav entries and order (17) with permission/role gating | `NAV` 1093 | partial |
+| B1 | Nav entries and order (17) with permission/role gating | `NAV` 1093 | partial (existing entries reordered to prototype order; entries for pages not built yet — quotes, plans, BOQs, finance, home, stock, purchasing, assistant, tracking — are added with their epics) |
 | B2 | Nav counts (my tasks, open quotes, projects, clients, contacts, unsent plans, catalogue) | `renderNav` 1130 | todo |
 | B3 | Default route by role (board for billing/admin, home otherwise) | 1112 | todo |
 | B4 | Page titles/subtitles + time-of-day greeting | `TITLES` 1269 | todo |
