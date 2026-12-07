@@ -3,6 +3,7 @@ import type { ICustomerContact } from "./customer-contact.interface";
 import type { IPaymentStage } from "./payment-configuration.interface";
 import type { PermissionType } from "../constants/permission.constant";
 import type { ClientKindType } from "../constants/client-kind.constant";
+import type { ProjectPhaseType } from "../constants/project-phase.constant";
 import type { PaymentTermsType } from "../constants/payment-terms.constant";
 import type { FolderContentStatusType } from "../constants/drive-folder.constant";
 import type { PrioritySyncStatusType } from "../constants/priority-sync.constant";
@@ -152,6 +153,7 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   members?: IApiProjectMember[];
   customer?: IApiCustomer | null;
   parentProjectId: string | null;
+  phase?: ProjectPhaseType | null;
   apartmentCredit?: string | null;
   prioritySyncedAt: string | null;
   customerBuilding?: string | null;
