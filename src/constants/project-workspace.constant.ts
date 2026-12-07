@@ -8,6 +8,7 @@ export const PROJECT_TABS = {
   files: { id: "files", label: "קבצים", icon: ICON_NAMES.FOLDER },
   plans: { id: "plans", label: "תכניות", icon: ICON_NAMES.VIEW },
   apartments: { id: "apartments", label: "דירות", icon: ICON_NAMES.BUILDING },
+  developerOrder: { id: "developer-order", label: "הזמנת יזם וגבייה", icon: ICON_NAMES.INVOICE },
   quotations: { id: "quotations", label: "הצעות מחיר", icon: ICON_NAMES.QUOTE },
   estimates: { id: "estimates", label: "כתבי כמויות", icon: ICON_NAMES.REPORT },
   purchase: { id: "purchase", label: "כתבי רכש", icon: ICON_NAMES.DOCUMENT },

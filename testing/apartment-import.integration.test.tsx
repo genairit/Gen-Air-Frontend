@@ -8,7 +8,7 @@ import {
 import {
   isApartmentCredit,
   isApartmentOwnership,
-  formatApartmentCredit,
+  formatApartmentAmount,
   formatApartmentOwnership,
 } from "../src/utilities/apartment-commercial.utility";
 
@@ -347,9 +347,9 @@ test("shared HTTP client attaches bearer authentication to template and import r
 });
 
 test("commercial display preserves zero and exact decimal credit distinct from missing values", () => {
-  assert.equal(formatApartmentCredit(null), "לא הוזן");
-  assert.equal(formatApartmentCredit("0.00"), "0.00 ₪");
-  assert.equal(formatApartmentCredit("123456789012.34"), "123456789012.34 ₪");
+  assert.equal(formatApartmentAmount(null), "לא הוזן");
+  assert.equal(formatApartmentAmount("0.00"), "0.00 ₪");
+  assert.equal(formatApartmentAmount("123456789012.34"), "123456789012.34 ₪");
   assert.equal(formatApartmentOwnership("landowner"), "בעל קרקע בתמ״א");
   assert.equal(formatApartmentOwnership("buyer"), "רוכש");
   assert.equal(formatApartmentOwnership(null), "לא הוגדר");

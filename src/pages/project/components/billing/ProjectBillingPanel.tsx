@@ -1,0 +1,23 @@
+import type { FC } from "react";
+import { Box } from "@mui/material";
+import ProjectBillsCard from "./ProjectBillsCard";
+import { usePageStyles } from "../../../page.style";
+import DeveloperOrdersCard from "./DeveloperOrdersCard";
+
+interface IProjectBillingPanelProps {
+  canEdit: boolean;
+  projectId: string;
+}
+
+const ProjectBillingPanel: FC<IProjectBillingPanelProps> = ({ projectId, canEdit }) => {
+  const styles = usePageStyles();
+
+  return (
+    <Box component="section" sx={styles.stack({ gap: "16px" })}>
+      <DeveloperOrdersCard canEdit={canEdit} projectId={projectId} />
+      <ProjectBillsCard canEdit={canEdit} projectId={projectId} />
+    </Box>
+  );
+};
+
+export default ProjectBillingPanel;
