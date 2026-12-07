@@ -6,7 +6,9 @@ import {
 } from "../utilities/project-billing.utility";
 
 import type {
+  IMilestoneInput,
   IProjectBillInput,
+  IAgreedPriceInput,
   IDeveloperOrderInput,
   IBuildingDeveloperDetailsInput,
 } from "../interfaces/project-billing.interface";
@@ -44,6 +46,16 @@ class ProjectBillingService {
     const endpoint = `/project/${projectId}`;
     const response = await httpClient.patch<unknown>(endpoint, input);
     return ensureResponse(endpoint, response.data, isApiProject);
+  }
+
+  async setAgreedPrices(projectId: string, prices: IAgreedPriceInput[]) {
+    const endpoint = `${ordersEndpoint(projectId)}/agreed-prices`;
+    const response = await httpClient.put<unknown>(endpoint, { prices });
+    return ensureResponse(endpoint, response.data, isApiDeveloperOrdersRead);
+  }
+
+  async replaceMilestones(projectId: string, milestones: IMilestoneInput[]): Promise<void> {
+    await httpClient.put(`/project/${projectId}/milestones`, { milestones });
   }
 
   async getBilling(projectId: string) {

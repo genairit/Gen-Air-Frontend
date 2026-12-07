@@ -1,4 +1,4 @@
-import type { BillStatusType } from "../constants/project-billing.constant";
+import type { BillStatusType, PriceImportStatusType } from "../constants/project-billing.constant";
 
 export interface IApiDeveloperOrder {
   id: string;
@@ -72,15 +72,51 @@ export interface IApiProjectBill {
   submittedAmount: string | null;
 }
 
+export interface IApiMilestone {
+  id: string;
+  label: string;
+  percent: string;
+  position: number;
+  projectId: string;
+  isReached: boolean;
+  amount: number | null;
+}
+
+export interface IMilestoneInput {
+  label: string;
+  percent: string;
+  isReached: boolean;
+}
+
+export interface IMilestoneFormRow extends IMilestoneInput {
+  key: string;
+}
+
+export interface IAgreedPriceInput {
+  price: string;
+  apartmentId: string;
+}
+
+export interface IPriceImportRow {
+  key: string;
+  line: string;
+  newPrice: string | null;
+  apartmentId: string | null;
+  currentPrice: string | null;
+  status: PriceImportStatusType;
+}
+
 export interface IApiBillingSummary {
   paid: number;
   submitted: number;
+  dueNow: number | null;
   balance: number | null;
   orderTotal: number | null;
 }
 
 export interface IApiProjectBillingRead {
   bills: IApiProjectBill[];
+  milestones: IApiMilestone[];
   summary: IApiBillingSummary;
 }
 
