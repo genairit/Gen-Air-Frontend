@@ -1,5 +1,7 @@
 import type {
+  IMilestoneInput,
   IProjectBillInput,
+  IAgreedPriceInput,
   IDeveloperOrderInput,
   IBuildingDeveloperDetailsInput,
 } from "../../interfaces/project-billing.interface";
@@ -19,6 +21,26 @@ export const useUpdateBuildingDetailsMutation = (projectId: string) =>
   useMutation({
     mutationFn: (input: IBuildingDeveloperDetailsInput) =>
       projectBillingService.updateBuildingDetails(projectId, input),
+    onSuccess: useRefreshBilling(projectId),
+  });
+
+export const useSetAgreedPricesMutation = (projectId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (prices: IAgreedPriceInput[]) =>
+      projectBillingService.setAgreedPrices(projectId, prices),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projectBilling(projectId) });
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.allApartments(projectId) });
+    },
+  });
+};
+
+export const useReplaceMilestonesMutation = (projectId: string) =>
+  useMutation({
+    mutationFn: (milestones: IMilestoneInput[]) =>
+      projectBillingService.replaceMilestones(projectId, milestones),
     onSuccess: useRefreshBilling(projectId),
   });
 
