@@ -1,5 +1,6 @@
 import {
-  formatApartmentCredit,
+  formatApartmentAmount,
+  formatApartmentBuilding,
   formatApartmentOwnership,
 } from "../../../utilities/apartment-commercial.utility";
 
@@ -11,6 +12,7 @@ import { ICON_NAMES } from "../../../constants/icon.constant";
 import DetailTile from "../../../components/DetailTile/DetailTile";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import type { IApiProject } from "../../../interfaces/api.interface";
+import { APARTMENT_COMMERCIAL_FIELDS } from "../../../constants/apartment-commercial.constant";
 
 interface IApartmentCommercialCardProps {
   apartment: IApiProject;
@@ -19,13 +21,18 @@ interface IApartmentCommercialCardProps {
 const ApartmentCommercialCard: FC<IApartmentCommercialCardProps> = ({ apartment }) => {
   const styles = usePageStyles();
   const ownership = formatApartmentOwnership(apartment.apartmentOwnership ?? null);
-  const credit = formatApartmentCredit(apartment.apartmentCredit ?? null);
+  const credit = formatApartmentAmount(apartment.apartmentCredit ?? null);
+  const agreedPrice = formatApartmentAmount(apartment.developerAgreedPrice ?? null);
+  const building = formatApartmentBuilding(apartment.customerBuilding ?? null);
+
   return (
     <Card gap="18px">
       <CardHeader title="נתוני הדירה" icon={ICON_NAMES.HOME} />
       <Box sx={styles.grid({ minColumnWidth: 180, gap: "14px" })}>
-        <DetailTile value={ownership} label="בעל קרקע בתמ״א / רוכש" />
-        <DetailTile isLtr value={credit} label="מחיר זיכוי" />
+        <DetailTile value={ownership} label={APARTMENT_COMMERCIAL_FIELDS.OWNERSHIP} />
+        <DetailTile isLtr value={credit} label={APARTMENT_COMMERCIAL_FIELDS.CREDIT} />
+        <DetailTile isLtr value={agreedPrice} label={APARTMENT_COMMERCIAL_FIELDS.AGREED_PRICE} />
+        <DetailTile isLtr value={building} label={APARTMENT_COMMERCIAL_FIELDS.BUILDING} />
       </Box>
     </Card>
   );

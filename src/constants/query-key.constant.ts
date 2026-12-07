@@ -12,6 +12,7 @@ import type { ICustomerProjectQuery } from "../interfaces/customer-project.inter
 export const QUERY_ROOTS = {
   PROJECT_BOQ_DOCUMENTS: "project-boq-documents",
   PROJECT_CONTACTS: "project-contacts",
+  PROJECT_BILLING: "project-billing",
   CONTACT_DIRECTORY: "contact-directory",
   EXISTING_DRIVE_PREVIEW: "existing-drive-folder-preview",
   TASKS: "tasks",
@@ -36,6 +37,9 @@ export const QUERY_ROOTS = {
 
 export const QUERY_KEYS = {
   projectContacts: (projectId: string) => [QUERY_ROOTS.PROJECT_CONTACTS, projectId],
+  projectBilling: (projectId: string) => [QUERY_ROOTS.PROJECT_BILLING, projectId],
+  projectBills: (projectId: string) => [QUERY_ROOTS.PROJECT_BILLING, projectId, "bills"],
+  projectDeveloperOrders: (projectId: string) => [QUERY_ROOTS.PROJECT_BILLING, projectId, "orders"],
   architectAnalysis: (projectId: string) => ["architect-analysis", projectId] as const,
   engineeringFile: (projectId: string) => ["engineering-file", projectId],
   projectBoqDocuments: (projectId: string) => [QUERY_ROOTS.PROJECT_BOQ_DOCUMENTS, projectId],

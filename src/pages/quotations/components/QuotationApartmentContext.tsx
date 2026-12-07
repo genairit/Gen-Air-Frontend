@@ -9,7 +9,7 @@ import { hasPermission } from "../../../utilities/permission.utility";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import type { IQuotation } from "../../../interfaces/quotation.interface";
-import { formatApartmentCredit } from "../../../utilities/apartment-commercial.utility";
+import { formatApartmentAmount } from "../../../utilities/apartment-commercial.utility";
 import { useProjectQuery, useSharedDocumentQuery } from "../../../hooks/queries/project.query";
 
 interface IQuotationApartmentContextProps {
@@ -49,7 +49,7 @@ const QuotationApartmentContext: FC<IQuotationApartmentContextProps> = ({
       {apartment.data && (
         <Box component="span">
           זיכוי יזם{" "}
-          <Box component="bdi">{formatApartmentCredit(apartment.data.apartmentCredit ?? null)}</Box>
+          <Box component="bdi">{formatApartmentAmount(apartment.data.apartmentCredit ?? null)}</Box>
         </Box>
       )}
       {file && (

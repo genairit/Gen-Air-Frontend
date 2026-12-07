@@ -118,6 +118,8 @@ export interface IApartmentChanges {
   customerPhone?: string | null;
   engineerUserId?: string | null;
   apartmentCredit?: string | null;
+  customerBuilding?: string | null;
+  developerAgreedPrice?: string | null;
   contacts?: IProjectContactInput[];
   members?: IProjectMemberAssignment[];
   hasGeneralLightingCeilingLowering?: boolean;
