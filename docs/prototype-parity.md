@@ -1,0 +1,146 @@
+# Prototype parity checklist
+
+Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, components and layouts. The app's design language (`docs/design-language.md`) stays; prototype CSS is never copied.
+
+- Prototype source: [`docs/prototype/index.html`](prototype/index.html) (single file, 7,213 lines) and [`docs/prototype/items.json`](prototype/items.json) (1,862 price-list rows). Refs below are line numbers in that file.
+- Baseline: `origin/dev` at `349c7d5` (frontend) / `456912f` (backend). Status: `todo` · `partial` (exists in dev, needs work) · `done` · `n/a` (intentionally not ported).
+- A row is closed only when the behaviour is shown working in the running app, next to the prototype.
+- Decisions: keep app-only features (auth/RBAC, employees, Priority sync, purchase workspace, Jenny, publication pipeline). Adopt the prototype's statuses/lists verbatim, with migrations for existing records.
+- Prototype mechanisms with no equivalent here: offline mode, `g2_pending`, `recoverLocal`, `migrateOld`, `migrateSlots`, `mergeDupTasks` → `n/a`.
+
+## A. Foundations
+
+| ID | Item | Prototype ref | Status |
+|---|---|---|---|
+| A1 | App settings store (company, templates, lists, wizard memory) + admin editing | `DEFAULT_SETTINGS` 683, settings view | todo |
+| A2 | Per-entity activity log (יומן) | `logTo` 1088 | todo |
+| A3 | Trash with restore / permanent delete | `softDelete` 897, `restoreTrash` | todo |
+| A4 | User attributes: signature text/image, consultant, quote approver, plan approver | `settings.people` | todo |
+| A5 | Task statuses לביצוע/בעבודה/מחכה לתשובה(+who)/נשלחה לאישור(+who)/הושלם | `TASK_STATUSES` | todo |
+| A6 | Task types הצעת מחיר/תוכנית/הזמנה/כתב כמויות/גבייה/כללי + case slots | `TASK_TYPES`, `SLOTS` | todo |
+| A7 | Quote statuses (8) + `archived`, `kind:order` | `Q_STATUSES`, `qStatusLabel` | todo |
+| A8 | Plan statuses (8) + 5-stage stepper | `PLAN_STATUSES` 612, `PLAN_STAGES` 4087 | todo |
+| A9 | Project kinds (8) + groups | `KINDS`, `PKIND_GROUPS` 2342 | todo |
+| A10 | Project phases טרם התחיל/בתכנון/בביצוע/בוצע + computed journey | `PHASES`, `projPhase` 2326, `projectStage` 2282 | todo |
+| A11 | Client kinds פרטי/יזם/קבלן/אדריכל/מוסד | `CLIENT_KINDS` | todo |
+| A12 | Sale/payment terms (11) + cancel clause | `SALE_TYPES` 638 | todo |
+| A13 | Occupant types רוכש/בעל קרקע/השכרה; unit-status auto transitions | `OCC_TYPES`, `syncUnitStatus` 622 | partial (unit statuses done) |
+| A14 | Editable lists: cancel reasons, plan checklist, NEXT_CHIPS, ITEM_STAGES, MS_TRIG, EXEC_DEFAULT, FOLDER_STD | 636–675, 3001 | todo |
+| A15 | Catalogue parity with `items.json` (+ classify, nosale, hidden, overrides, change log) | `loadCatalog` 1365, `classify` 1292 | partial |
+| A16 | Static engineering data (pipe limits, connection tables, kinds, components, TAMA, drilling, repair, heating, smoke, BOQ prices/params) | 5444–5590, 6259–6347, 1379–1393 | todo |
+
+## B. Shell and navigation
+
+| ID | Item | Prototype ref | Status |
+|---|---|---|---|
+| B1 | Nav entries and order (17) with permission/role gating | `NAV` 1093 | partial |
+| B2 | Nav counts (my tasks, open quotes, projects, clients, contacts, unsent plans, catalogue) | `renderNav` 1130 | todo |
+| B3 | Default route by role (board for billing/admin, home otherwise) | 1112 | todo |
+| B4 | Page titles/subtitles + time-of-day greeting | `TITLES` 1269 | todo |
+| B5 | Mobile bottom bar (4 + עוד sheet) | `moreSheet` 1122 | partial |
+| B6 | Global search (`/`, ≥2 chars, 6 groups, ↑↓/Enter/Esc) | `globalSearch` 1149 | todo |
+| B7 | Context bar: back, breadcrumbs, case-drawer button, new-client/quote/project | `renderCtxBar` 1243 | todo |
+| B8 | Project tab tiles in top bar ≥1000px | 1260 | todo |
+
+## C. Clients, contacts, projects, units
+
+| ID | Item | Prototype ref | Status |
+|---|---|---|---|
+| C1 | Client form: kind, idno required, Priority no. unique + alt, auto num, duplicate rules, missing tag | `openClient` 2175 | partial |
+| C2 | Client drawer: projects grouped by building, client documents, contacts, call/Gmail buttons, save + new project, cascade delete | 2175–2260 | todo |
+| C3 | Clients list: projects + open-quotes columns, kind chips | 2163 | partial |
+| C4 | Contacts: role suggestions, missing tag, duplicate warning, compact/full picker | 2098–2160 | partial |
+| C5 | Projects list: filters, building-card grid, phase pill popover, meters | 2344 | partial |
+| C6 | Project form (kinds, parent building, TAMA, occupant, architect, credit, lowering, agent/manager/handler, team, drive) | 3246 | partial |
+| C7 | Building questionnaire (apartment range parser, 9 questions, coordinator, banner) | `genUnits` 3376 | todo |
+| C8 | Unit/apartment drawer + delete guards | `openUnit` 3471 | partial |
+| C9 | Project header: breadcrumbs, phase pill, journey, done-lock, archive, rulesBar | 2399 | partial |
+| C10 | Overview tab (title block, "מה יש בפרויקט", questionnaire, details, contacts) | 2473 | partial |
+| C11 | Apartments tab (columns, inline status, aptSummary, tenant-folder sync) | 2947 | partial |
+| C12 | Execution matrix tab | 3032 | todo |
+| C13 | Cumulative bill tab (terms, price list, KPIs, bills, document, Excel) | 3132 | partial (orders, bills, milestones, price import exist) |
+| C14 | Progress tab | 2721 | todo |
+| C15 | Collection tab (milestones, bills & payments, projFinance) | 2732 | partial |
+| C16 | Tasks tab (checklist items + inline editor + archive) | 2636 | partial |
+| C17 | History tab (merged log ≤300) | 2629 | todo |
+| C18 | Project AI tab (chips, brief, tools) | 2595 | partial (Jenny) |
+| C19 | Files tab (folder-name check, twins, drag-drop, 10 MB) | 2537, 3513 | partial |
+
+## D. Tasks, cases, home
+
+| ID | Item | Prototype ref | Status |
+|---|---|---|---|
+| D1 | Case model + slots + handler resolution | 1465 | partial |
+| D2 | Case drawer "תיק לקוח" + pickCase | 1533 | todo |
+| D3 | Tasks page filters (who/type/urgent/archive), grouping, status popover, inline editor | 1852 | partial |
+| D4 | Task editor: wait-who, next chips, checklist items, send-next / plan-done flows | 2046 | partial |
+| D5 | Home "התיקים שלי": tiles, case groups, slot chips, side blocks | 1715 | todo |
+
+## E. Quotes and orders
+
+| ID | Item | Prototype ref | Status |
+|---|---|---|---|
+| E1 | Quotes list page + filters + summary | `VIEWS.quotes` 4392 | todo |
+| E2 | Numbering YYMM-NNNNNN, revisions, archive, version chips | 4383, `qRev` | partial |
+| E3 | Create flow + defaults + REFUND line | 4504 | partial |
+| E4 | Line table: kinds, typeahead popup, keyboard, nosale, red rows | 4885, 5136 | partial |
+| E5 | Bold added-description words (live diff) | `descAdded` (live artifact only) | todo |
+| E6 | Option lines (qty 0), `isOptLine` | 4327 | todo |
+| E7 | Section check row + condenser recommendation + load % + pipe limits | `sectionCheckRow`, `recommendCond` | todo |
+| E8 | Room wizard + price-list/repair/heating modes | `openWizard` 5588 | todo |
+| E9 | Pricing: developer gross-up, pipe 150, negative qty 50%, discount types incl. final | `linePrice` 4324, `qTotals` 4330 | partial |
+| E10 | Developer credit + 50% credit drawer + guards | `qDevCredit`, `qHalf` | todo |
+| E11 | Approval flow (to-approve, approve, reject → נדרש תיקון) | `qToApprove` | partial |
+| E12 | Pre-send sanity checks + terms confirmation + PDF-current check | `qSaveSend` 4772 | todo |
+| E13 | Send drawer: Gmail/mailto/WhatsApp, threads, attachments, follow-up task | `qSend` | partial |
+| E14 | Cancel with reason + stamped PDF; leave-draft guard | `qCancel`, 4700 | partial |
+| E15 | Open order, billing tasks per stage, attachments, payments, tags | `qOrder` 4593 | partial |
+| E16 | Details panel, notes, log; sticky bar + ⋯ menu | 4814–4884 | partial |
+| E17 | Document: company/recipient blocks, BOQ variant, categories, options, terms, signature | `quoteDocHtml` 5757 | partial |
+| E18 | PDF/Excel/TSV exports + file-name pattern | `makePdfBlob`, `qXlsx`, `quoteFileName` | partial |
+| E19 | Scan old quote (AI) + review drawer | 4415–4486 | todo |
+| E20 | Follow-up notices (stale drafts, 3+ days, waiting, approvals, billing) | 4663–4751 | todo |
+
+## F. Plans
+
+| ID | Item | Prototype ref | Status |
+|---|---|---|---|
+| F1 | Unified plan entity (migrate drawings + execution plans) | `PLAN_STATUSES`, plan fields | todo |
+| F2 | Plans list page | 3947 | todo |
+| F3 | Plan drawer: stepper, "עכשיו" card, file slots + Drive sync, drift, checklist, history | `openPlan` 4101 | partial (plans cards on dev) |
+| F4 | Transitions: review, approve/reject, send to client, send to execution, new version | 4113–4310 | partial |
+
+## G. BOQ
+
+| ID | Item | Prototype ref | Status |
+|---|---|---|---|
+| G1 | BOQs list page | 3848 | todo |
+| G2 | Project BOQ tab (header, 5 inner tabs, 8 steps) | 6356 | partial |
+| G3 | Architect files: recursive read, mail import | 6442 | partial |
+| G4 | Questions incl. permanent rules | 6733 | partial |
+| G5 | Sketch + types table + type drawer | 6757, 6672 | partial |
+| G6 | Engine (`boqLines`, `boqPrice`, `boqMissing`) | ~6180–6260 | todo |
+| G7 | Smoke pricing tab | 6382 | todo |
+| G8 | Project prices drawer; `boqQuote`; Excel workbook | `boqPrices`, `boqQuote` | todo |
+
+## H. Finance and dashboards
+
+| ID | Item | Prototype ref | Status |
+|---|---|---|---|
+| H1 | לוח בקרה: KPIs, monthly chart, phase bars, kanban | `VIEWS.board` 1201 | todo |
+| H2 | כספים page | 1789 | todo |
+| H3 | דשבורד מעקב | 6929 | todo |
+
+## I. Admin and tools
+
+| ID | Item | Prototype ref | Status |
+|---|---|---|---|
+| I1 | Settings tabs (people, lists, mail, company/terms, drive, BOQ price list, lists, data) | 7004 | todo |
+| I2 | Catalogue: bulk % change + undo, edit, add, change log | 6853 | partial |
+| I3 | Projects Excel import + pending-import approval | 6014, 4338 | todo |
+| I4 | Drive: folder standard, name check, twins, bulk link, in-app browser | 3513–3712 | partial |
+| I5 | CFM calculator parity | 3871 | partial |
+| I6 | Stock | 3940 | todo |
+| I7 | רכש folder view | 3858 | todo |
+| I8 | עוזר Claude page | 7132 | todo |
+| I9 | Backup (Excel), merge duplicates, restore from trash | 7090 | todo |
