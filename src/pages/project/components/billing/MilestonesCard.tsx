@@ -61,7 +61,7 @@ const MilestonesCard: FC<IMilestonesCardProps> = ({ projectId, canEdit }) => {
   const renderMilestone = (milestone: IApiMilestone) => (
     <BillingItemCard
       meta=""
-      key={milestone.id}
+      key={milestone.position}
       title={`${milestone.percent}% · ${milestone.label}`}
       badge={
         <Chip
@@ -75,6 +75,7 @@ const MilestonesCard: FC<IMilestonesCardProps> = ({ projectId, canEdit }) => {
       actions={
         canEdit ? (
           <CheckBox
+            disabled={replaceMutation.isPending}
             value={milestone.isReached}
             text={PROJECT_BILLING_COPY.MILESTONE_REACHED}
             onChange={isReached => toggleReached(milestone, isReached)}

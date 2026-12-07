@@ -6,6 +6,7 @@ import {
 import {
   toMilestoneRows,
   isMilestoneValid,
+  keepReachedFlags,
   areMilestonesValid,
   toMilestonePayload,
   sumMilestonePercents,
@@ -19,7 +20,7 @@ import type {
 } from "../../../../interfaces/project-billing.interface";
 
 import { Box } from "@mui/material";
-import { useState, type FC } from "react";
+import { useRef, useState, type FC } from "react";
 import { usePageStyles } from "../../../page.style";
 import Button from "../../../../components/Button/Button";
 import CheckBox from "../../../../components/CheckBox/CheckBox";
@@ -46,6 +47,7 @@ const MilestonesDialog: FC<IMilestonesDialogProps> = ({
   const styles = usePageStyles();
   const replaceMutation = useReplaceMilestonesMutation(projectId);
   const [rows, setRows] = useState<IMilestoneFormRow[]>(toMilestoneRows(milestones));
+  const nextKey = useRef(milestones.length);
   const [isSubmitAttempted, setIsSubmitAttempted] = useState(false);
 
   const canSplitTerms = paymentTerms !== null && paymentTerms.trim().length > 0;
@@ -53,16 +55,23 @@ const MilestonesDialog: FC<IMilestonesDialogProps> = ({
   const isTotalComplete = isMilestoneTotalComplete(rows);
   const changeRow = (key: string, changes: Partial<IMilestoneInput>) =>
     setRows(current => current.map(row => (row.key === key ? { ...row, ...changes } : row)));
+  const createKey = () => {
+    nextKey.current += 1;
+
+    return `milestone-new-${nextKey.current}`;
+  };
   const rowError = (row: IMilestoneFormRow) =>
     isSubmitAttempted && !isMilestoneValid(row) ? PROJECT_BILLING_COPY.INVALID_MILESTONE : "";
   const removeRow = (key: string) => setRows(current => current.filter(row => row.key !== key));
   const addRow = () =>
     setRows(current => [
       ...current,
-      { label: "", percent: "", isReached: false, key: `milestone-${Date.now()}` },
+      { label: "", percent: "", isReached: false, key: createKey() },
     ]);
   const splitFromTerms = () =>
-    setRows(toMilestoneRows(parseMilestonesFromTerms(paymentTerms ?? "")));
+    setRows(current =>
+      toMilestoneRows(keepReachedFlags(parseMilestonesFromTerms(paymentTerms ?? ""), current)),
+    );
 
   const save = async () => {
     if (!areMilestonesValid(rows)) {

@@ -38,7 +38,7 @@ const toKeyAndPrice = (line: string): { key: string; price: string } | null => {
 const classifyImportRow = (
   line: string,
   parsed: { key: string; price: string } | null,
-  apartments: Map<string, IApiProject>,
+  apartments: Map<string, IApiProject | null>,
   seenKeys: Set<string>,
 ): IPriceImportRow => {
   const empty = { line, key: "", newPrice: null, apartmentId: null, currentPrice: null };
@@ -48,7 +48,7 @@ const classifyImportRow = (
   }
 
   const normalizedKey = normalizeApartmentKey(parsed.key);
-  const apartment = apartments.get(normalizedKey);
+  const apartment = apartments.get(normalizedKey) ?? null;
   const base = { line, key: parsed.key, newPrice: parsed.price };
 
   if (seenKeys.has(normalizedKey)) {
@@ -61,8 +61,17 @@ const classifyImportRow = (
   }
   seenKeys.add(normalizedKey);
 
-  if (!apartment) {
+  if (!apartments.has(normalizedKey)) {
     return { ...base, apartmentId: null, currentPrice: null, status: PRICE_IMPORT_STATUS.UNKNOWN };
+  }
+
+  if (!apartment) {
+    return {
+      ...base,
+      apartmentId: null,
+      currentPrice: null,
+      status: PRICE_IMPORT_STATUS.AMBIGUOUS,
+    };
   }
 
   const currentPrice = apartment.developerAgreedPrice ?? null;
@@ -76,14 +85,20 @@ const classifyImportRow = (
   };
 };
 
+const toApartmentsByKey = (apartments: IApiProject[]): Map<string, IApiProject | null> =>
+  apartments.reduce((byKey, apartment) => {
+    if (!apartment.customerApartment) {
+      return byKey;
+    }
+
+    const key = normalizeApartmentKey(apartment.customerApartment);
+    byKey.set(key, byKey.has(key) ? null : apartment);
+
+    return byKey;
+  }, new Map<string, IApiProject | null>());
+
 export const toPriceImportRows = (text: string, apartments: IApiProject[]): IPriceImportRow[] => {
-  const byKey = new Map(
-    apartments.flatMap(apartment =>
-      apartment.customerApartment
-        ? [[normalizeApartmentKey(apartment.customerApartment), apartment] as const]
-        : [],
-    ),
-  );
+  const byKey = toApartmentsByKey(apartments);
   const seenKeys = new Set<string>();
 
   return text
@@ -131,7 +146,9 @@ export const areMilestonesValid = (milestones: IMilestoneInput[]): boolean =>
   milestones.length <= MILESTONE_LIMITS.MAX_COUNT && milestones.every(isMilestoneValid);
 
 export const sumMilestonePercents = (milestones: IMilestoneInput[]): number =>
-  milestones.reduce((total, milestone) => total + (Number(milestone.percent) || 0), 0);
+  Math.round(
+    milestones.reduce((total, milestone) => total + (Number(milestone.percent) || 0), 0) * 100,
+  ) / 100;
 
 export const isMilestoneTotalComplete = (milestones: IMilestoneInput[]): boolean =>
   milestones.length === 0 ||
@@ -142,4 +159,13 @@ export const toMilestonePayload = (milestones: IMilestoneInput[]): IMilestoneInp
     isReached,
     label: label.trim(),
     percent: percent.trim(),
+  }));
+
+export const keepReachedFlags = (
+  parsed: IMilestoneInput[],
+  previous: IMilestoneInput[],
+): IMilestoneInput[] =>
+  parsed.map(milestone => ({
+    ...milestone,
+    isReached: previous.some(item => item.label === milestone.label && item.isReached),
   }));

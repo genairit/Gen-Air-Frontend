@@ -34,6 +34,7 @@ export const PRICE_IMPORT_STATUS = {
   INVALID: "invalid",
   UNCHANGED: "unchanged",
   DUPLICATE: "duplicate",
+  AMBIGUOUS: "ambiguous",
 } as const;
 
 export type PriceImportStatusType = (typeof PRICE_IMPORT_STATUS)[keyof typeof PRICE_IMPORT_STATUS];
@@ -44,6 +45,7 @@ export const PRICE_IMPORT_LABELS = {
   [PRICE_IMPORT_STATUS.INVALID]: "שורה לא תקינה",
   [PRICE_IMPORT_STATUS.UNCHANGED]: "ללא שינוי",
   [PRICE_IMPORT_STATUS.DUPLICATE]: "דירה מופיעה יותר מפעם אחת",
+  [PRICE_IMPORT_STATUS.AMBIGUOUS]: "מספר דירה כפול בבניין, יש לעדכן ידנית",
 } as const;
 
 export const MILESTONE_LIMITS = {

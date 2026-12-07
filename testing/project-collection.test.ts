@@ -1,6 +1,7 @@
 import {
   toMilestoneRows,
   isMilestoneValid,
+  keepReachedFlags,
   fromApiMilestones,
   toPriceImportRows,
   areMilestonesValid,
@@ -113,4 +114,35 @@ test("round-trips api milestones through form rows", () => {
   assert.deepEqual(fromApiMilestones(api), [{ percent: "10", label: "מקדמה", isReached: true }]);
   assert.equal(rows[0].key, "milestone-0");
   assert.equal(rows[0].label, "מקדמה");
+});
+
+test("does not price an apartment number that exists twice in the building", () => {
+  const twins = [apartment("t1", "7", null), apartment("t2", "7", null)];
+  const [row] = toPriceImportRows("7 1000", twins);
+
+  assert.equal(row.status, "ambiguous");
+  assert.deepEqual(toAgreedPriceInputs([row]), []);
+});
+
+test("keeps the reached flags of stages with the same name when splitting the terms again", () => {
+  const parsed = parseMilestonesFromTerms("10% מקדמה, 90% מסירה");
+  const previous = [
+    { percent: "10", label: "מקדמה", isReached: true },
+    { percent: "90", label: "אחר", isReached: true },
+  ];
+
+  assert.deepEqual(
+    keepReachedFlags(parsed, previous).map(milestone => milestone.isReached),
+    [true, false],
+  );
+});
+
+test("rounds the milestone total to two decimals", () => {
+  const milestones = ["33.33", "33.33", "33.34"].map(percent => ({
+    percent,
+    label: "שלב",
+    isReached: false,
+  }));
+
+  assert.equal(sumMilestonePercents(milestones), 100);
 });

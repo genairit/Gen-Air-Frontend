@@ -82,8 +82,8 @@ const AgreedPricesImportDialog: FC<IAgreedPricesImportDialogProps> = ({ projectI
           {rows.length > 0 && (
             <Box sx={styles.stack({ gap: "6px" })}>
               <Box component="b">{`${PROJECT_BILLING_COPY.IMPORT_COUNTS}: ${updates.length}`}</Box>
-              {rows.map(row => (
-                <Box key={row.line} sx={styles.row({ gap: "10px" })}>
+              {rows.map((row, index) => (
+                <Box key={`${index}-${row.line}`} sx={styles.row({ gap: "10px" })}>
                   <Box component="bdi">{row.key || row.line}</Box>
                   <Box component="bdi">{row.newPrice ?? ""}</Box>
                   <Chip label={PRICE_IMPORT_LABELS[row.status]} />
