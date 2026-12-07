@@ -1,11 +1,30 @@
-export const DRAWING_STATUS_LABELS = {
+/** The prototype's plan statuses (PLAN_STATUSES), keyed by the stored drawing status. */
+export const PLAN_STATUS_NAMES = {
+  planning: "בתכנון",
   review: "ממתינה לאישור מנהל",
-  ready: "מוכנה לשליחה ללקוח",
-  sent: "ממתינה לתשובת לקוח או אדריכל",
-  returned: "הוחזרה לתיקון",
-  accepted: "אושרה על ידי הלקוח · נדרשת בדיקה סופית",
-  complete: "הבדיקה ההנדסית הושלמה",
+  ready: "אושרה לשליחה ללקוח",
+  sent: "נשלחה ללקוח לאישור",
+  accepted: "לקוח אישר",
+  returned: "הערות לתיקון",
+  complete: "מאושרת לביצוע",
+  sentToExecution: "נשלחה לביצוע",
 } as const;
+export const DRAWING_STATUS_LABELS = {
+  review: PLAN_STATUS_NAMES.review,
+  ready: PLAN_STATUS_NAMES.ready,
+  sent: PLAN_STATUS_NAMES.sent,
+  returned: PLAN_STATUS_NAMES.returned,
+  accepted: PLAN_STATUS_NAMES.accepted,
+  complete: PLAN_STATUS_NAMES.complete,
+} as const;
+/** The prototype's five-stage stepper (PLAN_STAGES) with the plan statuses that belong to each stage. */
+export const PLAN_STAGES = [
+  { label: "תכנון", statuses: ["planning"] },
+  { label: "אישור מנהל", statuses: ["review", "ready"] },
+  { label: "אישור לקוח / אדריכלית", statuses: ["sent"] },
+  { label: "בדיקה וצ'קליסט", statuses: ["accepted", "returned"] },
+  { label: "ביצוע", statuses: ["complete", "sentToExecution"] },
+] as const;
 export const DRAWING_ACTION_LABELS = {
   approve: "אישור לשליחה ללקוח",
   return: "החזרה לתיקון",

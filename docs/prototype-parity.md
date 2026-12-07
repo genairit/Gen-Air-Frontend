@@ -19,7 +19,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | A5 | Task statuses לביצוע/בעבודה/מחכה לתשובה(+who)/נשלחה לאישור(+who)/הושלם | `TASK_STATUSES` | partial (values + labels migrated; wait-who picker for נשלחה לאישור todo) |
 | A6 | Task types הצעת מחיר/תוכנית/הזמנה/כתב כמויות/גבייה/כללי + case slots | `TASK_TYPES`, `SLOTS` | todo |
 | A7 | Quote statuses (8) + `archived`, `kind:order` | `Q_STATUSES`, `qStatusLabel` | partial (finding: the prototype stores only 4 statuses and derives the rest; the app's draft/review/approved/cancelled + rejection history + delivery state already map onto them. Labels now use the prototype wording. Still todo: `sent` and `order` as first-class lifecycle states and `archived` — they come with the send/order/versions work in E2/E13/E15) |
-| A8 | Plan statuses (8) + 5-stage stepper | `PLAN_STATUSES` 612, `PLAN_STAGES` 4087 | todo |
+| A8 | Plan statuses (8) + 5-stage stepper | `PLAN_STATUSES` 612, `PLAN_STAGES` 4087 | partial (finding: the 6 stored drawing statuses map 1:1 onto the prototype's statuses after `בתכנון`; labels + stage table + `planStageIndex` done. `בתכנון` and `נשלחה לביצוע` are still not stored states — they depend on the unified plan entity, F1) |
 | A9 | Project kinds (8) + groups | `KINDS`, `PKIND_GROUPS` 2342 | todo |
 | A10 | Project phases טרם התחיל/בתכנון/בביצוע/בוצע + computed journey | `PHASES`, `projPhase` 2326, `projectStage` 2282 | todo |
 | A11 | Client kinds פרטי/יזם/קבלן/אדריכל/מוסד | `CLIENT_KINDS` | partial (backend `customers.client_kind` + form select done; list kind chips and company backfill by hand todo) |

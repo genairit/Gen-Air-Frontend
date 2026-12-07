@@ -7,6 +7,7 @@ import type {
 
 import { CHIP_VARIANTS } from "./chip.constant";
 import { validateFloor } from "../utilities/validators";
+import { DRAWING_STATUS_LABELS } from "./engineering-drawing.constant";
 import { FIELD_TYPES } from "../components/TextField/constants/textfield.constants";
 import { validateApartmentNumber } from "../utilities/validators/apartment-number.validator";
 
@@ -130,14 +131,7 @@ export const APARTMENT_COMMERCIAL_COPY = {
     approved: "מאושרת",
     cancelled: "מבוטלת",
   },
-  PLAN: {
-    review: "ממתינה לאישור מנהל",
-    ready: "מוכנה לשליחה",
-    sent: "נשלחה ללקוח",
-    returned: "הוחזרה לתיקון",
-    accepted: "אושרה על ידי הלקוח",
-    complete: "הושלמה",
-  },
+  PLAN: DRAWING_STATUS_LABELS,
 } as const;
 
 export const APARTMENT_PAGE_COPY = {

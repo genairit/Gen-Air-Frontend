@@ -14,3 +14,8 @@ await runBundledTest({
   input: "testing/sale-type.test.ts",
   output: "sale-type.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/plan-stage.test.ts",
+  output: "plan-stage.test.mjs",
+});
