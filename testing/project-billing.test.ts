@@ -9,9 +9,11 @@ import {
   joinNonEmpty,
   isMoneyAmount,
   toEmptyBillValues,
+  getDifferenceLabel,
   getMoneyAmountError,
   toDeveloperOrderInput,
   isDeveloperOrderValid,
+  toBuildingDetailTiles,
   toBuildingDetailsInput,
   isBuildingDetailsValid,
   toDeveloperOrderValues,
@@ -20,6 +22,7 @@ import {
   getBuildingDetailsErrors,
   isApiDeveloperOrdersRead,
   toEmptyDeveloperOrderValues,
+  getFirstBuildingDetailsError,
 } from "../src/utilities/project-billing.utility.ts";
 
 import { test } from "node:test";
@@ -211,5 +214,57 @@ test("validates the building developer details and trims empty text to null", ()
     getBuildingDetailsErrors({ ...values, tenantSheetUrl: "ftp://x" }).tenantSheetUrl,
     "",
   );
-  assert.notEqual(getBuildingDetailsErrors({ ...values, paymentTerms: "א".repeat(501) }).terms, "");
+  assert.notEqual(
+    getBuildingDetailsErrors({ ...values, paymentTerms: "א".repeat(501) }).paymentTerms,
+    "",
+  );
+  assert.notEqual(
+    getBuildingDetailsErrors({ ...values, retentionTerms: "א".repeat(501) }).retentionTerms,
+    "",
+  );
+  assert.notEqual(
+    getBuildingDetailsErrors({ ...values, insuranceTerms: "א".repeat(501) }).insuranceTerms,
+    "",
+  );
+  assert.notEqual(
+    getBuildingDetailsErrors({ ...values, tenantSheetUrl: `https://x.com/${"a".repeat(2000)}` })
+      .tenantSheetUrl,
+    "",
+  );
+});
+
+test("ignores whitespace-only details and reports the first error", () => {
+  const blank = { ...toBuildingDetailsValues(DETAILS), profitPct: "  ", paymentTerms: " " };
+  assert.equal(isBuildingDetailsValid(blank), true);
+  assert.equal(getFirstBuildingDetailsError(blank), "");
+  assert.notEqual(getFirstBuildingDetailsError({ ...blank, profitPct: "x" }), "");
+});
+
+test("builds the building detail tiles with the not-entered fallback", () => {
+  const tiles = toBuildingDetailTiles({
+    ...DETAILS,
+    tenantSheetUrl: "https://docs.google.com/spreadsheets/d/1",
+  });
+  assert.equal(tiles.length, 5);
+  assert.equal(tiles[0].value, "10%");
+  assert.equal(tiles[2].value, "לא הוזן");
+  assert.equal(tiles[4].href, "https://docs.google.com/spreadsheets/d/1");
+  assert.equal(toBuildingDetailTiles({ ...DETAILS, profitPct: null })[0].value, "לא הוזן");
+});
+
+test("labels a zero or missing difference as a match", () => {
+  assert.equal(getDifferenceLabel(0), getDifferenceLabel(null));
+  assert.match(getDifferenceLabel(269661), /269,661/);
+});
+
+test("rejects malformed details and agreed prices in the orders read", () => {
+  const base = { total: null, orders: [], details: DETAILS, agreedPrices: AGREED_PRICES };
+  assert.equal(
+    isApiDeveloperOrdersRead({ ...base, details: { ...DETAILS, profitPct: 10 } }),
+    false,
+  );
+  assert.equal(
+    isApiDeveloperOrdersRead({ ...base, agreedPrices: { ...AGREED_PRICES, sum: "1" } }),
+    false,
+  );
 });

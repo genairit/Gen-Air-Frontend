@@ -26,10 +26,10 @@ export const BUILDING_DETAILS_FIELDS = {
   RETENTION_TERMS: "עכבון",
   INSURANCE_TERMS: "ביטוח",
   TENANT_SHEET: "טבלת דיירים",
-  OPEN_SHEET: "פתיחת הטבלה",
 } as const;
 
 export const PROJECT_BILLING_COPY = {
+  OPEN_SHEET: "פתיחת הטבלה",
   DETAILS_TITLE: "תנאי הזמנת יזם",
   EDIT_DETAILS: "עריכת תנאים",
   INVALID_PCT: "יש להזין אחוז בין 0 ל־100 עם עד שתי ספרות אחרי הנקודה",

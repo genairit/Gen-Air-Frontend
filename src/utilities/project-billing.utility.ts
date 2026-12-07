@@ -13,6 +13,7 @@ import {
   MONEY_AMOUNT_PATTERN,
   PROJECT_BILLING_COPY,
   BUILDING_DETAILS_LIMITS,
+  BUILDING_DETAILS_FIELDS,
 } from "../constants/project-billing.constant";
 
 import type {
@@ -203,13 +204,8 @@ export const toBillInput = (values: IBillFormValues): IProjectBillInput => ({
 
 export const isProfitPct = (value: string): boolean => PROFIT_PCT_PATTERN.test(value);
 
-export const isHttpsUrl = (value: string): boolean => {
-  try {
-    return new URL(value).protocol === "https:";
-  } catch {
-    return false;
-  }
-};
+export const isHttpsUrl = (value: string): boolean =>
+  URL.canParse(value) && new URL(value).protocol === "https:";
 
 export const toBuildingDetailsValues = (
   details: IApiBuildingDeveloperDetails,
@@ -221,24 +217,41 @@ export const toBuildingDetailsValues = (
   insuranceTerms: details.insuranceTerms ?? "",
 });
 
+const getOptionalError = (value: string, isValid: boolean, message: string): string => {
+  const hasValue = value.trim().length > 0;
+
+  return hasValue && !isValid ? message : "";
+};
+
+const getTermsError = (terms: string): string =>
+  getOptionalError(
+    terms,
+    terms.trim().length <= BUILDING_DETAILS_LIMITS.TERMS_MAX_LENGTH,
+    PROJECT_BILLING_COPY.TOO_LONG,
+  );
+
 export const getBuildingDetailsErrors = (values: IBuildingDeveloperDetailsFormValues) => ({
-  profitPct:
-    values.profitPct.trim() && !isProfitPct(values.profitPct.trim())
-      ? PROJECT_BILLING_COPY.INVALID_PCT
-      : "",
-  tenantSheetUrl:
-    values.tenantSheetUrl.trim() && !isHttpsUrl(values.tenantSheetUrl.trim())
-      ? PROJECT_BILLING_COPY.INVALID_URL
-      : "",
-  terms: [values.paymentTerms, values.retentionTerms, values.insuranceTerms].some(
-    terms => terms.trim().length > BUILDING_DETAILS_LIMITS.TERMS_MAX_LENGTH,
-  )
-    ? PROJECT_BILLING_COPY.TOO_LONG
-    : "",
+  profitPct: getOptionalError(
+    values.profitPct,
+    isProfitPct(values.profitPct.trim()),
+    PROJECT_BILLING_COPY.INVALID_PCT,
+  ),
+  tenantSheetUrl: getOptionalError(
+    values.tenantSheetUrl,
+    isHttpsUrl(values.tenantSheetUrl.trim()) &&
+      values.tenantSheetUrl.trim().length <= BUILDING_DETAILS_LIMITS.URL_MAX_LENGTH,
+    PROJECT_BILLING_COPY.INVALID_URL,
+  ),
+  paymentTerms: getTermsError(values.paymentTerms),
+  retentionTerms: getTermsError(values.retentionTerms),
+  insuranceTerms: getTermsError(values.insuranceTerms),
 });
 
+export const getFirstBuildingDetailsError = (values: IBuildingDeveloperDetailsFormValues): string =>
+  Object.values(getBuildingDetailsErrors(values)).find(error => error !== "") ?? "";
+
 export const isBuildingDetailsValid = (values: IBuildingDeveloperDetailsFormValues): boolean =>
-  Object.values(getBuildingDetailsErrors(values)).every(error => error === "");
+  getFirstBuildingDetailsError(values) === "";
 
 export const toBuildingDetailsInput = (
   values: IBuildingDeveloperDetailsFormValues,
@@ -249,3 +262,45 @@ export const toBuildingDetailsInput = (
   developerRetentionTerms: toOptionalText(values.retentionTerms),
   developerInsuranceTerms: toOptionalText(values.insuranceTerms),
 });
+
+export const getDifferenceLabel = (difference: number | null): string =>
+  difference === null || difference === 0
+    ? PROJECT_BILLING_COPY.PRICES_MATCH
+    : formatMoney(difference);
+
+export interface IBuildingDetailTile {
+  label: string;
+  value: string;
+  isLtr: boolean;
+  href: string | null;
+}
+
+export const toBuildingDetailTiles = (
+  details: IApiBuildingDeveloperDetails,
+): IBuildingDetailTile[] => {
+  const notSet = PROJECT_BILLING_COPY.NOT_SET;
+  const textTile = (label: string, value: string | null): IBuildingDetailTile => ({
+    label,
+    isLtr: false,
+    href: null,
+    value: value ?? notSet,
+  });
+
+  return [
+    {
+      isLtr: true,
+      href: null,
+      label: BUILDING_DETAILS_FIELDS.PROFIT_PCT,
+      value: details.profitPct ? `${details.profitPct}%` : notSet,
+    },
+    textTile(BUILDING_DETAILS_FIELDS.PAYMENT_TERMS, details.paymentTerms),
+    textTile(BUILDING_DETAILS_FIELDS.RETENTION_TERMS, details.retentionTerms),
+    textTile(BUILDING_DETAILS_FIELDS.INSURANCE_TERMS, details.insuranceTerms),
+    {
+      isLtr: false,
+      href: details.tenantSheetUrl,
+      label: BUILDING_DETAILS_FIELDS.TENANT_SHEET,
+      value: details.tenantSheetUrl ? PROJECT_BILLING_COPY.OPEN_SHEET : notSet,
+    },
+  ];
+};

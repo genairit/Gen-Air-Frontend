@@ -3,6 +3,7 @@ import {
   isBuildingDetailsValid,
   toBuildingDetailsValues,
   getBuildingDetailsErrors,
+  getFirstBuildingDetailsError,
 } from "../../../../utilities/project-billing.utility";
 
 import {
@@ -50,7 +51,7 @@ const BuildingDeveloperDetailsDialog: FC<IBuildingDeveloperDetailsDialogProps> =
   const save = async () => {
     if (!isBuildingDetailsValid(values)) {
       setIsSubmitAttempted(true);
-      throw new Error(errors.profitPct || errors.tenantSheetUrl || errors.terms);
+      throw new Error(getFirstBuildingDetailsError(values));
     }
     await updateMutation.mutateAsync(toBuildingDetailsInput(values));
   };
@@ -80,7 +81,7 @@ const BuildingDeveloperDetailsDialog: FC<IBuildingDeveloperDetailsDialogProps> =
             type={FIELD_TYPES.TEXT}
             value={values.paymentTerms}
             title={BUILDING_DETAILS_FIELDS.PAYMENT_TERMS}
-            validator={toErrorValidator(visibleError(errors.terms))}
+            validator={toErrorValidator(visibleError(errors.paymentTerms))}
             onChange={paymentTerms => change({ paymentTerms })}
           />
           <TextField
@@ -88,6 +89,7 @@ const BuildingDeveloperDetailsDialog: FC<IBuildingDeveloperDetailsDialogProps> =
             type={FIELD_TYPES.TEXT}
             value={values.retentionTerms}
             title={BUILDING_DETAILS_FIELDS.RETENTION_TERMS}
+            validator={toErrorValidator(visibleError(errors.retentionTerms))}
             onChange={retentionTerms => change({ retentionTerms })}
           />
           <TextField
@@ -95,6 +97,7 @@ const BuildingDeveloperDetailsDialog: FC<IBuildingDeveloperDetailsDialogProps> =
             type={FIELD_TYPES.TEXT}
             value={values.insuranceTerms}
             title={BUILDING_DETAILS_FIELDS.INSURANCE_TERMS}
+            validator={toErrorValidator(visibleError(errors.insuranceTerms))}
             onChange={insuranceTerms => change({ insuranceTerms })}
           />
           <TextField

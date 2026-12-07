@@ -1,8 +1,3 @@
-import {
-  PROJECT_BILLING_COPY,
-  BUILDING_DETAILS_FIELDS,
-} from "../../../../constants/project-billing.constant";
-
 import { Box } from "@mui/material";
 import { useState, type FC } from "react";
 import BillingQueryState from "./BillingQueryState";
@@ -13,6 +8,8 @@ import { ICON_NAMES } from "../../../../constants/icon.constant";
 import DetailTile from "../../../../components/DetailTile/DetailTile";
 import CardHeader from "../../../../components/CardHeader/CardHeader";
 import BuildingDeveloperDetailsDialog from "./BuildingDeveloperDetailsDialog";
+import { PROJECT_BILLING_COPY } from "../../../../constants/project-billing.constant";
+import { toBuildingDetailTiles } from "../../../../utilities/project-billing.utility";
 import { BUTTON_VARIANTS } from "../../../../components/Button/constants/button.constants";
 import { useProjectDeveloperOrdersQuery } from "../../../../hooks/queries/project-billing.query";
 
@@ -30,9 +27,10 @@ const BuildingDeveloperDetailsCard: FC<IBuildingDeveloperDetailsCardProps> = ({
   const [isEditing, setIsEditing] = useState(false);
 
   const details = ordersQuery.data?.details ?? null;
-  const notSet = PROJECT_BILLING_COPY.NOT_SET;
-  const profitPct = details?.profitPct ? `${details.profitPct}%` : notSet;
-  const editButton = canEdit && details && (
+  const canEditDetails = canEdit && details !== null;
+  const isDialogOpen = isEditing && details !== null;
+  const tiles = details ? toBuildingDetailTiles(details) : [];
+  const editButton = canEditDetails && (
     <Button
       variant={BUTTON_VARIANTS.NEUTRAL}
       onClick={() => setIsEditing(true)}
@@ -48,29 +46,20 @@ const BuildingDeveloperDetailsCard: FC<IBuildingDeveloperDetailsCardProps> = ({
         title={PROJECT_BILLING_COPY.DETAILS_TITLE}
       />
       <BillingQueryState error={ordersQuery.error} isPending={ordersQuery.isPending} />
-      {details && (
+      {tiles.length > 0 && (
         <Box sx={styles.grid({ minColumnWidth: 200, gap: "10px" })}>
-          <DetailTile isLtr value={profitPct} label={BUILDING_DETAILS_FIELDS.PROFIT_PCT} />
-          <DetailTile
-            value={details.paymentTerms ?? notSet}
-            label={BUILDING_DETAILS_FIELDS.PAYMENT_TERMS}
-          />
-          <DetailTile
-            value={details.retentionTerms ?? notSet}
-            label={BUILDING_DETAILS_FIELDS.RETENTION_TERMS}
-          />
-          <DetailTile
-            value={details.insuranceTerms ?? notSet}
-            label={BUILDING_DETAILS_FIELDS.INSURANCE_TERMS}
-          />
-          <DetailTile
-            href={details.tenantSheetUrl}
-            label={BUILDING_DETAILS_FIELDS.TENANT_SHEET}
-            value={details.tenantSheetUrl ? BUILDING_DETAILS_FIELDS.OPEN_SHEET : notSet}
-          />
+          {tiles.map(tile => (
+            <DetailTile
+              key={tile.label}
+              href={tile.href}
+              isLtr={tile.isLtr}
+              value={tile.value}
+              label={tile.label}
+            />
+          ))}
         </Box>
       )}
-      {isEditing && details && (
+      {isDialogOpen && details && (
         <BuildingDeveloperDetailsDialog
           details={details}
           projectId={projectId}
