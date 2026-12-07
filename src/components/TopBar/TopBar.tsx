@@ -2,6 +2,7 @@ import { Box } from "@mui/material";
 import type { FC, ReactNode } from "react";
 import { useStyles } from "./TopBar.style";
 import UserMenuButton from "./UserMenuButton";
+import GlobalSearch from "../GlobalSearch/GlobalSearch";
 import type { IPerson } from "../../interfaces/person.interface";
 import type { UserRoleType } from "../../constants/user-role.constant";
 
@@ -34,6 +35,7 @@ const TopBar: FC<ITopBarProps> = ({
   return (
     <Box sx={styles.bar} component="header">
       {leading ?? titleElement}
+      <GlobalSearch />
       <UserMenuButton
         user={user}
         activeRole={activeRole}

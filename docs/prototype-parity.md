@@ -38,7 +38,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | B3 | Default route by role (board for billing/admin, home otherwise) | 1112 | todo |
 | B4 | Page titles/subtitles + time-of-day greeting | `TITLES` 1269 | todo |
 | B5 | Mobile bottom bar (4 + עוד sheet) | `moreSheet` 1122 | partial |
-| B6 | Global search (`/`, ≥2 chars, 6 groups, ↑↓/Enter/Esc) | `globalSearch` 1149 | todo |
+| B6 | Global search (`/`, ≥2 chars, 6 groups, ↑↓/Enter/Esc) | `globalSearch` 1149 | partial (top-bar search with `/`, 5 groups, keyboard nav; apartments group and result-click verification in the running app todo) |
 | B7 | Context bar: back, breadcrumbs, case-drawer button, new-client/quote/project | `renderCtxBar` 1243 | todo |
 | B8 | Project tab tiles in top bar ≥1000px | 1260 | todo |
 
