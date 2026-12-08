@@ -33,6 +33,7 @@ export const MY_CASES_COPY = {
   ALL_PROJECTS: "כל הפרויקטים",
   NO_PROJECT: "ללא פרויקט",
   ALL_TASKS: "לכל המשימות",
+  OPEN_CASE: "פתיחת תיק",
   EMPTY_TITLE: "אין משימות פתוחות",
   EMPTY_DESCRIPTION: "יום טוב! כל המשימות שלך הושלמו.",
   LOAD_ERROR: "טעינת התיקים נכשלה",

@@ -32,6 +32,27 @@ export const useListSettings = () => {
   return useMemo(() => (data ? mergeListSettings(data) : APP_SETTING_LIST_DEFAULTS), [data]);
 };
 
+/** The raw stored value of one setting (undefined until loaded or when never saved). */
+export const useAppSettingValue = (key: string) => {
+  const { data, isSuccess } = useQuery({
+    staleTime: STALE_MS,
+    queryKey: QUERY_KEYS.APP_SETTINGS,
+    queryFn: () => appSettingService.getAll(),
+  });
+
+  return { isLoaded: isSuccess, value: data?.find(setting => setting.key === key)?.value };
+};
+
+export const useSaveSetting = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ key, value }: { key: string; value: unknown }) =>
+      appSettingService.save(key, value),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.APP_SETTINGS }),
+  });
+};
+
 export const useListSetting = (key: AppSettingListKeyType) => useListSettings()[key];
 
 export const useCanManageSettings = () =>

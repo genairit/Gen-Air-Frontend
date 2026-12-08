@@ -4,9 +4,11 @@ import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
 import Tabs from "../../../components/Tabs/Tabs";
 import ListSettingsCard from "./ListSettingsCard";
+import TextSettingsCard from "./TextSettingsCard";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import { useColorMode } from "../../../context/color-mode.context";
 import { useCanManageSettings } from "../../../hooks/app-setting.hook";
+import { TEXT_SETTING_GROUPS } from "../../../constants/text-setting.constant";
 import { SETTINGS_COPY, COLOR_MODE_ITEMS } from "../../../constants/settings.constant";
 
 const SettingsContent = () => {
@@ -28,6 +30,8 @@ const SettingsContent = () => {
         </Box>
       </Card>
       {canManageSettings && <ListSettingsCard />}
+      {canManageSettings &&
+        TEXT_SETTING_GROUPS.map(group => <TextSettingsCard group={group} key={group.key} />)}
       <PasswordCard />
     </Box>
   );

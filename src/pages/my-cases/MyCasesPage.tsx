@@ -43,6 +43,8 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
+import { GLOBAL_SEARCH_SHORTCUT_KEY } from "../../constants/global-search.constant";
+import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
 import { useFollowUpsQuery, useSnoozeFollowUpMutation } from "../../hooks/queries/follow-up.query";
 
 const ALL = "";
@@ -179,6 +181,15 @@ const MyCasesPage = () => {
             </Box>
           )}
           <Box sx={styles.spacer} />
+          <Button
+            text={MY_CASES_COPY.OPEN_CASE}
+            variant={BUTTON_VARIANTS.PRIMARY}
+            onClick={() => {
+              document.dispatchEvent(
+                new KeyboardEvent("keydown", { key: GLOBAL_SEARCH_SHORTCUT_KEY }),
+              );
+            }}
+          />
           <Button text={MY_CASES_COPY.ALL_TASKS} onClick={() => navigate(ROUTE_PATHS.TASKS)} />
         </Box>
 
