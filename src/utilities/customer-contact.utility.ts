@@ -76,3 +76,12 @@ export const toCustomerContactSummary = (contact: ICustomerContact): ICustomerCo
   email: contact.email,
   isEmpty: !contact.phone && !contact.email,
 });
+
+/** Names of the details a contact still lacks (prototype missingContact). */
+export const getMissingContactDetails = (contact: {
+  phone?: string | null;
+  email?: string | null;
+}): string[] => [
+  ...(contact.phone?.trim() ? [] : [CUSTOMER_CONTACT_COPY.MISSING_PHONE]),
+  ...(contact.email?.trim() ? [] : [CUSTOMER_CONTACT_COPY.MISSING_EMAIL]),
+];

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Box } from "@mui/material";
 import ContactUsage from "./ContactUsage";
+import Chip from "../../components/Chip/Chip";
 import { usePageStyles } from "../page.style";
 import Button from "../../components/Button/Button";
 import { ICON_NAMES } from "../../constants/icon.constant";
@@ -8,6 +9,7 @@ import { useSessionUser } from "../../store/session.store";
 import { ELLIPSIS_TEXT } from "../../styles/templates.style";
 import DataTable from "../../components/DataTable/DataTable";
 import TextField from "../../components/TextField/TextField";
+import { CHIP_VARIANTS } from "../../constants/chip.constant";
 import ContactDirectoryEditor from "./ContactDirectoryEditor";
 import NextPage from "../../components/ScrollingList/NextPage";
 import { QUERY_ROOTS } from "../../constants/query-key.constant";
@@ -21,20 +23,33 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import type { IDataTableColumn } from "../../interfaces/data-table.interface";
 import { contactDirectoryService } from "../../services/contact-directory.service";
+import { getMissingContactDetails } from "../../utilities/customer-contact.utility";
 import type { IDirectoryContact } from "../../interfaces/customer-contact.interface";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
+import { CUSTOMER_CONTACT_COPY as CONTACT_COPY } from "../../constants/customer-contact.constant";
 
 const COLUMNS: IDataTableColumn<IDirectoryContact>[] = [
   {
     id: "name",
     header: "שם",
     track: "minmax(112px,1.2fr)",
-    render: row => (
-      <Box title={row.name} component="strong" sx={{ ...ELLIPSIS_TEXT, display: "block" }}>
-        {row.name}
-      </Box>
-    ),
+    render: row => {
+      const missing = getMissingContactDetails(row);
+      return (
+        <Box sx={{ display: "grid", gap: "2px", minWidth: 0 }}>
+          <Box title={row.name} component="strong" sx={{ ...ELLIPSIS_TEXT, display: "block" }}>
+            {row.name}
+          </Box>
+          {missing.length > 0 && (
+            <Chip
+              variant={CHIP_VARIANTS.ALERT}
+              label={`${CONTACT_COPY.MISSING}: ${missing.join(", ")}`}
+            />
+          )}
+        </Box>
+      );
+    },
   },
   {
     id: "role",

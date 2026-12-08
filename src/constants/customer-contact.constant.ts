@@ -2,6 +2,9 @@ import { FIELD_INPUT_LIMITS } from "./field-validation.constant";
 import { FIELD_TYPES } from "../components/TextField/constants/textfield.constants";
 
 export const CUSTOMER_CONTACT_COPY = {
+  MISSING: "חסרים פרטים",
+  MISSING_PHONE: "טלפון",
+  MISSING_EMAIL: "מייל",
   SUMMARY_LABEL: "פרטי קשר של הלקוח",
   SUMMARY_EMPTY: "לא הוגדרו פרטי קשר ללקוח.",
   NO_ROLE: "ללא תפקיד",
