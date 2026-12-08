@@ -16,6 +16,7 @@ import SettingsPage from "./pages/settings/SettingsPage";
 import CustomerPage from "./pages/customer/CustomerPage";
 import ContactsPage from "./pages/contacts/ContactsPage";
 import { ROUTE_PATHS } from "./constants/routes.constant";
+import DashboardPage from "./pages/dashboard/DashboardPage";
 import ApartmentPage from "./pages/apartment/ApartmentPage";
 import ComponentsShowcase from "./pages/ComponentsShowcase";
 import EmployeesPage from "./pages/employees/EmployeesPage";
@@ -75,6 +76,16 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
                 <StockPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.DASHBOARD,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PAYMENTS_RECORD}>
+                <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                  <DashboardPage />
+                </RequireFeature>
               </RequireFeature>
             ),
           },

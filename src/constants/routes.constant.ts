@@ -13,6 +13,7 @@ export const ROUTE_PATHS = {
   PLANS: "/plans",
   BOQS: "/boqs",
   FINANCE: "/finance",
+  DASHBOARD: "/dashboard",
   CONTACTS: "/contacts",
   CATALOGUE: "/catalogue",
   QUOTATION: "/quotations/:quotationId",

@@ -5,6 +5,7 @@ import { PROJECT_TAB_PARAM, PROJECT_TABS } from "./project-workspace.constant";
 import type { IBackLinkRoute, INavigationItem } from "../interfaces/navigation-item.interface";
 
 export const APP_NAVIGATION_ITEMS: INavigationItem[] = [
+  { id: ROUTE_PATHS.DASHBOARD, label: "לוח בקרה", icon: ICON_NAMES.PROGRESS },
   { id: ROUTE_PATHS.HOME, label: "התיקים שלי", icon: ICON_NAMES.HOME },
   { id: ROUTE_PATHS.TASKS, label: "משימות", icon: ICON_NAMES.TASKS },
   { id: ROUTE_PATHS.BOARD, label: "פרויקטים", icon: ICON_NAMES.PROJECTS },
@@ -43,6 +44,7 @@ export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.PLANS]: "תוכניות",
   [ROUTE_PATHS.BOQS]: "כתבי כמויות",
   [ROUTE_PATHS.FINANCE]: "כספים",
+  [ROUTE_PATHS.DASHBOARD]: "לוח בקרה",
   [ROUTE_PATHS.QUOTATION_CLONE]: "שכפול הצעת מחיר",
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: "הצעת מחיר חדשה",
   [ROUTE_PATHS.QUOTATION]: "הצעת מחיר",
@@ -75,6 +77,7 @@ export const PAGE_SUBTITLE_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.PLANS]: "כל התוכניות של כל הפרויקטים",
   [ROUTE_PATHS.BOQS]: "כל כתבי הכמויות של כל הפרויקטים",
   [ROUTE_PATHS.FINANCE]: "הזמנות, חשבונות ויתרות לגבייה",
+  [ROUTE_PATHS.DASHBOARD]: "גבייה והתקדמות פרויקטים במבט אחד",
   [ROUTE_PATHS.BOARD]: "כל הפרויקטים והבניינים",
   [ROUTE_PATHS.AIRFLOW]: "חישוב ספיקות אוויר",
   [ROUTE_PATHS.TASKS]: "כל משימה מקושרת ללקוח, פרויקט או דירה",
@@ -93,6 +96,7 @@ export const ACTIVE_NAVIGATION_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.PLANS]: ROUTE_PATHS.PLANS,
   [ROUTE_PATHS.BOQS]: ROUTE_PATHS.BOQS,
   [ROUTE_PATHS.FINANCE]: ROUTE_PATHS.FINANCE,
+  [ROUTE_PATHS.DASHBOARD]: ROUTE_PATHS.DASHBOARD,
   [ROUTE_PATHS.QUOTATION]: ROUTE_PATHS.QUOTATIONS,
   [ROUTE_PATHS.QUOTATION_CLONE]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: ROUTE_PATHS.BOARD,

@@ -84,3 +84,8 @@ await runBundledTest({
   input: "testing/finance.test.ts",
   output: "finance.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/finance-dashboard.test.ts",
+  output: "finance-dashboard.test.mjs",
+});

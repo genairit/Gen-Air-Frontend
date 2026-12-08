@@ -127,7 +127,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
-| H1 | לוח בקרה: KPIs, monthly chart, phase bars, kanban | `VIEWS.board` 1201 | todo |
+| H1 | לוח בקרה: KPIs, monthly chart, phase bars, kanban | `VIEWS.board` 1201 | partial — `/dashboard` (nav "לוח בקרה", `payments.record`): 4 KPI tiles (active orders, open bills, due now, unbilled + paid to date), projects-by-phase bars, top-7 open bills, kanban by phase (14 cards per column, due-now first), cards open the project's collection tab. Browser-checked on mock data. Missing: 12-month submitted/collected chart (bills have dates but no monthly endpoint yet), "collected in last 12 months" tile, default route `/` for billing users. |
 | H2 | כספים page | 1789 | partial — `/finance` (nav "כספים", `payments.record`): tiles (balance, due now, orders, submitted, paid), tabs due-now / has-balance / all with counts, search, table client/project/phase/orders/paid/balance/due now; row opens the project's developer-order tab. Built on `GET /finance` (existing bills, developer orders and payment milestones, same summary as the collection tab). Browser-checked on mock data. Missing vs prototype: collection stage chips (גביה/תביעה), collection handler filter, follow-up date — the app has no data for them. |
 | H3 | דשבורד מעקב | 6929 | todo |
 
