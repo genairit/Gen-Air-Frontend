@@ -10,7 +10,9 @@ interface ITopBarProps {
   title: string;
   user: IPerson;
   subtitle?: string;
+  crumbs?: ReactNode;
   leading?: ReactNode;
+  actions?: ReactNode;
   activeRole: UserRoleType;
   titleComponent?: "h1" | "b";
   assignedRoles: UserRoleType[];
@@ -22,6 +24,8 @@ const TopBar: FC<ITopBarProps> = ({
   subtitle,
   user,
   leading,
+  crumbs,
+  actions,
   titleComponent = "b",
   activeRole,
   assignedRoles,
@@ -40,6 +44,9 @@ const TopBar: FC<ITopBarProps> = ({
   return (
     <Box sx={styles.bar} component="header">
       {leading ?? titleElement}
+      {crumbs}
+      <Box sx={styles.spacer} />
+      {actions}
       <GlobalSearch />
       <UserMenuButton
         user={user}

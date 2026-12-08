@@ -39,7 +39,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | B4 | Page titles/subtitles + time-of-day greeting | `TITLES` 1269 | partial (subtitles for existing pages + greeting on the board; titles for new pages come with their epics) |
 | B5 | Mobile bottom bar (4 + עוד sheet) | `moreSheet` 1122 | partial |
 | B6 | Global search (`/`, ≥2 chars, 6 groups, ↑↓/Enter/Esc) | `globalSearch` 1149 | partial (top-bar search with `/`, 5 groups, keyboard nav; apartments group and result-click verification in the running app todo) |
-| B7 | Context bar: back, breadcrumbs, case-drawer button, new-client/quote/project | `renderCtxBar` 1243 | todo |
+| B7 | Context bar: back, breadcrumbs, case-drawer button, new-client/quote/project | `renderCtxBar` 1243 | partial: breadcrumbs (building · apartment · client, linked) and + לקוח / + הצעה (only inside a project) / + פרויקט in the top bar, permission-gated, hidden on the catalogue; back link already existed; case-drawer button waits for the case drawer |
 | B8 | Project tab tiles in top bar ≥1000px | 1260 | todo |
 
 ## C. Clients, contacts, projects, units

@@ -49,3 +49,8 @@ await runBundledTest({
   input: "testing/quotation-list.test.ts",
   output: "quotation-list.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/context-bar.test.ts",
+  output: "context-bar.test.mjs",
+});

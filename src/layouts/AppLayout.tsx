@@ -22,11 +22,14 @@ import BackLink from "../components/BackLink/BackLink";
 import { useNavCounts } from "../hooks/nav-counts.hook";
 import { ICON_NAMES } from "../constants/icon.constant";
 import { useSessionUser } from "../store/session.store";
+import { useContextBar } from "../hooks/context-bar.hook";
 import BrandLogo from "../components/BrandLogo/BrandLogo";
 import { ROUTE_PATHS } from "../constants/routes.constant";
 import { toPerson } from "../utilities/mappers/user.mapper";
 import SidebarAction from "../components/Sidebar/SidebarAction";
 import { quotationService } from "../services/quotation.service";
+import ContextCrumbs from "../components/ContextBar/ContextCrumbs";
+import ContextActions from "../components/ContextBar/ContextActions";
 import { BRAND_LOGO_WIDTHS } from "../constants/brand-logo.constant";
 import { clearSessionAction } from "../actions/session-reset.action";
 import { buildGreetingSubtitle } from "../utilities/greeting.utility";
@@ -46,6 +49,7 @@ const AppLayout = () => {
   const { pathname, state } = useLocation();
   const { viewport, recordScroll } = useWorkspaceScrollRestoration();
   const sessionUser = useSessionUser();
+  const contextBar = useContextBar();
   const quotationId = matchPath(ROUTE_PATHS.QUOTATION, pathname)?.params.quotationId ?? "";
   const { data: quotationProjectId } = useQuery({
     enabled: false,
@@ -134,6 +138,8 @@ const AppLayout = () => {
           leading={topBarLeading}
           title={getPageTitle(pathname)}
           titleComponent={titleComponent}
+          crumbs={<ContextCrumbs crumbs={contextBar.crumbs} />}
+          actions={<ContextActions actions={contextBar.actions} />}
           subtitle={
             pathname === ROUTE_PATHS.HOME
               ? buildGreetingSubtitle(accountMenuProps.user.name, new Date().getHours())
