@@ -20,6 +20,7 @@ export const APP_NAVIGATION_ITEMS: INavigationItem[] = [
   { id: ROUTE_PATHS.PURCHASING, label: "רכש", icon: ICON_NAMES.GDRIVE },
   { id: ROUTE_PATHS.CATALOGUE, label: "כרטיס פריט", icon: ICON_NAMES.HVAC },
   { id: ROUTE_PATHS.EMPLOYEES, label: "ניהול עובדים", icon: ICON_NAMES.CONTACTS },
+  { id: ROUTE_PATHS.TRASH, label: "סל מחזור", icon: ICON_NAMES.DELETE },
   { id: ROUTE_PATHS.SETTINGS, label: "הגדרות", icon: ICON_NAMES.SETTINGS },
 ];
 
@@ -45,6 +46,7 @@ export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.BOQS]: "כתבי כמויות",
   [ROUTE_PATHS.FINANCE]: "כספים",
   [ROUTE_PATHS.DASHBOARD]: "לוח בקרה",
+  [ROUTE_PATHS.TRASH]: "סל מחזור",
   [ROUTE_PATHS.QUOTATION_CLONE]: "שכפול הצעת מחיר",
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: "הצעת מחיר חדשה",
   [ROUTE_PATHS.QUOTATION]: "הצעת מחיר",
@@ -78,6 +80,7 @@ export const PAGE_SUBTITLE_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.BOQS]: "כל כתבי הכמויות של כל הפרויקטים",
   [ROUTE_PATHS.FINANCE]: "הזמנות, חשבונות ויתרות לגבייה",
   [ROUTE_PATHS.DASHBOARD]: "גבייה והתקדמות פרויקטים במבט אחד",
+  [ROUTE_PATHS.TRASH]: "פריטים שנמחקו – אפשר לשחזר",
   [ROUTE_PATHS.BOARD]: "כל הפרויקטים והבניינים",
   [ROUTE_PATHS.AIRFLOW]: "חישוב ספיקות אוויר",
   [ROUTE_PATHS.TASKS]: "כל משימה מקושרת ללקוח, פרויקט או דירה",
@@ -97,6 +100,7 @@ export const ACTIVE_NAVIGATION_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.BOQS]: ROUTE_PATHS.BOQS,
   [ROUTE_PATHS.FINANCE]: ROUTE_PATHS.FINANCE,
   [ROUTE_PATHS.DASHBOARD]: ROUTE_PATHS.DASHBOARD,
+  [ROUTE_PATHS.TRASH]: ROUTE_PATHS.TRASH,
   [ROUTE_PATHS.QUOTATION]: ROUTE_PATHS.QUOTATIONS,
   [ROUTE_PATHS.QUOTATION_CLONE]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: ROUTE_PATHS.BOARD,

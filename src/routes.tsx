@@ -7,6 +7,7 @@ import BoardPage from "./pages/board/BoardPage";
 import TasksPage from "./pages/tasks/TasksPage";
 import StockPage from "./pages/stock/StockPage";
 import PlansPage from "./pages/plans/PlansPage";
+import TrashPage from "./pages/trash/TrashPage";
 import FinancePage from "./pages/finance/FinancePage";
 import AirflowPage from "./pages/airflow/AirflowPage";
 import RequireFeature from "./layouts/RequireFeature";
@@ -76,6 +77,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
                 <StockPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.TRASH,
+            element: (
+              <RequireFeature permission={PERMISSIONS.SETTINGS_MANAGE}>
+                <TrashPage />
               </RequireFeature>
             ),
           },

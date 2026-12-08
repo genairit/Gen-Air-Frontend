@@ -14,7 +14,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 |---|---|---|---|
 | A1 | App settings store (company, templates, lists, wizard memory) + admin editing | `DEFAULT_SETTINGS` 683, settings view | partial (backend module + list editor for 5 lists done; company, mail templates, quote terms, agents/managers, wizard memory editors todo) |
 | A2 | Per-entity activity log (יומן) | `logTo` 1088 | partial (backend `activity-log` module done; not yet written to by other modules; UI todo) |
-| A3 | Trash with restore / permanent delete | `softDelete` 897, `restoreTrash` | todo (design change: entities already use paranoid `deleted_at`; build a read/restore view over those instead of a copy table) |
+| A3 | Trash with restore / permanent delete | `softDelete` 897, `restoreTrash` | partial — `/trash` (nav "סל מחזור", `settings.manage`): lists soft-deleted customers, projects, quotations and tasks (`GET /trash`), restore per row (`POST /trash/:kind/:id/restore`, 409 when a live item has the same name/number). Verified on embedded Postgres. No permanent delete (foreign keys) and no contacts/plans/BOQs yet. FE not browser-checked. |
 | A4 | User attributes: signature text/image, consultant, quote approver, plan approver | `settings.people` | partial (backend `user-profile` module done; employee form UI todo) |
 | A5 | Task statuses לביצוע/בעבודה/מחכה לתשובה(+who)/נשלחה לאישור(+who)/הושלם | `TASK_STATUSES` | partial (values + labels migrated; wait-who picker for נשלחה לאישור todo) |
 | A6 | Task types הצעת מחיר/תוכנית/הזמנה/כתב כמויות/גבייה/כללי + case slots | `TASK_TYPES`, `SLOTS` | partial (backend enum + FE constants for the 6 types, picker hides גבייה, only quotation/planning stay protected; per-stage billing tasks, order/BOQ auto-creation and the billing case slot todo) |
@@ -143,4 +143,4 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | I6 | Stock | 3940 | partial: `/stock` read-only list (code, description, quantity, unit, location, notes), search, empty state, nav entry; backend table `stock_items` + `GET /stock`; no import or edit screen (the prototype has none either), rows are loaded by an administrator |
 | I7 | רכש folder view | 3858 | done — `/purchasing` (nav "רכש"); BE `GET /project-drive/purchasing` does one batched Drive query over all top-level project roots, matches `הזמנות רכש` / `רכש ציוד` subfolders, cached 5 min. Open-folder links, search, count, empty state. Not run against real Drive. |
 | I8 | עוזר Claude page | 7132 | todo |
-| I9 | Backup (Excel), merge duplicates, restore from trash | 7090 | todo |
+| I9 | Backup (Excel), merge duplicates, restore from trash | 7090 | partial (restore from trash done via A3; Excel backup and merge duplicates still todo) |

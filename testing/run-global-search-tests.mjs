@@ -94,3 +94,8 @@ await runBundledTest({
   input: "testing/quotation-description.test.ts",
   output: "quotation-description.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/trash.test.ts",
+  output: "trash.test.mjs",
+});
