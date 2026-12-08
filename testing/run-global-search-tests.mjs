@@ -34,3 +34,8 @@ await runBundledTest({
   input: "testing/app-setting.test.ts",
   output: "app-setting.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/navigation-count.test.ts",
+  output: "navigation-count.test.mjs",
+});

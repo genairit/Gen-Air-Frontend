@@ -10,9 +10,10 @@ interface ISidebarNavItemProps {
   isActive: boolean;
   icon?: IconNameType;
   onSelect: () => void;
+  count?: number | null;
 }
 
-const SidebarNavItem: FC<ISidebarNavItemProps> = ({ label, icon, isActive, onSelect }) => {
+const SidebarNavItem: FC<ISidebarNavItemProps> = ({ label, icon, count, isActive, onSelect }) => {
   const styles = useStyles();
   const sidebarStyles = useSidebarStyles();
 
@@ -30,6 +31,11 @@ const SidebarNavItem: FC<ISidebarNavItemProps> = ({ label, icon, isActive, onSel
       <Box component="span" sx={styles.label}>
         {label}
       </Box>
+      {typeof count === "number" && (
+        <Box component="span" aria-label={`${count}`} sx={styles.count({ isActive })}>
+          {count}
+        </Box>
+      )}
     </ButtonBase>
   );
 };

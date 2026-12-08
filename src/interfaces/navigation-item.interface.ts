@@ -5,6 +5,7 @@ export interface INavigationItem {
   id: string;
   label: string;
   icon?: IconNameType;
+  count?: number | null;
 }
 
 export interface IBackLinkTarget {

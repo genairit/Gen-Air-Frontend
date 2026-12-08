@@ -19,6 +19,7 @@ import { useQuery } from "@tanstack/react-query";
 import TopBar from "../components/TopBar/TopBar";
 import Sidebar from "../components/Sidebar/Sidebar";
 import BackLink from "../components/BackLink/BackLink";
+import { useNavCounts } from "../hooks/nav-counts.hook";
 import { ICON_NAMES } from "../constants/icon.constant";
 import { useSessionUser } from "../store/session.store";
 import BrandLogo from "../components/BrandLogo/BrandLogo";
@@ -32,6 +33,7 @@ import { buildGreetingSubtitle } from "../utilities/greeting.utility";
 import { QUOTATION_DETAIL_KEY } from "../constants/quotation.constant";
 import { switchActiveRoleAction } from "../actions/role-switch.action";
 import MobileBottomNav from "../components/MobileBottomNav/MobileBottomNav";
+import { withNavigationCounts } from "../utilities/navigation-count.utility";
 import { refreshSessionUserAction } from "../actions/session-refresh.action";
 import { Outlet, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { SessionBroadcastManager } from "../managers/session-broadcast.manager";
@@ -52,7 +54,11 @@ const AppLayout = () => {
     select: quotation => quotation.primaryProject?.id ?? null,
   });
   useEffect(() => SessionBroadcastManager.subscribeToUserChanges(refreshSessionUserAction), []);
-  const navigationItems = filterNavigationByPermissions(APP_NAVIGATION_ITEMS, sessionUser);
+  const navCounts = useNavCounts(Boolean(sessionUser));
+  const navigationItems = withNavigationCounts(
+    filterNavigationByPermissions(APP_NAVIGATION_ITEMS, sessionUser),
+    navCounts,
+  );
   const mobileItems = filterNavigationByPermissions(MOBILE_NAVIGATION_ITEMS, sessionUser);
   const airflowNavigation = navigationItems.find(item => item.id === ROUTE_PATHS.AIRFLOW);
   if (airflowNavigation && !mobileItems.some(item => item.id === ROUTE_PATHS.BOARD)) {

@@ -38,6 +38,7 @@ const Sidebar: FC<ISidebarProps> = ({
           <SidebarNavItem
             key={item.id}
             icon={item.icon}
+            count={item.count}
             label={item.label}
             isActive={item.id === activeId}
             onSelect={() => onSelect(item.id)}
