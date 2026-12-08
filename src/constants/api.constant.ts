@@ -88,6 +88,7 @@ export const API_ENDPOINTS = {
   projectProgress: (projectId: string) => `/project/${projectId}/progress`,
   projectExecution: (projectId: string) => `/project/${projectId}/execution`,
   projectExecutionMarks: (projectId: string) => `/project/${projectId}/execution/marks`,
+  projectExecutionTerms: (projectId: string) => `/project/${projectId}/execution/terms`,
   projectExecutionTeam: (projectId: string) => `/project/${projectId}/execution/team`,
   customerMerge: (customerId: string) => `/customer/${customerId}/merge`,
   customerLinkableProjects: (customerId: string) => `/customer/${customerId}/linkable-projects`,

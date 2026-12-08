@@ -1,12 +1,15 @@
-import type { IExecutionStage } from "../constants/project-execution.constant";
-import type {
-  IExecutionMarksInput,
-  TExecutionMarks,
-} from "../interfaces/project-execution.interface";
 import {
   EXECUTION_MARK_STATES,
   type ExecutionMarkStateType,
 } from "../constants/project-execution.constant";
+
+import type {
+  IExecutionStage,
+  TExecutionMarks,
+  IExecutionMarksInput,
+  IExecutionStageDraft,
+  IExecutionTermsInput,
+} from "../interfaces/project-execution.interface";
 
 /** A stage is billable once every item is done or marked not relevant. */
 export const isStageComplete = (marks: TExecutionMarks, stage: IExecutionStage): boolean =>
@@ -53,3 +56,27 @@ export const executionRowLabel = (row: {
   if (row.floor !== null) parts.push(`קומה ${row.floor}`);
   return parts.join(" · ");
 };
+
+export const stageDraftsOf = (stages: IExecutionStage[]): IExecutionStageDraft[] =>
+  stages.map(stage => ({
+    name: stage.name,
+    pct: stage.pct,
+    itemsText: stage.items.map(item => item.label).join("\n"),
+  }));
+
+export const draftTotalPct = (drafts: IExecutionStageDraft[]): number =>
+  drafts.reduce((sum, draft) => sum + (Number.isFinite(draft.pct) ? draft.pct : 0), 0);
+
+/** Stages without a name or without items are dropped; items are trimmed lines. */
+export const termsInputOf = (drafts: IExecutionStageDraft[]): IExecutionTermsInput => ({
+  stages: drafts
+    .map(draft => ({
+      name: draft.name.trim(),
+      pct: Math.min(100, Math.max(0, Math.round(draft.pct) || 0)),
+      items: draft.itemsText
+        .split("\n")
+        .map(line => line.trim())
+        .filter(Boolean),
+    }))
+    .filter(stage => stage.name && stage.items.length > 0),
+});

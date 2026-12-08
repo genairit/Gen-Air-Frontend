@@ -1,7 +1,11 @@
+import type {
+  IExecutionMarksInput,
+  IExecutionTermsInput,
+} from "../../interfaces/project-execution.interface";
+
 import { QUERY_KEYS } from "../../constants/query-key.constant";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { projectExecutionService } from "../../services/project-execution.service";
-import type { IExecutionMarksInput } from "../../interfaces/project-execution.interface";
 
 export const useProjectExecutionQuery = (projectId: string) =>
   useQuery({
@@ -25,6 +29,15 @@ export const useExecutionTeamMutation = (projectId: string) => {
 
   return useMutation({
     mutationFn: (userIds: string[]) => projectExecutionService.setTeam(projectId, userIds),
+    onSuccess: data => client.setQueryData(QUERY_KEYS.projectExecution(projectId), data),
+  });
+};
+
+export const useExecutionTermsMutation = (projectId: string) => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: IExecutionTermsInput) => projectExecutionService.setTerms(projectId, input),
     onSuccess: data => client.setQueryData(QUERY_KEYS.projectExecution(projectId), data),
   });
 };

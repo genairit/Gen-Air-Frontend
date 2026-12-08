@@ -8,13 +8,12 @@ import {
 
 import {
   EXECUTION_COPY,
-  EXECUTION_STAGES,
-  type IExecutionStage,
   EXECUTION_MARK_STATES,
 } from "../../../../constants/project-execution.constant";
 
 import type {
   IExecutionRow,
+  IExecutionStage,
   IProjectExecution,
 } from "../../../../interfaces/project-execution.interface";
 
@@ -105,11 +104,11 @@ const ExecutionMatrix: FC<IExecutionMatrixProps> = ({ projectId, execution }) =>
       render: row => (
         <Box sx={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <Box component="b">{executionRowLabel(row)}</Box>
-          <Chip label={`${executionProgress(row.marks, EXECUTION_STAGES)}%`} />
+          <Chip label={`${executionProgress(row.marks, execution.stages)}%`} />
         </Box>
       ),
     },
-    ...EXECUTION_STAGES.map(stage => ({
+    ...execution.stages.map(stage => ({
       id: stage.id,
       header: `${stage.name} ${stage.pct}%`,
       track: "minmax(190px, 1.4fr)",

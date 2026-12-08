@@ -1,7 +1,9 @@
 import type {
   IExecutionRow,
   IExecutionMark,
+  IExecutionStage,
   IProjectExecution,
+  IExecutionTermsInput,
   IExecutionMarksInput,
   IExecutionTeamMember,
 } from "../interfaces/project-execution.interface";
@@ -27,11 +29,22 @@ const isRow = (value: unknown): value is IExecutionRow =>
 const isMember = (value: unknown): value is IExecutionTeamMember =>
   isRecord(value) && hasStringFields(value, ["name", "userId"]);
 
+const isStage = (value: unknown): value is IExecutionStage =>
+  isRecord(value) &&
+  hasStringFields(value, ["id", "name"]) &&
+  typeof value.pct === "number" &&
+  isArrayOf(
+    (item): item is { key: string; label: string } =>
+      isRecord(item) && hasStringFields(item, ["key", "label"]),
+  )(value.items);
+
 const isExecution = (value: unknown): value is IProjectExecution =>
   isRecord(value) &&
   typeof value.buildingId === "string" &&
   typeof value.canMark === "boolean" &&
   typeof value.canEditTeam === "boolean" &&
+  typeof value.canEditTerms === "boolean" &&
+  isArrayOf(isStage)(value.stages) &&
   isArrayOf(isRow)(value.rows) &&
   isArrayOf(isMember)(value.team);
 
@@ -44,6 +57,12 @@ class ProjectExecutionService {
 
   async setMarks(projectId: string, input: IExecutionMarksInput) {
     const endpoint = API_ENDPOINTS.projectExecutionMarks(projectId);
+    const response = await httpClient.put<unknown>(endpoint, input);
+    return ensureResponse(endpoint, response.data, isExecution);
+  }
+
+  async setTerms(buildingId: string, input: IExecutionTermsInput) {
+    const endpoint = API_ENDPOINTS.projectExecutionTerms(buildingId);
     const response = await httpClient.put<unknown>(endpoint, input);
     return ensureResponse(endpoint, response.data, isExecution);
   }
