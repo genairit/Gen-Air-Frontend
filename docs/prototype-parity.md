@@ -89,7 +89,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | E7 | Section check row + condenser recommendation + load % + pipe limits | `sectionCheckRow`, `recommendCond` | todo |
 | E8 | Room wizard + price-list/repair/heating modes | `openWizard` 5588 | todo |
 | E9 | Pricing: developer gross-up, pipe 150, negative qty 50%, discount types incl. final | `linePrice` 4324, `qTotals` 4330 | partial |
-| E10 | Developer credit + 50% credit drawer + guards | `qDevCredit`, `qHalf` | todo |
+| E10 | Developer credit + 50% credit drawer + guards | `qDevCredit`, `qHalf` | partial – developer credit done: apartment quotes get a "זיכוי יזם" button that adds/replaces one negative REFUND line (first in the General section, amount from the apartment credit); BE migration `20261209110000` allows negative price only for sku REFUND and seeds the item. Missing: 50% credit drawer (original quote attach + Claude read), credit-not-used guard before send, credit line not yet styled/printed specially in the PDF |
 | E11 | Approval flow (to-approve, approve, reject → נדרש תיקון) | `qToApprove` | partial |
 | E12 | Pre-send sanity checks + terms confirmation + PDF-current check | `qSaveSend` 4772 | partial – before the email send button: "no pipe line" and "sale type does not fit the 100,000 amount" checks with an "I checked" confirmation; missing: project-notes keywords (crane/scaffolding), ממ"ד, credit check, payment-terms picker at send (PDF-current is already enforced by the publication pipeline) |
 | E13 | Send drawer: Gmail/mailto/WhatsApp, threads, attachments, follow-up task | `qSend` | partial |

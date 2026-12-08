@@ -42,6 +42,7 @@ import type {
 } from "../../interfaces/quotation.interface";
 
 import { isPaymentTerms } from "./api.guard";
+import { CREDIT_SKU } from "../../constants/quotation-credit.constant";
 import type { IQuotationStatusCounts } from "../../interfaces/quotation.interface";
 import type { IQuotationTaskLink } from "../../interfaces/task-quotation.interface";
 import type { TQuotationRestorableStatus } from "../../constants/quotation.constant";
@@ -144,7 +145,11 @@ export const isQuotationLine = (value: unknown): value is IQuotationLine => {
     "unit",
     "location",
   ]);
-  const values = isNonnegativeDecimal(value.quotedPrice) && isNonnegativeDecimal(value.quantity);
+  const price =
+    value.sku === CREDIT_SKU
+      ? isDecimal(value.quotedPrice)
+      : isNonnegativeDecimal(value.quotedPrice);
+  const values = price && isNonnegativeDecimal(value.quantity);
   const metadata =
     isNullableString(value.parentItemId) &&
     isNullableString(value.circuit) &&

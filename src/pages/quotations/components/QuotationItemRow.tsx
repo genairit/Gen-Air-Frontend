@@ -6,6 +6,7 @@ import QuotationDecimalInput from "./QuotationDecimalInput";
 import QuotationLinkedControl from "./QuotationLinkedControl";
 import { quotationLineMoney } from "../../../utilities/quotation.utility";
 import { useFocusAddedInput } from "../../../hooks/focus-added-input.hook";
+import { isCreditLine } from "../../../utilities/quotation-credit.utility";
 import { isOptionLine } from "../../../utilities/quotation-document.utility";
 import type { IQuotationLine } from "../../../interfaces/quotation.interface";
 import { markAddedWords } from "../../../utilities/quotation-description.utility";
@@ -130,13 +131,13 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
         <Box component="td">
           {showFields ? (
             <QuotationDecimalInput
-              min="0"
               caption=""
               type="number"
               step="0.0001"
               label="מחיר ליחידה"
               disabled={disabled}
               value={line.quotedPrice}
+              min={isCreditLine(line) ? undefined : "0"}
               onChange={event => onChange({ ...line, quotedPrice: event.target.value })}
             />
           ) : (

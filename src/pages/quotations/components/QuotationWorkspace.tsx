@@ -9,6 +9,10 @@ import QuotationApartmentContext from "./QuotationApartmentContext";
 import type { IQuotation } from "../../../interfaces/quotation.interface";
 import { QUOTATION_WORKSPACE_TABS } from "../../../constants/quotation.constant";
 import { QUOTATION_PROJECT_KIND } from "../../../constants/quotation-sharing.constant";
+import {
+  hasDeveloperCredit,
+  withDeveloperCredit,
+} from "../../../utilities/quotation-credit.utility";
 
 interface IQuotationWorkspaceProps {
   disabled: boolean;
@@ -45,7 +49,11 @@ const QuotationWorkspace: FC<IQuotationWorkspaceProps> = ({
                 readOnly={readOnly}
                 offerType={quotation.apartmentOfferType}
                 apartmentId={quotation.primaryProject.id}
+                creditApplied={hasDeveloperCredit(quotation)}
                 onChange={apartmentOfferType => onChange({ ...quotation, apartmentOfferType })}
+                onAddCredit={(item, amount) =>
+                  onChange(withDeveloperCredit(quotation, item, amount))
+                }
               />
             )}
           <QuotationItemsTable
