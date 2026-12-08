@@ -57,7 +57,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | C9 | Project header: breadcrumbs, phase pill, journey, done-lock, archive, rulesBar | 2399 | partial |
 | C10 | Overview tab (title block, "מה יש בפרויקט", questionnaire, details, contacts) | 2473 | partial |
 | C11 | Apartments tab (columns, inline status, aptSummary, tenant-folder sync) | 2947 | partial |
-| C12 | Execution matrix tab | 3032 | todo |
+| C12 | Execution matrix tab | 3032 | partial — building tab "ביצוע": per-apartment item marks (done / not relevant / cleared, who and when), whole-stage button, execution team chosen by a manager (settings.manage). Fixed five stages; custom stages and amounts, execution notes, pipe metres, history row and Excel are not built. Not browser-checked. |
 | C13 | Cumulative bill tab (terms, price list, KPIs, bills, document, Excel) | 3132 | partial (orders, bills, milestones, price import exist) |
 | C14 | Progress tab | 2721 | todo |
 | C15 | Collection tab (milestones, bills & payments, projFinance) | 2732 | partial |

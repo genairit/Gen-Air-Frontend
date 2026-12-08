@@ -124,3 +124,8 @@ await runBundledTest({
   input: "testing/project-questionnaire.test.ts",
   output: "project-questionnaire.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/project-execution.test.ts",
+  output: "project-execution.test.mjs",
+});

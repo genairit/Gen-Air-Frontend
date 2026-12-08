@@ -1,0 +1,30 @@
+import { QUERY_KEYS } from "../../constants/query-key.constant";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { projectExecutionService } from "../../services/project-execution.service";
+import type { IExecutionMarksInput } from "../../interfaces/project-execution.interface";
+
+export const useProjectExecutionQuery = (projectId: string) =>
+  useQuery({
+    queryKey: QUERY_KEYS.projectExecution(projectId),
+    queryFn: () => projectExecutionService.get(projectId),
+  });
+
+/** Marks go to the apartment (row) the cell belongs to; the answer refreshes the building view too. */
+export const useExecutionMarksMutation = (projectId: string) => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ rowId, input }: { rowId: string; input: IExecutionMarksInput }) =>
+      projectExecutionService.setMarks(rowId, input),
+    onSettled: () => client.invalidateQueries({ queryKey: QUERY_KEYS.projectExecution(projectId) }),
+  });
+};
+
+export const useExecutionTeamMutation = (projectId: string) => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (userIds: string[]) => projectExecutionService.setTeam(projectId, userIds),
+    onSuccess: data => client.setQueryData(QUERY_KEYS.projectExecution(projectId), data),
+  });
+};

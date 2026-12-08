@@ -1,0 +1,57 @@
+import type {
+  IExecutionRow,
+  IExecutionMark,
+  IProjectExecution,
+  IExecutionMarksInput,
+  IExecutionTeamMember,
+} from "../interfaces/project-execution.interface";
+
+import { API_ENDPOINTS } from "../constants/api.constant";
+import { httpClient, ensureResponse } from "./http-client.service";
+import { EXECUTION_MARK_STATES } from "../constants/project-execution.constant";
+import { isRecord, isArrayOf, hasStringFields } from "../utilities/guards/primitive.guard";
+
+const isMark = (value: unknown): value is IExecutionMark =>
+  isRecord(value) &&
+  hasStringFields(value, ["at", "by", "state"]) &&
+  Object.values<string>(EXECUTION_MARK_STATES).includes(value.state as string);
+
+const isRow = (value: unknown): value is IExecutionRow =>
+  isRecord(value) &&
+  hasStringFields(value, ["name", "projectId"]) &&
+  (value.floor === null || typeof value.floor === "number") &&
+  (value.apartment === null || typeof value.apartment === "string") &&
+  isRecord(value.marks) &&
+  Object.values(value.marks).every(isMark);
+
+const isMember = (value: unknown): value is IExecutionTeamMember =>
+  isRecord(value) && hasStringFields(value, ["name", "userId"]);
+
+const isExecution = (value: unknown): value is IProjectExecution =>
+  isRecord(value) &&
+  typeof value.buildingId === "string" &&
+  typeof value.canMark === "boolean" &&
+  typeof value.canEditTeam === "boolean" &&
+  isArrayOf(isRow)(value.rows) &&
+  isArrayOf(isMember)(value.team);
+
+class ProjectExecutionService {
+  async get(projectId: string) {
+    const endpoint = API_ENDPOINTS.projectExecution(projectId);
+    const response = await httpClient.get<unknown>(endpoint);
+    return ensureResponse(endpoint, response.data, isExecution);
+  }
+
+  async setMarks(projectId: string, input: IExecutionMarksInput) {
+    const endpoint = API_ENDPOINTS.projectExecutionMarks(projectId);
+    const response = await httpClient.put<unknown>(endpoint, input);
+    return ensureResponse(endpoint, response.data, isExecution);
+  }
+
+  async setTeam(buildingId: string, userIds: string[]) {
+    const endpoint = API_ENDPOINTS.projectExecutionTeam(buildingId);
+    const response = await httpClient.put<unknown>(endpoint, { userIds });
+    return ensureResponse(endpoint, response.data, isExecution);
+  }
+}
+export const projectExecutionService = new ProjectExecutionService();

@@ -94,6 +94,7 @@ export const QUERY_KEYS = {
   customers: (query: ICustomerQuery) => [QUERY_ROOTS.CUSTOMERS, query],
   customer: (customerId: string) => [QUERY_ROOTS.CUSTOMER, customerId],
   projectQuestionnaire: (projectId: string) => ["project-questionnaire", projectId],
+  projectExecution: (projectId: string) => ["project-execution", projectId],
   customerProjects: (customerId: string, query: ICustomerProjectQuery) => [
     QUERY_ROOTS.CUSTOMER_PROJECTS,
     customerId,

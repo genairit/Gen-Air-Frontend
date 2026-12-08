@@ -21,6 +21,7 @@ import BuildingInheritedCard from "./building/BuildingInheritedCard";
 import BuildingQuestionnaire from "./building/BuildingQuestionnaire";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
+import ProjectExecutionPanel from "./execution/ProjectExecutionPanel";
 import { hasPermission } from "../../../utilities/permission.utility";
 import ProjectPurchaseCreateButton from "./ProjectPurchaseCreateButton";
 import ProjectEstimateCreateButton from "./ProjectEstimateCreateButton";
@@ -108,6 +109,10 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
       : []),
     ...(building && canReadProject
       ? [
+          {
+            ...PROJECT_TABS.execution,
+            content: <ProjectExecutionPanel projectId={project.id} />,
+          },
           {
             ...PROJECT_TABS.developerOrder,
             content: <ProjectBillingPanel canEdit={canEdit} projectId={project.id} />,
