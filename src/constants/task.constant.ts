@@ -20,6 +20,15 @@ export type TaskStatusType = (typeof TASK_STATUSES)[keyof typeof TASK_STATUSES];
 export const isAwaitingAnswer = (status: TaskStatusType): boolean =>
   status === TASK_STATUSES.WAITING_FOR_RESPONSE || status === TASK_STATUSES.SENT_FOR_APPROVAL;
 
+export const NEW_TASK_WAIT_COPY = {
+  TITLE: "מצב התחלתי",
+  NONE: "לביצוע",
+  WAITING: "מחכה לתשובה",
+  APPROVAL: "נשלחה לאישור",
+  WHO: "ממי ממתינים?",
+  HINT: "אפשר לפתוח משימה שכבר ממתינה לתשובה או לאישור. מעקב נקבע אוטומטית לעוד 3 ימים.",
+} as const;
+
 export const WAIT_WHO_CHOICES = ["לקוח", "אדריכל", "יזם", "יועץ"] as const;
 
 export const TASK_STATUS_VALUES: TaskStatusType[] = Object.values(TASK_STATUSES);

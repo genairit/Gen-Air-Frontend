@@ -372,6 +372,10 @@ export const getTaskDueDateError = (dueDate: string) => {
   return null;
 };
 
+/** A task that starts out waiting needs to say who it waits for. */
+export const isWaitingChoiceIncomplete = (values: ITaskFormValues): boolean =>
+  Boolean(values.waitingStatus) && !(values.waitingFor ?? "").trim();
+
 export const getTaskFormErrors = (values: ITaskFormValues): TTaskFormErrors => {
   const errors: TTaskFormErrorEntry[] = [
     ["projectId", values.projectId ? null : NEW_TASK_COPY.MISSING_PROJECT],
@@ -396,6 +400,10 @@ export const toCreateTaskPayload = (values: ITaskFormValues): ICreateTaskPayload
     title: values.title.trim(),
     assigneeId: toAssigneeId(values.assigneeOptionId),
     description: values.description.trim(),
+    ...(values.waitingStatus && {
+      status: values.waitingStatus,
+      waitingFor: (values.waitingFor ?? "").trim(),
+    }),
   };
 };
 

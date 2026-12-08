@@ -14,6 +14,7 @@ import {
   countTaskFormErrors,
   formatTransitionAuthor,
   toInitialTaskFormValues,
+  isWaitingChoiceIncomplete,
   toProjectTaskAssigneeOptions,
 } from "../src/utilities/task.utility";
 
@@ -59,6 +60,24 @@ test("task payload keeps the deliberately selected type and project, ignoring st
     dueDate: null,
   });
   assert.deepEqual(getTaskFormErrors(staleDraft), {});
+});
+
+test("a task that starts out waiting sends its status and who, and needs a who", () => {
+  const waiting = {
+    ...formValues,
+    waitingStatus: "sent_for_approval" as const,
+    waitingFor: " אדריכל ",
+  };
+  const payload = toCreateTaskPayload(waiting);
+  assert.equal(payload?.status, "sent_for_approval");
+  assert.equal(payload?.waitingFor, "אדריכל");
+  assert.equal(isWaitingChoiceIncomplete(waiting), false);
+  assert.equal(isWaitingChoiceIncomplete({ ...waiting, waitingFor: "  " }), true);
+  assert.equal(isWaitingChoiceIncomplete(formValues), false);
+  assert.equal(
+    toCreateTaskPayload(formValues) && "status" in toCreateTaskPayload(formValues)!,
+    false,
+  );
 });
 
 test("a customer-only or missing-project draft cannot create a new task", () => {

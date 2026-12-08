@@ -5,12 +5,14 @@ import {
   countTaskFormErrors,
   formatUrgencyRecipient,
   toInitialTaskFormValues,
+  isWaitingChoiceIncomplete,
 } from "../../../utilities/task.utility";
 
 import { Box } from "@mui/material";
 import { type FC, useState } from "react";
 import TaskFormDialog from "./TaskFormDialog";
 import { useNavigate } from "react-router-dom";
+import TaskWaitingCard from "./TaskWaitingCard";
 import { usePageStyles } from "../../page.style";
 import TaskAssignmentCard from "./TaskAssignmentCard";
 import Button from "../../../components/Button/Button";
@@ -60,7 +62,11 @@ const NewTaskForm: FC<ICreateTaskFormProps> = ({
   const recipient = formatUrgencyRecipient(assignee);
   const saveLabel = values.isUrgent ? NEW_TASK_COPY.SAVE_URGENT : NEW_TASK_COPY.SAVE;
 
-  const saveDisabled = createMutation.isPending || existingSlot !== null || slotLookupUnavailable;
+  const saveDisabled =
+    createMutation.isPending ||
+    existingSlot !== null ||
+    slotLookupUnavailable ||
+    isWaitingChoiceIncomplete(values);
   const updateValues = (changes: Partial<Omit<ITaskFormValues, "projectId">>) =>
     setValues(current => ({ ...current, ...changes }));
 
@@ -137,6 +143,7 @@ const NewTaskForm: FC<ICreateTaskFormProps> = ({
           canAssign={canAssign}
           onChange={updateValues}
         />
+        <TaskWaitingCard values={values} onChange={updateValues} />
         <TaskUrgencyChoiceCard
           recipient={recipient}
           taskTitle={values.title}
