@@ -40,7 +40,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | B5 | Mobile bottom bar (4 + עוד sheet) | `moreSheet` 1122 | partial |
 | B6 | Global search (`/`, ≥2 chars, 6 groups, ↑↓/Enter/Esc) | `globalSearch` 1149 | partial (top-bar search with `/`, 5 groups, keyboard nav; apartments group and result-click verification in the running app todo) |
 | B7 | Context bar: back, breadcrumbs, case-drawer button, new-client/quote/project | `renderCtxBar` 1243 | partial: breadcrumbs (building · apartment · client, linked) and + לקוח / + הצעה (only inside a project) / + פרויקט in the top bar, permission-gated, hidden on the catalogue; back link already existed; case-drawer button waits for the case drawer |
-| B8 | Project tab tiles in top bar ≥1000px | 1260 | todo |
+| B8 | Project tab tiles in top bar ≥1000px | 1260 | skipped – layout-only; the app's project page keeps its own tabs |
 
 ## C. Clients, contacts, projects, units
 
@@ -86,7 +86,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | E4 | Line table: kinds, typeahead popup, keyboard, nosale, red rows | 4885, 5136 | partial |
 | E5 | Bold added-description words (live diff) | `descAdded` (live artifact only) | partial — `markAddedWords` ported with tests (60% kept-words rule, generic 000 item excluded); BE sends `catalogueDescription` on unapproved quote lines; editor row bolds the added words. Not yet in the printed document / PDF, and approved snapshots have no catalogue text. |
 | E6 | Option lines (qty 0), `isOptLine` | 4327 | partial — quantity 0 now allowed end to end (migration `20261209100000_quotation_option_lines` relaxes `chk_item_quantity` to >= 0, selection service accepts 0, FE guard and input min 0); a line with quantity 0 and a price shows an "אופציה" note in the editor and contributes 0 to totals. Not yet printed as "אופציה" with unit price only in the document / PDF; migration not run against a database. |
-| E7 | Section check row + condenser recommendation + load % + pipe limits | `sectionCheckRow`, `recommendCond` | todo |
+| E7 | Section check row + condenser recommendation + load % + pipe limits | `sectionCheckRow`, `recommendCond` | partial – load ratio per circuit and the configurable ratio warning already existed; added "אין מעבה" hint per VRF/multi system with a recommended condenser (smallest priced one at ≤120% load, from the catalogue) and an add button. Missing: connection tables (TORN), pipe length limits, branch kits, thermostat/remote counts, valve box, swap-system |
 | E8 | Room wizard + price-list/repair/heating modes | `openWizard` 5588 | todo |
 | E9 | Pricing: developer gross-up, pipe 150, negative qty 50%, discount types incl. final | `linePrice` 4324, `qTotals` 4330 | partial |
 | E10 | Developer credit + 50% credit drawer + guards | `qDevCredit`, `qHalf` | partial – developer credit done: apartment quotes get a "זיכוי יזם" button that adds/replaces one negative REFUND line (first in the General section, amount from the apartment credit); BE migration `20261209110000` allows negative price only for sku REFUND and seeds the item. Missing: 50% credit drawer (original quote attach + Claude read), credit-not-used guard before send, credit line not yet styled/printed specially in the PDF |

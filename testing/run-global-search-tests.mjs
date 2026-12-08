@@ -114,3 +114,8 @@ await runBundledTest({
   input: "testing/quotation-credit.test.ts",
   output: "quotation-credit.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/quotation-condenser.test.ts",
+  output: "quotation-condenser.test.mjs",
+});

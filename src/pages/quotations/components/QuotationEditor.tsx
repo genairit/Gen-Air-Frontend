@@ -642,7 +642,9 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
         quotation={quotation}
         readOnly={isSummaryVisible}
       />
-      {isEditorVisible && <QuotationDiagnostics quotation={quotation} />}
+      {isEditorVisible && (
+        <QuotationDiagnostics onChange={update} disabled={disabled} quotation={quotation} />
+      )}
       <QuotationPublicationNotice {...publication} />
       <QuotationCustomerDecision
         id={quotation.id}
