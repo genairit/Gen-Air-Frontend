@@ -13,6 +13,7 @@ export const API_ENDPOINTS = {
   USER_PROFILE: "/user-profile",
   ACTIVITY_NOTE: "/activity-log/note",
   ACTIVITY_ENTITY_NOTE: "/activity-log/entity-note",
+  activityLogEntry: (id: string) => `/activity-log/${id}`,
   EXECUTION_PLANS: "/execution-plan",
   EXECUTION_PLAN_TEMPLATE: "/execution-plan/template",
   EXECUTION_PLAN_PENDING: "/execution-plan/pending",

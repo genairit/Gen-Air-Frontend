@@ -16,3 +16,12 @@ export const toEntityTimeline = (
     date: formatDate(normalizeDate(entry.createdAt), DATE_FORMAT.FULL_DATE),
     isHighlighted: index === 0,
   }));
+
+/** Notes can be changed by their author or a settings manager; automatic events never. */
+export const canChangeNote = (
+  entry: IEntityLogEntry,
+  userId: string | null,
+  isManager: boolean,
+  canWrite: boolean,
+) =>
+  canWrite && entry.kind === "note" && (isManager || (userId !== null && entry.actorId === userId));

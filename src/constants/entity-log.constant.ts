@@ -6,5 +6,10 @@ export const ENTITY_LOG_COPY = {
   ERROR: "שמירת ההערה נכשלה",
   EMPTY: "עוד אין רשומות ביומן",
   SYSTEM: "המערכת",
+  EDIT: "עריכה",
+  DELETE: "מחיקה",
+  SAVE: "שמירה",
+  CANCEL: "ביטול",
+  EDITING: "עריכת הערה",
   MAX_LENGTH: 500,
 } as const;

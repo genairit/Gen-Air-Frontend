@@ -17,3 +17,20 @@ export const useAddEntityNote = (entityType: TEntityLogType, entityId: string) =
       client.invalidateQueries({ queryKey: QUERY_KEYS.entityLog(entityType, entityId) }),
   });
 };
+
+export const useEntityNoteChanges = (entityType: TEntityLogType, entityId: string) => {
+  const client = useQueryClient();
+  const refresh = () =>
+    client.invalidateQueries({ queryKey: QUERY_KEYS.entityLog(entityType, entityId) });
+  return {
+    edit: useMutation({
+      mutationFn: ({ id, text }: { id: string; text: string }) =>
+        entityLogService.editNote(id, text),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => entityLogService.deleteNote(id),
+      onSuccess: refresh,
+    }),
+  };
+};
