@@ -71,6 +71,7 @@ export const BOQ_COPY = {
   TAB_TITLE: "כתבי כמויות",
   NEW: "כתב כמויות חדש",
   NAME: "שם",
+  FLOOR: "קומה (לא חובה)",
   SCOPE: "היקף",
   SAVE: "שמירה",
   DELETE: "מחיקה",

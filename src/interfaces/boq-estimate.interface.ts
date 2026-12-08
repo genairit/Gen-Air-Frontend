@@ -79,6 +79,7 @@ export interface IBoqType {
   id: string;
   ga?: number;
   name: string;
+  floor?: string;
   grS?: string;
   grR?: string;
   pipe?: string;
