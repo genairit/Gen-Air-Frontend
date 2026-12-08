@@ -64,7 +64,6 @@ const TrackingPage = () => {
       header: TRACKING_COPY.EMPLOYEE,
       render: row => row.name,
     },
-    ...typeColumns,
     {
       id: "total",
       track: "minmax(70px, 0.7fr)",
@@ -77,6 +76,7 @@ const TrackingPage = () => {
       header: TRACKING_COPY.URGENT,
       render: row => (row.urgent ? <Chip variant="alert" label={String(row.urgent)} /> : count(0)),
     },
+    ...typeColumns,
   ];
 
   const toolbar = (
