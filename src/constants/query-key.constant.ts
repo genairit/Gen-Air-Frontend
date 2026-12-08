@@ -80,6 +80,7 @@ export const QUERY_KEYS = {
   PLANS_LIST: ["plans-list"],
   FINANCE: ["finance"],
   TRASH: ["trash"],
+  TRACKING: ["tracking"],
   MY_OPEN_TASKS: ["my-open-tasks"],
   USER_ROLE_COUNTS: ["user-role-counts"],
   CUSTOMER_SYNC_STATUS_COUNTS: ["customer-sync-status-counts"],

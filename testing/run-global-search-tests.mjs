@@ -99,3 +99,8 @@ await runBundledTest({
   input: "testing/trash.test.ts",
   output: "trash.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/tracking.test.ts",
+  output: "tracking.test.mjs",
+});

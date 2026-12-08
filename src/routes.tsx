@@ -13,6 +13,7 @@ import AirflowPage from "./pages/airflow/AirflowPage";
 import RequireFeature from "./layouts/RequireFeature";
 import RequireSession from "./layouts/RequireSession";
 import ProjectPage from "./pages/project/ProjectPage";
+import TrackingPage from "./pages/tracking/TrackingPage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import CustomerPage from "./pages/customer/CustomerPage";
 import ContactsPage from "./pages/contacts/ContactsPage";
@@ -77,6 +78,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
                 <StockPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.TRACKING,
+            element: (
+              <RequireFeature permission={PERMISSIONS.SETTINGS_MANAGE}>
+                <TrackingPage />
               </RequireFeature>
             ),
           },

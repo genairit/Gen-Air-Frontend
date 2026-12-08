@@ -80,6 +80,7 @@ export const API_ENDPOINTS = {
   ENGINEERING_DRAWINGS: "/engineering-drawings",
   FINANCE: "/finance",
   TRASH: "/trash",
+  TRACKING: "/tracking",
   appSetting: (key: string) => `/app-setting/${key}`,
   PROJECT_STAGES: "/project-stage",
   PROJECT_TYPES: "/project-type",
