@@ -119,6 +119,7 @@ export const QUERY_KEYS = {
   apartmentStageCounts: (buildingId: string) => [QUERY_ROOTS.APARTMENT_STAGE_COUNTS, buildingId],
   transitions: (projectId: string) => [QUERY_ROOTS.TRANSITIONS, projectId],
   timeline: (projectId: string) => [QUERY_ROOTS.TIMELINE, projectId],
+  entityLog: (entityType: string, entityId: string) => ["entity-log", entityType, entityId],
   driveContents: (projectId: string, folderId: string | null) => [
     QUERY_ROOTS.PROJECT_DRIVE,
     projectId,

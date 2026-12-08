@@ -12,6 +12,7 @@ export const API_ENDPOINTS = {
   PROJECT_IMPORT: "/project-import",
   USER_PROFILE: "/user-profile",
   ACTIVITY_NOTE: "/activity-log/note",
+  ACTIVITY_ENTITY_NOTE: "/activity-log/entity-note",
   EXECUTION_PLANS: "/execution-plan",
   EXECUTION_PLAN_TEMPLATE: "/execution-plan/template",
   EXECUTION_PLAN_PENDING: "/execution-plan/pending",
@@ -112,6 +113,8 @@ export const API_ENDPOINTS = {
   driveTemplateFolder: (id: string) => `/drive-template-folder/${id}`,
   PROJECT_STAGES: "/project-stage",
   PROJECT_TYPES: "/project-type",
+  entityLog: (entityType: string, entityId: string) =>
+    `/activity-log/entity/${entityType}/${entityId}`,
   projectTimeline: (projectId: string) => `/activity-log/project/${projectId}/timeline`,
   projectTransitions: (projectId: string) => `/project-stage-transition/by-project/${projectId}`,
   projectDriveContents: (projectId: string) => `/project-drive/${projectId}/contents`,

@@ -13,6 +13,7 @@ import { useSessionUser } from "../../store/session.store";
 import QuotationEditor from "./components/QuotationEditor";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import { quotationService } from "../../services/quotation.service";
+import EntityLogCard from "../../components/EntityLog/EntityLogCard";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { QUOTATION_DETAIL_KEY } from "../../constants/quotation.constant";
 
@@ -57,17 +58,26 @@ const QuotationPage: FC = () => {
     );
   }
   return (
-    <QuotationEditor
-      key={query.data.id}
-      initial={query.data}
-      canCancel={canCancel}
-      canRestore={canRestore}
-      editable={canEditQuotation}
-      canExport={canExportQuotation}
-      canDelete={canDeleteQuotation}
-      canApprove={canApproveQuotation}
-      canClone={canCloneQuotation && !query.data.primaryProject?.automaticQuotation}
-    />
+    <>
+      <QuotationEditor
+        key={query.data.id}
+        initial={query.data}
+        canCancel={canCancel}
+        canRestore={canRestore}
+        editable={canEditQuotation}
+        canExport={canExportQuotation}
+        canDelete={canDeleteQuotation}
+        canApprove={canApproveQuotation}
+        canClone={canCloneQuotation && !query.data.primaryProject?.automaticQuotation}
+      />
+      <Box sx={{ marginTop: 2 }}>
+        <EntityLogCard
+          entityType="quotation"
+          entityId={query.data.id}
+          canAddNote={canEditQuotation}
+        />
+      </Box>
+    </>
   );
 };
 export default QuotationPage;

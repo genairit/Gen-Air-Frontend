@@ -5,6 +5,7 @@ import Button from "../../components/Button/Button";
 import { useNavigate, useParams } from "react-router-dom";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import { useSessionUser } from "../../store/session.store";
+import EntityLogCard from "../../components/EntityLog/EntityLogCard";
 import CustomerSyncCard from "./components/CustomerSyncCard";
 import CustomerMergeCard from "./components/CustomerMergeCard";
 import EmptyState from "../../components/EmptyState/EmptyState";
@@ -75,6 +76,7 @@ const CustomerPage = () => {
         hasPermission(user, PERMISSIONS.CUSTOMERS_DELETE) && (
           <CustomerMergeCard customerId={customer.id} key={`customer-merge:${customer.id}`} />
         )}
+      <EntityLogCard entityType="customer" entityId={customer.id} canAddNote={canEdit} />
       {showEditor && <CustomerFormPopup customer={customer} onClose={() => setEditingId(null)} />}
       {hasPermission(user, PERMISSIONS.PROJECTS_READ) && (
         <Box

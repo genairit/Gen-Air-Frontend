@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import TaskUrgencyCard from "./TaskUrgencyCard";
 import TaskDetailsCard from "./TaskDetailsCard";
 import TaskHistoryCard from "./TaskHistoryCard";
+import EntityLogCard from "../../../components/EntityLog/EntityLogCard";
 import { usePageStyles } from "../../page.style";
 import Button from "../../../components/Button/Button";
 import { type FC, lazy, Suspense, useState } from "react";
@@ -174,6 +175,7 @@ const TaskView: FC<ITaskViewProps> = ({
         />
       )}
       <TaskHistoryCard taskId={task.id} />
+      <EntityLogCard entityType="task" entityId={task.id} canAddNote={canEdit} />
       <UrgencyConfirmPopup
         confirmation={confirmation}
         onConfirm={confirmUrgencyChange}

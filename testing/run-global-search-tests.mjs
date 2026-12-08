@@ -156,6 +156,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/entity-log.test.ts",
+  output: "entity-log.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/boq-estimate.test.ts",
   output: "boq-estimate.test.mjs",
 });
