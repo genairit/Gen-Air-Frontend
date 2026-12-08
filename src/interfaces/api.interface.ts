@@ -157,6 +157,7 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   apartmentCredit?: string | null;
   prioritySyncedAt: string | null;
   customerBuilding?: string | null;
+  unitStatus?: string | null;
   linkedCustomerName?: string | null;
   developerAgreedPrice?: string | null;
   commercial?: IApiApartmentCommercial;

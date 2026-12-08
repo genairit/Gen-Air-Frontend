@@ -121,6 +121,7 @@ export interface IApartmentChanges {
   engineerUserId?: string | null;
   apartmentCredit?: string | null;
   customerBuilding?: string | null;
+  unitStatus?: string | null;
   contacts?: IProjectContactInput[];
   developerAgreedPrice?: string | null;
   members?: IProjectMemberAssignment[];

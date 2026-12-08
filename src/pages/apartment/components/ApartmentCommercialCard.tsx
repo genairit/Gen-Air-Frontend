@@ -29,6 +29,10 @@ const ApartmentCommercialCard: FC<IApartmentCommercialCardProps> = ({ apartment 
     <Card gap="18px">
       <CardHeader title="נתוני הדירה" icon={ICON_NAMES.HOME} />
       <Box sx={styles.grid({ minColumnWidth: 180, gap: "14px" })}>
+        <DetailTile
+          value={apartment.unitStatus || "לא הוגדר"}
+          label={APARTMENT_COMMERCIAL_FIELDS.UNIT_STATUS}
+        />
         <DetailTile value={ownership} label={APARTMENT_COMMERCIAL_FIELDS.OWNERSHIP} />
         <DetailTile isLtr value={credit} label={APARTMENT_COMMERCIAL_FIELDS.CREDIT} />
         <DetailTile isLtr value={agreedPrice} label={APARTMENT_COMMERCIAL_FIELDS.AGREED_PRICE} />

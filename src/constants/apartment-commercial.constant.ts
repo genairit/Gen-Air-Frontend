@@ -15,6 +15,7 @@ export const APARTMENT_OWNERSHIP_LABELS = {
 export const APARTMENT_COMMERCIAL_FIELDS = {
   CREDIT: "מחיר זיכוי",
   BUILDING: "בניין",
+  UNIT_STATUS: "סטטוס דירה",
   AGREED_PRICE: "מחיר הזמנת יזם",
   BUILDING_NOT_SET: "לא הוגדר",
   OWNERSHIP: "סוג: רוכש / בעל קרקע / השכרה",

@@ -71,6 +71,27 @@ test("sends the agreed price and building only when they changed", () => {
   assert.equal(changes.developerAgreedPrice, "51000");
 });
 
+test("a unit status is sent only when it changed, and clearing it sends null", () => {
+  const values = toApartmentEditValues({ ...apartment, unitStatus: "בטיפול" });
+  assert.equal(values.unitStatus, "בטיפול");
+  assert.equal(
+    "unitStatus" in toApartmentEditChanges({ ...apartment, unitStatus: "בטיפול" }, values),
+    false,
+  );
+  assert.equal(
+    toApartmentEditChanges(
+      { ...apartment, unitStatus: "בטיפול" },
+      { ...values, unitStatus: "מאושר – שדרוג" },
+    ).unitStatus,
+    "מאושר – שדרוג",
+  );
+  assert.equal(
+    toApartmentEditChanges({ ...apartment, unitStatus: "בטיפול" }, { ...values, unitStatus: "" })
+      .unitStatus,
+    null,
+  );
+});
+
 test("accepts an apartment with a valid agreed price and rejects an invalid one", () => {
   assert.equal(isApiProject({ ...apartment, developerAgreedPrice: "48933" }), true);
   assert.equal(isApiProject({ ...apartment, developerAgreedPrice: null }), true);
