@@ -5,7 +5,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 - Prototype source: [`docs/prototype/index.html`](prototype/index.html) (single file, 7,213 lines) and [`docs/prototype/items.json`](prototype/items.json) (1,862 price-list rows). Refs below are line numbers in that file.
 - Baseline: `origin/dev` at `349c7d5` (frontend) / `456912f` (backend). Status: `todo` · `partial` (exists in dev, needs work) · `done` · `n/a` (intentionally not ported).
 - A row is closed only when the behaviour is shown working in the running app, next to the prototype.
-- Decisions: keep app-only features (auth/RBAC, employees, Priority sync, purchase workspace, Jenny, publication pipeline). Adopt the prototype's statuses/lists verbatim, with migrations for existing records.
+- Decisions: keep app-only features (auth/RBAC, employees, Priority sync, Jenny, publication pipeline); the development-only procurement BOQ / purchase workspace was removed and replaced by the BOQ estimate (G6–G8). Adopt the prototype's statuses/lists verbatim, with migrations for existing records.
 - Prototype mechanisms with no equivalent here: offline mode, `g2_pending`, `recoverLocal`, `migrateOld`, `migrateSlots`, `mergeDupTasks` → `n/a`.
 
 ## A. Foundations
@@ -27,7 +27,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | A13 | Occupant types רוכש/בעל קרקע/השכרה; unit-status auto transitions | `OCC_TYPES`, `syncUnitStatus` 622 | partial (unit statuses done; occupant types already exist as `apartment_ownership` landowner/buyer/renter — label now "בעל קרקע" as in the prototype; Excel import header and backend labels keep "בעל קרקע בתמ״א" so existing templates still work; default-by-TAMA and `syncUnitStatus` auto-transitions todo) |
 | A14 | Editable lists: cancel reasons, plan checklist, NEXT_CHIPS, ITEM_STAGES, MS_TRIG, EXEC_DEFAULT, FOLDER_STD | 636–675, 3001 | partial (prototype defaults + admin editor for cancelReasons, planChecklist, unitStatuses, nextStepChips, itemStages; cancel reasons are used as quick picks in the quote cancel step. The other four lists are stored but no screen reads them yet — their screens are todo; MS_TRIG, EXEC_DEFAULT, FOLDER_STD not started) |
 | A15 | Catalogue parity with `items.json` (+ classify, nosale, hidden, overrides, change log) | `loadCatalog` 1365, `classify` 1292 | partial (backend: read-only diff report + insert-only migration for missing non-equipment products, see `Gen-Air-Backend/scripts/catalogue-prototype`. Against the 31/10 seed: 77 missing products, 160 missing AC-equipment rows, 76 price differences, 179 description differences. Equipment, prices and descriptions need a person; not run on live data. Classification already exists as derived SQL; hidden/nosale overrides, bulk % change and change log todo) |
-| A16 | Static engineering data (pipe limits, connection tables, kinds, components, TAMA, drilling, repair, heating, smoke, BOQ prices/params) | 5444–5590, 6259–6347, 1379–1393 | todo |
+| A16 | Static engineering data (pipe limits, connection tables, kinds, components, TAMA, drilling, repair, heating, smoke, BOQ prices/params) | 5444–5590, 6259–6347, 1379–1393 | partial — BOQ price list (38 items), smoke / ventilation / equipment items (118), engine parameters and the model→code map are copied from the prototype into `boq_price_items`, `boq_smoke_items`, `boq_engine_settings` (migration `20261210110000`) and are editable in Settings. Pipe limits, connection tables, TAMA, drilling and repair data are not copied yet. |
 
 ## B. Shell and navigation
 
@@ -115,13 +115,13 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
 | G1 | BOQs list page | 3848 | partial — `/boqs` (nav "כתבי כמויות"): all estimates across projects (existing `GET /engineering-estimates`, now with `projectName`), search by title/project/owner, status chip, subtotal, owner, updated; row opens the estimate. Missing prototype columns scope / step / open questions (need G2 steps + questions model). Not browser-checked. |
-| G2 | Project BOQ tab (header, 5 inner tabs, 8 steps) | 6356 | partial |
+| G2 | Project BOQ tab (header, 5 inner tabs, 8 steps) | 6356 | partial — project and apartment tab "כתב כמויות" (permission `project_boq.read`; editing `project_boq.manage`) lists the estimates, creates one with name and scope (7 scopes), and edits types (mini-central, wall / single, VRF, prep), lines, smoke section and project prices. The 8 workflow steps, questions and sketch approval are not built. |
 | G3 | Architect files: recursive read, mail import | 6442 | partial |
 | G4 | Questions incl. permanent rules | 6733 | partial |
 | G5 | Sketch + types table + type drawer | 6757, 6672 | partial |
-| G6 | Engine (`boqLines`, `boqPrice`, `boqMissing`) | ~6180–6260 | todo |
-| G7 | Smoke pricing tab | 6382 | todo |
-| G8 | Project prices drawer; `boqQuote`; Excel workbook | `boqPrices`, `boqQuote` | todo |
+| G6 | Engine (`boqLines`, `boqPrice`, `boqMissing`) | ~6180–6260 | done (server) — `boq-estimate.engine.ts` ports `boqLines`, `boqPrice` (project price → list → catalogue SKU), type totals (ac / vent split, diversity) and `boqMissing`; the three Hamitla 4 sketches price to 22,463.40 / 21,893.40 / 22,073.40 as in the prototype self-test. The editor shows live server-priced totals (`POST /boq-estimate/preview`). Frozen prices at send time and the question/rule steps are not ported. |
+| G7 | Smoke pricing tab | 6382 | done — smoke section of an estimate (scopes "מיזוג + שחרור עשן" / "שחרור עשן בלבד"): rows from the smoke item list priced by kind (net ÷ margin, fan install, LG / Hisense / ACP list factors, fixed), margin field, typed net override, notes. Not browser-checked against a real backend. |
+| G8 | Project prices drawer; `boqQuote`; Excel workbook | `boqPrices`, `boqQuote` | partial — per-estimate price overrides and "open price" codes ("מחירי הפרויקט" card), Excel export (`GET /boq-estimates/:id/export`: summary, a sheet per type, smoke sheet). `boqQuote` (turning the BOQ into a quotation) is not built. |
 
 ## H. Finance and dashboards
 
@@ -135,7 +135,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
-| I1 | Settings tabs (people, lists, mail, company/terms, drive, BOQ price list, lists, data) | 7004 | partial – settings page edits company details, quote terms and mail templates (stored under the backend keys company, quoteTerms, mailTemplates) next to the lists card. Not yet read by the PDF or mail code; people stays on the users page; agents, managers, mail on/off, Drive and BOQ price tabs are not built. |
+| I1 | Settings tabs (people, lists, mail, company/terms, drive, BOQ price list, lists, data) | 7004 | partial – settings page edits company details, quote terms and mail templates (stored under the backend keys company, quoteTerms, mailTemplates) next to the lists card. Not yet read by the PDF or mail code; people stays on the users page; agents, managers, mail on/off and Drive are not built. The BOQ price list tab is built ("מחירון כתב כמויות": prices, smoke items, engine parameters; shown with `project_boq.manage`). |
 | I2 | Catalogue: bulk % change + undo, edit, add, change log | 6853 | partial |
 | I3 | Projects Excel import + pending-import approval | 6014, 4338 | todo |
 | I4 | Drive: folder standard, name check, twins, bulk link, in-app browser | 3513–3712 | partial |

@@ -1,7 +1,6 @@
 import { ICON_NAMES } from "./icon.constant";
 import { generatePath, type Params } from "react-router-dom";
 import { ROUTE_PARAMS, ROUTE_PATHS } from "./routes.constant";
-import { PROJECT_TAB_PARAM, PROJECT_TABS } from "./project-workspace.constant";
 import type { IBackLinkRoute, INavigationItem } from "../interfaces/navigation-item.interface";
 
 export const APP_NAVIGATION_ITEMS: INavigationItem[] = [
@@ -55,8 +54,6 @@ export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.BOARD]: "פרויקטים",
   [ROUTE_PATHS.AIRFLOW]: "מחשבון CFM",
   [ROUTE_PATHS.ENGINEERING_ESTIMATES]: "כתבי כמויות",
-  [ROUTE_PATHS.PROJECT_BOQS]: "כתבי רכש",
-  [ROUTE_PATHS.PROJECT_BOQ]: "כתב רכש לתיק",
   [ROUTE_PATHS.PROJECT]: "תצוגת תיק",
   [ROUTE_PATHS.NEW_PROJECT]: "יצירת תיק חדש",
   [ROUTE_PATHS.EDIT_PROJECT]: "עריכת תיק",
@@ -111,8 +108,6 @@ export const ACTIVE_NAVIGATION_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.BOARD]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.AIRFLOW]: ROUTE_PATHS.AIRFLOW,
   [ROUTE_PATHS.ENGINEERING_ESTIMATES]: ROUTE_PATHS.BOARD,
-  [ROUTE_PATHS.PROJECT_BOQS]: ROUTE_PATHS.BOARD,
-  [ROUTE_PATHS.PROJECT_BOQ]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.PROJECT]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.NEW_PROJECT]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.EDIT_PROJECT]: ROUTE_PATHS.BOARD,
@@ -157,11 +152,6 @@ const toBuildingPath = (params: Params) =>
   generatePath(ROUTE_PATHS.PROJECT, { projectId: params[ROUTE_PARAMS.PROJECT_ID] ?? "" });
 
 export const BACK_LINK_BY_ROUTE: Record<string, IBackLinkRoute> = {
-  [ROUTE_PATHS.PROJECT_BOQ]: {
-    label: "חזרה לכתבי רכש",
-    buildPath: params =>
-      `${toBuildingPath(params)}?${PROJECT_TAB_PARAM}=${PROJECT_TABS.purchase.id}`,
-  },
   [ROUTE_PATHS.QUOTATION_CLONE]: {
     label: "חזרה להצעת המקור",
     buildPath: params =>

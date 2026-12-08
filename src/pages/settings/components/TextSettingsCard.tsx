@@ -5,6 +5,11 @@ import {
   cleanScalarText,
 } from "../../../utilities/text-setting.utility";
 
+import {
+  TEXT_SETTING_COPY,
+  type ITextSettingGroup,
+} from "../../../constants/text-setting.constant";
+
 import type { FC } from "react";
 import { useState } from "react";
 import { Box } from "@mui/material";
@@ -15,12 +20,9 @@ import TextField from "../../../components/TextField/TextField";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import InlineError from "../../../components/InlineError/InlineError";
 import LoadingState from "../../../components/LoadingState/LoadingState";
+import { validateFreeText } from "../../../utilities/validators/free-text.validator";
 import { useAppSettingValue, useSaveSetting } from "../../../hooks/app-setting.hook";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
-import {
-  TEXT_SETTING_COPY,
-  type ITextSettingGroup,
-} from "../../../constants/text-setting.constant";
 
 interface ITextSettingsFormProps {
   stored: unknown;
@@ -51,6 +53,7 @@ const TextSettingsForm: FC<ITextSettingsFormProps> = ({ group, stored }) => {
           multiline
           value={scalar}
           type={FIELD_TYPES.TEXT}
+          validator={validateFreeText}
           title={group.scalarLabel ?? group.title}
           onChange={value => {
             setSaved(false);
@@ -63,6 +66,7 @@ const TextSettingsForm: FC<ITextSettingsFormProps> = ({ group, stored }) => {
           key={field.id}
           title={field.label}
           type={FIELD_TYPES.TEXT}
+          validator={validateFreeText}
           value={draft[field.id] ?? ""}
           multiline={Boolean(field.rows)}
           onChange={value => {

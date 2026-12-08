@@ -28,7 +28,6 @@ import QuotationPage from "./pages/quotations/QuotationPage";
 import { Navigate, type RouteObject } from "react-router-dom";
 import { PERMISSIONS } from "./constants/permission.constant";
 import PurchasingPage from "./pages/purchasing/PurchasingPage";
-import ProjectBoqPage from "./pages/project-boq/ProjectBoqPage";
 import QuotationsRoute from "./pages/quotations/QuotationsRoute";
 import ProjectFormPage from "./pages/project-form/ProjectFormPage";
 import NewCustomerPage from "./pages/customer-form/NewCustomerPage";
@@ -188,22 +187,6 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.ENGINEERING_ESTIMATES_READ}>
                 <EngineeringEstimatesPage />
-              </RequireFeature>
-            ),
-          },
-          {
-            path: ROUTE_PATHS.PROJECT_BOQS,
-            element: (
-              <RequireFeature permission={PERMISSIONS.PROJECT_BOQ_READ}>
-                <Navigate replace to={ROUTE_PATHS.BOARD} />
-              </RequireFeature>
-            ),
-          },
-          {
-            path: ROUTE_PATHS.PROJECT_BOQ,
-            element: (
-              <RequireFeature permission={PERMISSIONS.PROJECT_BOQ_READ}>
-                <ProjectBoqPage />
               </RequireFeature>
             ),
           },

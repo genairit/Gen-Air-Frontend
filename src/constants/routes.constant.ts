@@ -34,8 +34,6 @@ export const ROUTE_PATHS = {
   PROJECT: `/projects/:${ROUTE_PARAMS.PROJECT_ID}`,
   AIRFLOW: "/airflow",
   ENGINEERING_ESTIMATES: "/engineering-estimates",
-  PROJECT_BOQS: "/project-boqs",
-  PROJECT_BOQ: `/project-boqs/:${ROUTE_PARAMS.PROJECT_ID}`,
   EDIT_PROJECT: `/projects/:${ROUTE_PARAMS.PROJECT_ID}/edit`,
   TASKS: "/tasks",
   NEW_TASK: "/tasks/new",

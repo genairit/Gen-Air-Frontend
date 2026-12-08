@@ -1,4 +1,10 @@
 import {
+  useListSettings,
+  useSaveListSetting,
+  useListSettingsLoaded,
+} from "../../../hooks/app-setting.hook";
+
+import {
   APP_SETTINGS_COPY,
   APP_SETTING_LIST_LABELS,
   APP_SETTING_LIST_DEFAULTS,
@@ -15,14 +21,10 @@ import Button from "../../../components/Button/Button";
 import TextField from "../../../components/TextField/TextField";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import LoadingState from "../../../components/LoadingState/LoadingState";
+import { validateFreeText } from "../../../utilities/validators/free-text.validator";
 import { formatListText, parseListText } from "../../../utilities/app-setting.utility";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
-import {
-  useListSettings,
-  useListSettingsLoaded,
-  useSaveListSetting,
-} from "../../../hooks/app-setting.hook";
 
 const TAB_ITEMS = APP_SETTING_LIST_KEY_VALUES.map(id => ({
   id,
@@ -60,6 +62,7 @@ const ListEditor = ({ listKey }: IListEditorProps) => {
         value={text}
         type={FIELD_TYPES.TEXT}
         disabled={save.isPending}
+        validator={validateFreeText}
         infoText={APP_SETTINGS_COPY.HINT}
         onChange={value => setText(value)}
         title={APP_SETTING_LIST_LABELS[listKey]}

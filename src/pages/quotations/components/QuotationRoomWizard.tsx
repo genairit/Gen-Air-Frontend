@@ -18,6 +18,7 @@ import TextField from "../../../components/TextField/TextField";
 import SelectField from "../../../components/SelectField/SelectField";
 import InlineError from "../../../components/InlineError/InlineError";
 import { useQuotationCatalogueQuery } from "../../../hooks/queries/quotation.query";
+import { validateFreeText } from "../../../utilities/validators/free-text.validator";
 import { EQUIPMENT_ROLE, QUOTATION_SYSTEM } from "../../../constants/quotation.constant";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 import type { IQuotation, IQuotationSection } from "../../../interfaces/quotation.interface";
@@ -70,6 +71,7 @@ const QuotationRoomWizard: FC<IQuotationRoomWizardProps> = ({ quotation, disable
         onChange={setText}
         disabled={disabled}
         type={FIELD_TYPES.TEXT}
+        validator={validateFreeText}
         title={ROOM_WIZARD_COPY.ROOMS}
         infoText={ROOM_WIZARD_COPY.ROOMS_HINT}
       />

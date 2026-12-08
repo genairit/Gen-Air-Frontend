@@ -1407,7 +1407,6 @@ test("discarding a dirty project estimate clears the guard before returning to i
 
 test("Jenny distinguishes draft requests from document questions", () => {
   assert.equal(requestedJennyWorkflow("ג׳ני, צרי כתב כמויות למיזוג"), "estimate");
-  assert.equal(requestedJennyWorkflow("הכיני טיוטת רכש"), "purchase");
+  assert.equal(requestedJennyWorkflow("הכיני טיוטת רכש"), "chat");
   assert.equal(requestedJennyWorkflow("מה יש בכתב כמויות?"), "chat");
-  assert.equal(requestedJennyWorkflow("צרי כתב כמויות וגם טיוטת רכש"), "chat");
 });

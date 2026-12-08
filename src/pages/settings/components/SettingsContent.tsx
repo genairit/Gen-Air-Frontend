@@ -4,9 +4,13 @@ import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
 import Tabs from "../../../components/Tabs/Tabs";
 import ListSettingsCard from "./ListSettingsCard";
+import BoqPriceListCard from "./BoqPriceListCard";
 import TextSettingsCard from "./TextSettingsCard";
+import { useSessionUser } from "../../../store/session.store";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import { useColorMode } from "../../../context/color-mode.context";
+import { PERMISSIONS } from "../../../constants/permission.constant";
+import { hasPermission } from "../../../utilities/permission.utility";
 import { useCanManageSettings } from "../../../hooks/app-setting.hook";
 import { TEXT_SETTING_GROUPS } from "../../../constants/text-setting.constant";
 import { SETTINGS_COPY, COLOR_MODE_ITEMS } from "../../../constants/settings.constant";
@@ -15,6 +19,7 @@ const SettingsContent = () => {
   const styles = usePageStyles();
   const { mode, setMode } = useColorMode();
   const canManageSettings = useCanManageSettings();
+  const canEditBoq = hasPermission(useSessionUser(), PERMISSIONS.PROJECT_BOQ_MANAGE);
 
   return (
     <Box sx={styles.page}>
@@ -30,6 +35,7 @@ const SettingsContent = () => {
         </Box>
       </Card>
       {canManageSettings && <ListSettingsCard />}
+      {canEditBoq && <BoqPriceListCard />}
       {canManageSettings &&
         TEXT_SETTING_GROUPS.map(group => <TextSettingsCard group={group} key={group.key} />)}
       <PasswordCard />

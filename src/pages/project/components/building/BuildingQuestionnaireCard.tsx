@@ -17,6 +17,7 @@ import SelectField from "../../../../components/SelectField/SelectField";
 import InlineError from "../../../../components/InlineError/InlineError";
 import { getApiErrorMessage } from "../../../../utilities/api-error.utility";
 import { cleanAnswers } from "../../../../utilities/project-questionnaire.utility";
+import { validateFreeText } from "../../../../utilities/validators/free-text.validator";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
 import type { IProjectQuestionnaire } from "../../../../interfaces/project-questionnaire.interface";
 import { useSaveProjectQuestionnaireMutation } from "../../../../hooks/queries/project-questionnaire.query";
@@ -48,6 +49,7 @@ const BuildingQuestionnaireCard: FC<IBuildingQuestionnaireCardProps> = ({
       multiline={multiline}
       type={FIELD_TYPES.TEXT}
       value={draft[key] ?? ""}
+      validator={validateFreeText}
       title={QUESTIONNAIRE_LABELS[key]}
       onChange={value => set(key, value)}
     />

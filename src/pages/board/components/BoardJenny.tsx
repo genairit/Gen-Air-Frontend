@@ -28,8 +28,6 @@ import JennyDialog from "../../../components/Jenny/components/JennyDialog";
 import JennyHeader from "../../../components/Jenny/components/JennyHeader";
 import { createProjectJennyContext } from "../../../utilities/jenny.utility";
 import { useThreadStyles } from "../../../components/Jenny/JennyThread.style";
-import { useBoardPurchaseDraft } from "../../../hooks/board-purchase-draft.hook";
-import BoardPurchaseJenny from "../../project-boq/components/BoardPurchaseJenny";
 import EstimateProjectPicker from "../../engineering-estimates/components/EstimateProjectPicker";
 import BoardEstimateWorkflow from "../../engineering-estimates/components/BoardEstimateWorkflow";
 
@@ -40,9 +38,6 @@ const BoardJenny = () => {
   const canUseEstimates =
     hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_READ) &&
     hasPermission(user, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
-  const canPurchase =
-    hasPermission(user, PERMISSIONS.PROJECT_BOQ_READ) &&
-    hasPermission(user, PERMISSIONS.PROJECT_BOQ_MANAGE);
   const dialog = useJennyDialog();
   const scopeRef = useRef<HTMLElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
@@ -50,7 +45,6 @@ const BoardJenny = () => {
   const [apartmentId, setApartmentId] = useState<string | null>(null);
   const [workflow, setWorkflow] = useState<TJennyWorkflow>("chat");
   const [permissionError, setPermissionError] = useState(false);
-  const purchaseDraft = useBoardPurchaseDraft(apartmentId ?? projectId);
   const parent = useProjectQuery(projectId);
   const apartment = useProjectQuery(apartmentId);
   const scoped = apartmentId ? apartment : parent;
@@ -58,10 +52,7 @@ const BoardJenny = () => {
   const isBuilding = parent.data && getProjectKind(parent.data) === "building";
   const canEstimate = canUseEstimates && !!project && isAutomaticQuotationProject(project);
   const chat = useJennyChat(createProjectJennyContext(project?.id ?? ""));
-  const activeWorkflow =
-    (workflow === "estimate" && !canEstimate) || (workflow === "purchase" && !canPurchase)
-      ? "chat"
-      : workflow;
+  const activeWorkflow = workflow === "estimate" && !canEstimate ? "chat" : workflow;
   const focusComposer = dialog.isOpen && activeWorkflow === "chat" && Boolean(project);
 
   useEffect(() => {
@@ -69,7 +60,6 @@ const BoardJenny = () => {
   }, [focusComposer]);
 
   const startNewChat = () => {
-    purchaseDraft.reset();
     chat.startNewChat();
   };
 
@@ -97,7 +87,7 @@ const BoardJenny = () => {
       await chat.sendDraft();
       return;
     }
-    if (preferred === "estimate" ? canEstimate : canPurchase) {
+    if (canEstimate) {
       chat.setDraft("");
       setWorkflow(preferred);
       return;
@@ -141,14 +131,6 @@ const BoardJenny = () => {
                 onClick={() => setWorkflow("estimate")}
               />
             )}
-            {canPurchase && (
-              <Button
-                text="טיוטת רכש"
-                size={BUTTON_SIZES.COMPACT}
-                variant={BUTTON_VARIANTS.NEUTRAL}
-                onClick={() => setWorkflow("purchase")}
-              />
-            )}
           </Box>
         )}
       </Box>
@@ -171,11 +153,7 @@ const BoardJenny = () => {
               onClick={() => setWorkflow("chat")}
             />
           </Box>
-          {activeWorkflow === "estimate" ? (
-            <BoardEstimateWorkflow key={project.id} canBrowse={canBrowse} {...workflowProps} />
-          ) : (
-            <BoardPurchaseJenny key={project.id} purchaseDraft={purchaseDraft} {...workflowProps} />
-          )}
+          <BoardEstimateWorkflow key={project.id} canBrowse={canBrowse} {...workflowProps} />
         </>
       ) : (
         <>

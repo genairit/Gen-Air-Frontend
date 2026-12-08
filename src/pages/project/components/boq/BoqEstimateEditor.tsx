@@ -1,0 +1,199 @@
+import {
+  useBoqPreviewQuery,
+  useBoqSettingsQuery,
+  useBoqEstimateMutations,
+} from "../../../../hooks/queries/boq-estimate.query";
+
+import type {
+  TBoqScope,
+  IBoqEstimate,
+  IBoqEstimateData,
+} from "../../../../interfaces/boq-estimate.interface";
+
+import {
+  BUTTON_SIZES,
+  BUTTON_VARIANTS,
+} from "../../../../components/Button/constants/button.constants";
+
+import type { FC } from "react";
+import { Box } from "@mui/material";
+import { useMemo, useState } from "react";
+import BoqTextField from "./BoqTextField";
+import BoqTypeEditor from "./BoqTypeEditor";
+import BoqSmokeSection from "./BoqSmokeSection";
+import BoqProjectPrices from "./BoqProjectPrices";
+import { usePageStyles } from "../../../page.style";
+import Card from "../../../../components/Card/Card";
+import Button from "../../../../components/Button/Button";
+import CardHeader from "../../../../components/CardHeader/CardHeader";
+import InlineError from "../../../../components/InlineError/InlineError";
+import SelectField from "../../../../components/SelectField/SelectField";
+import { formatMoney } from "../../../../utilities/project-billing.utility";
+import { boqEstimateService } from "../../../../services/boq-estimate.service";
+import { FileDownloadManager } from "../../../../managers/file-download.manager";
+import { BOQ_COPY, BOQ_SCOPE_LABELS } from "../../../../constants/boq-estimate.constant";
+import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
+import { newBoqType, withType, withoutType } from "../../../../utilities/boq-estimate.utility";
+
+interface IBoqEstimateEditorProps {
+  canManage: boolean;
+  onClose: () => void;
+  estimate: IBoqEstimate;
+}
+
+const SCOPE_ITEMS = Object.entries(BOQ_SCOPE_LABELS).map(([value, label]) => ({ value, label }));
+const SMOKE_SCOPES: TBoqScope[] = ["smoke", "smokeonly"];
+
+/** Edits one estimate: the server prices the draft live from the price list, and saving stores it. */
+const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, onClose }) => {
+  const styles = usePageStyles();
+  const settings = useBoqSettingsQuery();
+  const mutations = useBoqEstimateMutations(estimate.projectId);
+  const [name, setName] = useState(estimate.name);
+  const [scope, setScope] = useState<TBoqScope>(estimate.scope);
+  const [data, setData] = useState<IBoqEstimateData>(estimate.data);
+  const [failed, setFailed] = useState<string | null>(null);
+  const input = useMemo(() => ({ name, scope, data }), [name, scope, data]);
+  const preview = useBoqPreviewQuery(input);
+  const result = preview.data ?? estimate.result;
+  const prices = settings.data?.prices ?? [];
+  const showSmoke = SMOKE_SCOPES.includes(scope);
+  const showTypes = scope !== "smokeonly";
+
+  const save = () => {
+    setFailed(null);
+    mutations.update.mutate(
+      { id: estimate.id, input },
+      { onError: () => setFailed(BOQ_COPY.SAVE_ERROR) },
+    );
+  };
+  const remove = () =>
+    mutations.remove.mutate(estimate.id, {
+      onSuccess: onClose,
+      onError: () => setFailed(BOQ_COPY.SAVE_ERROR),
+    });
+  const download = async () => {
+    try {
+      FileDownloadManager.download(await boqEstimateService.export(estimate.id), `${name}.xlsx`);
+    } catch {
+      setFailed(BOQ_COPY.EXPORT_ERROR);
+    }
+  };
+
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <Card>
+        <CardHeader
+          badge={formatMoney(result.total)}
+          title={name || BOQ_COPY.TAB_TITLE}
+          action={
+            <Box sx={styles.row({ gap: "8px" })}>
+              <Button
+                text="סגירה"
+                size={BUTTON_SIZES.COMPACT}
+                variant={BUTTON_VARIANTS.NEUTRAL}
+                onClick={onClose}
+              />
+              <Button
+                text={BOQ_COPY.EXPORT}
+                onClick={download}
+                size={BUTTON_SIZES.COMPACT}
+                variant={BUTTON_VARIANTS.SECONDARY}
+              />
+              {canManage && (
+                <Button
+                  text={BOQ_COPY.DELETE}
+                  onClick={remove}
+                  size={BUTTON_SIZES.COMPACT}
+                  variant={BUTTON_VARIANTS.DANGER}
+                  isLoading={mutations.remove.isPending}
+                />
+              )}
+              {canManage && (
+                <Button
+                  text={BOQ_COPY.SAVE}
+                  onClick={save}
+                  size={BUTTON_SIZES.COMPACT}
+                  isLoading={mutations.update.isPending}
+                />
+              )}
+            </Box>
+          }
+        />
+        <Box sx={styles.row({ gap: "12px" })}>
+          <BoqTextField
+            value={name}
+            onChange={setName}
+            title={BOQ_COPY.NAME}
+            disabled={!canManage}
+            type={FIELD_TYPES.TEXT}
+          />
+          <SelectField
+            value={scope}
+            items={SCOPE_ITEMS}
+            disabled={!canManage}
+            title={BOQ_COPY.SCOPE}
+            ariaLabel={BOQ_COPY.SCOPE}
+            onChange={event => setScope(event.target.value as TBoqScope)}
+          />
+        </Box>
+        {failed && <InlineError message={failed} />}
+        {result.missing.length > 0 && (
+          <InlineError
+            message={`${BOQ_COPY.MISSING}: ${result.missing
+              .map(item => `${item.typeName} · ${item.code}`)
+              .join(", ")}`}
+          />
+        )}
+      </Card>
+      {showTypes &&
+        data.types.map(type => (
+          <BoqTypeEditor
+            type={type}
+            key={type.id}
+            scope={scope}
+            prices={prices}
+            disabled={!canManage}
+            onRemove={() => setData(withoutType(data, type.id))}
+            result={result.types.find(entry => entry.id === type.id)}
+            onChange={patch => setData(withType(data, type.id, patch))}
+          />
+        ))}
+      {showTypes && (
+        <Box sx={styles.row({})}>
+          <Button
+            disabled={!canManage}
+            text={BOQ_COPY.ADD_TYPE}
+            variant={BUTTON_VARIANTS.SECONDARY}
+            onClick={() => setData({ ...data, types: [...data.types, newBoqType()] })}
+          />
+        </Box>
+      )}
+      {showSmoke && (
+        <BoqSmokeSection
+          data={data}
+          lines={result.smoke}
+          disabled={!canManage}
+          items={settings.data?.smokeItems ?? []}
+          onChange={smoke => setData({ ...data, smoke })}
+        />
+      )}
+      <BoqProjectPrices data={data} result={result} onChange={setData} disabled={!canManage} />
+      <Card>
+        <Box sx={styles.row({ gap: "16px" })}>
+          <Box component="span">
+            {BOQ_COPY.TYPES_TOTAL}: {formatMoney(result.typesTotal)}
+          </Box>
+          <Box component="span">
+            {BOQ_COPY.SMOKE_TOTAL}: {formatMoney(result.smokeTotal)}
+          </Box>
+          <Box component="b">
+            {BOQ_COPY.TOTAL}: {formatMoney(result.total)}
+          </Box>
+        </Box>
+      </Card>
+    </Box>
+  );
+};
+
+export default BoqEstimateEditor;

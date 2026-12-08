@@ -10,7 +10,6 @@ import type { ITaskQuery } from "../interfaces/task.interface";
 import type { ICustomerProjectQuery } from "../interfaces/customer-project.interface";
 
 export const QUERY_ROOTS = {
-  PROJECT_BOQ_DOCUMENTS: "project-boq-documents",
   PROJECT_CONTACTS: "project-contacts",
   PROJECT_BILLING: "project-billing",
   CONTACT_DIRECTORY: "contact-directory",
@@ -43,7 +42,6 @@ export const QUERY_KEYS = {
   projectDeveloperOrders: (projectId: string) => [QUERY_ROOTS.PROJECT_BILLING, projectId, "orders"],
   architectAnalysis: (projectId: string) => ["architect-analysis", projectId] as const,
   engineeringFile: (projectId: string) => ["engineering-file", projectId],
-  projectBoqDocuments: (projectId: string) => [QUERY_ROOTS.PROJECT_BOQ_DOCUMENTS, projectId],
   contactDirectory: (search: string) => [QUERY_ROOTS.CONTACT_DIRECTORY, search],
   executionPlanTemplate: () => [QUERY_ROOTS.EXECUTION_PLANS, "template"],
   executionPlanPending: () => [QUERY_ROOTS.EXECUTION_PLANS, "pending"],
@@ -95,6 +93,8 @@ export const QUERY_KEYS = {
   customer: (customerId: string) => [QUERY_ROOTS.CUSTOMER, customerId],
   projectQuestionnaire: (projectId: string) => ["project-questionnaire", projectId],
   projectExecution: (projectId: string) => ["project-execution", projectId],
+  boqSettings: () => ["boq-settings"],
+  boqEstimates: (projectId: string) => ["boq-estimates", projectId],
   customerProjects: (customerId: string, query: ICustomerProjectQuery) => [
     QUERY_ROOTS.CUSTOMER_PROJECTS,
     customerId,

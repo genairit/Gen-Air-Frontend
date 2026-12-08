@@ -12,7 +12,7 @@ export const PROJECT_TABS = {
   developerOrder: { id: "developer-order", label: "הזמנת יזם וגבייה", icon: ICON_NAMES.INVOICE },
   quotations: { id: "quotations", label: "הצעות מחיר", icon: ICON_NAMES.QUOTE },
   estimates: { id: "estimates", label: "כתבי כמויות", icon: ICON_NAMES.REPORT },
-  purchase: { id: "purchase", label: "כתבי רכש", icon: ICON_NAMES.DOCUMENT },
+  boq: { id: "boq", label: "כתב כמויות", icon: ICON_NAMES.DOCUMENT },
   details: { id: "details", label: "פרטים" },
   technical: { id: "technical", label: "נתונים טכניים" },
   people: { id: "people", label: "אנשי קשר וצוות", icon: ICON_NAMES.CONTACTS },

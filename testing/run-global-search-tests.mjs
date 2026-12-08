@@ -131,6 +131,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/boq-estimate.test.ts",
+  output: "boq-estimate.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/customer-quick-links.test.ts",
   output: "customer-quick-links.test.mjs",
 });
