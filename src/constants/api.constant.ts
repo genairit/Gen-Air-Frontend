@@ -63,6 +63,7 @@ export const API_ENDPOINTS = {
   userById: (userId: string) => `/user/${userId}`,
   CUSTOMERS: "/customer",
   CUSTOMER_SYNC_STATUS_COUNTS: "/customer/sync-status-counts",
+  CUSTOMER_DUPLICATES: "/customer/duplicates",
   customerById: (customerId: string) => `/customer/${customerId}`,
   projectQuestionnaire: (projectId: string) => `/project/${projectId}/questionnaire`,
   boqSettings: () => "/boq-estimate/settings",

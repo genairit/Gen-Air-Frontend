@@ -38,12 +38,14 @@ import CustomerFormStep from "./CustomerFormStep";
 import CustomerFieldsCard from "./CustomerFieldsCard";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import CustomerSaveSummaryCard from "./CustomerSaveSummaryCard";
+import CustomerDuplicateNotice from "./CustomerDuplicateNotice";
 import InlineError from "../../../components/InlineError/InlineError";
 import type { IApiCustomer } from "../../../interfaces/api.interface";
 import { isDetailFieldSet } from "../../../utilities/guards/api.guard";
 import { formatFieldErrorCount } from "../../../utilities/text.utility";
 import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
+import { useCustomerDuplicatesQuery } from "../../../hooks/queries/customer.query";
 import type { ICreateCustomerPayload } from "../../../interfaces/customer.interface";
 import { useSaveCustomerMutation } from "../../../hooks/mutations/customer.mutation";
 import { customerPaymentConfiguration } from "../../../utilities/payment-configuration.utility";
@@ -76,6 +78,13 @@ const CustomerForm: FC<ICustomerFormProps> = ({
     ? getCustomerEditErrors(original, values)
     : getCustomerFormErrors(values);
   const errors = isSubmitAttempted ? currentErrors : {};
+  const duplicatesQuery = useCustomerDuplicatesQuery({
+    name: values.name.trim(),
+    phone: values.phone.trim(),
+    email: values.email.trim(),
+    taxId: values.taxId.trim(),
+    excludeId: original?.id,
+  });
   const errorCount = Object.keys(errors).length;
 
   const updateValues = (changes: Partial<ICreateCustomerPayload>) =>
@@ -171,6 +180,7 @@ const CustomerForm: FC<ICustomerFormProps> = ({
         </PaymentSection>
         {creatorName != null && <CustomerSaveSummaryCard creatorName={creatorName} />}
       </Box>
+      <CustomerDuplicateNotice duplicates={duplicatesQuery.data ?? []} />
       {errorCount > 0 && <InlineError message={formatFieldErrorCount(errorCount)} />}
       {mutation.isError && <InlineError message={getApiErrorMessage(mutation.error)} />}
     </Box>

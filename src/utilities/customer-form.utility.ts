@@ -22,7 +22,7 @@ export const normalizeCustomerForm = (values: ICreateCustomerPayload): ICustomer
   phone: values.phone.trim() || null,
   email: values.email.trim() || null,
   customerType: values.customerType,
-  clientKind: values.clientKind,
+  ...(values.clientKind && { clientKind: values.clientKind }),
 });
 
 export const customerFormValues = (customer: IApiCustomer): ICreateCustomerPayload => ({

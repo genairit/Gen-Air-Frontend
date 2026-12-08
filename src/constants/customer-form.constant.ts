@@ -5,6 +5,18 @@ import { PROJECT_DETAIL_FIELD_SETS } from "./project-detail-field-set.constant";
 import { FIELD_TYPES } from "../components/TextField/constants/textfield.constants";
 import { validateRequiredText, validateCompanyNumber } from "../utilities/validators";
 
+export const CUSTOMER_DUPLICATE_COPY = {
+  TITLE: "ייתכן שהלקוח כבר קיים במערכת",
+  REASONS: {
+    tax_id: "אותו מזהה",
+    phone: "אותו טלפון",
+    email: "אותו מייל",
+    name: "אותו שם",
+  },
+  OPEN: "פתיחת הלקוח",
+  HINT: "אפשר להמשיך ולשמור, אבל כדאי לוודא שזה לא אותו לקוח.",
+} as const;
+
 export const CUSTOMER_FORM_COPY = {
   EYEBROW: "לקוחות",
   TITLE: "לקוח חדש",

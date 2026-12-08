@@ -90,6 +90,7 @@ export const QUERY_KEYS = {
   ],
   users: (query: IUserQuery) => [QUERY_ROOTS.USERS, query],
   customers: (query: ICustomerQuery) => [QUERY_ROOTS.CUSTOMERS, query],
+  customerDuplicates: (query: object) => [QUERY_ROOTS.CUSTOMER, "duplicates", query],
   customer: (customerId: string) => [QUERY_ROOTS.CUSTOMER, customerId],
   projectQuestionnaire: (projectId: string) => ["project-questionnaire", projectId],
   projectProgress: (projectId: string) => ["project-progress", projectId],

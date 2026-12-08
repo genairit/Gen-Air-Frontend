@@ -39,8 +39,12 @@ export interface ICreateCustomerPayload {
   customerType: ProjectDetailFieldSetType;
 }
 
-export type ICustomerCreateRequest = Omit<ICreateCustomerPayload, "phone" | "email" | "taxId"> & {
+export type ICustomerCreateRequest = Omit<
+  ICreateCustomerPayload,
+  "phone" | "email" | "taxId" | "clientKind"
+> & {
   taxId: string | null;
+  clientKind?: ClientKindType;
   primaryContactId?: string | null;
   contactName?: string | null;
   phone: string | null;
@@ -71,4 +75,23 @@ export interface ICustomerFormField {
 
 export interface ICustomerOwnContactField extends Omit<ICustomerFormField, "field"> {
   field: "phone" | "email";
+}
+
+export type CustomerDuplicateReason = "tax_id" | "phone" | "email" | "name";
+
+export interface ICustomerDuplicate {
+  id: string;
+  name: string;
+  taxId: string | null;
+  phone: string | null;
+  email: string | null;
+  reasons: CustomerDuplicateReason[];
+}
+
+export interface ICustomerDuplicateQuery {
+  name?: string;
+  phone?: string;
+  email?: string;
+  taxId?: string;
+  excludeId?: string;
 }
