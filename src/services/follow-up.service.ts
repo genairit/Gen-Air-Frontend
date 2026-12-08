@@ -1,0 +1,20 @@
+import { API_ENDPOINTS } from "../constants/api.constant";
+import { httpClient, ensureResponse } from "./http-client.service";
+import type { IFollowUps } from "../interfaces/follow-up.interface";
+import { isRecord, isArrayOf, hasStringFields } from "../utilities/guards/primitive.guard";
+
+const isNotice = (value: unknown): value is IFollowUps["quotations"][number] =>
+  isRecord(value) &&
+  hasStringFields(value, ["kind", "quotationId", "number", "since"]) &&
+  (value.kind === "stale_draft" || value.kind === "awaiting_customer");
+
+const isFollowUps = (value: unknown): value is IFollowUps =>
+  isRecord(value) && isArrayOf(isNotice)(value.quotations);
+
+class FollowUpService {
+  async mine() {
+    const response = await httpClient.get<unknown>(API_ENDPOINTS.FOLLOW_UPS);
+    return ensureResponse(API_ENDPOINTS.FOLLOW_UPS, response.data, isFollowUps);
+  }
+}
+export const followUpService = new FollowUpService();

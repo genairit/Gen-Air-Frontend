@@ -1,4 +1,11 @@
 import {
+  buildTaskPath,
+  buildProjectPath,
+  buildCustomerPath,
+  buildQuotationPath,
+} from "../../utilities/route.utility";
+
+import {
   groupMyCases,
   projectKeyOf,
   summarizeMyTasks,
@@ -7,6 +14,7 @@ import {
 
 import {
   MY_CASES_COPY,
+  FOLLOW_UP_COPY,
   MY_CASE_SECTION_ORDER,
   MY_CASE_SECTION_LABELS,
 } from "../../constants/my-cases.constant";
@@ -29,8 +37,8 @@ import InlineError from "../../components/InlineError/InlineError";
 import SelectField from "../../components/SelectField/SelectField";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
+import { useFollowUpsQuery } from "../../hooks/queries/follow-up.query";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
-import { buildTaskPath, buildProjectPath, buildCustomerPath } from "../../utilities/route.utility";
 
 const ALL = "";
 
@@ -40,6 +48,7 @@ const MyCasesPage = () => {
   const navigate = useNavigate();
   const [projectKey, setProjectKey] = useState(ALL);
   const { data: tasks = [], isLoading, isError } = useMyOpenTasks();
+  const followUps = useFollowUpsQuery().data?.quotations ?? [];
 
   if (isLoading) return <LoadingState />;
   if (isError) {
@@ -91,6 +100,43 @@ const MyCasesPage = () => {
           </Card>
         ))}
       </Box>
+
+      {followUps.length > 0 && (
+        <Card gap="8px">
+          <Box sx={styles.sectionHeader}>
+            <Box component="b" sx={styles.sectionTitle}>
+              {FOLLOW_UP_COPY.TITLE}
+            </Box>
+            <Chip label={`${followUps.length}`} variant={CHIP_VARIANTS.PLAIN} />
+          </Box>
+          {followUps.map(notice => (
+            <Box sx={styles.caseRow} key={notice.quotationId}>
+              <Box
+                type="button"
+                component="button"
+                sx={styles.caseHead}
+                onClick={() => navigate(buildQuotationPath(notice.quotationId))}
+              >
+                <Box sx={styles.caseTitle}>{notice.customerName ?? notice.number}</Box>
+                <Box sx={styles.casePlace}>
+                  {notice.number} ·{" "}
+                  {notice.kind === "stale_draft"
+                    ? FOLLOW_UP_COPY.STALE_DRAFT_HINT
+                    : `${FOLLOW_UP_COPY.AWAITING_HINT} ${new Date(notice.since).toLocaleDateString("he-IL")}`}
+                </Box>
+              </Box>
+              <Chip
+                variant={notice.kind === "stale_draft" ? CHIP_VARIANTS.INSET : CHIP_VARIANTS.ALERT}
+                label={
+                  notice.kind === "stale_draft"
+                    ? FOLLOW_UP_COPY.STALE_DRAFT
+                    : FOLLOW_UP_COPY.AWAITING_CUSTOMER
+                }
+              />
+            </Box>
+          ))}
+        </Card>
+      )}
 
       <Card gap="8px">
         <Box sx={styles.toolbar}>

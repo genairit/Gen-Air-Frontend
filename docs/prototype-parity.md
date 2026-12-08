@@ -99,7 +99,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | E17 | Document: company/recipient blocks, BOQ variant, categories, options, terms, signature | `quoteDocHtml` 5757 | partial |
 | E18 | PDF/Excel/TSV exports + file-name pattern | `makePdfBlob`, `qXlsx`, `quoteFileName` | partial |
 | E19 | Scan old quote (AI) + review drawer | 4415–4486 | todo |
-| E20 | Follow-up notices (stale drafts, 3+ days, waiting, approvals, billing) | 4663–4751 | todo |
+| E20 | Follow-up notices (stale drafts, 3+ days, waiting, approvals, billing) | 4663–4751 | partial – `GET /follow-ups` + "הצעות למעקב" card on my-cases: own drafts untouched 3 days and sent quotes past follow_up_at; no snooze ("עדיין מחכה"), no pop-up drawer, no waiting-task/plan/billing notices |
 
 ## F. Plans
 

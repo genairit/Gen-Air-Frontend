@@ -18,6 +18,14 @@ export const MY_CASE_SECTION_ORDER: MyCaseSectionType[] = [
   MY_CASE_SECTIONS.WAITING,
 ];
 
+export const FOLLOW_UP_COPY = {
+  TITLE: "הצעות למעקב",
+  STALE_DRAFT: "טיוטה",
+  AWAITING_CUSTOMER: "ממתינה ללקוח",
+  STALE_DRAFT_HINT: "לא נערכה 3 ימים",
+  AWAITING_HINT: "נשלחה",
+} as const;
+
 export const MY_CASES_COPY = {
   TITLE: "התיקים שלי",
   ALL_PROJECTS: "כל הפרויקטים",
