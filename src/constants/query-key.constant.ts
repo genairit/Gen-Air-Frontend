@@ -73,6 +73,7 @@ export const QUERY_KEYS = {
   PROJECT_TYPES: ["project-types"],
   PROJECT_STAGES: ["project-stages"],
   APP_SETTINGS: ["app-settings"],
+  DRIVE_TEMPLATE_FOLDERS: ["drive-template-folders"],
   NAV_COUNTS: ["nav-counts"],
   STOCK: ["stock"],
   PURCHASING_FOLDERS: ["purchasing-folders"],

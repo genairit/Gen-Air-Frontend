@@ -6,6 +6,7 @@ import Tabs from "../../../components/Tabs/Tabs";
 import ListSettingsCard from "./ListSettingsCard";
 import BoqPriceListCard from "./BoqPriceListCard";
 import TextSettingsCard from "./TextSettingsCard";
+import DriveTemplateCard from "./DriveTemplateCard";
 import { useSessionUser } from "../../../store/session.store";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import { useColorMode } from "../../../context/color-mode.context";
@@ -35,6 +36,7 @@ const SettingsContent = () => {
         </Box>
       </Card>
       {canManageSettings && <ListSettingsCard />}
+      <DriveTemplateCard />
       {canEditBoq && <BoqPriceListCard />}
       {canManageSettings &&
         TEXT_SETTING_GROUPS.map(group => <TextSettingsCard group={group} key={group.key} />)}
