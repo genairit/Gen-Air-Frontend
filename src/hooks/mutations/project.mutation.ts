@@ -12,6 +12,7 @@ import {
   createProjectAction,
   deleteProjectAction,
   updateProjectAction,
+  setProjectPhaseAction,
   moveProjectToStageAction,
 } from "../../actions/project.action";
 
@@ -27,6 +28,8 @@ export const useCreateProjectMutation = (draftUserId: string | null = null) =>
     onMutate: () => draftUserId,
     onSuccess: (_savedId, _values, userId) => clearProjectDraft(userId ?? null),
   });
+
+export const useSetProjectPhaseMutation = () => useMutation({ mutationFn: setProjectPhaseAction });
 
 export const useUpdateProjectMutation = () => useMutation({ mutationFn: updateProjectAction });
 

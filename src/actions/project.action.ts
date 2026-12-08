@@ -3,6 +3,7 @@ import { queryClient } from "../providers/query-client";
 import { projectService } from "../services/project.service";
 import { QUERY_ROOTS } from "../constants/query-key.constant";
 import { toProjectPayload } from "../utilities/project.utility";
+import type { ProjectPhaseType } from "../constants/project-phase.constant";
 import { AuthorizationContext } from "../managers/authorization-context.manager";
 import { toAuthorizedProjectUpdate } from "../utilities/project-permission.utility";
 import type { IStageMove, IProjectSubmission } from "../interfaces/project.interface";
@@ -81,6 +82,19 @@ export const moveProjectToStageAction = async ({
   }
 
   context.assertCurrent();
+};
+
+export const setProjectPhaseAction = async ({
+  projectId,
+  phase,
+}: {
+  projectId: string;
+  phase: ProjectPhaseType;
+}) => {
+  const context = new AuthorizationContext();
+  await projectService.setPhase(projectId, phase);
+  context.assertCurrent();
+  await invalidateProjectQueries();
 };
 
 export const refreshProjectQueriesAction = invalidateProjectQueries;
