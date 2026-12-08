@@ -20,12 +20,17 @@ import { Box } from "@mui/material";
 import { useMemo, useState } from "react";
 import BoqTextField from "./BoqTextField";
 import BoqTypeEditor from "./BoqTypeEditor";
+import { useNavigate } from "react-router-dom";
 import BoqSmokeSection from "./BoqSmokeSection";
 import BoqProjectPrices from "./BoqProjectPrices";
 import { usePageStyles } from "../../../page.style";
 import Card from "../../../../components/Card/Card";
 import Button from "../../../../components/Button/Button";
+import { useSessionUser } from "../../../../store/session.store";
 import CardHeader from "../../../../components/CardHeader/CardHeader";
+import { PERMISSIONS } from "../../../../constants/permission.constant";
+import { hasPermission } from "../../../../utilities/permission.utility";
+import { buildQuotationPath } from "../../../../utilities/route.utility";
 import InlineError from "../../../../components/InlineError/InlineError";
 import SelectField from "../../../../components/SelectField/SelectField";
 import { formatMoney } from "../../../../utilities/project-billing.utility";
@@ -47,6 +52,9 @@ const SMOKE_SCOPES: TBoqScope[] = ["smoke", "smokeonly"];
 /** Edits one estimate: the server prices the draft live from the price list, and saving stores it. */
 const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, onClose }) => {
   const styles = usePageStyles();
+  const navigate = useNavigate();
+  const sessionUser = useSessionUser();
+  const canProduceQuote = canManage && hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_CREATE);
   const settings = useBoqSettingsQuery();
   const mutations = useBoqEstimateMutations(estimate.projectId);
   const [name, setName] = useState(estimate.name);
@@ -65,6 +73,21 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
     mutations.update.mutate(
       { id: estimate.id, input },
       { onError: () => setFailed(BOQ_COPY.SAVE_ERROR) },
+    );
+  };
+  /** Saves the typed estimate first so the quote is built from what is on screen. */
+  const produceQuote = () => {
+    setFailed(null);
+    mutations.update.mutate(
+      { id: estimate.id, input },
+      {
+        onError: () => setFailed(BOQ_COPY.SAVE_ERROR),
+        onSuccess: () =>
+          mutations.produceQuotation.mutate(estimate.id, {
+            onSuccess: ({ quotationId }) => void navigate(buildQuotationPath(quotationId)),
+            onError: () => setFailed(BOQ_COPY.PRODUCE_ERROR),
+          }),
+      },
     );
   };
   const remove = () =>
@@ -100,6 +123,23 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
                 size={BUTTON_SIZES.COMPACT}
                 variant={BUTTON_VARIANTS.SECONDARY}
               />
+              {estimate.quotationId && (
+                <Button
+                  text={BOQ_COPY.OPEN_QUOTE}
+                  size={BUTTON_SIZES.COMPACT}
+                  variant={BUTTON_VARIANTS.SECONDARY}
+                  onClick={() => void navigate(buildQuotationPath(estimate.quotationId ?? ""))}
+                />
+              )}
+              {canProduceQuote && (
+                <Button
+                  onClick={produceQuote}
+                  size={BUTTON_SIZES.COMPACT}
+                  disabled={result.missing.length > 0 || result.total <= 0}
+                  isLoading={mutations.produceQuotation.isPending}
+                  text={estimate.quotationId ? BOQ_COPY.UPDATE_QUOTE : BOQ_COPY.PRODUCE_QUOTE}
+                />
+              )}
               {canManage && (
                 <Button
                   text={BOQ_COPY.DELETE}

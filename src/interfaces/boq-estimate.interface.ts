@@ -171,6 +171,7 @@ export interface IBoqEstimate {
   scope: TBoqScope;
   projectId: string;
   updatedAt: string;
+  quotationId: string | null;
   data: IBoqEstimateData;
   result: IBoqEstimateResult;
 }
@@ -179,4 +180,9 @@ export interface IBoqEstimateInput {
   name: string;
   scope: TBoqScope;
   data: IBoqEstimateData;
+}
+
+export interface IBoqQuotationResult {
+  quotationId: string;
+  created: boolean;
 }

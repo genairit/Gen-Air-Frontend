@@ -7,11 +7,12 @@ import type {
   IBoqEstimateInput,
   IBoqModelMapEntry,
   IBoqEstimateResult,
+  IBoqQuotationResult,
 } from "../interfaces/boq-estimate.interface";
 
 import { API_ENDPOINTS } from "../constants/api.constant";
 import { httpClient, ensureResponse } from "./http-client.service";
-import { isRecord, isArrayOf } from "../utilities/guards/primitive.guard";
+import { isRecord, isArrayOf, isNullableString } from "../utilities/guards/primitive.guard";
 
 const isResult = (value: unknown): value is IBoqEstimateResult =>
   isRecord(value) &&
@@ -28,6 +29,7 @@ const isEstimate = (value: unknown): value is IBoqEstimate =>
   typeof value.projectId === "string" &&
   typeof value.name === "string" &&
   typeof value.scope === "string" &&
+  isNullableString(value.quotationId) &&
   isRecord(value.data) &&
   isResult(value.result);
 
@@ -89,6 +91,19 @@ class BoqEstimateService {
 
   async remove(id: string) {
     await httpClient.delete(API_ENDPOINTS.boqEstimate(id));
+  }
+
+  async produceQuotation(id: string): Promise<IBoqQuotationResult> {
+    const endpoint = API_ENDPOINTS.boqEstimateQuotation(id);
+    const response = await httpClient.post<unknown>(endpoint, {});
+    return ensureResponse(
+      endpoint,
+      response.data,
+      (value): value is IBoqQuotationResult =>
+        isRecord(value) &&
+        typeof value.quotationId === "string" &&
+        typeof value.created === "boolean",
+    );
   }
 
   async export(id: string): Promise<Blob> {

@@ -60,6 +60,10 @@ export const useBoqEstimateMutations = (projectId: string) => {
         boqEstimateService.update(id, input),
       onSuccess: refresh,
     }),
+    produceQuotation: useMutation({
+      mutationFn: (id: string) => boqEstimateService.produceQuotation(id),
+      onSuccess: refresh,
+    }),
     remove: useMutation({
       mutationFn: (id: string) => boqEstimateService.remove(id),
       onSuccess: refresh,

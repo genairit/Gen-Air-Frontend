@@ -83,6 +83,7 @@ export const API_ENDPOINTS = {
   projectBoqEstimates: (projectId: string) => `/project/${projectId}/boq-estimates`,
   boqEstimate: (id: string) => `/boq-estimates/${id}`,
   boqEstimateExport: (id: string) => `/boq-estimates/${id}/export`,
+  boqEstimateQuotation: (id: string) => `/boq-estimates/${id}/quotation`,
   projectProgress: (projectId: string) => `/project/${projectId}/progress`,
   projectExecution: (projectId: string) => `/project/${projectId}/execution`,
   projectExecutionMarks: (projectId: string) => `/project/${projectId}/execution/marks`,
