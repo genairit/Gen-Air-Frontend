@@ -74,7 +74,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | D2 | Case drawer "תיק לקוח" + pickCase | 1533 | todo |
 | D3 | Tasks page filters (who/type/urgent/archive), grouping, status popover, inline editor | 1852 | partial |
 | D4 | Task editor: wait-who, next chips, checklist items, send-next / plan-done flows | 2046 | partial |
-| D5 | Home "התיקים שלי": tiles, case groups, slot chips, side blocks | 1715 | todo |
+| D5 | Home "התיקים שלי": tiles, case groups, slot chips, side blocks | 1715 | partial: 3 task tiles, cases grouped urgent / mine / waiting, project filter, task chips linking to each task; quote tiles, slot chips with inline expand, apartment filter and side blocks todo |
 
 ## E. Quotes and orders
 
