@@ -91,7 +91,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | E9 | Pricing: developer gross-up, pipe 150, negative qty 50%, discount types incl. final | `linePrice` 4324, `qTotals` 4330 | partial |
 | E10 | Developer credit + 50% credit drawer + guards | `qDevCredit`, `qHalf` | todo |
 | E11 | Approval flow (to-approve, approve, reject → נדרש תיקון) | `qToApprove` | partial |
-| E12 | Pre-send sanity checks + terms confirmation + PDF-current check | `qSaveSend` 4772 | todo |
+| E12 | Pre-send sanity checks + terms confirmation + PDF-current check | `qSaveSend` 4772 | partial – before the email send button: "no pipe line" and "sale type does not fit the 100,000 amount" checks with an "I checked" confirmation; missing: project-notes keywords (crane/scaffolding), ממ"ד, credit check, payment-terms picker at send (PDF-current is already enforced by the publication pipeline) |
 | E13 | Send drawer: Gmail/mailto/WhatsApp, threads, attachments, follow-up task | `qSend` | partial |
 | E14 | Cancel with reason + stamped PDF; leave-draft guard | `qCancel`, 4700 | partial |
 | E15 | Open order, billing tasks per stage, attachments, payments, tags | `qOrder` 4593 | partial |

@@ -104,3 +104,8 @@ await runBundledTest({
   input: "testing/tracking.test.ts",
   output: "tracking.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/quotation-send-checks.test.ts",
+  output: "quotation-send-checks.test.mjs",
+});

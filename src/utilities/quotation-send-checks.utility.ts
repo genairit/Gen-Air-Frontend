@@ -1,0 +1,45 @@
+import { isOptionLine } from "./quotation-document.utility";
+import { EQUIPMENT_ROLE } from "../constants/quotation.constant";
+import type { IQuotation } from "../interfaces/quotation.interface";
+import { SALE_TYPES, SALE_TYPE_DETAILS } from "../constants/sale-type.constant";
+import {
+  QUOTATION_SEND_CHECK_COPY,
+  LARGE_ORDER_PRETAX,
+} from "../constants/quotation-send-check.constant";
+
+const LARGE_COUNTERPART = {
+  [SALE_TYPES.PRIVATE]: SALE_TYPES.LARGE,
+  [SALE_TYPES.BUILDING]: SALE_TYPES.BUILDING_LARGE,
+} as const;
+const SMALL_COUNTERPART = {
+  [SALE_TYPES.LARGE]: SALE_TYPES.PRIVATE,
+  [SALE_TYPES.BUILDING_LARGE]: SALE_TYPES.BUILDING,
+} as const;
+
+/** Add-ons that tend to get lost and payment terms that do not fit the amount; the sender confirms them before sending. */
+export const quotationSendChecks = (quotation: IQuotation): string[] => {
+  const lines = quotation.sections.flatMap(section => section.items);
+  const priced = lines.filter(line => Number(line.quantity) > 0 && !isOptionLine(line));
+  const hasEquipment = priced.some(
+    line =>
+      line.equipmentRole === EQUIPMENT_ROLE.INDOOR || line.equipmentRole === EQUIPMENT_ROLE.OUTDOOR,
+  );
+  const hasPipe = priced.some(line => line.equipmentRole === EQUIPMENT_ROLE.PIPE);
+  const checks: string[] = [];
+
+  if (hasEquipment && !hasPipe) checks.push(QUOTATION_SEND_CHECK_COPY.NO_PIPE);
+
+  const saleType = quotation.saleType;
+  const big = Number(quotation.totals.pretax) > LARGE_ORDER_PRETAX;
+  const better = !saleType
+    ? undefined
+    : big
+      ? (LARGE_COUNTERPART as Partial<Record<string, string>>)[saleType]
+      : (SMALL_COUNTERPART as Partial<Record<string, string>>)[saleType];
+  if (better && better in SALE_TYPE_DETAILS) {
+    const suggested = SALE_TYPE_DETAILS[better as keyof typeof SALE_TYPE_DETAILS].name;
+    checks.push(QUOTATION_SEND_CHECK_COPY.SALE_TYPE(suggested));
+  }
+
+  return checks;
+};

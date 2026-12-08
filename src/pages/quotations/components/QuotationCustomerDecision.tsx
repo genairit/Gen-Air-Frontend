@@ -21,6 +21,7 @@ import { QUOTATION_SHARING_KEYS } from "../../../constants/quotation-sharing.con
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { refreshEngineeringFileActions } from "../../../actions/engineering-file.action";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
+import { QUOTATION_SEND_CHECK_COPY } from "../../../constants/quotation-send-check.constant";
 
 interface Props {
   id: string;
@@ -28,6 +29,8 @@ interface Props {
   version: number;
   canSend: boolean;
   blocked: boolean;
+  /** Things to confirm before sending (missing pipe, sale type that does not fit the amount). */
+  checks: string[];
   approved: boolean;
   canRecord: boolean;
   published: boolean;
@@ -46,7 +49,9 @@ const QuotationCustomerDecision: FC<Props> = ({
   canDownload,
   legacy,
   blocked,
+  checks,
 }) => {
+  const [checksConfirmed, setChecksConfirmed] = useState(false);
   const [followUpDate, setFollowUpDate] = useState("");
   const [recipient, setRecipient] = useState("");
   const [selectedEmails, setSelectedEmails] = useState<string[]>([]);
@@ -233,12 +238,32 @@ const QuotationCustomerDecision: FC<Props> = ({
                   title="נמען לשליחה שבוצעה ידנית"
                 />
               )}
+              {canSend && !outstanding && checks.length > 0 && (
+                <Box sx={{ display: "grid", gap: 0.5 }}>
+                  <Box component="b">{QUOTATION_SEND_CHECK_COPY.TITLE}</Box>
+                  {checks.map(check => (
+                    <Box key={check} component="span">
+                      {check}
+                    </Box>
+                  ))}
+                  <CheckBox
+                    value={checksConfirmed}
+                    text={QUOTATION_SEND_CHECK_COPY.CONFIRM}
+                    onChange={async checked => setChecksConfirmed(checked)}
+                  />
+                </Box>
+              )}
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
                 {canSend && !outstanding && (
                   <Button
                     text="שליחת PDF בדוא״ל"
                     onClick={() => action.mutate("send")}
-                    disabled={locked || !recipients.isSuccess || !selected.length}
+                    disabled={
+                      locked ||
+                      !recipients.isSuccess ||
+                      !selected.length ||
+                      (checks.length > 0 && !checksConfirmed)
+                    }
                   />
                 )}
                 {outstanding && (

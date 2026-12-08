@@ -1,0 +1,36 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { IQuotation } from "../src/interfaces/quotation.interface.ts";
+import { quotationSendChecks } from "../src/utilities/quotation-send-checks.utility.ts";
+
+const line = (equipmentRole: string, quantity = "1") => ({
+  equipmentRole,
+  quantity,
+  quotedPrice: "10",
+});
+const quote = (roles: string[], pretax: string, saleType: string | null) =>
+  ({
+    saleType,
+    totals: { pretax },
+    sections: [{ items: roles.map(role => line(role)) }],
+  }) as unknown as IQuotation;
+
+test("equipment without a pipe line is flagged, a pipe line clears it", () => {
+  assert.equal(quotationSendChecks(quote(["indoor", "outdoor"], "5000", "private")).length, 1);
+  assert.equal(quotationSendChecks(quote(["indoor", "pipe"], "5000", "private")).length, 0);
+  assert.equal(quotationSendChecks(quote(["control"], "5000", "private")).length, 0);
+});
+
+test("sale type is checked against the 100,000 pretax threshold", () => {
+  assert.equal(quotationSendChecks(quote(["pipe"], "150000", "private")).length, 1);
+  assert.equal(quotationSendChecks(quote(["pipe"], "150000", "large")).length, 0);
+  assert.equal(quotationSendChecks(quote(["pipe"], "50000", "buildingLarge")).length, 1);
+  assert.equal(quotationSendChecks(quote(["pipe"], "50000", "contractor")).length, 0);
+  assert.equal(quotationSendChecks(quote(["pipe"], "50000", null)).length, 0);
+});
+
+test("a zero-quantity option line does not count as a pipe", () => {
+  const q = quote(["indoor"], "5000", "private");
+  q.sections[0].items.push({ equipmentRole: "pipe", quantity: "0", quotedPrice: "10" } as never);
+  assert.equal(quotationSendChecks(q).length, 1);
+});
