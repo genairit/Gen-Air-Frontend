@@ -80,7 +80,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
-| E1 | Quotes list page + filters + summary | `VIEWS.quotes` 4392 | partial: `/quotations` with nav entry + count, status tabs with counts, search, list with client · project, status, agent, updated, pre-VAT total, summary line, back link from a quote; "mine", follow-up (3+ days), archive, rev/BOQ tags, scan-old-quote and new-quote buttons todo |
+| E1 | Quotes list page + filters + summary | `VIEWS.quotes` 4392 | partial: `/quotations` with nav entry + count, status tabs with counts, search, list with client · project, status, agent, updated, pre-VAT total, summary line, back link from a quote, "mine" checkbox (server-side: creator or sales agent); follow-up (3+ days) needs a sent date the app does not store yet, archive/rev/BOQ tags have no app equivalent, scan-old-quote and new-quote buttons wait for their flows |
 | E2 | Numbering YYMM-NNNNNN, revisions, archive, version chips | 4383, `qRev` | partial |
 | E3 | Create flow + defaults + REFUND line | 4504 | partial |
 | E4 | Line table: kinds, typeahead popup, keyboard, nosale, red rows | 4885, 5136 | partial |

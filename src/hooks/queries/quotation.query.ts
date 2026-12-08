@@ -58,17 +58,22 @@ export const useProjectQuotationsQuery = (projectId: string, enabled = true) =>
     queryKey: QUOTATION_SHARING_KEYS.projectQuotations(projectId),
     queryFn: ({ pageParam }) => quotationService.projectQuotations(projectId, pageParam),
   });
-export const useQuotationListQuery = (search: string, status: TQuotationStatus | null) =>
+export const useQuotationListQuery = (
+  search: string,
+  status: TQuotationStatus | null,
+  mine: boolean,
+) =>
   useInfiniteQuery({
     initialPageParam: null as string | null,
     getNextPageParam: (page: IQuotationPage) => page.nextCursor,
-    queryKey: [...QUOTATION_QUERY_KEY, "list", search, status],
-    queryFn: ({ pageParam }) => quotationService.list({ search, status, batchCursor: pageParam }),
+    queryKey: [...QUOTATION_QUERY_KEY, "list", search, status, mine],
+    queryFn: ({ pageParam }) =>
+      quotationService.list({ search, status, mine, batchCursor: pageParam }),
   });
-export const useQuotationStatusCountsQuery = (search: string) =>
+export const useQuotationStatusCountsQuery = (search: string, mine: boolean) =>
   useQuery({
-    queryKey: [...QUOTATION_COUNTS_KEY, search],
-    queryFn: () => quotationService.statusCounts(search),
+    queryKey: [...QUOTATION_COUNTS_KEY, search, mine],
+    queryFn: () => quotationService.statusCounts(search, mine),
   });
 export const useQuotationSalesAgentsQuery = (): UseQueryResult<IQuotationSalesAgent[], Error> => {
   const user = useSessionUser();

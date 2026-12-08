@@ -187,6 +187,7 @@ export interface IQuotationListQuery {
   search: string;
   batchCursor: string | null;
   status: TQuotationStatus | null;
+  mine?: boolean;
 }
 
 export interface IQuotationConfirmationView {

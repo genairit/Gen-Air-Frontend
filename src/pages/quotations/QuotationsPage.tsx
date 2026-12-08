@@ -28,6 +28,7 @@ import Card from "../../components/Card/Card";
 import Chip from "../../components/Chip/Chip";
 import { useNavigate } from "react-router-dom";
 import { Box, useMediaQuery } from "@mui/material";
+import CheckBox from "../../components/CheckBox/CheckBox";
 import { formatDate } from "../../utilities/date.utility";
 import { QUOTATIONS_STYLES } from "./QuotationsPage.style";
 import { ICON_NAMES } from "../../constants/icon.constant";
@@ -109,9 +110,10 @@ const QuotationsPage = () => {
   const isMobile = useMediaQuery(MOBILE_LAYOUT_QUERY);
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<QuotationListTabType>(QUOTATION_LIST_TABS.OPEN);
+  const [mine, setMine] = useState(false);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
-  const listQuery = useQuotationListQuery(debouncedSearch, tabToServerStatus(tab));
-  const countsQuery = useQuotationStatusCountsQuery(debouncedSearch);
+  const listQuery = useQuotationListQuery(debouncedSearch, tabToServerStatus(tab), mine);
+  const countsQuery = useQuotationStatusCountsQuery(debouncedSearch, mine);
 
   const loaded = (listQuery.data?.pages ?? []).flatMap(page => page.items);
   const rows = filterQuotationsByTab(loaded, tab);
@@ -143,15 +145,18 @@ const QuotationsPage = () => {
     <Box sx={styles.stack({ gap: "16px" })}>
       <Box sx={styles.spacedRow}>
         <Tabs items={tabs} activeId={tab} onChange={id => setTab(id as QuotationListTabType)} />
-        <Box sx={QUOTATIONS_STYLES.search}>
-          <TextField
-            compact
-            value={search}
-            onChange={setSearch}
-            type={FIELD_TYPES.SEARCH}
-            startIcon={ICON_NAMES.SEARCH}
-            placeholder={QUOTATION_LIST_COPY.SEARCH_PLACEHOLDER}
-          />
+        <Box sx={QUOTATIONS_STYLES.searchActions}>
+          <CheckBox value={mine} onChange={setMine} text={QUOTATION_LIST_COPY.MINE} />
+          <Box sx={QUOTATIONS_STYLES.search}>
+            <TextField
+              compact
+              value={search}
+              onChange={setSearch}
+              type={FIELD_TYPES.SEARCH}
+              startIcon={ICON_NAMES.SEARCH}
+              placeholder={QUOTATION_LIST_COPY.SEARCH_PLACEHOLDER}
+            />
+          </Box>
         </Box>
       </Box>
       {queryError && <InlineError message={getApiErrorMessage(queryError)} />}

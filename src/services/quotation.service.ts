@@ -46,9 +46,11 @@ export const quotationService = {
     }
     return { pdf: response.data, filename: decodeURIComponent(encodedFilename) };
   },
-  async statusCounts(search: string): Promise<IQuotationStatusCounts> {
+  async statusCounts(search: string, mine = false): Promise<IQuotationStatusCounts> {
     const endpoint = API_ENDPOINTS.QUOTATION_STATUS_COUNTS;
-    const response = await httpClient.get<unknown>(endpoint, { params: { search } });
+    const response = await httpClient.get<unknown>(endpoint, {
+      params: { search, mine: mine ? "true" : undefined },
+    });
     return ensureResponse(endpoint, response.data, isQuotationStatusCounts);
   },
   async salesAgents(): Promise<IQuotationSalesAgent[]> {
@@ -76,7 +78,7 @@ export const quotationService = {
   },
   async list(query: IQuotationListQuery): Promise<IQuotationPage> {
     const response = await httpClient.get<unknown>(API_ENDPOINTS.QUOTATIONS, {
-      params: { ...query, batchSize: 20 },
+      params: { ...query, mine: query.mine ? "true" : undefined, batchSize: 20 },
     });
     return ensureResponse(API_ENDPOINTS.QUOTATIONS, response.data, isQuotationPage);
   },
