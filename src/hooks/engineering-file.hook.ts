@@ -26,5 +26,10 @@ export const useEngineeringFile = (projectId: string, enabled = true) => {
       engineeringFileService.putItem(projectId, taskId, item),
     onSuccess: () => client.invalidateQueries({ queryKey }),
   });
-  return { summary, start, checklist };
+  const removeItem = useMutation({
+    mutationFn: ({ taskId, itemId }: { taskId: string; itemId: string }) =>
+      engineeringFileService.deleteItem(projectId, taskId, itemId),
+    onSuccess: () => client.invalidateQueries({ queryKey }),
+  });
+  return { summary, start, checklist, removeItem };
 };

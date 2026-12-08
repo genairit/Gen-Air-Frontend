@@ -9,7 +9,9 @@ const isItem = (value: unknown): value is ICaseItem =>
   isRecord(value) &&
   typeof value.id === "string" &&
   typeof value.text === "string" &&
-  typeof value.done === "boolean";
+  typeof value.done === "boolean" &&
+  (value.stage == null || typeof value.stage === "string") &&
+  (value.due == null || typeof value.due === "string");
 
 const isActionSet = (actions: unknown) =>
   isRecord(actions) &&
@@ -89,8 +91,18 @@ export const engineeringFileService = {
     const url = `${endpoint(projectId)}/tasks/${taskId}/checklist/${item.id}`;
     return ensureResponse(
       url,
-      (await httpClient.put<unknown>(url, { text: item.text, done: item.done })).data,
+      (
+        await httpClient.put<unknown>(url, {
+          text: item.text,
+          done: item.done,
+          ...(item.stage !== undefined && { stage: item.stage }),
+          ...(item.due !== undefined && { due: item.due }),
+        })
+      ).data,
       isItem,
     );
+  },
+  async deleteItem(projectId: string, taskId: string, itemId: string) {
+    await httpClient.delete(`${endpoint(projectId)}/tasks/${taskId}/checklist/${itemId}`);
   },
 };

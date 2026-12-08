@@ -116,6 +116,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/case-item.test.ts",
+  output: "case-item.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/user-profile.test.ts",
   output: "user-profile.test.mjs",
 });
