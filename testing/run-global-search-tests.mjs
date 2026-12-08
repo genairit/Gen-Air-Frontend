@@ -156,6 +156,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/home-route.test.ts",
+  output: "home-route.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/entity-log.test.ts",
   output: "entity-log.test.mjs",
 });

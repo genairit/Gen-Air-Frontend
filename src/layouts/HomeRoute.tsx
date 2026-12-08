@@ -1,16 +1,16 @@
 import { Navigate } from "react-router-dom";
 import MyCasesPage from "../pages/my-cases/MyCasesPage";
 import { useSessionUser } from "../store/session.store";
-import { ROUTE_PATHS } from "../constants/routes.constant";
 import { PERMISSIONS } from "../constants/permission.constant";
 import { hasPermission } from "../utilities/permission.utility";
+import { homeRedirectFor } from "../utilities/home-route.utility";
 
-/** The landing page; people who cannot read tasks go to the project board instead. */
+/** The landing page; people who cannot read tasks go to the finance dashboard (billing) or the project board. */
 const HomeRoute = () => {
   const user = useSessionUser();
 
   if (!hasPermission(user, PERMISSIONS.TASKS_READ)) {
-    return <Navigate replace to={ROUTE_PATHS.BOARD} />;
+    return <Navigate replace to={homeRedirectFor(user)} />;
   }
 
   return <MyCasesPage />;
