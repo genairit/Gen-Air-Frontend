@@ -92,6 +92,7 @@ export const QUERY_KEYS = {
   customers: (query: ICustomerQuery) => [QUERY_ROOTS.CUSTOMERS, query],
   customer: (customerId: string) => [QUERY_ROOTS.CUSTOMER, customerId],
   projectQuestionnaire: (projectId: string) => ["project-questionnaire", projectId],
+  projectProgress: (projectId: string) => ["project-progress", projectId],
   projectExecution: (projectId: string) => ["project-execution", projectId],
   boqSettings: () => ["boq-settings"],
   boqEstimates: (projectId: string) => ["boq-estimates", projectId],

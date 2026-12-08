@@ -59,7 +59,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | C11 | Apartments tab (columns, inline status, aptSummary, tenant-folder sync) | 2947 | partial |
 | C12 | Execution matrix tab | 3032 | partial — building tab "ביצוע": per-apartment item marks (done / not relevant / cleared, who and when), whole-stage button, execution team chosen by a manager (settings.manage). Fixed five stages; custom stages and amounts, execution notes, pipe metres, history row and Excel are not built. Not browser-checked. |
 | C13 | Cumulative bill tab (terms, price list, KPIs, bills, document, Excel) | 3132 | partial (orders, bills, milestones, price import exist) |
-| C14 | Progress tab | 2721 | todo |
+| C14 | Progress tab | 2721 | partial — building tab "התקדמות" (`GET /project/:id/progress`, needs `projects.read` + `tasks.read`): per apartment the latest task (type, title, status, date, handler) and task count, plus the 12 most urgent open tasks of the building. The prototype fills this from an imported Notion table; the app derives it from live tasks, so there is no import and no building general-notes list. Backend verified on embedded Postgres; FE typechecks, not browser-checked. |
 | C15 | Collection tab (milestones, bills & payments, projFinance) | 2732 | partial |
 | C16 | Tasks tab (checklist items + inline editor + archive) | 2636 | partial |
 | C17 | History tab (merged log ≤300) | 2629 | partial: tab merges stage moves with task and quotation status changes and logged notes (`GET /activity-log/project/:id/timeline`, ≤300); plan events and per-edit entries wait until those modules write to the log; SQL not yet run against a real database |

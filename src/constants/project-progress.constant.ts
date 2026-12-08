@@ -1,0 +1,18 @@
+export const PROGRESS_COPY = {
+  TITLE: "מצב התקדמות לפי דירה",
+  HINT: "המשימה האחרונה של כל דירה",
+  APARTMENT: "דירה",
+  LAST_TASK: "מה קרה אחרון",
+  TYPE: "סוג",
+  STATUS: "סטטוס",
+  DATE: "תאריך",
+  HANDLER: "בטיפול",
+  TASK_COUNT: (count: number) => `${count} משימות`,
+  NO_TASKS: "אין משימות",
+  EMPTY: "אין דירות בבניין",
+  EMPTY_HINT: "דירות שייווצרו בבניין יופיעו כאן עם המשימה האחרונה שלהן.",
+  OPEN_TITLE: "משימות פתוחות בפרויקט",
+  OPEN_EMPTY: "אין משימות פתוחות",
+  MORE: (hidden: number) => `ועוד ${hidden} משימות פתוחות`,
+  LOAD_ERROR: "לא הצלחנו לטעון את התקדמות הפרויקט",
+} as const;

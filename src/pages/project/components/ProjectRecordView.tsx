@@ -17,6 +17,7 @@ import { useSessionUser } from "../../../store/session.store";
 import ProjectPlanUploadButton from "./ProjectPlanUploadButton";
 import ProjectBillingPanel from "./billing/ProjectBillingPanel";
 import ArchitectQuotationJenny from "./ArchitectQuotationJenny";
+import ProjectProgressPanel from "./progress/ProjectProgressPanel";
 import BuildingInheritedCard from "./building/BuildingInheritedCard";
 import BuildingQuestionnaire from "./building/BuildingQuestionnaire";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -105,6 +106,14 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
     },
     ...(building
       ? [{ ...PROJECT_TABS.apartments, content: <BuildingApartmentsPanel project={project} /> }]
+      : []),
+    ...(building && canReadProject && canReadTasks
+      ? [
+          {
+            ...PROJECT_TABS.progress,
+            content: <ProjectProgressPanel projectId={project.id} />,
+          },
+        ]
       : []),
     ...(building && canReadProject
       ? [
