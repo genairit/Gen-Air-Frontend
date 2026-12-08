@@ -26,7 +26,7 @@ const COLUMNS: IDataTableColumn<IEstimateListItem>[] = [
     id: "title",
     track: "minmax(200px, 2fr)",
     header: BOQ_LIST_COPY.TITLE,
-    render: item => <b>{item.name || BOQ_LIST_COPY.TITLE}</b>,
+    render: item => <Box component="b">{item.name || BOQ_LIST_COPY.TITLE}</Box>,
   },
   {
     id: "project",
