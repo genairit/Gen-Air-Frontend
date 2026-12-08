@@ -32,6 +32,14 @@ export const useEstimatesQuery = (projectId: string, enabled = true) =>
     queryFn: ({ pageParam }) => engineeringEstimateService.list(projectId, pageParam),
   });
 
+export const useAllEstimatesQuery = () =>
+  useInfiniteQuery({
+    queryKey: [...listKey, "all"],
+    initialPageParam: FIRST_ESTIMATE_CURSOR,
+    getNextPageParam: (page: IEstimatePage): string | null => page.nextCursor,
+    queryFn: ({ pageParam }) => engineeringEstimateService.listAll(pageParam),
+  });
+
 export const useEstimateQuery = (id: string | null) =>
   useQuery({
     enabled: id !== null,

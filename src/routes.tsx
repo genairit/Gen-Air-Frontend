@@ -1,6 +1,7 @@
 import AppLayout from "./layouts/AppLayout";
 import HomeRoute from "./layouts/HomeRoute";
 import TaskPage from "./pages/task/TaskPage";
+import BoqsPage from "./pages/boqs/BoqsPage";
 import LoginPage from "./pages/login/LoginPage";
 import BoardPage from "./pages/board/BoardPage";
 import TasksPage from "./pages/tasks/TasksPage";
@@ -73,6 +74,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
                 <StockPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.BOQS,
+            element: (
+              <RequireFeature permission={PERMISSIONS.ENGINEERING_ESTIMATES_READ}>
+                <BoqsPage />
               </RequireFeature>
             ),
           },

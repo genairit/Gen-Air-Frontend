@@ -114,7 +114,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
-| G1 | BOQs list page | 3848 | todo |
+| G1 | BOQs list page | 3848 | partial — `/boqs` (nav "כתבי כמויות"): all estimates across projects (existing `GET /engineering-estimates`, now with `projectName`), search by title/project/owner, status chip, subtotal, owner, updated; row opens the estimate. Missing prototype columns scope / step / open questions (need G2 steps + questions model). Not browser-checked. |
 | G2 | Project BOQ tab (header, 5 inner tabs, 8 steps) | 6356 | partial |
 | G3 | Architect files: recursive read, mail import | 6442 | partial |
 | G4 | Questions incl. permanent rules | 6733 | partial |

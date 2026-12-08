@@ -144,6 +144,7 @@ export interface IEstimateListItem {
   updatedAt: string;
   subtotal?: string | null;
   projectId: string | null;
+  projectName?: string | null;
   status: EstimateStatusType;
   createdByName?: string | null;
 }
