@@ -52,7 +52,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | C4 | Contacts: role suggestions, missing tag, duplicate warning, compact/full picker | 2098–2160 | partial |
 | C5 | Projects list: filters, building-card grid, phase pill popover, meters | 2344 | partial |
 | C6 | Project form (kinds, parent building, TAMA, occupant, architect, credit, lowering, agent/manager/handler, team, drive) | 3246 | partial |
-| C7 | Building questionnaire (apartment range parser, 9 questions, coordinator, banner) | `genUnits` 3376 | todo |
+| C7 | Building questionnaire (apartment range parser, 9 questions, coordinator, banner) | `genUnits` 3376 | partial – 8 fixed questions stored per building (`project_questionnaires`, `GET/PUT /project/:id/questionnaire`), editable card on the building page, answers shown on every apartment next to the building notes. Developer profit already lives on the building. Missing: apartment range parser / unit generation, coordinator contact, "must fill" banner, copy from another project |
 | C8 | Unit/apartment drawer + delete guards | `openUnit` 3471 | partial |
 | C9 | Project header: breadcrumbs, phase pill, journey, done-lock, archive, rulesBar | 2399 | partial |
 | C10 | Overview tab (title block, "מה יש בפרויקט", questionnaire, details, contacts) | 2473 | partial |

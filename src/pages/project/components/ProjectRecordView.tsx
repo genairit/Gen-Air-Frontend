@@ -18,6 +18,7 @@ import ProjectBillingPanel from "./billing/ProjectBillingPanel";
 import ArchitectQuotationJenny from "./ArchitectQuotationJenny";
 import ProjectPurchaseDocuments from "./ProjectPurchaseDocuments";
 import BuildingInheritedCard from "./building/BuildingInheritedCard";
+import BuildingQuestionnaire from "./building/BuildingQuestionnaire";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
 import { hasPermission } from "../../../utilities/permission.utility";
@@ -68,6 +69,12 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
             <BuildingInheritedCard building={project} />
           ) : (
             <ProjectIntakeCard onEdit={null} project={project} />
+          )}
+          {building && canReadProject && (
+            <BuildingQuestionnaire
+              projectId={project.id}
+              canEdit={hasPermission(sessionUser, PERMISSIONS.PROJECTS_UPDATE)}
+            />
           )}
           {fieldSet && (
             <ProjectCustomerCard

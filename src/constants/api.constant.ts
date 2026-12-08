@@ -64,6 +64,7 @@ export const API_ENDPOINTS = {
   CUSTOMERS: "/customer",
   CUSTOMER_SYNC_STATUS_COUNTS: "/customer/sync-status-counts",
   customerById: (customerId: string) => `/customer/${customerId}`,
+  projectQuestionnaire: (projectId: string) => `/project/${projectId}/questionnaire`,
   customerMerge: (customerId: string) => `/customer/${customerId}/merge`,
   customerLinkableProjects: (customerId: string) => `/customer/${customerId}/linkable-projects`,
   PROJECTS: "/project",
