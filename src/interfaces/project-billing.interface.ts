@@ -1,3 +1,4 @@
+import type { MilestoneTriggerType } from "../constants/project-billing.constant";
 import type { BillStatusType, PriceImportStatusType } from "../constants/project-billing.constant";
 
 export interface IApiDeveloperOrder {
@@ -80,12 +81,14 @@ export interface IApiMilestone {
   projectId: string;
   isReached: boolean;
   amount: number | null;
+  triggerEvent: MilestoneTriggerType;
 }
 
 export interface IMilestoneInput {
   label: string;
   percent: string;
   isReached: boolean;
+  triggerEvent: MilestoneTriggerType;
 }
 
 export interface IMilestoneFormRow extends IMilestoneInput {

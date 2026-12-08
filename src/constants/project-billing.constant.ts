@@ -54,6 +54,21 @@ export const MILESTONE_LIMITS = {
   TOTAL_PERCENT: 100,
 } as const;
 
+/** When a collection stage falls due (prototype MS_TRIG). */
+export const MILESTONE_TRIGGER_LABELS = {
+  sign: "בחתימה / מקדמה",
+  plans: "אישור תוכניות (הנדסה)",
+  exec: "תחילת ביצוע",
+  supply: "אספקת ציוד",
+  end: "סיום ביצוע / מסירה",
+  manual: "ידני – מסמנים בגבייה",
+} as const;
+export type MilestoneTriggerType = keyof typeof MILESTONE_TRIGGER_LABELS;
+export const MILESTONE_TRIGGER_VALUES = Object.keys(
+  MILESTONE_TRIGGER_LABELS,
+) as MilestoneTriggerType[];
+export const MILESTONE_TRIGGER_TITLE = "מתי מגיע";
+
 export const MILESTONE_PARSING = {
   PART_SEPARATOR: /[\n,;+]+/,
   PERCENT_IN_TEXT: /(\d{1,3}(?:\.\d{1,2})?)\s*%/,

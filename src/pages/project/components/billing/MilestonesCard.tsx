@@ -1,4 +1,10 @@
 import {
+  PROJECT_BILLING_COPY,
+  MILESTONE_TRIGGER_TITLE,
+  MILESTONE_TRIGGER_LABELS,
+} from "../../../../constants/project-billing.constant";
+
+import {
   useProjectBillingQuery,
   useProjectDeveloperOrdersQuery,
 } from "../../../../hooks/queries/project-billing.query";
@@ -21,7 +27,6 @@ import CheckBox from "../../../../components/CheckBox/CheckBox";
 import { ICON_NAMES } from "../../../../constants/icon.constant";
 import CardHeader from "../../../../components/CardHeader/CardHeader";
 import { formatMoney } from "../../../../utilities/project-billing.utility";
-import { PROJECT_BILLING_COPY } from "../../../../constants/project-billing.constant";
 import type { IApiMilestone } from "../../../../interfaces/project-billing.interface";
 import { BUTTON_VARIANTS } from "../../../../components/Button/constants/button.constants";
 import { useReplaceMilestonesMutation } from "../../../../hooks/mutations/project-billing.mutation";
@@ -84,6 +89,9 @@ const MilestonesCard: FC<IMilestonesCardProps> = ({ projectId, canEdit }) => {
       }
     >
       <Box component="bdi">{`${PROJECT_BILLING_COPY.MILESTONE_AMOUNT}: ${formatMoney(milestone.amount)}`}</Box>
+      <Box component="span" sx={styles.caption}>
+        {`${MILESTONE_TRIGGER_TITLE}: ${MILESTONE_TRIGGER_LABELS[milestone.triggerEvent] ?? ""}`}
+      </Box>
     </BillingItemCard>
   );
 

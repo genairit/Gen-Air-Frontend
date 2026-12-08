@@ -1,6 +1,10 @@
 import {
   MILESTONE_LIMITS,
   PROJECT_BILLING_COPY,
+  MILESTONE_TRIGGER_TITLE,
+  MILESTONE_TRIGGER_LABELS,
+  MILESTONE_TRIGGER_VALUES,
+  type MilestoneTriggerType,
 } from "../../../../constants/project-billing.constant";
 
 import {
@@ -25,11 +29,17 @@ import { usePageStyles } from "../../../page.style";
 import Button from "../../../../components/Button/Button";
 import CheckBox from "../../../../components/CheckBox/CheckBox";
 import TextField from "../../../../components/TextField/TextField";
+import Autocomplete from "../../../../components/Autocomplete/Autocomplete";
 import GenericPopup from "../../../../components/GenericPopup/GenericPopup";
 import { toErrorValidator } from "../../../../utilities/field-feedback.utility";
 import { BUTTON_VARIANTS } from "../../../../components/Button/constants/button.constants";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
 import { useReplaceMilestonesMutation } from "../../../../hooks/mutations/project-billing.mutation";
+
+const TRIGGER_ITEMS = MILESTONE_TRIGGER_VALUES.map(value => ({
+  value,
+  label: MILESTONE_TRIGGER_LABELS[value],
+}));
 
 interface IMilestonesDialogProps {
   projectId: string;
@@ -66,7 +76,7 @@ const MilestonesDialog: FC<IMilestonesDialogProps> = ({
   const addRow = () =>
     setRows(current => [
       ...current,
-      { label: "", percent: "", isReached: false, key: createKey() },
+      { label: "", percent: "", isReached: false, triggerEvent: "manual", key: createKey() },
     ]);
   const splitFromTerms = () =>
     setRows(current =>
@@ -130,6 +140,16 @@ const MilestonesDialog: FC<IMilestonesDialogProps> = ({
                 type={FIELD_TYPES.TEXT}
                 title={PROJECT_BILLING_COPY.MILESTONE_LABEL}
                 onChange={label => changeRow(row.key, { label })}
+              />
+              <Autocomplete
+                isAutocomplete={false}
+                title={MILESTONE_TRIGGER_TITLE}
+                items={TRIGGER_ITEMS}
+                value={row.triggerEvent}
+                selectedItem={TRIGGER_ITEMS.find(item => item.value === row.triggerEvent) ?? null}
+                onChange={value =>
+                  changeRow(row.key, { triggerEvent: (value ?? "manual") as MilestoneTriggerType })
+                }
               />
               <CheckBox
                 value={row.isReached}

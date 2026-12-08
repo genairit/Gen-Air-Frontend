@@ -122,6 +122,7 @@ const isApiMilestone = (value: unknown): value is IApiMilestone =>
   typeof value.percent === "string" &&
   typeof value.projectId === "string" &&
   typeof value.isReached === "boolean" &&
+  typeof value.triggerEvent === "string" &&
   isNumber(value.position) &&
   isNullableNumber(value.amount);
 

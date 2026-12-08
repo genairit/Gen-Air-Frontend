@@ -66,9 +66,9 @@ test("splits payment terms into milestones with their percentages", () => {
   const milestones = parseMilestonesFromTerms("10% מקדמה, 40% בגמר צנרת\nהפעלה 50%; ללא אחוז");
 
   assert.deepEqual(milestones, [
-    { percent: "10", label: "מקדמה", isReached: false },
-    { percent: "40", label: "בגמר צנרת", isReached: false },
-    { percent: "50", label: "הפעלה", isReached: false },
+    { percent: "10", label: "מקדמה", isReached: false, triggerEvent: "manual" as const },
+    { percent: "40", label: "בגמר צנרת", isReached: false, triggerEvent: "manual" as const },
+    { percent: "50", label: "הפעלה", isReached: false, triggerEvent: "manual" as const },
   ]);
   assert.equal(isMilestoneTotalComplete(milestones), true);
 });
@@ -82,19 +82,56 @@ test("reports milestone totals that are not 100", () => {
 });
 
 test("validates milestones and trims them for saving", () => {
-  assert.equal(isMilestoneValid({ percent: "12.5", label: "שלב", isReached: false }), true);
-  assert.equal(isMilestoneValid({ percent: "101", label: "שלב", isReached: false }), false);
-  assert.equal(isMilestoneValid({ percent: "10", label: "  ", isReached: false }), false);
-  assert.equal(areMilestonesValid([{ percent: "10", label: "א", isReached: true }]), true);
+  assert.equal(
+    isMilestoneValid({
+      percent: "12.5",
+      label: "שלב",
+      isReached: false,
+      triggerEvent: "manual" as const,
+    }),
+    true,
+  );
+  assert.equal(
+    isMilestoneValid({
+      percent: "101",
+      label: "שלב",
+      isReached: false,
+      triggerEvent: "manual" as const,
+    }),
+    false,
+  );
+  assert.equal(
+    isMilestoneValid({
+      percent: "10",
+      label: "  ",
+      isReached: false,
+      triggerEvent: "manual" as const,
+    }),
+    false,
+  );
+  assert.equal(
+    areMilestonesValid([
+      { percent: "10", label: "א", isReached: true, triggerEvent: "manual" as const },
+    ]),
+    true,
+  );
   assert.equal(
     areMilestonesValid(
-      Array.from({ length: 21 }, () => ({ percent: "1", label: "א", isReached: false })),
+      Array.from({ length: 21 }, () => ({
+        percent: "1",
+        label: "א",
+        isReached: false,
+        triggerEvent: "manual" as const,
+      })),
     ),
     false,
   );
-  assert.deepEqual(toMilestonePayload([{ percent: " 10 ", label: " מקדמה ", isReached: true }]), [
-    { percent: "10", label: "מקדמה", isReached: true },
-  ]);
+  assert.deepEqual(
+    toMilestonePayload([
+      { percent: " 10 ", label: " מקדמה ", isReached: true, triggerEvent: "manual" as const },
+    ]),
+    [{ percent: "10", label: "מקדמה", isReached: true, triggerEvent: "manual" as const }],
+  );
 });
 
 test("round-trips api milestones through form rows", () => {
@@ -111,7 +148,9 @@ test("round-trips api milestones through form rows", () => {
   ];
   const rows = toMilestoneRows(fromApiMilestones(api));
 
-  assert.deepEqual(fromApiMilestones(api), [{ percent: "10", label: "מקדמה", isReached: true }]);
+  assert.deepEqual(fromApiMilestones(api), [
+    { percent: "10", label: "מקדמה", isReached: true, triggerEvent: "manual" as const },
+  ]);
   assert.equal(rows[0].key, "milestone-0");
   assert.equal(rows[0].label, "מקדמה");
 });
@@ -127,8 +166,8 @@ test("does not price an apartment number that exists twice in the building", () 
 test("keeps the reached flags of stages with the same name when splitting the terms again", () => {
   const parsed = parseMilestonesFromTerms("10% מקדמה, 90% מסירה");
   const previous = [
-    { percent: "10", label: "מקדמה", isReached: true },
-    { percent: "90", label: "אחר", isReached: true },
+    { percent: "10", label: "מקדמה", isReached: true, triggerEvent: "manual" as const },
+    { percent: "90", label: "אחר", isReached: true, triggerEvent: "manual" as const },
   ];
 
   assert.deepEqual(
