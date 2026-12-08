@@ -151,6 +151,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/catalogue-price-change.test.ts",
+  output: "catalogue-price-change.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/boq-estimate.test.ts",
   output: "boq-estimate.test.mjs",
 });
