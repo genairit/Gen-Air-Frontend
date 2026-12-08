@@ -156,6 +156,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/contact-merge.test.ts",
+  output: "contact-merge.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/home-route.test.ts",
   output: "home-route.test.mjs",
 });

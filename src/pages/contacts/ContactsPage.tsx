@@ -11,6 +11,7 @@ import DataTable from "../../components/DataTable/DataTable";
 import TextField from "../../components/TextField/TextField";
 import { CHIP_VARIANTS } from "../../constants/chip.constant";
 import ContactDirectoryEditor from "./ContactDirectoryEditor";
+import ContactMergeDialog from "./ContactMergeDialog";
 import NextPage from "../../components/ScrollingList/NextPage";
 import { QUERY_ROOTS } from "../../constants/query-key.constant";
 import { PERMISSIONS } from "../../constants/permission.constant";
@@ -27,6 +28,7 @@ import { getMissingContactDetails } from "../../utilities/customer-contact.utili
 import type { IDirectoryContact } from "../../interfaces/customer-contact.interface";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
+import { CONTACT_MERGE_COPY } from "../../constants/contact-merge.constant";
 import { CUSTOMER_CONTACT_COPY as CONTACT_COPY } from "../../constants/customer-contact.constant";
 
 const COLUMNS: IDataTableColumn<IDirectoryContact>[] = [
@@ -95,6 +97,7 @@ export default function ContactsPage() {
   const [search, setSearch] = useState("");
   const client = useQueryClient();
   const [removing, setRemoving] = useState<IDirectoryContact | null>(null);
+  const [merging, setMerging] = useState<IDirectoryContact | null>(null);
   const archive = useMutation({
     mutationFn: (id: string) => contactDirectoryService.archive(id),
     onSuccess: () => client.invalidateQueries({ queryKey: [QUERY_ROOTS.CONTACT_DIRECTORY] }),
@@ -105,6 +108,7 @@ export default function ContactsPage() {
   const canCreate = hasPermission(user, PERMISSIONS.PROJECTS_UPDATE);
   const canDelete = customers && hasPermission(user, PERMISSIONS.CUSTOMERS_DELETE);
   const canEdit = hasPermission(user, PERMISSIONS.CUSTOMERS_UPDATE);
+  const canMerge = canEdit && canDelete;
   const query = useInfiniteQuery({
     queryKey: [QUERY_ROOTS.CONTACT_DIRECTORY, "page", user?.id, user?.role, customers, term],
     initialPageParam: null as string | null,
@@ -161,7 +165,7 @@ export default function ContactsPage() {
         ariaLabel="אנשי קשר"
         getRowId={row => row.id}
         endAdornment={<NextPage query={query} />}
-        actionTrack={canDelete && canEdit ? "90px" : "48px"}
+        actionTrack={canMerge ? "132px" : canDelete && canEdit ? "90px" : "48px"}
         {...(canEdit || canDelete
           ? {
               renderRowAction: (row: IDirectoryContact) => (
@@ -173,6 +177,15 @@ export default function ContactsPage() {
                       icon={ICON_NAMES.EDIT}
                       ariaLabel={`עריכת ${row.name}`}
                       onClick={() => setEditor({ contact: row })}
+                    />
+                  )}
+                  {canMerge && (
+                    <Button
+                      size="compact"
+                      variant="neutral"
+                      icon={ICON_NAMES.CUSTOMER}
+                      ariaLabel={`${CONTACT_MERGE_COPY.BUTTON} · ${row.name}`}
+                      onClick={() => setMerging(row)}
                     />
                   )}
                   {canDelete && !row.projects.length && !row.customer && (
@@ -211,6 +224,7 @@ export default function ContactsPage() {
           }}
         />
       )}
+      {merging && <ContactMergeDialog duplicate={merging} onClose={() => setMerging(null)} />}
       {editor && (
         <ContactDirectoryEditor
           contact={editor.contact}
