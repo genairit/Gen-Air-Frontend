@@ -47,7 +47,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
 | C1 | Client form: kind, idno required, Priority no. unique + alt, auto num, duplicate rules, missing tag | `openClient` 2175 | partial |
-| C2 | Client drawer: projects grouped by building, client documents, contacts, call/Gmail buttons, save + new project, cascade delete | 2175–2260 | todo |
+| C2 | Client drawer: projects grouped by building, client documents, contacts, call/Gmail buttons, save + new project, cascade delete | 2175–2260 | partial – the customer page already lists projects grouped by building and has tel / mailto; added Gmail and WhatsApp links. Client documents, save + new project and cascade delete are not built. |
 | C3 | Clients list: projects + open-quotes columns, kind chips | 2163 | partial |
 | C4 | Contacts: role suggestions, missing tag, duplicate warning, compact/full picker | 2098–2160 | partial |
 | C5 | Projects list: filters, building-card grid, phase pill popover, meters | 2344 | partial |
@@ -71,7 +71,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
 | D1 | Case model + slots + handler resolution | 1465 | partial |
-| D2 | Case drawer "תיק לקוח" + pickCase | 1533 | todo |
+| D2 | Case drawer "תיק לקוח" + pickCase | 1533 | partial – project overview is the case view (quotes, orders, plans, tasks); added "פתיחת תיק" on my cases, which opens the global search. No separate slot drawer. |
 | D3 | Tasks page filters (who/type/urgent/archive), grouping, status popover, inline editor | 1852 | partial |
 | D4 | Task editor: wait-who, next chips, checklist items, send-next / plan-done flows | 2046 | partial |
 | D5 | Home "התיקים שלי": tiles, case groups, slot chips, side blocks | 1715 | partial: 3 task tiles, cases grouped urgent / mine / waiting, project filter, task chips linking to each task; quote tiles, slot chips with inline expand, apartment filter and side blocks todo |
@@ -87,7 +87,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | E5 | Bold added-description words (live diff) | `descAdded` (live artifact only) | partial — `markAddedWords` ported with tests (60% kept-words rule, generic 000 item excluded); BE sends `catalogueDescription` on unapproved quote lines; editor row bolds the added words. Not yet in the printed document / PDF, and approved snapshots have no catalogue text. |
 | E6 | Option lines (qty 0), `isOptLine` | 4327 | partial — quantity 0 now allowed end to end (migration `20261209100000_quotation_option_lines` relaxes `chk_item_quantity` to >= 0, selection service accepts 0, FE guard and input min 0); a line with quantity 0 and a price shows an "אופציה" note in the editor and contributes 0 to totals. Not yet printed as "אופציה" with unit price only in the document / PDF; migration not run against a database. |
 | E7 | Section check row + condenser recommendation + load % + pipe limits | `sectionCheckRow`, `recommendCond` | partial – load ratio per circuit and the configurable ratio warning already existed; added "אין מעבה" hint per VRF/multi system with a recommended condenser (smallest priced one at ≤120% load, from the catalogue) and an add button. Missing: connection tables (TORN), pipe length limits, branch kits, thermostat/remote counts, valve box, swap-system |
-| E8 | Room wizard + price-list/repair/heating modes | `openWizard` 5588 | todo |
+| E8 | Room wizard + price-list/repair/heating modes | `openWizard` 5588 | partial – room wizard card in the quotation editor: rooms with BTU pick the smallest fitting indoor unit per room from the catalogue (3% tolerance), grouped into lines with room names; the condenser hint then recommends the outdoor. No price-list, repair or heating modes, no connection tables or pipe limits. |
 | E9 | Pricing: developer gross-up, pipe 150, negative qty 50%, discount types incl. final | `linePrice` 4324, `qTotals` 4330 | partial |
 | E10 | Developer credit + 50% credit drawer + guards | `qDevCredit`, `qHalf` | partial – developer credit done: apartment quotes get a "זיכוי יזם" button that adds/replaces one negative REFUND line (first in the General section, amount from the apartment credit); BE migration `20261209110000` allows negative price only for sku REFUND and seeds the item. Missing: 50% credit drawer (original quote attach + Claude read), credit-not-used guard before send, credit line not yet styled/printed specially in the PDF |
 | E11 | Approval flow (to-approve, approve, reject → נדרש תיקון) | `qToApprove` | partial |
@@ -135,7 +135,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
-| I1 | Settings tabs (people, lists, mail, company/terms, drive, BOQ price list, lists, data) | 7004 | todo |
+| I1 | Settings tabs (people, lists, mail, company/terms, drive, BOQ price list, lists, data) | 7004 | partial – settings page edits company details, quote terms and mail templates (stored under the backend keys company, quoteTerms, mailTemplates) next to the lists card. Not yet read by the PDF or mail code; people stays on the users page; agents, managers, mail on/off, Drive and BOQ price tabs are not built. |
 | I2 | Catalogue: bulk % change + undo, edit, add, change log | 6853 | partial |
 | I3 | Projects Excel import + pending-import approval | 6014, 4338 | todo |
 | I4 | Drive: folder standard, name check, twins, bulk link, in-app browser | 3513–3712 | partial |
