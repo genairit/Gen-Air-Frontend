@@ -4,6 +4,7 @@ import TaskPage from "./pages/task/TaskPage";
 import LoginPage from "./pages/login/LoginPage";
 import BoardPage from "./pages/board/BoardPage";
 import TasksPage from "./pages/tasks/TasksPage";
+import StockPage from "./pages/stock/StockPage";
 import AirflowPage from "./pages/airflow/AirflowPage";
 import RequireFeature from "./layouts/RequireFeature";
 import RequireSession from "./layouts/RequireSession";
@@ -62,6 +63,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
                 <ContactsPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.STOCK,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                <StockPage />
               </RequireFeature>
             ),
           },

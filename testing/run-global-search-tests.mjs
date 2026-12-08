@@ -59,3 +59,8 @@ await runBundledTest({
   input: "testing/project-timeline.test.ts",
   output: "project-timeline.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/stock.test.ts",
+  output: "stock.test.mjs",
+});
