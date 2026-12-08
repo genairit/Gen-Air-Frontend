@@ -39,8 +39,9 @@ export const useBoqSettingsMutation = () => {
   };
 };
 
-export const useBoqEstimatesQuery = (projectId: string) =>
+export const useBoqEstimatesQuery = (projectId: string, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: QUERY_KEYS.boqEstimates(projectId),
     queryFn: () => boqEstimateService.list(projectId),
   });
