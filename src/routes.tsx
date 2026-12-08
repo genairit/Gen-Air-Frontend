@@ -21,6 +21,7 @@ import CataloguePage from "./pages/catalogue/CataloguePage";
 import QuotationPage from "./pages/quotations/QuotationPage";
 import { Navigate, type RouteObject } from "react-router-dom";
 import { PERMISSIONS } from "./constants/permission.constant";
+import PurchasingPage from "./pages/purchasing/PurchasingPage";
 import ProjectBoqPage from "./pages/project-boq/ProjectBoqPage";
 import QuotationsRoute from "./pages/quotations/QuotationsRoute";
 import ProjectFormPage from "./pages/project-form/ProjectFormPage";
@@ -71,6 +72,16 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
                 <StockPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.PURCHASING,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                <RequireFeature permission={PERMISSIONS.DRIVE_READ}>
+                  <PurchasingPage />
+                </RequireFeature>
               </RequireFeature>
             ),
           },

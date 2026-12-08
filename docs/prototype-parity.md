@@ -141,6 +141,6 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | I4 | Drive: folder standard, name check, twins, bulk link, in-app browser | 3513–3712 | partial |
 | I5 | CFM calculator parity | 3871 | partial |
 | I6 | Stock | 3940 | partial: `/stock` read-only list (code, description, quantity, unit, location, notes), search, empty state, nav entry; backend table `stock_items` + `GET /stock`; no import or edit screen (the prototype has none either), rows are loaded by an administrator |
-| I7 | רכש folder view | 3858 | blocked — app stores only `projects.drive_folder_id` (root); subfolders are read live from Drive, so the PO / PO-equipment folder ids are not in the DB. A cross-project list needs either a Drive scan per project (1 `listChildren` call each, ~hundreds of projects; cache like `APARTMENT_DOCUMENTS` 5 min, concurrency 5) or persisting folder ids at provision/link time. Decision needed before building. |
+| I7 | רכש folder view | 3858 | done — `/purchasing` (nav "רכש"); BE `GET /project-drive/purchasing` does one batched Drive query over all top-level project roots, matches `הזמנות רכש` / `רכש ציוד` subfolders, cached 5 min. Open-folder links, search, count, empty state. Not run against real Drive. |
 | I8 | עוזר Claude page | 7132 | todo |
 | I9 | Backup (Excel), merge duplicates, restore from trash | 7090 | todo |

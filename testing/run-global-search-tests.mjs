@@ -64,3 +64,8 @@ await runBundledTest({
   input: "testing/stock.test.ts",
   output: "stock.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/purchasing.test.ts",
+  output: "purchasing.test.mjs",
+});

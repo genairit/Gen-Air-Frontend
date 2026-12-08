@@ -76,6 +76,7 @@ export const QUERY_KEYS = {
   APP_SETTINGS: ["app-settings"],
   NAV_COUNTS: ["nav-counts"],
   STOCK: ["stock"],
+  PURCHASING_FOLDERS: ["purchasing-folders"],
   MY_OPEN_TASKS: ["my-open-tasks"],
   USER_ROLE_COUNTS: ["user-role-counts"],
   CUSTOMER_SYNC_STATUS_COUNTS: ["customer-sync-status-counts"],
