@@ -78,6 +78,7 @@ export const API_ENDPOINTS = {
   STOCK: "/stock",
   PURCHASING_FOLDERS: "/project-drive/purchasing",
   ENGINEERING_DRAWINGS: "/engineering-drawings",
+  FINANCE: "/finance",
   appSetting: (key: string) => `/app-setting/${key}`,
   PROJECT_STAGES: "/project-stage",
   PROJECT_TYPES: "/project-type",

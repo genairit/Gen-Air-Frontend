@@ -78,6 +78,7 @@ export const QUERY_KEYS = {
   STOCK: ["stock"],
   PURCHASING_FOLDERS: ["purchasing-folders"],
   PLANS_LIST: ["plans-list"],
+  FINANCE: ["finance"],
   MY_OPEN_TASKS: ["my-open-tasks"],
   USER_ROLE_COUNTS: ["user-role-counts"],
   CUSTOMER_SYNC_STATUS_COUNTS: ["customer-sync-status-counts"],

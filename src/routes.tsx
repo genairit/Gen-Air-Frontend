@@ -7,6 +7,7 @@ import BoardPage from "./pages/board/BoardPage";
 import TasksPage from "./pages/tasks/TasksPage";
 import StockPage from "./pages/stock/StockPage";
 import PlansPage from "./pages/plans/PlansPage";
+import FinancePage from "./pages/finance/FinancePage";
 import AirflowPage from "./pages/airflow/AirflowPage";
 import RequireFeature from "./layouts/RequireFeature";
 import RequireSession from "./layouts/RequireSession";
@@ -74,6 +75,16 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
                 <StockPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.FINANCE,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PAYMENTS_RECORD}>
+                <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                  <FinancePage />
+                </RequireFeature>
               </RequireFeature>
             ),
           },
