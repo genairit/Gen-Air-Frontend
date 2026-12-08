@@ -104,6 +104,7 @@ export const API_ENDPOINTS = {
   ENGINEERING_DRAWINGS: "/engineering-drawings",
   FINANCE: "/finance",
   FINANCE_MONTHLY: "/finance/monthly",
+  BACKUP_EXPORT: "/backup/export",
   TRASH: "/trash",
   TRACKING: "/tracking",
   FOLLOW_UPS: "/follow-ups",
