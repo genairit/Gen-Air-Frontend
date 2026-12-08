@@ -46,6 +46,21 @@ export const quotationService = {
     }
     return { pdf: response.data, filename: decodeURIComponent(encodedFilename) };
   },
+  async exportSheet(
+    id: string,
+    format: "xlsx" | "tsv",
+  ): Promise<{ file: Blob; filename: string }> {
+    const response = await httpClient.get<Blob>(API_ENDPOINTS.quotationSheet(id, format), {
+      responseType: "blob",
+    });
+    const disposition = response.headers["content-disposition"];
+    const encodedFilename =
+      typeof disposition === "string" ? /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1] : null;
+    if (!(response.data instanceof Blob) || !encodedFilename) {
+      throw new Error("קובץ הצעת המחיר אינו תקין");
+    }
+    return { file: response.data, filename: decodeURIComponent(encodedFilename) };
+  },
   async statusCounts(search: string, mine = false): Promise<IQuotationStatusCounts> {
     const endpoint = API_ENDPOINTS.QUOTATION_STATUS_COUNTS;
     const response = await httpClient.get<unknown>(endpoint, {

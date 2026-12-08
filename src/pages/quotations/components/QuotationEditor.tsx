@@ -44,6 +44,7 @@ import { USER_ROLES } from "../../../constants/user-role.constant";
 import { useElementFocus } from "../../../hooks/element-focus.hook";
 import QuotationSalesAgentPicker from "./QuotationSalesAgentPicker";
 import { useQuotationPdf } from "../../../hooks/quotation-pdf.hook";
+import { useQuotationSheet, QUOTATION_SHEET_COPY } from "../../../hooks/quotation-sheet.hook";
 import QuotationCustomerDecision from "./QuotationCustomerDecision";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import QuotationPublicationNotice from "./QuotationPublicationNotice";
@@ -135,6 +136,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const { quotation, update } = editor;
   const customer = useCustomerQuery(quotation.customerId || null);
   const pdf = useQuotationPdf(quotation.id);
+  const sheet = useQuotationSheet(quotation.id);
   const publication = useQuotationPublication(quotation.id, quotation.version);
   const sharing = useQuotationApartmentSharing({
     quotation,
@@ -395,6 +397,22 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
                   text={pdf.busy ? "מכין PDF..." : "ייצוא PDF"}
                 />
               )}
+              {canExport && (
+                <Button
+                  disabled={blocked || sheet.busy}
+                  onClick={sheet.downloadExcel}
+                  variant={BUTTON_VARIANTS.NEUTRAL}
+                  text={sheet.busy ? QUOTATION_SHEET_COPY.EXCEL_BUSY : QUOTATION_SHEET_COPY.EXCEL}
+                />
+              )}
+              {canExport && (
+                <Button
+                  disabled={blocked || sheet.busy}
+                  onClick={sheet.copyForFinance}
+                  variant={BUTTON_VARIANTS.NEUTRAL}
+                  text={QUOTATION_SHEET_COPY.FINANCE}
+                />
+              )}
               {canCancelQuotation && (
                 <Button
                   disabled={blocked}
@@ -463,6 +481,16 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
         {editor.commandForbidden && (
           <Box component="p" role="status">
             {QUOTATION_LIFECYCLE_COPY.FORBIDDEN}
+          </Box>
+        )}
+        {sheet.notice && (
+          <Box role="status" component="p">
+            {sheet.notice}
+          </Box>
+        )}
+        {sheet.error && (
+          <Box role="alert" component="div" className={styles.error}>
+            <ValidationMessageText text={sheet.error} />
           </Box>
         )}
         {pdf.error && (

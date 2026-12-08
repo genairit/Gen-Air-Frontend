@@ -33,6 +33,7 @@ export const API_ENDPOINTS = {
   quotationCloneRecommended: (id: string): string => `/quotation/${id}/clone-recommended`,
   quotationClone: (id: string) => `/quotation/${id}/clone`,
   quotationPdf: (id: string) => `/quotation/${id}/pdf`,
+  quotationSheet: (id: string, format: string) => `/quotation/${id}/export/${format}`,
   quotationReview: (id: string) => `/quotation/${id}/review`,
   quotationReject: (id: string) => `/quotation/${id}/reject`,
   quotationResubmit: (id: string) => `/quotation/${id}/resubmit`,
