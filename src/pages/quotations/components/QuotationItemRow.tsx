@@ -6,9 +6,12 @@ import QuotationDecimalInput from "./QuotationDecimalInput";
 import QuotationLinkedControl from "./QuotationLinkedControl";
 import { quotationLineMoney } from "../../../utilities/quotation.utility";
 import { useFocusAddedInput } from "../../../hooks/focus-added-input.hook";
+import { isOptionLine } from "../../../utilities/quotation-document.utility";
 import type { IQuotationLine } from "../../../interfaces/quotation.interface";
 import { markAddedWords } from "../../../utilities/quotation-description.utility";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
+
+const OPTION_LINE_NOTE = "אופציה · כמות 0 – בהצעה יופיע רק מחיר ליחידה, לא נכנס לסה״כ";
 
 interface IQuotationItemRowProps {
   readOnly: boolean;
@@ -88,6 +91,7 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
               {line.sku}
             </Box>
           </Box>
+          {isOptionLine(line) && <Box component="small">{OPTION_LINE_NOTE}</Box>}
           {details && <Box component="small">{details}</Box>}
           {line.capacityBtu && (
             <Box component="small">
@@ -108,8 +112,8 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
         <Box component="td">
           {showFields && !parent ? (
             <QuotationDecimalInput
+              min="0"
               caption=""
-              min="0.0001"
               type="number"
               step="0.0001"
               ref={quantityRef}

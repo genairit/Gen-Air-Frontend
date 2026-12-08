@@ -104,7 +104,6 @@ export const isQuotationSystem = (value: unknown): value is TQuotationSystem =>
 export const isDecimal = (value: unknown): value is string =>
   typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value) && Number.isFinite(Number(value));
 const isNonnegativeDecimal = (value: unknown): boolean => isDecimal(value) && Number(value) >= 0;
-const isPositiveDecimal = (value: unknown): boolean => isDecimal(value) && Number(value) > 0;
 const isControlKind = (value: unknown): boolean =>
   value === null || Object.values(CONTROL_KIND).some(kind => kind === value);
 const isEquipmentRole = (value: unknown): boolean =>
@@ -145,7 +144,7 @@ export const isQuotationLine = (value: unknown): value is IQuotationLine => {
     "unit",
     "location",
   ]);
-  const values = isNonnegativeDecimal(value.quotedPrice) && isPositiveDecimal(value.quantity);
+  const values = isNonnegativeDecimal(value.quotedPrice) && isNonnegativeDecimal(value.quantity);
   const metadata =
     isNullableString(value.parentItemId) &&
     isNullableString(value.circuit) &&

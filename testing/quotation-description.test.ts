@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { isOptionLine } from "../src/utilities/quotation-document.utility.ts";
 import { markAddedWords } from "../src/utilities/quotation-description.utility.ts";
 
 const catalogue = "מזגן עילי 12000 BTU חסכוני";
@@ -36,4 +37,12 @@ test("the generic 000 item and a missing catalogue text are never marked", () =>
 test("a repeated catalogue word consumes one catalogue occurrence at a time", () => {
   const segments = markAddedWords("צינור נחושת צינור", "צינור נחושת צינור צינור", "A1");
   assert.equal(boldOf(segments), "צינור");
+});
+
+test("an option line has quantity 0 and a price", () => {
+  assert.equal(isOptionLine({ quantity: "0", quotedPrice: "150" }), true);
+  assert.equal(isOptionLine({ quantity: "0.0000", quotedPrice: "150" }), true);
+  assert.equal(isOptionLine({ quantity: "", quotedPrice: "150" }), false);
+  assert.equal(isOptionLine({ quantity: "1", quotedPrice: "150" }), false);
+  assert.equal(isOptionLine({ quantity: "0", quotedPrice: "0" }), false);
 });

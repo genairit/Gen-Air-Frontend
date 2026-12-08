@@ -85,7 +85,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | E3 | Create flow + defaults + REFUND line | 4504 | partial |
 | E4 | Line table: kinds, typeahead popup, keyboard, nosale, red rows | 4885, 5136 | partial |
 | E5 | Bold added-description words (live diff) | `descAdded` (live artifact only) | partial — `markAddedWords` ported with tests (60% kept-words rule, generic 000 item excluded); BE sends `catalogueDescription` on unapproved quote lines; editor row bolds the added words. Not yet in the printed document / PDF, and approved snapshots have no catalogue text. |
-| E6 | Option lines (qty 0), `isOptLine` | 4327 | todo |
+| E6 | Option lines (qty 0), `isOptLine` | 4327 | partial — quantity 0 now allowed end to end (migration `20261209100000_quotation_option_lines` relaxes `chk_item_quantity` to >= 0, selection service accepts 0, FE guard and input min 0); a line with quantity 0 and a price shows an "אופציה" note in the editor and contributes 0 to totals. Not yet printed as "אופציה" with unit price only in the document / PDF; migration not run against a database. |
 | E7 | Section check row + condenser recommendation + load % + pipe limits | `sectionCheckRow`, `recommendCond` | todo |
 | E8 | Room wizard + price-list/repair/heating modes | `openWizard` 5588 | todo |
 | E9 | Pricing: developer gross-up, pipe 150, negative qty 50%, discount types incl. final | `linePrice` 4324, `qTotals` 4330 | partial |

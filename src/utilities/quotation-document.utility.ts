@@ -10,6 +10,10 @@ export const quotationLineAmount = (
   line: Pick<IQuotationLine, "quantity" | "quotedPrice">,
 ): string => amount(line.quantity).times(amount(line.quotedPrice)).toFixed(2);
 
+/** Quantity 0 with a price: shown to the client as an option (unit price only) and left out of the totals. */
+export const isOptionLine = (line: Pick<IQuotationLine, "quantity" | "quotedPrice">): boolean =>
+  line.quantity.trim() !== "" && Number(line.quantity) === 0 && Number(line.quotedPrice) > 0;
+
 export const quotationDraftTotals = (quotation: IQuotation): IQuotation["totals"] => {
   const subtotal = quotation.sections
     .flatMap(section => section.items)
