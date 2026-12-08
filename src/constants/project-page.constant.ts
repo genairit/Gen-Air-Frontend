@@ -26,3 +26,11 @@ export const PROJECT_PAGE_STATUS_COPY = {
   NO_TRANSITIONS: "אין עדיין שינויי סטטוס",
   NO_MEMBERS: "לא הוקצו אנשי צוות לתיק",
 } as const;
+
+export const PROJECT_TIMELINE_COPY = {
+  stage: "שלב",
+  task: "משימה",
+  quotation: "הצעה",
+  note: "הערה",
+  SYSTEM: "המערכת",
+} as const;

@@ -78,6 +78,7 @@ export const API_ENDPOINTS = {
   appSetting: (key: string) => `/app-setting/${key}`,
   PROJECT_STAGES: "/project-stage",
   PROJECT_TYPES: "/project-type",
+  projectTimeline: (projectId: string) => `/activity-log/project/${projectId}/timeline`,
   projectTransitions: (projectId: string) => `/project-stage-transition/by-project/${projectId}`,
   projectDriveContents: (projectId: string) => `/project-drive/${projectId}/contents`,
   projectSharedDocument: (projectId: string) => `/project-drive/${projectId}/shared-document`,

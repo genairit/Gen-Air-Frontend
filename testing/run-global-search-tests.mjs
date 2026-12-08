@@ -54,3 +54,8 @@ await runBundledTest({
   input: "testing/context-bar.test.ts",
   output: "context-bar.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/project-timeline.test.ts",
+  output: "project-timeline.test.mjs",
+});

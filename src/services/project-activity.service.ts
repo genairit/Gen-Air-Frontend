@@ -6,10 +6,17 @@ import {
   isApiStageTransition,
 } from "../utilities/guards/api.guard";
 
+import {
+  isRecord,
+  isArrayOf,
+  hasStringFields,
+  isNullableString,
+} from "../utilities/guards/primitive.guard";
+
 import type { IApiProject } from "../interfaces/api.interface";
-import { isArrayOf } from "../utilities/guards/primitive.guard";
 import { httpClient, ensureResponse } from "./http-client.service";
 import { validateProjectFiles } from "../utilities/drive-upload.utility";
+import type { IProjectTimelineEntry } from "../interfaces/project.interface";
 import { isDriveUploadPolicy } from "../utilities/guards/drive-upload.guard";
 import type { IArchitectDraftInput } from "../interfaces/drive-file.interface";
 import { API_ENDPOINTS, DRIVE_UPLOAD_FIELD_NAME } from "../constants/api.constant";
@@ -18,7 +25,25 @@ import type { IExistingDriveFolderPreview } from "../interfaces/existing-drive-f
 
 const toFolderParams = (folderId: string | null) => (folderId ? { folderId } : {});
 
+const TIMELINE_KINDS = ["stage", "task", "quotation", "note"];
+
+const isProjectTimelineEntry = (value: unknown): value is IProjectTimelineEntry =>
+  isRecord(value) &&
+  hasStringFields(value, ["id", "at", "subject"]) &&
+  typeof value.kind === "string" &&
+  TIMELINE_KINDS.includes(value.kind) &&
+  isNullableString(value.actorName) &&
+  isNullableString(value.fromStatus) &&
+  isNullableString(value.toStatus);
+
 class ProjectActivityService {
+  async getTimeline(projectId: string) {
+    const endpoint = API_ENDPOINTS.projectTimeline(projectId);
+    const response = await httpClient.get<unknown>(endpoint);
+
+    return ensureResponse(endpoint, response.data, isArrayOf(isProjectTimelineEntry));
+  }
+
   async getTransitions(projectId: string) {
     const endpoint = API_ENDPOINTS.projectTransitions(projectId);
     const response = await httpClient.get<unknown>(endpoint);

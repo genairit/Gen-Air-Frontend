@@ -33,6 +33,7 @@ export const QUERY_ROOTS = {
   SHARED_DOCUMENT: "shared-document",
   STAGE_COUNTS: "project-stage-counts",
   TRANSITIONS: "project-transitions",
+  TIMELINE: "project-timeline",
 } as const;
 
 export const QUERY_KEYS = {
@@ -102,6 +103,7 @@ export const QUERY_KEYS = {
   allApartments: (buildingId: string) => [QUERY_ROOTS.APARTMENTS, buildingId, "all"],
   apartmentStageCounts: (buildingId: string) => [QUERY_ROOTS.APARTMENT_STAGE_COUNTS, buildingId],
   transitions: (projectId: string) => [QUERY_ROOTS.TRANSITIONS, projectId],
+  timeline: (projectId: string) => [QUERY_ROOTS.TIMELINE, projectId],
   driveContents: (projectId: string, folderId: string | null) => [
     QUERY_ROOTS.PROJECT_DRIVE,
     projectId,

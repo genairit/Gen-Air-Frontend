@@ -62,7 +62,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | C14 | Progress tab | 2721 | todo |
 | C15 | Collection tab (milestones, bills & payments, projFinance) | 2732 | partial |
 | C16 | Tasks tab (checklist items + inline editor + archive) | 2636 | partial |
-| C17 | History tab (merged log ≤300) | 2629 | todo |
+| C17 | History tab (merged log ≤300) | 2629 | partial: tab merges stage moves with task and quotation status changes and logged notes (`GET /activity-log/project/:id/timeline`, ≤300); plan events and per-edit entries wait until those modules write to the log; SQL not yet run against a real database |
 | C18 | Project AI tab (chips, brief, tools) | 2595 | partial (Jenny) |
 | C19 | Files tab (folder-name check, twins, drag-drop, 10 MB) | 2537, 3513 | partial |
 
