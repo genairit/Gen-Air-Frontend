@@ -14,3 +14,11 @@ export interface IUserProfileValues {
   isQuoteApprover: boolean;
   signatureImageUrl: string;
 }
+
+export interface IFlaggedPerson {
+  userId: string;
+  name: string;
+  isConsultant: boolean;
+  isPlanApprover: boolean;
+  isQuoteApprover: boolean;
+}

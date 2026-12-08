@@ -1,3 +1,8 @@
+import {
+  BUTTON_SIZES,
+  BUTTON_VARIANTS,
+} from "../../../components/Button/constants/button.constants";
+
 import { useState } from "react";
 import { Box } from "@mui/material";
 import Card from "../../../components/Card/Card";
@@ -8,16 +13,16 @@ import { useTaskQuery } from "../../../hooks/queries/task.query";
 import type { IApiTask } from "../../../interfaces/task.interface";
 import { WAIT_WHO_CHOICES } from "../../../constants/task.constant";
 import InlineError from "../../../components/InlineError/InlineError";
+import { waitWhoNames } from "../../../utilities/user-profile.utility";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
+import { useFlaggedPeopleQuery } from "../../../hooks/queries/user-profile.query";
 import { getTodayInputValue, toDateInputValue } from "../../../utilities/task.utility";
 import { useUpdateTaskFollowUpMutation } from "../../../hooks/mutations/task.mutation";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
-import {
-  BUTTON_SIZES,
-  BUTTON_VARIANTS,
-} from "../../../components/Button/constants/button.constants";
 
 const TaskFollowUp = ({ task, canEdit }: { task: IApiTask; canEdit: boolean }) => {
+  const flagged = useFlaggedPeopleQuery();
+  const waitChoices = [...WAIT_WHO_CHOICES, ...waitWhoNames(flagged.data, task.taskType)];
   const styles = usePageStyles();
   const [edit, setEdit] = useState<{ waitingFor: string; date: string; version: string } | null>(
     null,
@@ -56,7 +61,7 @@ const TaskFollowUp = ({ task, canEdit }: { task: IApiTask; canEdit: boolean }) =
     <Card ariaLabel="עדכון מעקב">
       <Box sx={styles.grid({ minColumnWidth: 200, gap: "12px" })}>
         <Box sx={{ gridColumn: "1 / -1", ...styles.row({ gap: "6px" }) }}>
-          {WAIT_WHO_CHOICES.map(who => (
+          {waitChoices.map(who => (
             <Button
               key={who}
               text={who}

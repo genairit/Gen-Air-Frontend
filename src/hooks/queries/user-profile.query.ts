@@ -8,3 +8,10 @@ export const useUserProfilesQuery = (enabled = true) =>
     queryKey: [QUERY_ROOTS.USER_PROFILES],
     queryFn: () => userProfileService.getAll(),
   });
+
+export const useFlaggedPeopleQuery = () =>
+  useQuery({
+    queryKey: [QUERY_ROOTS.USER_PROFILES, "flagged"],
+    queryFn: () => userProfileService.getFlagged(),
+    staleTime: 60_000,
+  });

@@ -17,6 +17,7 @@ import QuotationWarnings from "./QuotationWarnings";
 import QuotationDecimalInput from "./QuotationDecimalInput";
 import { quotationMoney } from "../../../utilities/quotation.utility";
 import { QUOTATION_STATUS } from "../../../constants/quotation.constant";
+import ApproverNotice from "../../../components/ApproverNotice/ApproverNotice";
 import { QUOTATION_LIFECYCLE_BUTTON_SX } from "../../../constants/quotation.constant";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
@@ -135,6 +136,7 @@ const QuotationSummary: FC<IQuotationSummaryProps> = ({
             onAcknowledge={onAcknowledge}
           />
         )}
+        {isReview && <ApproverNotice label="מאשרי הצעות" role="quoteApprover" />}
         {canResubmit && onResubmit && (
           <Button disabled={blocked} onClick={onResubmit} text="שליחה מחדש לבדיקה" />
         )}

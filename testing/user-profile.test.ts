@@ -1,4 +1,6 @@
 import {
+  waitWhoNames,
+  namesWithRole,
   isProfileDirty,
   isProfileValid,
   toProfileValues,
@@ -40,4 +42,20 @@ test("payload trims and nulls blank signature fields", () => {
   const payload = toProfilePayload({ ...toProfileValues(stored), signatureText: "  יובל  " });
   assert.equal(payload.signatureText, "יובל");
   assert.equal(payload.signatureImageUrl, null);
+});
+
+const people = [
+  { userId: "a", name: "דנה", isConsultant: false, isQuoteApprover: true, isPlanApprover: false },
+  { userId: "b", name: "רון", isConsultant: true, isQuoteApprover: false, isPlanApprover: true },
+];
+
+test("names are picked by role flag", () => {
+  assert.deepEqual(namesWithRole(people, "quoteApprover"), ["דנה"]);
+  assert.deepEqual(namesWithRole(undefined, "consultant"), []);
+});
+
+test("wait-who names: consultants plus the approvers of that task type, no duplicates", () => {
+  assert.deepEqual(waitWhoNames(people, "quotation"), ["רון", "דנה"]);
+  assert.deepEqual(waitWhoNames(people, "planning"), ["רון"]);
+  assert.deepEqual(waitWhoNames(people, "general"), ["רון"]);
 });

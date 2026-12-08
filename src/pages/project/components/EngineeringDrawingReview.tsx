@@ -22,6 +22,7 @@ import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import { MOBILE_LAYOUT_QUERY } from "../../../constants/layout.constant";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
+import ApproverNotice from "../../../components/ApproverNotice/ApproverNotice";
 import { useDrawingMutation } from "../../../hooks/queries/engineering-drawing.query";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 
@@ -159,6 +160,9 @@ export default function EngineeringDrawingReview({
                 ))}
               </Box>
             </Box>
+            {drawing.status === "review" && (
+              <ApproverNotice role="planApprover" label="מאשרי תוכניות" />
+            )}
             {canSubmit && drawing.status === "ready" && (
               <TextField
                 maxLength={250}
