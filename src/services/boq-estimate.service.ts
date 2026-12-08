@@ -102,7 +102,8 @@ class BoqEstimateService {
       (value): value is IBoqQuotationResult =>
         isRecord(value) &&
         typeof value.quotationId === "string" &&
-        typeof value.created === "boolean",
+        typeof value.created === "boolean" &&
+        (value.drive === "saved" || value.drive === "failed"),
     );
   }
 

@@ -185,4 +185,6 @@ export interface IBoqEstimateInput {
 export interface IBoqQuotationResult {
   quotationId: string;
   created: boolean;
+  /** Whether the quote PDF and the workbook reached the project's Drive quotations folder. */
+  drive: "saved" | "failed";
 }

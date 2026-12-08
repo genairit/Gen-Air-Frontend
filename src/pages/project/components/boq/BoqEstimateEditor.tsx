@@ -84,7 +84,10 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
         onError: () => setFailed(BOQ_COPY.SAVE_ERROR),
         onSuccess: () =>
           mutations.produceQuotation.mutate(estimate.id, {
-            onSuccess: ({ quotationId }) => void navigate(buildQuotationPath(quotationId)),
+            onSuccess: ({ quotationId, drive }) => {
+              if (drive === "failed") setFailed(BOQ_COPY.DRIVE_ERROR);
+              else void navigate(buildQuotationPath(quotationId));
+            },
             onError: () => setFailed(BOQ_COPY.PRODUCE_ERROR),
           }),
       },
