@@ -1,6 +1,8 @@
 import {
+  toMonthBars,
   groupByPhase,
   topOpenBills,
+  collectedTotal,
   computeFigures,
 } from "../src/utilities/finance-dashboard.utility.ts";
 
@@ -57,4 +59,17 @@ test("a project without a phase sits in the not-started column; cards sort by du
     [1, 0, 2, 1],
   );
   assert.equal(columns[2].cards[0].projectId, "p4");
+});
+
+test("month bars scale to the largest value and totals add collections", () => {
+  const months = [
+    { month: "2026-10", submitted: 200, collected: 0 },
+    { month: "2026-11", submitted: 0, collected: 400 },
+  ];
+  const bars = toMonthBars(months);
+  assert.equal(bars[0].submittedRatio, 0.5);
+  assert.equal(bars[1].collectedRatio, 1);
+  assert.equal(bars[1].submittedRatio, 0);
+  assert.equal(collectedTotal(months), 400);
+  assert.deepEqual(toMonthBars([]), []);
 });

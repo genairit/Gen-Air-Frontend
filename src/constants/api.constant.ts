@@ -103,6 +103,7 @@ export const API_ENDPOINTS = {
   PURCHASING_FOLDERS: "/project-drive/purchasing",
   ENGINEERING_DRAWINGS: "/engineering-drawings",
   FINANCE: "/finance",
+  FINANCE_MONTHLY: "/finance/monthly",
   TRASH: "/trash",
   TRACKING: "/tracking",
   FOLLOW_UPS: "/follow-ups",

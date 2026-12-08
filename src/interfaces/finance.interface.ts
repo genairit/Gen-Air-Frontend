@@ -9,3 +9,9 @@ export interface IFinanceRow {
   orderTotal: number | null;
   customerName: string | null;
 }
+
+export interface IFinanceMonth {
+  month: string;
+  submitted: number;
+  collected: number;
+}

@@ -1,7 +1,9 @@
 import {
   openBills,
+  toMonthBars,
   topOpenBills,
   groupByPhase,
+  collectedTotal,
   computeFigures,
 } from "../../utilities/finance-dashboard.utility";
 
@@ -15,7 +17,6 @@ import { ICON_NAMES } from "../../constants/icon.constant";
 import { ROUTE_PATHS } from "../../constants/routes.constant";
 import EmptyState from "../../components/EmptyState/EmptyState";
 import InlineError from "../../components/InlineError/InlineError";
-import { useFinanceQuery } from "../../hooks/queries/finance.query";
 import { buildProjectTabPath } from "../../utilities/route.utility";
 import { DASHBOARD_COPY } from "../../constants/dashboard.constant";
 import LoadingState from "../../components/LoadingState/LoadingState";
@@ -23,11 +24,13 @@ import { formatMoney } from "../../utilities/project-billing.utility";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { PROJECT_TABS } from "../../constants/project-workspace.constant";
 import { PROJECT_PHASE_LABELS } from "../../constants/project-phase.constant";
+import { useFinanceQuery, useFinanceMonthlyQuery } from "../../hooks/queries/finance.query";
 
 const DashboardPage = () => {
   const page = usePageStyles();
   const navigate = useNavigate();
   const query = useFinanceQuery();
+  const monthly = useFinanceMonthlyQuery();
 
   if (query.isPending) return <LoadingState label={DASHBOARD_COPY.LOADING} />;
   if (query.isError) return <InlineError message={getApiErrorMessage(query.error)} />;
@@ -45,6 +48,8 @@ const DashboardPage = () => {
   const figures = computeFigures(rows);
   const columns = groupByPhase(rows);
   const bills = topOpenBills(rows);
+  const months = monthly.data ?? [];
+  const bars = toMonthBars(months);
   const widest = Math.max(1, ...columns.map(column => column.count));
   const widestBill = bills.length > 0 ? openBills(bills[0]) : 1;
   const tiles: [string, string, string, string | null][] = [
@@ -73,6 +78,14 @@ const DashboardPage = () => {
       null,
     ],
   ];
+  if (monthly.data) {
+    tiles.push([
+      formatMoney(collectedTotal(months)),
+      DASHBOARD_COPY.COLLECTED_12M,
+      DASHBOARD_COPY.MONTHLY_TITLE,
+      null,
+    ]);
+  }
 
   return (
     <Box sx={page.page}>
@@ -95,6 +108,38 @@ const DashboardPage = () => {
           </Card>
         ))}
       </Box>
+
+      {monthly.data && (
+        <Card gap="10px" ariaLabel={DASHBOARD_COPY.MONTHLY_TITLE}>
+          <Box component="h2" sx={DASHBOARD_STYLES.sectionTitle}>
+            {DASHBOARD_COPY.MONTHLY_TITLE}
+          </Box>
+          <Box sx={DASHBOARD_STYLES.chart}>
+            {bars.map(bar => (
+              <Box key={bar.month} sx={DASHBOARD_STYLES.chartMonth}>
+                <Box
+                  title={DASHBOARD_COPY.SUBMITTED}
+                  sx={DASHBOARD_STYLES.chartBar(bar.submittedRatio, false)}
+                />
+                <Box
+                  title={DASHBOARD_COPY.COLLECTED}
+                  sx={DASHBOARD_STYLES.chartBar(bar.collectedRatio, true)}
+                />
+              </Box>
+            ))}
+          </Box>
+          <Box sx={DASHBOARD_STYLES.chartLabels}>
+            {bars.map(bar => (
+              <Box key={bar.month} component="span">
+                {bar.label}
+              </Box>
+            ))}
+          </Box>
+          <Box component="span" sx={DASHBOARD_STYLES.caption}>
+            {DASHBOARD_COPY.SUBMITTED} (אפור) · {DASHBOARD_COPY.COLLECTED} (כהה)
+          </Box>
+        </Card>
+      )}
 
       <Box sx={DASHBOARD_STYLES.split}>
         <Card gap="10px">

@@ -79,6 +79,7 @@ export const QUERY_KEYS = {
   PURCHASING_FOLDERS: ["purchasing-folders"],
   PLANS_LIST: ["plans-list"],
   FINANCE: ["finance"],
+  FINANCE_MONTHLY: ["finance", "monthly"],
   TRASH: ["trash"],
   TRACKING: ["tracking"],
   FOLLOW_UPS: ["follow-ups"],

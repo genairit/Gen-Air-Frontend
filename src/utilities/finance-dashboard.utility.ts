@@ -1,5 +1,5 @@
 import { isProjectPhase } from "./project-phase.utility";
-import type { IFinanceRow } from "../interfaces/finance.interface";
+import type { IFinanceRow, IFinanceMonth } from "../interfaces/finance.interface";
 import { PROJECT_PHASES, type ProjectPhaseType } from "../constants/project-phase.constant";
 
 const TOP_OPEN_BILLS = 7;
@@ -75,3 +75,27 @@ export const groupByPhase = (rows: IFinanceRow[]): IPhaseColumn[] =>
       hidden: Math.max(0, inPhase.length - KANBAN_COLUMN_LIMIT),
     };
   });
+
+export interface IMonthBar {
+  month: string;
+  label: string;
+  submittedRatio: number;
+  collectedRatio: number;
+}
+
+const monthLabel = (month: string) =>
+  new Intl.DateTimeFormat("he-IL", { month: "short" }).format(new Date(`${month}-01T12:00:00Z`));
+
+/** Bars scaled to the largest month; a month with no money keeps zero height. */
+export const toMonthBars = (months: IFinanceMonth[]): IMonthBar[] => {
+  const widest = Math.max(1, ...months.flatMap(item => [item.submitted, item.collected]));
+  return months.map(item => ({
+    month: item.month,
+    label: monthLabel(item.month),
+    submittedRatio: item.submitted / widest,
+    collectedRatio: item.collected / widest,
+  }));
+};
+
+export const collectedTotal = (months: IFinanceMonth[]) =>
+  months.reduce((sum, item) => sum + item.collected, 0);
