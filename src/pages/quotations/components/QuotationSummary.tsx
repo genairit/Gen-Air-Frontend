@@ -3,6 +3,11 @@ import {
   quotationHasPaymentConflict,
 } from "../../../utilities/quotation-payment.utility";
 
+import {
+  targetFromDiscountAmount,
+  discountAmountFromTarget,
+} from "../../../utilities/quotation-discount.utility";
+
 import type { FC } from "react";
 import { Box } from "@mui/material";
 import Button from "./QuotationButton";
@@ -80,6 +85,20 @@ const QuotationSummary: FC<IQuotationSummaryProps> = ({
           step="0.01"
           type="number"
           disabled={disabled}
+          label="הנחה בסכום ₪ (מחשבת סכום יעד)"
+          value={discountAmountFromTarget(totals.subtotal, quotation.targetPretaxAmount)}
+          onChange={event =>
+            onChange({
+              ...quotation,
+              targetPretaxAmount: targetFromDiscountAmount(totals.subtotal, event.target.value),
+            })
+          }
+        />
+        <QuotationDecimalInput
+          min="0"
+          step="0.01"
+          type="number"
+          disabled={disabled}
           label="סכום סופי לפני מע״מ (יעד)"
           value={quotation.targetPretaxAmount ?? ""}
           onChange={event =>
@@ -87,7 +106,8 @@ const QuotationSummary: FC<IQuotationSummaryProps> = ({
           }
         />
         <Box component="span" className={styles.muted}>
-          סכום היעד גובר על אחוז ההנחה.
+          סכום היעד גובר על אחוז ההנחה. הנחה בסכום נשמרת כסכום יעד קבוע ואינה מתעדכנת כששורות
+          משתנות.
         </Box>
       </Card>
       <Card>
