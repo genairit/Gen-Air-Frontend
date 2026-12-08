@@ -106,7 +106,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
 | F1 | Unified plan entity (migrate drawings + execution plans) | `PLAN_STATUSES`, plan fields | todo |
-| F2 | Plans list page | 3947 | todo |
+| F2 | Plans list page | 3947 | partial — `/plans` (nav "תוכניות", engineering permissions): open/all/per-status tabs with counts, search, status-ordered table, project link. Lists the latest drawing per project (`GET /engineering-drawings`); row opens the project, not a plan drawer; apartment column and execution-plan sends wait for F1. Not browser-checked. |
 | F3 | Plan drawer: stepper, "עכשיו" card, file slots + Drive sync, drift, checklist, history | `openPlan` 4101 | partial (plans cards on dev) |
 | F4 | Transitions: review, approve/reject, send to client, send to execution, new version | 4113–4310 | partial |
 
