@@ -11,6 +11,7 @@ export const ROUTE_PATHS = {
   STOCK: "/stock",
   PURCHASING: "/purchasing",
   PLANS: "/plans",
+  ASSISTANT: "/assistant",
   BOQS: "/boqs",
   FINANCE: "/finance",
   DASHBOARD: "/dashboard",

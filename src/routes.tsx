@@ -18,6 +18,7 @@ import SettingsPage from "./pages/settings/SettingsPage";
 import CustomerPage from "./pages/customer/CustomerPage";
 import ContactsPage from "./pages/contacts/ContactsPage";
 import { ROUTE_PATHS } from "./constants/routes.constant";
+import AssistantPage from "./pages/assistant/AssistantPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
 import ApartmentPage from "./pages/apartment/ApartmentPage";
 import ComponentsShowcase from "./pages/ComponentsShowcase";
@@ -123,6 +124,10 @@ export const routes: RouteObject[] = [
                 <BoqsPage />
               </RequireFeature>
             ),
+          },
+          {
+            path: ROUTE_PATHS.ASSISTANT,
+            element: <AssistantPage />,
           },
           {
             path: ROUTE_PATHS.PLANS,

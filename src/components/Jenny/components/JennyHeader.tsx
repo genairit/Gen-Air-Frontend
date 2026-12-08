@@ -10,7 +10,7 @@ import { JENNY_COPY, JENNY_MARK_PRESETS } from "../../../constants/jenny.constan
 
 interface IJennyHeaderProps {
   titleId: string;
-  onClose: () => void;
+  onClose?: () => void;
   contextLabel: string;
   hasMessages?: boolean;
   isFullScreen: boolean;
@@ -53,9 +53,11 @@ const JennyHeader: FC<IJennyHeaderProps> = ({
             <Icon name={ICON_NAMES.ADD} color={ICON_COLORS.INHERIT} />
           </IconActionButton>
         )}
-        <IconActionButton onClick={onClose} label={JENNY_COPY.CLOSE}>
-          <Close />
-        </IconActionButton>
+        {onClose && (
+          <IconActionButton onClick={onClose} label={JENNY_COPY.CLOSE}>
+            <Close />
+          </IconActionButton>
+        )}
       </Box>
     </Box>
   );

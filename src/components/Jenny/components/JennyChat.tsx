@@ -9,9 +9,11 @@ interface IJennyChatProps {
   titleId: string;
   chat: IJennyChat;
   scope?: ReactNode;
-  onClose: () => void;
+  onClose?: () => void;
+  placeholder?: string;
   contextLabel: string;
   isFullScreen: boolean;
+  emptyState?: ReactNode;
   canOpenSources: boolean;
   inputRef: RefObject<HTMLTextAreaElement | null>;
 }
@@ -25,6 +27,8 @@ const JennyChat: FC<IJennyChatProps> = ({
   isFullScreen,
   canOpenSources,
   scope,
+  emptyState,
+  placeholder,
 }) => {
   const startNewChat = () => {
     chat.startNewChat();
@@ -48,8 +52,18 @@ const JennyChat: FC<IJennyChatProps> = ({
         canStartNewChat={chat.canStartNewChat}
       />
       {scope}
-      <JennyThread chat={chat} onRetry={retryAnswer} canOpenSources={canOpenSources} />
-      <JennyComposer chat={chat} inputRef={inputRef} isFullScreen={isFullScreen} />
+      <JennyThread
+        chat={chat}
+        onRetry={retryAnswer}
+        emptyState={emptyState}
+        canOpenSources={canOpenSources}
+      />
+      <JennyComposer
+        chat={chat}
+        inputRef={inputRef}
+        placeholder={placeholder}
+        isFullScreen={isFullScreen}
+      />
     </>
   );
 };

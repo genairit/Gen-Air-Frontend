@@ -7,6 +7,7 @@ import type { IJennyMarkSize, IJennyErrorFeedback } from "../interfaces/jenny.in
 
 export const JENNY_CONTEXT_TYPES = {
   PROJECT: "project",
+  WORKSPACE: "workspace",
 } as const;
 
 export type JennyContextType = (typeof JENNY_CONTEXT_TYPES)[keyof typeof JENNY_CONTEXT_TYPES];
@@ -115,6 +116,19 @@ export const JENNY_COPY = {
   ASSISTANT_PREFIX: "ג׳ני: ",
   USER_PREFIX: "ההודעה שלך: ",
   ANSWER_ANNOUNCEMENT_PREFIX: "ג׳ני ענתה: ",
+} as const;
+
+export const JENNY_WORKSPACE_COPY = {
+  CONTEXT_LABEL: "כל הארגון",
+  GREETING: "היי, אני ג׳ני. אפשר לשאול על המשימות, ההצעות והמחירון.",
+  HINT: "ג׳ני רואה את המשימות, ההצעות והמחירון, ורק קוראת: היא לא פותחת ולא משנה כלום.",
+  PLACEHOLDER: "כתבו שאלה על המשימות, ההצעות או המחירון…",
+  SUGGESTIONS: [
+    "מה פתוח אצלי היום?",
+    "אילו הצעות מחכות לתשובה?",
+    "אילו משימות דחופות יש?",
+    "מה המחיר של מעבה VRF LG בתפוקה 100,000 BTU?",
+  ],
 } as const;
 
 export const JENNY_SENDER_PREFIX: Record<JennyRoleType, string> = {

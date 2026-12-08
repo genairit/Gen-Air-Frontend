@@ -57,7 +57,7 @@ export const createProjectJennyContext = (projectId: string): IJennyContext => (
 });
 
 export const getJennyContextKey = (context: IJennyContext): string =>
-  `${context.type}:${context.id}`;
+  `${context.type}:${context.id ?? ""}`;
 
 export const createJennyMessage = ({
   role,
