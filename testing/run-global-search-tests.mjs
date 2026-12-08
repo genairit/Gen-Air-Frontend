@@ -116,6 +116,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/user-profile.test.ts",
+  output: "user-profile.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/quotation-scan.test.ts",
   output: "quotation-scan.test.mjs",
 });

@@ -20,6 +20,7 @@ export const QUERY_ROOTS = {
   TASK_COUNTS: "task-counts",
   TASK_TRANSITIONS: "task-transitions",
   USERS: "users",
+  USER_PROFILES: "user-profiles",
   CUSTOMER: "customer",
   CUSTOMERS: "customers",
   CUSTOMER_PROJECTS: "customer-projects",
