@@ -28,6 +28,7 @@ import { useQuery } from "@tanstack/react-query";
 import QuotationSummary from "./QuotationSummary";
 import QuotationPayments from "./QuotationPayments";
 import QuotationWorkspace from "./QuotationWorkspace";
+import QuotationRoomWizard from "./QuotationRoomWizard";
 import QuotationDiagnostics from "./QuotationDiagnostics";
 import { useLocation, useNavigate } from "react-router-dom";
 import QuotationDecimalInput from "./QuotationDecimalInput";
@@ -644,6 +645,9 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
       />
       {isEditorVisible && (
         <QuotationDiagnostics onChange={update} disabled={disabled} quotation={quotation} />
+      )}
+      {isEditorVisible && (
+        <QuotationRoomWizard onChange={update} disabled={disabled} quotation={quotation} />
       )}
       <QuotationPublicationNotice {...publication} />
       <QuotationCustomerDecision

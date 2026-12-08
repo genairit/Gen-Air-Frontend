@@ -139,3 +139,8 @@ await runBundledTest({
   input: "testing/text-setting.test.ts",
   output: "text-setting.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/quotation-room-wizard.test.ts",
+  output: "quotation-room-wizard.test.mjs",
+});
