@@ -7,6 +7,7 @@ import QuotationLinkedControl from "./QuotationLinkedControl";
 import { quotationLineMoney } from "../../../utilities/quotation.utility";
 import { useFocusAddedInput } from "../../../hooks/focus-added-input.hook";
 import type { IQuotationLine } from "../../../interfaces/quotation.interface";
+import { markAddedWords } from "../../../utilities/quotation-description.utility";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
 
 interface IQuotationItemRowProps {
@@ -38,6 +39,18 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
   const unitCount = quotationDecimalInput(line.quantity);
   const priceNeedsReview = !line.quotedPrice.trim() || Number(line.quotedPrice) === 0;
   const label = line.description || line.sku;
+  const addedWords = markAddedWords(line.catalogueDescription, line.description, line.sku);
+  const labelContent = addedWords
+    ? addedWords.map((segment, index) =>
+        segment.added ? (
+          <Box key={index} component="strong">
+            {segment.text}
+          </Box>
+        ) : (
+          segment.text
+        ),
+      )
+    : label;
   const details = [
     line.location,
     line.circuit && `מעגל ${line.circuit}`,
@@ -52,7 +65,7 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
       <Box component="tr" className={styles.item} data-role={line.equipmentRole}>
         <Box scope="row" component="th">
           {readOnly ? (
-            <Box component="span">{label}</Box>
+            <Box component="span">{labelContent}</Box>
           ) : (
             <Box
               type="button"
@@ -64,7 +77,7 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
               onClick={() => setExpanded(!expanded)}
               aria-controls={`line-details-${line.id}`}
             >
-              {label}
+              {labelContent}
               <Box component="span" aria-hidden="true">
                 {expanded ? "▴" : "▾"}
               </Box>

@@ -76,6 +76,8 @@ export interface IQuotationLine {
   parentItemId: string | null;
   includesThermostat: boolean;
   equipmentType: string | null;
+  /** The catalogue wording, present on quotes not yet approved; used to bold the words a person added. */
+  catalogueDescription?: string;
   requestedCapacityBtu: number | null;
 }
 export interface IQuotationSection {
@@ -185,9 +187,9 @@ export interface IQuotationPage {
 }
 export interface IQuotationListQuery {
   search: string;
+  mine?: boolean;
   batchCursor: string | null;
   status: TQuotationStatus | null;
-  mine?: boolean;
 }
 
 export interface IQuotationConfirmationView {

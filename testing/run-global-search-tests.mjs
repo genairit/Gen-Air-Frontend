@@ -89,3 +89,8 @@ await runBundledTest({
   input: "testing/finance-dashboard.test.ts",
   output: "finance-dashboard.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/quotation-description.test.ts",
+  output: "quotation-description.test.mjs",
+});
