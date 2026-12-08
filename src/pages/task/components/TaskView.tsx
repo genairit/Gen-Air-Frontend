@@ -143,6 +143,7 @@ const TaskView: FC<ITaskViewProps> = ({
         <TaskPlanDoneDialog
           onConfirm={recordPlanClose}
           context={getTaskLinkName(task)}
+          projectId={task.projectId}
           checklist={lists.planChecklist}
           onClose={() => setClosing(null)}
         />

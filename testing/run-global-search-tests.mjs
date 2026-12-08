@@ -191,6 +191,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/plan-file.test.ts",
+  output: "plan-file.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/task-unsent-quotation.test.ts",
   output: "task-unsent-quotation.test.mjs",
 });
