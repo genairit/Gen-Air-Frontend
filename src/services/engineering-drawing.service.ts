@@ -1,19 +1,21 @@
-import { httpClient, ensureResponse } from "./http-client.service";
-import { DRAWING_STATUS_LABELS } from "../constants/engineering-drawing.constant";
 import {
   isRecord,
+  isNumber,
   isArrayOf,
   hasStringFields,
-  isNumber,
   isNullableNumber,
   isNullableString,
 } from "../utilities/guards/primitive.guard";
+
 import type {
-  IDrawingDecision,
   IDrawingEvent,
-  IEngineeringDrawing,
+  IDrawingDecision,
   IDrawingSubmission,
+  IEngineeringDrawing,
 } from "../interfaces/engineering-drawing.interface";
+
+import { httpClient, ensureResponse } from "./http-client.service";
+import { DRAWING_STATUS_LABELS } from "../constants/engineering-drawing.constant";
 
 const strings = isArrayOf((x): x is string => typeof x === "string");
 const hasStatus = (record: Record<string, unknown>) =>
@@ -26,7 +28,10 @@ const isEvent = (x: unknown): x is IDrawingEvent =>
 const isDrawing = (x: unknown): x is IEngineeringDrawing =>
   isRecord(x) &&
   hasStatus(x) &&
-  hasStringFields(x, ["id", "fileName", "driveId", "driveVersion", "submitterId"]) &&
+  hasStringFields(x, ["id", "submitterId"]) &&
+  isNullableString(x.fileName) &&
+  isNullableString(x.driveId) &&
+  isNullableString(x.driveVersion) &&
   isNullableString(x.quotationId) &&
   isNullableNumber(x.quotationVersion) &&
   isNumber(x.version) &&
@@ -38,6 +43,10 @@ export const drawingService = {
   async list(projectId: string) {
     const url = path(projectId);
     return ensureResponse(url, (await httpClient.get<unknown>(url)).data, isArrayOf(isDrawing));
+  },
+  async start(projectId: string) {
+    const url = path(projectId) + "/start";
+    return ensureResponse(url, (await httpClient.post<unknown>(url)).data, isDrawing);
   },
   async submit(projectId: string, input: IDrawingSubmission) {
     const url = path(projectId);

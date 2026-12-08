@@ -19,11 +19,16 @@ export const useDrawingMutation = (projectId: string) => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (
-      input: { submission: IDrawingSubmission } | { id: string; decision: IDrawingDecision },
+      input:
+        | { start: true }
+        | { submission: IDrawingSubmission }
+        | { id: string; decision: IDrawingDecision },
     ) =>
-      "submission" in input
-        ? drawingService.submit(projectId, input.submission)
-        : drawingService.decide(projectId, input.id, input.decision),
+      "start" in input
+        ? drawingService.start(projectId)
+        : "submission" in input
+          ? drawingService.submit(projectId, input.submission)
+          : drawingService.decide(projectId, input.id, input.decision),
     onSuccess: row =>
       client.setQueryData<IEngineeringDrawing[]>(listKey(projectId), list => [
         row,

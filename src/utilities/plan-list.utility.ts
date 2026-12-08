@@ -7,7 +7,7 @@ const rank = (status: string) => {
   return index === -1 ? PLAN_LIST_STATUS_ORDER.length : index;
 };
 
-export const isOpenPlan = (plan: IPlanListEntry) => plan.status !== "complete";
+export const isOpenPlan = (plan: IPlanListEntry) => plan.status !== "executing";
 
 export const countForPlanTab = (plans: IPlanListEntry[], tab: string) => {
   if (tab === PLAN_LIST_TABS.ALL) return plans.length;
@@ -27,7 +27,7 @@ export const filterPlans = (plans: IPlanListEntry[], tab: string, search: string
         : plan.status === tab,
   );
   const bySearch = needle
-    ? byTab.filter(plan => normalize(`${plan.projectName} ${plan.submitterName}`).includes(needle))
+    ? byTab.filter(plan => normalize(`${plan.projectName} ${plan.parentProjectName ?? ""} ${plan.submitterName}`).includes(needle))
     : byTab;
 
   return [...bySearch].sort(

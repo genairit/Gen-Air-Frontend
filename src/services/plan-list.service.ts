@@ -14,6 +14,9 @@ const isPlanListEntry = (value: unknown): value is IPlanListEntry =>
   isRecord(value) &&
   hasStringFields(value, ["id", "projectId", "projectName", "status", "submitterName"]) &&
   isNumber(value.version) &&
+  isNullableString(value.parentProjectId) &&
+  isNullableString(value.parentProjectName) &&
+  isNullableString(value.executionStatus) &&
   isNullableString(value.updatedAt);
 
 class PlanListService {

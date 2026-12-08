@@ -7,6 +7,9 @@ const plan = (over: Partial<IPlanListEntry>): IPlanListEntry => ({
   id: "1",
   projectId: "p1",
   projectName: "מגדלי הים",
+  parentProjectId: null,
+  parentProjectName: null,
+  executionStatus: null,
   status: "review",
   version: 1,
   submitterName: "דנה כהן",
@@ -15,13 +18,13 @@ const plan = (over: Partial<IPlanListEntry>): IPlanListEntry => ({
 });
 
 const plans = [
-  plan({ id: "a", status: "complete" }),
+  plan({ id: "a", status: "executing" }),
   plan({ id: "b", status: "sent", projectName: "וילה" }),
   plan({ id: "c", status: "review", updatedAt: "2026-12-05T10:00:00Z" }),
   plan({ id: "d", status: "review" }),
 ];
 
-test("open excludes completed plans and counts match the tabs", () => {
+test("open excludes plans sent to execution and counts match the tabs", () => {
   assert.equal(countForPlanTab(plans, "open"), 3);
   assert.equal(countForPlanTab(plans, "all"), 4);
   assert.equal(countForPlanTab(plans, "review"), 2);

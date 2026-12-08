@@ -78,7 +78,7 @@ export default function EngineeringDrawingReview({
     <>
       <Box component="strong">{DRAWING_STATUS_LABELS[drawing.status]}</Box>
       <Box dir="auto" component="span">
-        {drawing.fileName} · גרסה {drawing.version}
+        {drawing.fileName ?? "טרם הוגש קובץ"} · גרסה {drawing.version}
       </Box>
       {constraints && <Box component="p">{constraints}</Box>}
       {mobile && (
@@ -97,7 +97,12 @@ export default function EngineeringDrawingReview({
           alignItems: "start",
         }}
       >
-        {(!mobile || tab === "plan") && (
+        {(!mobile || tab === "plan") && drawing.fileName === null && (
+          <Box component="p">
+            התוכנית בתכנון. כשהקובץ מוכן, בוחרים אותו מתיקיית התוכניות ומגישים לבדיקה.
+          </Box>
+        )}
+        {(!mobile || tab === "plan") && drawing.fileName !== null && (
           <EngineeringDrawingPdf
             id={drawing.id}
             key={drawing.id}
@@ -187,6 +192,7 @@ export default function EngineeringDrawingReview({
                 {actionButton("correct", !note.trim())}
               </>
             )}
+            {canSubmit && drawing.status === "complete" && actionButton("execute")}
             {canSubmit &&
               drawing.status === "accepted" &&
               actionButton("complete", checks.length !== drawing.checklist.length)}

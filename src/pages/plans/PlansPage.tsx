@@ -27,6 +27,14 @@ import { countForPlanTab, filterPlans } from "../../utilities/plan-list.utility"
 import { DRAWING_STATUS_LABELS } from "../../constants/engineering-drawing.constant";
 import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
 
+const EXECUTION_STATUS_LABELS: Record<string, string> = {
+  draft: "טיוטה",
+  pending: "ממתינה לאישור",
+  approved: "אושרה",
+  returned: "הוחזרה",
+  cancelled: "בוטלה",
+};
+
 const TAB_ORDER = [PLAN_LIST_TABS.OPEN, PLAN_LIST_TABS.ALL, ...PLAN_LIST_STATUS_ORDER];
 
 const statusLabel = (status: string) =>
@@ -42,9 +50,15 @@ const COLUMNS: IDataTableColumn<IPlanListEntry>[] = [
     header: PLAN_LIST_COPY.PROJECT,
     render: item => (
       <Box component={Link} sx={PLANS_STYLES.link} to={buildProjectPath(item.projectId)}>
-        {item.projectName}
+        {item.parentProjectName ?? item.projectName}
       </Box>
     ),
+  },
+  {
+    id: "location",
+    track: "minmax(110px, 1fr)",
+    header: PLAN_LIST_COPY.LOCATION,
+    render: item => (item.parentProjectName ? item.projectName : PLAN_LIST_COPY.WHOLE_PROJECT),
   },
   {
     id: "status",
@@ -57,6 +71,15 @@ const COLUMNS: IDataTableColumn<IPlanListEntry>[] = [
     track: "minmax(70px, 0.5fr)",
     header: PLAN_LIST_COPY.VERSION,
     render: item => item.version,
+  },
+  {
+    id: "execution",
+    track: "minmax(110px, 0.9fr)",
+    header: PLAN_LIST_COPY.EXECUTION,
+    render: item =>
+      item.executionStatus
+        ? (EXECUTION_STATUS_LABELS[item.executionStatus] ?? item.executionStatus)
+        : "—",
   },
   {
     id: "owner",

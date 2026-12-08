@@ -15,8 +15,10 @@ test("maps every stored drawing status onto a stepper stage", () => {
 test("follows the prototype's five stages in order", () => {
   assert.equal(PLAN_STAGES.length, 5);
   assert.deepEqual(
-    ["review", "ready", "sent", "accepted", "returned", "complete"].map(planStageIndex),
-    [1, 1, 2, 3, 3, 4],
+    ["planning", "review", "ready", "sent", "accepted", "returned", "complete", "executing"].map(
+      planStageIndex,
+    ),
+    [0, 1, 1, 2, 3, 3, 4, 4],
   );
   assert.equal(planStageIndex("unknown"), -1);
 });
