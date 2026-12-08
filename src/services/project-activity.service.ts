@@ -44,6 +44,10 @@ class ProjectActivityService {
     return ensureResponse(endpoint, response.data, isArrayOf(isProjectTimelineEntry));
   }
 
+  async addNote(projectId: string, text: string): Promise<void> {
+    await httpClient.post(API_ENDPOINTS.ACTIVITY_NOTE, { projectId, text });
+  }
+
   async getTransitions(projectId: string) {
     const endpoint = API_ENDPOINTS.projectTransitions(projectId);
     const response = await httpClient.get<unknown>(endpoint);

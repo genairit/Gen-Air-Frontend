@@ -19,12 +19,16 @@ import { Box } from "@mui/material";
 import Dot from "../../../components/Dot/Dot";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
+import ProjectNoteComposer from "./ProjectNoteComposer";
 import { theme } from "../../../constants/theme.constants";
 import Timeline from "../../../components/Timeline/Timeline";
+import { useSessionUser } from "../../../store/session.store";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import { sortByNewest } from "../../../utilities/date.utility";
 import CardHeader from "../../../components/CardHeader/CardHeader";
+import { PERMISSIONS } from "../../../constants/permission.constant";
 import { formatUpdatesBadge } from "../../../utilities/text.utility";
+import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
@@ -36,6 +40,7 @@ interface IProjectTimelineCardProps {
 
 const ProjectTimelineCard: FC<IProjectTimelineCardProps> = ({ projectId }) => {
   const styles = usePageStyles();
+  const canAddNote = hasPermission(useSessionUser(), PERMISSIONS.PROJECTS_UPDATE);
   const transitionsQuery = useProjectTransitionsQuery(projectId);
   const timelineQuery = useProjectTimelineQuery(projectId);
   const stageItems = sortByNewest(transitionsQuery.data ?? []).map((transition, index) => ({
@@ -67,6 +72,7 @@ const ProjectTimelineCard: FC<IProjectTimelineCardProps> = ({ projectId }) => {
           </Box>
         }
       />
+      {canAddNote && <ProjectNoteComposer projectId={projectId} />}
       {(transitionsQuery.isPending || timelineQuery.isPending) && <LoadingState />}
       {queryError && <InlineError message={getApiErrorMessage(queryError)} />}
       {isEmpty && (
