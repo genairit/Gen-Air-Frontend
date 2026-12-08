@@ -15,6 +15,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 const STALE_MS = 60_000;
 
 /** The editable lists with stored overrides applied; defaults are used while loading or on error. */
+export const useListSettingsLoaded = () =>
+  useQuery({
+    staleTime: STALE_MS,
+    queryKey: QUERY_KEYS.APP_SETTINGS,
+    queryFn: () => appSettingService.getAll(),
+  }).isSuccess;
+
 export const useListSettings = () => {
   const { data } = useQuery({
     staleTime: STALE_MS,

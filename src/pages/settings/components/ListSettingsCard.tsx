@@ -14,10 +14,15 @@ import Tabs from "../../../components/Tabs/Tabs";
 import Button from "../../../components/Button/Button";
 import TextField from "../../../components/TextField/TextField";
 import CardHeader from "../../../components/CardHeader/CardHeader";
-import { useListSettings, useSaveListSetting } from "../../../hooks/app-setting.hook";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import { formatListText, parseListText } from "../../../utilities/app-setting.utility";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
+import {
+  useListSettings,
+  useListSettingsLoaded,
+  useSaveListSetting,
+} from "../../../hooks/app-setting.hook";
 
 const TAB_ITEMS = APP_SETTING_LIST_KEY_VALUES.map(id => ({
   id,
@@ -86,6 +91,7 @@ const ListEditor = ({ listKey }: IListEditorProps) => {
 };
 
 const ListSettingsCard = () => {
+  const loaded = useListSettingsLoaded();
   const [key, setKey] = useState<AppSettingListKeyType>(APP_SETTING_LIST_KEY_VALUES[0]);
 
   return (
@@ -97,7 +103,8 @@ const ListSettingsCard = () => {
         ariaLabel={APP_SETTINGS_COPY.LIST}
         onChange={value => setKey(value as AppSettingListKeyType)}
       />
-      <ListEditor key={key} listKey={key} />
+      {/* the editor seeds its text once, so wait for the saved lists instead of editing the defaults */}
+      {loaded ? <ListEditor key={key} listKey={key} /> : <LoadingState />}
     </Card>
   );
 };

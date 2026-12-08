@@ -12,6 +12,8 @@ const user = (permissions: string[]) => ({ permissions }) as unknown as IApiAuth
 
 test("finds the project behind a project, apartment or new-quotation page", () => {
   assert.equal(resolveContextRoute("/projects/p1").projectId, "p1");
+  assert.equal(resolveContextRoute("/projects/new").projectId, null);
+  assert.equal(resolveContextRoute("/projects/p1/apartments/new").projectId, null);
   assert.equal(resolveContextRoute("/projects/p1/edit").projectId, "p1");
   assert.equal(resolveContextRoute("/projects/p1/quotations/new").projectId, "p1");
   assert.equal(resolveContextRoute("/projects/b1/apartments/a1").projectId, "a1");

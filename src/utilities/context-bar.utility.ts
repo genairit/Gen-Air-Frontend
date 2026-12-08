@@ -26,6 +26,13 @@ export interface IContextAction {
 
 /** The project or client the current page is about (an apartment is a project of its own). */
 export const resolveContextRoute = (pathname: string): IContextRoute => {
+  // "new" is a form, not an id: there is no record to describe yet
+  if (
+    matchPath(ROUTE_PATHS.NEW_PROJECT, pathname) ||
+    matchPath(ROUTE_PATHS.NEW_APARTMENT, pathname)
+  ) {
+    return { projectId: null, customerId: null };
+  }
   const apartment = matchPath(ROUTE_PATHS.APARTMENT, pathname);
   const project =
     matchPath(ROUTE_PATHS.PROJECT, pathname) ??
