@@ -24,6 +24,7 @@ export interface IApiBuildingDeveloperDetails {
   tenantSheetUrl: string | null;
   retentionTerms: string | null;
   insuranceTerms: string | null;
+  tamaApartments: string | null;
 }
 
 export interface IBuildingDeveloperDetailsInput {
@@ -32,6 +33,7 @@ export interface IBuildingDeveloperDetailsInput {
   developerPaymentTerms: string | null;
   developerRetentionTerms: string | null;
   developerInsuranceTerms: string | null;
+  tamaApartments: string | null;
 }
 
 export interface IBuildingDeveloperDetailsFormValues {
@@ -40,6 +42,7 @@ export interface IBuildingDeveloperDetailsFormValues {
   tenantSheetUrl: string;
   retentionTerms: string;
   insuranceTerms: string;
+  tamaApartments: string;
 }
 
 export interface IApiDeveloperOrdersRead {

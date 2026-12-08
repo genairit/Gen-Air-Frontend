@@ -83,6 +83,7 @@ export const APARTMENT_TABLE_HEADERS = {
   APARTMENT: "דירה",
   END_CUSTOMER: "לקוח קצה",
   STAGE: "שלב",
+  UNIT_STATUS: "סטטוס",
   QUOTATION: "הצעת מחיר",
   ORDER: "הזמנה",
   ORDER_AMOUNT: "סכום הזמנה",

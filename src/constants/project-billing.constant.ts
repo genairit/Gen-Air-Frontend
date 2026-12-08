@@ -25,6 +25,7 @@ export const BUILDING_DETAILS_FIELDS = {
   PAYMENT_TERMS: "תנאי תשלום",
   RETENTION_TERMS: "עכבון",
   INSURANCE_TERMS: "ביטוח",
+  TAMA_APARTMENTS: 'דירות תמ"א 38 (למשל 19,20,25-28 · "אין" אם אין)',
   TENANT_SHEET: "טבלת דיירים",
 } as const;
 
