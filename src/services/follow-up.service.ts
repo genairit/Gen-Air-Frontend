@@ -6,7 +6,8 @@ import { isRecord, isArrayOf, hasStringFields } from "../utilities/guards/primit
 const isNotice = (value: unknown): value is IFollowUps["quotations"][number] =>
   isRecord(value) &&
   hasStringFields(value, ["kind", "quotationId", "number", "since"]) &&
-  (value.kind === "stale_draft" || value.kind === "awaiting_customer");
+  (value.kind === "stale_draft" || value.kind === "awaiting_customer") &&
+  (value.sourceVersion === null || typeof value.sourceVersion === "number");
 
 const isFollowUps = (value: unknown): value is IFollowUps =>
   isRecord(value) && isArrayOf(isNotice)(value.quotations);

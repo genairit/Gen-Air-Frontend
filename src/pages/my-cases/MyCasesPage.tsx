@@ -33,12 +33,13 @@ import { ROUTE_PATHS } from "../../constants/routes.constant";
 import { useMyOpenTasks } from "../../hooks/my-open-tasks.hook";
 import EmptyState from "../../components/EmptyState/EmptyState";
 import type { IApiTask } from "../../interfaces/task.interface";
+import { addDaysToDateInput } from "../../utilities/date.utility";
 import InlineError from "../../components/InlineError/InlineError";
 import SelectField from "../../components/SelectField/SelectField";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
-import { useFollowUpsQuery } from "../../hooks/queries/follow-up.query";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
+import { useFollowUpsQuery, useSnoozeFollowUpMutation } from "../../hooks/queries/follow-up.query";
 
 const ALL = "";
 
@@ -49,6 +50,7 @@ const MyCasesPage = () => {
   const [projectKey, setProjectKey] = useState(ALL);
   const { data: tasks = [], isLoading, isError } = useMyOpenTasks();
   const followUps = useFollowUpsQuery().data?.quotations ?? [];
+  const snooze = useSnoozeFollowUpMutation();
 
   if (isLoading) return <LoadingState />;
   if (isError) {
@@ -125,6 +127,21 @@ const MyCasesPage = () => {
                     : `${FOLLOW_UP_COPY.AWAITING_HINT} ${new Date(notice.since).toLocaleDateString("he-IL")}`}
                 </Box>
               </Box>
+              {notice.sourceVersion !== null && (
+                <Button
+                  size="compact"
+                  disabled={snooze.isPending}
+                  text={FOLLOW_UP_COPY.STILL_WAITING}
+                  onClick={() => {
+                    if (notice.sourceVersion === null) return;
+                    snooze.mutate({
+                      id: notice.quotationId,
+                      version: notice.sourceVersion,
+                      date: addDaysToDateInput(FOLLOW_UP_COPY.SNOOZE_DAYS),
+                    });
+                  }}
+                />
+              )}
               <Chip
                 variant={notice.kind === "stale_draft" ? CHIP_VARIANTS.INSET : CHIP_VARIANTS.ALERT}
                 label={

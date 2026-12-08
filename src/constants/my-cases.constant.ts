@@ -24,6 +24,8 @@ export const FOLLOW_UP_COPY = {
   AWAITING_CUSTOMER: "ממתינה ללקוח",
   STALE_DRAFT_HINT: "לא נערכה 3 ימים",
   AWAITING_HINT: "נשלחה",
+  STILL_WAITING: "עדיין מחכה",
+  SNOOZE_DAYS: 3,
 } as const;
 
 export const MY_CASES_COPY = {
