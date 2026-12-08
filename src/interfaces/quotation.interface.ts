@@ -117,6 +117,8 @@ export interface IQuotation {
   customerId: string;
   customerName?: string;
   internalNotes: string;
+  /** Printed on the customer PDF before the standard terms. */
+  customerNote: string;
   discountPercent: string;
   projectId: string | null;
   status: TQuotationStatus;
@@ -287,6 +289,7 @@ export interface IQuotationSavePayload extends Pick<
   | "apartmentOfferType"
   | "saleType"
   | "internalNotes"
+  | "customerNote"
 > {
   sections: IQuotationSaveSection[];
 }

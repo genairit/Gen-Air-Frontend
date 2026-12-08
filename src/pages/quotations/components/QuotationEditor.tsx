@@ -44,7 +44,6 @@ import { USER_ROLES } from "../../../constants/user-role.constant";
 import { useElementFocus } from "../../../hooks/element-focus.hook";
 import QuotationSalesAgentPicker from "./QuotationSalesAgentPicker";
 import { useQuotationPdf } from "../../../hooks/quotation-pdf.hook";
-import { useQuotationSheet, QUOTATION_SHEET_COPY } from "../../../hooks/quotation-sheet.hook";
 import QuotationCustomerDecision from "./QuotationCustomerDecision";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import QuotationPublicationNotice from "./QuotationPublicationNotice";
@@ -82,6 +81,7 @@ import { quotationNeedsCorrection } from "../../../utilities/quotation-rejection
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 import { quotationLifecycleTimeline } from "../../../utilities/quotation-lifecycle.utility";
 import { useUnsavedChangesNavigation } from "../../../hooks/unsaved-changes-navigation.hook";
+import { useQuotationSheet, QUOTATION_SHEET_COPY } from "../../../hooks/quotation-sheet.hook";
 import { quotationCancellationView } from "../../../utilities/quotation-cancellation.utility";
 import { useQuotationApartmentSharing } from "../../../hooks/quotation-apartment-sharing.hook";
 import { useQuotationDeletedNavigation } from "../../../hooks/quotation-deleted-navigation.hook";
@@ -399,16 +399,16 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
               )}
               {canExport && (
                 <Button
-                  disabled={blocked || sheet.busy}
                   onClick={sheet.downloadExcel}
+                  disabled={blocked || sheet.busy}
                   variant={BUTTON_VARIANTS.NEUTRAL}
                   text={sheet.busy ? QUOTATION_SHEET_COPY.EXCEL_BUSY : QUOTATION_SHEET_COPY.EXCEL}
                 />
               )}
               {canExport && (
                 <Button
-                  disabled={blocked || sheet.busy}
                   onClick={sheet.copyForFinance}
+                  disabled={blocked || sheet.busy}
                   variant={BUTTON_VARIANTS.NEUTRAL}
                   text={QUOTATION_SHEET_COPY.FINANCE}
                 />
@@ -599,6 +599,16 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
             <Accordion elevation={0} disableGutters className={styles.detailsDisclosure}>
               <AccordionSummary>פרטים נוספים</AccordionSummary>
               <AccordionDetails>
+                <TextField
+                  multiline
+                  minRows={3}
+                  maxLength={2000}
+                  type={FIELD_TYPES.TEXT}
+                  value={quotation.customerNote}
+                  disabled={disabled || isSummaryVisible}
+                  title="הערה ללקוח (מודפסת בהצעה לפני התנאים)"
+                  onChange={customerNote => update({ ...quotation, customerNote })}
+                />
                 <TextField
                   multiline
                   minRows={3}
