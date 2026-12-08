@@ -116,6 +116,13 @@ export const toDateInputValue = (date: string | null) =>
 
 export const getTodayInputValue = () => formatDate(new Date(), DATE_FORMAT.DATE_INPUT);
 
+/** Follow-up date for a task waiting on someone: keep a future one, else three days from now. */
+export const getFollowUpInputValue = (current: string | null) => {
+  const existing = toDateInputValue(current);
+  if (existing && existing >= getTodayInputValue()) return existing;
+  return formatDate(new Date(Date.now() + 3 * 86400000), DATE_FORMAT.DATE_INPUT);
+};
+
 export const formatAssigneeLabel = (task: IApiTask) => {
   if (!task.assignee) {
     return TASKS_PAGE_COPY.POOL;
