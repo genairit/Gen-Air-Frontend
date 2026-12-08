@@ -15,7 +15,6 @@ import { usePageStyles } from "../../page.style";
 import Button from "../../../components/Button/Button";
 import { type FC, lazy, Suspense, useState } from "react";
 import { useSessionUser } from "../../../store/session.store";
-import { TASK_STATUSES } from "../../../constants/task.constant";
 import { TASK_TYPES } from "../../../constants/task-type.constant";
 import TaskFormPopup from "../../task-form/components/TaskFormPopup";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -23,6 +22,7 @@ import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
+import { TASK_STATUSES, isAwaitingAnswer } from "../../../constants/task.constant";
 import type { IApiTask, IUrgencyConfirmation } from "../../../interfaces/task.interface";
 import { getTaskLinkName, formatUrgencyRecipient } from "../../../utilities/task.utility";
 import UrgencyConfirmPopup from "../../../components/UrgencyConfirmPopup/UrgencyConfirmPopup";
@@ -83,7 +83,7 @@ const TaskView: FC<ITaskViewProps> = ({
   return (
     <Box sx={styles.page}>
       <TaskHeaderCard task={task} onStatusChange={changeStatus} canChangeStatus={canChangeStatus} />
-      {task.status === TASK_STATUSES.WAITING_FOR_RESPONSE && (
+      {isAwaitingAnswer(task.status) && (
         <TaskFollowUp task={task} key={task.id} canEdit={canChangeStatus} />
       )}
       {task.taskType === TASK_TYPES.QUOTATION && <TaskQuotations taskId={task.id} />}

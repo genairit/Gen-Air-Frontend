@@ -16,6 +16,12 @@ export const TASK_STATUSES = {
 
 export type TaskStatusType = (typeof TASK_STATUSES)[keyof typeof TASK_STATUSES];
 
+/** Statuses that wait on somebody outside the task; both carry a "who" and a follow-up date. */
+export const isAwaitingAnswer = (status: TaskStatusType): boolean =>
+  status === TASK_STATUSES.WAITING_FOR_RESPONSE || status === TASK_STATUSES.SENT_FOR_APPROVAL;
+
+export const WAIT_WHO_CHOICES = ["לקוח", "אדריכל", "יזם", "יועץ"] as const;
+
 export const TASK_STATUS_VALUES: TaskStatusType[] = Object.values(TASK_STATUSES);
 
 export const TASK_STATUS_LABELS: Record<TaskStatusType, string> = {

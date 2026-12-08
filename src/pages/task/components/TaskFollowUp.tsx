@@ -6,11 +6,16 @@ import Button from "../../../components/Button/Button";
 import TextField from "../../../components/TextField/TextField";
 import { useTaskQuery } from "../../../hooks/queries/task.query";
 import type { IApiTask } from "../../../interfaces/task.interface";
+import { WAIT_WHO_CHOICES } from "../../../constants/task.constant";
 import InlineError from "../../../components/InlineError/InlineError";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { getTodayInputValue, toDateInputValue } from "../../../utilities/task.utility";
 import { useUpdateTaskFollowUpMutation } from "../../../hooks/mutations/task.mutation";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
+import {
+  BUTTON_SIZES,
+  BUTTON_VARIANTS,
+} from "../../../components/Button/constants/button.constants";
 
 const TaskFollowUp = ({ task, canEdit }: { task: IApiTask; canEdit: boolean }) => {
   const styles = usePageStyles();
@@ -39,7 +44,7 @@ const TaskFollowUp = ({ task, canEdit }: { task: IApiTask; canEdit: boolean }) =
   if (!edit)
     return (
       <Card ariaLabel="מעקב אחר תשובה">
-        <Box component="strong">מעקב אחר תשובה</Box>
+        <Box component="strong">מעקב אחר תשובה או אישור</Box>
         <Box component="span">
           {task.waitingFor || "טרם נבחר גורם משיב"}
           {date && ` · מעקב ${date}`}
@@ -50,6 +55,17 @@ const TaskFollowUp = ({ task, canEdit }: { task: IApiTask; canEdit: boolean }) =
   return (
     <Card ariaLabel="עדכון מעקב">
       <Box sx={styles.grid({ minColumnWidth: 200, gap: "12px" })}>
+        <Box sx={{ gridColumn: "1 / -1", ...styles.row({ gap: "6px" }) }}>
+          {WAIT_WHO_CHOICES.map(who => (
+            <Button
+              key={who}
+              text={who}
+              size={BUTTON_SIZES.COMPACT}
+              onClick={() => setEdit({ ...edit, waitingFor: edit.waitingFor === who ? "" : who })}
+              variant={edit.waitingFor === who ? BUTTON_VARIANTS.PRIMARY : BUTTON_VARIANTS.NEUTRAL}
+            />
+          ))}
+        </Box>
         <TextField
           isRequired
           maxLength={200}
