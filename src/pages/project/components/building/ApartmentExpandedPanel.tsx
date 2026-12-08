@@ -1,9 +1,13 @@
 import { Box } from "@mui/material";
 import type { FC, ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import Chip from "../../../../components/Chip/Chip";
 import Button from "../../../../components/Button/Button";
 import { theme } from "../../../../constants/theme.constants";
+import { TASK_STATUSES } from "../../../../constants/task.constant";
+import { useTasksQuery } from "../../../../hooks/queries/task.query";
 import { APARTMENT_COLUMN_STYLES } from "./columns/apartment-columns.style";
+import { buildEditApartmentPath } from "../../../../utilities/route.utility";
 import { APARTMENT_ROW_COPY } from "../../../../constants/apartment.constant";
 import { findStage, hasTamaNote } from "../../../../utilities/apartment.utility";
 import { getOrderAmount } from "../../../../utilities/apartment-commercial-cell.utility";
@@ -60,6 +64,11 @@ const ApartmentExpandedPanel: FC<IApartmentExpandedPanelProps> = ({
 }) => {
   const stage = findStage(stages, apartment.stageId);
   const orderAmount = getOrderAmount(apartment.commercial);
+  const navigate = useNavigate();
+  const tasksQuery = useTasksQuery({ projectId: apartment.id });
+  const openTasks = (tasksQuery.data?.pages.flatMap(page => page.items) ?? []).filter(
+    task => task.status !== TASK_STATUSES.COMPLETED,
+  ).length;
   const contact = [apartment.contactName, apartment.contactRole].filter(Boolean).join(" · ");
 
   return (
@@ -80,6 +89,26 @@ const ApartmentExpandedPanel: FC<IApartmentExpandedPanelProps> = ({
             />
             {hasTamaNote(apartment.notes) && <Chip label={APARTMENT_ROW_COPY.TAMA} />}
           </Box>
+        </Field>
+        {apartment.parentProjectId && (
+          <Field label={APARTMENT_ROW_COPY.EDIT_TITLE}>
+            <Button
+              text={APARTMENT_ROW_COPY.EDIT}
+              variant={BUTTON_VARIANTS.NEUTRAL}
+              onClick={() =>
+                navigate(buildEditApartmentPath(apartment.parentProjectId ?? "", apartment.id))
+              }
+            />
+          </Field>
+        )}
+        <Field label={APARTMENT_ROW_COPY.TASKS}>
+          {tasksQuery.isSuccess && openTasks === 0 ? (
+            <Muted text={APARTMENT_ROW_COPY.NO_TASKS} />
+          ) : (
+            <Box component="b">
+              {tasksQuery.isSuccess ? `${openTasks} ${APARTMENT_ROW_COPY.OPEN_TASKS}` : "…"}
+            </Box>
+          )}
         </Field>
         <Field label={APARTMENT_ROW_COPY.CUSTOMER}>
           {apartment.customerName ? (

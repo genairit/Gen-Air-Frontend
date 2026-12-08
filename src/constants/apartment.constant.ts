@@ -90,6 +90,11 @@ export const APARTMENT_TABLE_HEADERS = {
 } as const;
 
 export const APARTMENT_ROW_COPY = {
+  EDIT_TITLE: "עריכה",
+  EDIT: "עריכת הדירה",
+  TASKS: "משימות",
+  NO_TASKS: "אין משימות",
+  OPEN_TASKS: "משימות פתוחות",
   EXPAND: "תקציר הדירה",
   COLLAPSE: "סגירת התקציר",
   CHANGE_STATUS: "שינוי סטטוס הדירה",
