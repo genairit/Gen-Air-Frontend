@@ -7,3 +7,6 @@ export const CONDENSER_COPY = {
   NONE_FOUND: "לא נמצא מעבה מתאים בקטלוג",
   RECOMMENDED: "מומלץ",
 } as const;
+
+/** Largest page the catalogue search returns; the default of 20 can miss the right-sized unit. */
+export const CONDENSER_CATALOGUE_LIMIT = 100;

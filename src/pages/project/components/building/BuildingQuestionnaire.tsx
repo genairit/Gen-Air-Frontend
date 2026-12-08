@@ -19,10 +19,10 @@ const BuildingQuestionnaire: FC<IBuildingQuestionnaireProps> = ({ projectId, can
 
   return (
     <BuildingQuestionnaireCard
+      key={projectId}
       canEdit={canEdit}
       projectId={projectId}
       initial={query.data.answers}
-      key={query.data.updatedAt ?? "new"}
     />
   );
 };

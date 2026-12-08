@@ -238,7 +238,7 @@ const QuotationCustomerDecision: FC<Props> = ({
                   title="נמען לשליחה שבוצעה ידנית"
                 />
               )}
-              {canSend && !outstanding && checks.length > 0 && (
+              {(canSend || recordManually) && !outstanding && checks.length > 0 && (
                 <Box sx={{ display: "grid", gap: 0.5 }}>
                   <Box component="b">{QUOTATION_SEND_CHECK_COPY.TITLE}</Box>
                   {checks.map(check => (
@@ -276,10 +276,12 @@ const QuotationCustomerDecision: FC<Props> = ({
                 )}
                 {outstanding || recordManually ? (
                   <Button
-                    disabled={locked || !address}
                     variant={BUTTON_VARIANTS.SECONDARY}
                     onClick={() => action.mutate("record")}
                     text={outstanding ? "אימתתי מסירה לכל הנמענים" : "שמירת תיעוד השליחה"}
+                    disabled={
+                      locked || !address || (!outstanding && checks.length > 0 && !checksConfirmed)
+                    }
                   />
                 ) : (
                   <Button

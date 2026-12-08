@@ -28,16 +28,20 @@ import { useNavigate } from "react-router-dom";
 import { useStyles } from "./MyCasesPage.style";
 import Button from "../../components/Button/Button";
 import { ICON_NAMES } from "../../constants/icon.constant";
+import { useSessionUser } from "../../store/session.store";
 import { CHIP_VARIANTS } from "../../constants/chip.constant";
 import { ROUTE_PATHS } from "../../constants/routes.constant";
 import { useMyOpenTasks } from "../../hooks/my-open-tasks.hook";
 import EmptyState from "../../components/EmptyState/EmptyState";
 import type { IApiTask } from "../../interfaces/task.interface";
 import { addDaysToDateInput } from "../../utilities/date.utility";
+import { PERMISSIONS } from "../../constants/permission.constant";
 import InlineError from "../../components/InlineError/InlineError";
 import SelectField from "../../components/SelectField/SelectField";
+import { hasPermission } from "../../utilities/permission.utility";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
+import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
 import { useFollowUpsQuery, useSnoozeFollowUpMutation } from "../../hooks/queries/follow-up.query";
 
@@ -51,6 +55,7 @@ const MyCasesPage = () => {
   const { data: tasks = [], isLoading, isError } = useMyOpenTasks();
   const followUps = useFollowUpsQuery().data?.quotations ?? [];
   const snooze = useSnoozeFollowUpMutation();
+  const canUpdateQuotations = hasPermission(useSessionUser(), PERMISSIONS.QUOTATIONS_UPDATE);
 
   if (isLoading) return <LoadingState />;
   if (isError) {
@@ -111,6 +116,7 @@ const MyCasesPage = () => {
             </Box>
             <Chip label={`${followUps.length}`} variant={CHIP_VARIANTS.PLAIN} />
           </Box>
+          {snooze.isError && <InlineError message={getApiErrorMessage(snooze.error)} />}
           {followUps.map(notice => (
             <Box sx={styles.caseRow} key={notice.quotationId}>
               <Box
@@ -127,7 +133,7 @@ const MyCasesPage = () => {
                     : `${FOLLOW_UP_COPY.AWAITING_HINT} ${new Date(notice.since).toLocaleDateString("he-IL")}`}
                 </Box>
               </Box>
-              {notice.sourceVersion !== null && (
+              {notice.sourceVersion !== null && canUpdateQuotations && (
                 <Button
                   size="compact"
                   disabled={snooze.isPending}
