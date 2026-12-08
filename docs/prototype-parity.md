@@ -34,7 +34,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
 | B1 | Nav entries and order (17) with permission/role gating | `NAV` 1093 | partial (existing entries reordered to prototype order; entries for pages not built yet — quotes, plans, BOQs, finance, home, stock, purchasing, assistant, tracking — are added with their epics) |
-| B2 | Nav counts (my tasks, open quotes, projects, clients, contacts, unsent plans, catalogue) | `renderNav` 1130 | partial: BE `GET /nav-counts` + sidebar badges for projects/tasks/clients/contacts/catalogue; quotes and unsent plans wait for their nav entries |
+| B2 | Nav counts (my tasks, open quotes, projects, clients, contacts, unsent plans, catalogue) | `renderNav` 1130 | partial: BE `GET /nav-counts` + sidebar badges for projects/tasks/quotes/clients/contacts/catalogue; unsent plans wait for the plans page |
 | B3 | Default route by role (board for billing/admin, home otherwise) | 1112 | partial: `/` is now התיקים שלי (tasks grouped into cases), projects board moved to `/projects`; people without tasks.read go to the board; billing/admin dashboard waits for the finance epic |
 | B4 | Page titles/subtitles + time-of-day greeting | `TITLES` 1269 | partial (subtitles for existing pages + greeting on the board; titles for new pages come with their epics) |
 | B5 | Mobile bottom bar (4 + עוד sheet) | `moreSheet` 1122 | partial |
@@ -80,7 +80,7 @@ Goal: the app matches the **GENAIR הנדסה** prototype in data, abilities, co
 
 | ID | Item | Prototype ref | Status |
 |---|---|---|---|
-| E1 | Quotes list page + filters + summary | `VIEWS.quotes` 4392 | todo |
+| E1 | Quotes list page + filters + summary | `VIEWS.quotes` 4392 | partial: `/quotations` with nav entry + count, status tabs with counts, search, list with client · project, status, agent, updated, pre-VAT total, summary line, back link from a quote; "mine", follow-up (3+ days), archive, rev/BOQ tags, scan-old-quote and new-quote buttons todo |
 | E2 | Numbering YYMM-NNNNNN, revisions, archive, version chips | 4383, `qRev` | partial |
 | E3 | Create flow + defaults + REFUND line | 4504 | partial |
 | E4 | Line table: kinds, typeahead popup, keyboard, nosale, red rows | 4885, 5136 | partial |

@@ -8,6 +8,7 @@ export const APP_NAVIGATION_ITEMS: INavigationItem[] = [
   { id: ROUTE_PATHS.HOME, label: "התיקים שלי", icon: ICON_NAMES.HOME },
   { id: ROUTE_PATHS.TASKS, label: "משימות", icon: ICON_NAMES.TASKS },
   { id: ROUTE_PATHS.BOARD, label: "פרויקטים", icon: ICON_NAMES.PROJECTS },
+  { id: ROUTE_PATHS.QUOTATIONS, label: "הצעות מחיר", icon: ICON_NAMES.DOCUMENT },
   { id: ROUTE_PATHS.CUSTOMERS, label: "לקוחות", icon: ICON_NAMES.CUSTOMER },
   { id: ROUTE_PATHS.CONTACTS, label: "אנשי קשר", icon: ICON_NAMES.CONTACTS },
   { id: ROUTE_PATHS.AIRFLOW, label: "מחשבון CFM", icon: ICON_NAMES.AIR },
@@ -31,6 +32,7 @@ export const MOBILE_NAVIGATION_ITEMS: INavigationItem[] = [
 export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.HOME]: "התיקים שלי",
   [ROUTE_PATHS.CATALOGUE]: "כרטיס פריט",
+  [ROUTE_PATHS.QUOTATIONS]: "הצעות מחיר",
   [ROUTE_PATHS.QUOTATION_CLONE]: "שכפול הצעת מחיר",
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: "הצעת מחיר חדשה",
   [ROUTE_PATHS.QUOTATION]: "הצעת מחיר",
@@ -57,6 +59,7 @@ export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
 };
 
 export const PAGE_SUBTITLE_BY_ROUTE: Record<string, string> = {
+  [ROUTE_PATHS.QUOTATIONS]: "כל הצעות המחיר של כל הפרויקטים",
   [ROUTE_PATHS.BOARD]: "כל הפרויקטים והבניינים",
   [ROUTE_PATHS.AIRFLOW]: "חישוב ספיקות אוויר",
   [ROUTE_PATHS.TASKS]: "כל משימה מקושרת ללקוח, פרויקט או דירה",
@@ -69,7 +72,8 @@ export const PAGE_SUBTITLE_BY_ROUTE: Record<string, string> = {
 export const ACTIVE_NAVIGATION_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.HOME]: ROUTE_PATHS.HOME,
   [ROUTE_PATHS.CATALOGUE]: ROUTE_PATHS.CATALOGUE,
-  [ROUTE_PATHS.QUOTATION]: ROUTE_PATHS.BOARD,
+  [ROUTE_PATHS.QUOTATIONS]: ROUTE_PATHS.QUOTATIONS,
+  [ROUTE_PATHS.QUOTATION]: ROUTE_PATHS.QUOTATIONS,
   [ROUTE_PATHS.QUOTATION_CLONE]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.BOARD]: ROUTE_PATHS.BOARD,

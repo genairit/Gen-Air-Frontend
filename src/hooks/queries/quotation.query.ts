@@ -1,5 +1,6 @@
 import {
   QUOTATION_QUERY_KEY,
+  QUOTATION_COUNTS_KEY,
   QUOTATION_PROJECTS_KEY,
   QUOTATION_CATALOGUE_KEY,
   QUOTATION_SALES_AGENTS_KEY,
@@ -7,6 +8,7 @@ import {
 
 import type {
   ICatalogueItem,
+  IQuotationPage,
   IQuotationSalesAgent,
   IProjectQuotationPage,
   IQuotationProjectChoice,
@@ -17,6 +19,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import { hasPermission } from "../../utilities/permission.utility";
 import { quotationService } from "../../services/quotation.service";
+import type { TQuotationStatus } from "../../constants/quotation.constant";
 import { AuthorizationContext } from "../../managers/authorization-context.manager";
 import { QUOTATION_SHARING_KEYS } from "../../constants/quotation-sharing.constant";
 import { refreshEngineeringFileActions } from "../../actions/engineering-file.action";
@@ -54,6 +57,18 @@ export const useProjectQuotationsQuery = (projectId: string, enabled = true) =>
     getNextPageParam: (page: IProjectQuotationPage) => page.nextCursor,
     queryKey: QUOTATION_SHARING_KEYS.projectQuotations(projectId),
     queryFn: ({ pageParam }) => quotationService.projectQuotations(projectId, pageParam),
+  });
+export const useQuotationListQuery = (search: string, status: TQuotationStatus | null) =>
+  useInfiniteQuery({
+    initialPageParam: null as string | null,
+    getNextPageParam: (page: IQuotationPage) => page.nextCursor,
+    queryKey: [...QUOTATION_QUERY_KEY, "list", search, status],
+    queryFn: ({ pageParam }) => quotationService.list({ search, status, batchCursor: pageParam }),
+  });
+export const useQuotationStatusCountsQuery = (search: string) =>
+  useQuery({
+    queryKey: [...QUOTATION_COUNTS_KEY, search],
+    queryFn: () => quotationService.statusCounts(search),
   });
 export const useQuotationSalesAgentsQuery = (): UseQueryResult<IQuotationSalesAgent[], Error> => {
   const user = useSessionUser();

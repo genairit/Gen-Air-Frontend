@@ -44,3 +44,8 @@ await runBundledTest({
   input: "testing/my-cases.test.ts",
   output: "my-cases.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/quotation-list.test.ts",
+  output: "quotation-list.test.mjs",
+});

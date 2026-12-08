@@ -8,6 +8,7 @@ const COUNT_KEY_BY_ROUTE: Record<string, keyof INavCounts> = {
   [ROUTE_PATHS.TASKS]: "tasks",
   [ROUTE_PATHS.CUSTOMERS]: "customers",
   [ROUTE_PATHS.CONTACTS]: "contacts",
+  [ROUTE_PATHS.QUOTATIONS]: "quotations",
   [ROUTE_PATHS.CATALOGUE]: "catalogue",
 };
 

@@ -88,6 +88,9 @@ export const getQuotationReturnPath = (returnTo: unknown, projectId: string | nu
     return fallback;
   }
   const { pathname = "", search } = parsePath(returnTo);
+  if (pathname === ROUTE_PATHS.QUOTATIONS) {
+    return ROUTE_PATHS.QUOTATIONS + (search ?? "");
+  }
   const isProject =
     matchPath(ROUTE_PATHS.PROJECT, pathname) || matchPath(ROUTE_PATHS.APARTMENT, pathname);
   if (!isProject) {
@@ -132,9 +135,11 @@ export const getBackLinkTarget = (
       [PROJECT_TABS.orders.id]: NAVIGATION_LABELS.BACK_TO_ORDERS,
     };
     const label =
-      to === ROUTE_PATHS.BOARD
-        ? NAVIGATION_LABELS.BACK_TO_BOARD
-        : (labels[tab ?? ""] ?? NAVIGATION_LABELS.BACK_TO_QUOTATIONS);
+      parsePath(to).pathname === ROUTE_PATHS.QUOTATIONS
+        ? NAVIGATION_LABELS.BACK_TO_QUOTATIONS
+        : to === ROUTE_PATHS.BOARD
+          ? NAVIGATION_LABELS.BACK_TO_BOARD
+          : (labels[tab ?? ""] ?? NAVIGATION_LABELS.BACK_TO_QUOTATIONS);
     return { label, to };
   }
   const route = findMatchingRoute(pathname, Object.keys(BACK_LINK_BY_ROUTE));
