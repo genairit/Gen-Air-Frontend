@@ -14,7 +14,27 @@ import { isLinkableProjectList } from "../utilities/customer-project-link.utilit
 import type { IPaymentConfiguration } from "../interfaces/payment-configuration.interface";
 import type { ICustomerProjectLinkInput } from "../interfaces/customer-project-link.interface";
 
+export interface ICustomerMergeResult {
+  tasks: number;
+  projects: number;
+  contacts: number;
+  quotations: number;
+}
+
+const isMergeResult = (value: unknown): value is ICustomerMergeResult =>
+  typeof value === "object" &&
+  value !== null &&
+  ["projects", "quotations", "tasks", "contacts"].every(
+    key => typeof (value as Record<string, unknown>)[key] === "number",
+  );
+
 class CustomerService {
+  async merge(customerId: string, duplicateId: string): Promise<ICustomerMergeResult> {
+    const endpoint = API_ENDPOINTS.customerMerge(customerId);
+    const response = await httpClient.post<unknown>(endpoint, { duplicateId });
+    return ensureResponse(endpoint, response.data, isMergeResult);
+  }
+
   async update(customerId: string, details: TCustomerUpdateRequest): Promise<IApiCustomer> {
     const endpoint = API_ENDPOINTS.customerById(customerId);
     const response = await httpClient.patch<unknown>(endpoint, details);
