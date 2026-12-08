@@ -135,7 +135,7 @@ const AppLayout = () => {
           title={getPageTitle(pathname)}
           titleComponent={titleComponent}
           subtitle={
-            pathname === ROUTE_PATHS.BOARD
+            pathname === ROUTE_PATHS.HOME
               ? buildGreetingSubtitle(accountMenuProps.user.name, new Date().getHours())
               : getPageSubtitle(pathname)
           }

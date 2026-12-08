@@ -5,8 +5,9 @@ import { PROJECT_TAB_PARAM, PROJECT_TABS } from "./project-workspace.constant";
 import type { IBackLinkRoute, INavigationItem } from "../interfaces/navigation-item.interface";
 
 export const APP_NAVIGATION_ITEMS: INavigationItem[] = [
-  { id: ROUTE_PATHS.BOARD, label: "תיקים", icon: ICON_NAMES.PROJECTS },
+  { id: ROUTE_PATHS.HOME, label: "התיקים שלי", icon: ICON_NAMES.HOME },
   { id: ROUTE_PATHS.TASKS, label: "משימות", icon: ICON_NAMES.TASKS },
+  { id: ROUTE_PATHS.BOARD, label: "פרויקטים", icon: ICON_NAMES.PROJECTS },
   { id: ROUTE_PATHS.CUSTOMERS, label: "לקוחות", icon: ICON_NAMES.CUSTOMER },
   { id: ROUTE_PATHS.CONTACTS, label: "אנשי קשר", icon: ICON_NAMES.CONTACTS },
   { id: ROUTE_PATHS.AIRFLOW, label: "מחשבון CFM", icon: ICON_NAMES.AIR },
@@ -16,8 +17,9 @@ export const APP_NAVIGATION_ITEMS: INavigationItem[] = [
 ];
 
 export const MOBILE_NAVIGATION_ITEMS: INavigationItem[] = [
-  { id: ROUTE_PATHS.BOARD, label: "תיקים", icon: ICON_NAMES.PROJECTS },
+  { id: ROUTE_PATHS.HOME, label: "התיקים שלי", icon: ICON_NAMES.HOME },
   { id: ROUTE_PATHS.TASKS, label: "משימות", icon: ICON_NAMES.TASKS },
+  { id: ROUTE_PATHS.BOARD, label: "פרויקטים", icon: ICON_NAMES.PROJECTS },
   { id: ROUTE_PATHS.CUSTOMERS, label: "לקוחות", icon: ICON_NAMES.CUSTOMER },
   { id: ROUTE_PATHS.CONTACTS, label: "אנשי קשר", icon: ICON_NAMES.CONTACTS },
   { id: ROUTE_PATHS.CATALOGUE, label: "כרטיס פריט", icon: ICON_NAMES.HVAC },
@@ -27,11 +29,12 @@ export const MOBILE_NAVIGATION_ITEMS: INavigationItem[] = [
 ];
 
 export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
+  [ROUTE_PATHS.HOME]: "התיקים שלי",
   [ROUTE_PATHS.CATALOGUE]: "כרטיס פריט",
   [ROUTE_PATHS.QUOTATION_CLONE]: "שכפול הצעת מחיר",
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: "הצעת מחיר חדשה",
   [ROUTE_PATHS.QUOTATION]: "הצעת מחיר",
-  [ROUTE_PATHS.BOARD]: "ניהול תיקים ומשימות",
+  [ROUTE_PATHS.BOARD]: "פרויקטים",
   [ROUTE_PATHS.AIRFLOW]: "מחשבון CFM",
   [ROUTE_PATHS.ENGINEERING_ESTIMATES]: "כתבי כמויות",
   [ROUTE_PATHS.PROJECT_BOQS]: "כתבי רכש",
@@ -54,6 +57,7 @@ export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
 };
 
 export const PAGE_SUBTITLE_BY_ROUTE: Record<string, string> = {
+  [ROUTE_PATHS.BOARD]: "כל הפרויקטים והבניינים",
   [ROUTE_PATHS.AIRFLOW]: "חישוב ספיקות אוויר",
   [ROUTE_PATHS.TASKS]: "כל משימה מקושרת ללקוח, פרויקט או דירה",
   [ROUTE_PATHS.CONTACTS]: "כל איש קשר נשמר פעם אחת ומקושר לכל המקומות",
@@ -63,6 +67,7 @@ export const PAGE_SUBTITLE_BY_ROUTE: Record<string, string> = {
 };
 
 export const ACTIVE_NAVIGATION_BY_ROUTE: Record<string, string> = {
+  [ROUTE_PATHS.HOME]: ROUTE_PATHS.HOME,
   [ROUTE_PATHS.CATALOGUE]: ROUTE_PATHS.CATALOGUE,
   [ROUTE_PATHS.QUOTATION]: ROUTE_PATHS.BOARD,
   [ROUTE_PATHS.QUOTATION_CLONE]: ROUTE_PATHS.BOARD,
@@ -101,6 +106,7 @@ export const BRAND = {
 } as const;
 
 export const NAVIGATION_LABELS = {
+  BACK_TO_HOME: "חזרה לתיקים שלי",
   LOGOUT: "התנתק",
   BACK_TO_PROJECT: "חזרה לתיק",
   BACK_TO_ORDERS: "חזרה להזמנות",

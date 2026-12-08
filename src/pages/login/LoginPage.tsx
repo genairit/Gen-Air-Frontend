@@ -8,7 +8,7 @@ import CheckBox from "../../components/CheckBox/CheckBox";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import BrandLogo from "../../components/BrandLogo/BrandLogo";
 import TextField from "../../components/TextField/TextField";
-import { ROUTE_PATHS } from "../../constants/routes.constant";
+import { getDefaultRoute } from "../../utilities/route.utility";
 import InlineError from "../../components/InlineError/InlineError";
 import NoticeBanner from "../../components/NoticeBanner/NoticeBanner";
 import { useLoginMutation } from "../../hooks/mutations/user.mutation";
@@ -34,11 +34,11 @@ const LoginPage = () => {
   const handleLogin = () =>
     loginMutation.mutate(
       { email, password, isRemembered },
-      { onSuccess: () => navigate(ROUTE_PATHS.BOARD, { replace: true }) },
+      { onSuccess: () => navigate(getDefaultRoute(), { replace: true }) },
     );
 
   if (session) {
-    return <Navigate replace to={ROUTE_PATHS.BOARD} />;
+    return <Navigate replace to={getDefaultRoute()} />;
   }
 
   return (

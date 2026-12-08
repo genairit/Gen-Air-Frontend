@@ -43,7 +43,7 @@ export const getActiveNavigationId = (pathname: string) => {
   const route = findMatchingRoute(pathname, Object.keys(ACTIVE_NAVIGATION_BY_ROUTE));
 
   if (!route) {
-    return ROUTE_PATHS.BOARD;
+    return ROUTE_PATHS.HOME;
   }
 
   return ACTIVE_NAVIGATION_BY_ROUTE[route];
@@ -167,3 +167,6 @@ export const buildTaskPath = (taskId: string) => generatePath(ROUTE_PATHS.TASK, 
 
 export const buildQuotationPath = (quotationId: string): string =>
   generatePath(ROUTE_PATHS.QUOTATION, { [ROUTE_PARAMS.QUOTATION_ID]: quotationId });
+
+/** Where a signed-in user lands. The prototype sends billing users and admins to a finance dashboard (not built yet). */
+export const getDefaultRoute = () => ROUTE_PATHS.HOME;

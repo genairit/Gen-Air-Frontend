@@ -3,6 +3,7 @@ import type { INavCounts } from "../services/nav-counts.service";
 import type { INavigationItem } from "../interfaces/navigation-item.interface";
 
 const COUNT_KEY_BY_ROUTE: Record<string, keyof INavCounts> = {
+  [ROUTE_PATHS.HOME]: "tasks",
   [ROUTE_PATHS.BOARD]: "projects",
   [ROUTE_PATHS.TASKS]: "tasks",
   [ROUTE_PATHS.CUSTOMERS]: "customers",

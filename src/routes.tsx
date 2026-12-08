@@ -1,4 +1,5 @@
 import AppLayout from "./layouts/AppLayout";
+import HomeRoute from "./layouts/HomeRoute";
 import TaskPage from "./pages/task/TaskPage";
 import LoginPage from "./pages/login/LoginPage";
 import BoardPage from "./pages/board/BoardPage";
@@ -79,6 +80,10 @@ export const routes: RouteObject[] = [
                 <QuotationPage />
               </RequireFeature>
             ),
+          },
+          {
+            path: ROUTE_PATHS.HOME,
+            element: <HomeRoute />,
           },
           {
             path: ROUTE_PATHS.BOARD,
