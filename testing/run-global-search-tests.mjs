@@ -189,3 +189,8 @@ await runBundledTest({
   input: "testing/quotation-room-wizard.test.ts",
   output: "quotation-room-wizard.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/task-unsent-quotation.test.ts",
+  output: "task-unsent-quotation.test.mjs",
+});

@@ -131,14 +131,16 @@ test("quotation context guards reject malformed summaries, permissions, and crea
   assert.equal(
     isQuotation({
       ...quotationFixture(),
-      taskLinks: [{ taskId: "q", title: null, isPrimary: true }],
+      taskLinks: [{ taskId: "q", title: null, isPrimary: true, isSent: false }],
     }),
     false,
   );
   assert.equal(isTaskQuotationContext(context()), true);
   assert.equal(
     isTaskQuotationContext(
-      context({ quotations: [{ id: "q", number: "Q1", status: "draft", isPrimary: true }] }),
+      context({
+        quotations: [{ id: "q", number: "Q1", status: "draft", isPrimary: true, isSent: false }],
+      }),
     ),
     true,
   );
@@ -146,7 +148,7 @@ test("quotation context guards reject malformed summaries, permissions, and crea
   assert.equal(
     isTaskQuotationContext({
       ...context(),
-      quotations: [{ id: "q", number: "Q1", status: "completed", isPrimary: true }],
+      quotations: [{ id: "q", number: "Q1", status: "completed", isPrimary: true, isSent: false }],
     }),
     false,
   );
@@ -189,8 +191,8 @@ test("readers open only explicit primary and clone links without Create", async 
       canCreate: false,
       primaryQuotationId: "primary",
       quotations: [
-        { id: "clone", number: "Q2", status: "review", isPrimary: false },
-        { id: "primary", number: "Q1", status: "draft", isPrimary: true },
+        { id: "clone", number: "Q2", status: "review", isPrimary: false, isSent: false },
+        { id: "primary", number: "Q1", status: "draft", isPrimary: true, isSent: false },
       ],
     }),
   );
@@ -334,7 +336,7 @@ for (const fixture of [
       ...quotationFixture(),
       taskContextLocked: fixture.taskContextLocked,
       taskProjectLocked: fixture.taskProjectLocked,
-      taskLinks: [{ taskId: "saved-task", title: "משימת הצעה", isPrimary: true }],
+      taskLinks: [{ taskId: "saved-task", title: "משימת הצעה", isPrimary: true, isSent: false }],
     };
     const customers = mock.method(customerService, "getByFilter", async () => []);
     const customer = mock.method(customerService, "getById", async () => ({
@@ -424,9 +426,9 @@ test("task quotation services use context-only endpoints and validate server res
 
 test("quotation ordering puts the primary first without mutating source or secondary order", () => {
   const quotations = [
-    { id: "clone-first", number: "Q2", status: "draft", isPrimary: false },
-    { id: "primary", number: "Q1", status: "draft", isPrimary: true },
-    { id: "clone-last", number: "Q3", status: "draft", isPrimary: false },
+    { id: "clone-first", number: "Q2", status: "draft", isPrimary: false, isSent: false },
+    { id: "primary", number: "Q1", status: "draft", isPrimary: true, isSent: false },
+    { id: "clone-last", number: "Q3", status: "draft", isPrimary: false, isSent: false },
   ] satisfies ITaskQuotationContext["quotations"];
   assert.deepEqual(
     orderTaskQuotations(quotations).map(quotation => quotation.id),
@@ -480,7 +482,9 @@ test("a GET completed after authorization changes rejects its response before ca
     await act(async () => {
       gate.resolve(
         context({
-          quotations: [{ id: "private", number: "PRIVATE", status: "draft", isPrimary: true }],
+          quotations: [
+            { id: "private", number: "PRIVATE", status: "draft", isPrimary: true, isSent: false },
+          ],
         }),
       );
     });

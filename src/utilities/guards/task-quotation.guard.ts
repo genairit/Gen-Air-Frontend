@@ -12,7 +12,8 @@ export const isTaskQuotationSummary = (value: unknown): value is ITaskQuotationS
   isRecord(value) &&
   hasStringFields(value, ["id", "number"]) &&
   isQuotationStatus(value.status) &&
-  typeof value.isPrimary === "boolean";
+  typeof value.isPrimary === "boolean" &&
+  typeof value.isSent === "boolean";
 
 export const isTaskQuotationContext = (value: unknown): value is ITaskQuotationContext =>
   isRecord(value) &&

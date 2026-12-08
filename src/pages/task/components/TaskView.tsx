@@ -12,7 +12,6 @@ import { useNavigate } from "react-router-dom";
 import TaskUrgencyCard from "./TaskUrgencyCard";
 import TaskDetailsCard from "./TaskDetailsCard";
 import TaskHistoryCard from "./TaskHistoryCard";
-import EntityLogCard from "../../../components/EntityLog/EntityLogCard";
 import { usePageStyles } from "../../page.style";
 import Button from "../../../components/Button/Button";
 import { type FC, lazy, Suspense, useState } from "react";
@@ -25,10 +24,11 @@ import { buildQuotationPath } from "../../../utilities/route.utility";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import { useTaskQuotations } from "../../../hooks/task-quotation.hook";
-import { QUOTATION_STATUS } from "../../../constants/quotation.constant";
+import EntityLogCard from "../../../components/EntityLog/EntityLogCard";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import { TaskPlanDoneDialog, TaskSendNextDialog } from "./TaskCloseDialogs";
+import { isUnsentQuotation } from "../../../utilities/task-quotation.utility";
 import { TASK_STATUSES, isAwaitingAnswer } from "../../../constants/task.constant";
 import { projectActivityService } from "../../../services/project-activity.service";
 import type { IApiTask, IUrgencyConfirmation } from "../../../interfaces/task.interface";
@@ -78,11 +78,7 @@ const TaskView: FC<ITaskViewProps> = ({
   const [closing, setClosing] = useState<"plan" | "send" | null>(null);
   const unsentQuotation =
     task.taskType === TASK_TYPES.QUOTATION
-      ? (quotationContext?.quotations ?? []).find(
-          quotation =>
-            quotation.status === QUOTATION_STATUS.DRAFT ||
-            quotation.status === QUOTATION_STATUS.REVIEW,
-        )
+      ? (quotationContext?.quotations ?? []).find(isUnsentQuotation)
       : undefined;
   const mutateStatus = (status: typeof task.status) =>
     statusMutation.mutate({ taskId: task.id, status });
