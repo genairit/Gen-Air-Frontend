@@ -1,4 +1,5 @@
 import type { UserRoleType } from "../constants/user-role.constant";
+import type { ClientKindType } from "../constants/client-kind.constant";
 import type { IProjectContactInput } from "./project-contact.interface";
 import type { PrioritySyncStatusType } from "../constants/priority-sync.constant";
 import type { IApiProjectIntake, IApiProjectCustomerDetails } from "./api.interface";
@@ -49,6 +50,7 @@ export interface IUserQuery {
 
 export interface ICustomerQuery {
   search: string;
+  clientKind?: ClientKindType | null;
   prioritySyncStatus: PrioritySyncStatusType | null;
 }
 
@@ -119,8 +121,8 @@ export interface IApartmentChanges {
   engineerUserId?: string | null;
   apartmentCredit?: string | null;
   customerBuilding?: string | null;
-  developerAgreedPrice?: string | null;
   contacts?: IProjectContactInput[];
+  developerAgreedPrice?: string | null;
   members?: IProjectMemberAssignment[];
   hasGeneralLightingCeilingLowering?: boolean;
   apartmentOwnership?: ApartmentOwnershipType | null;

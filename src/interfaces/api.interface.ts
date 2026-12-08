@@ -238,8 +238,10 @@ export interface IApiCustomer {
   phone: string | null;
   email: string | null;
   createdBy?: IApiUser;
+  projectCount?: number;
   priorityId: string | null;
   contactName: string | null;
+  openQuotationCount?: number;
   prioritySyncAttempts: number;
   prioritySyncedAt: string | null;
   primaryContactId?: string | null;

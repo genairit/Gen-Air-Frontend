@@ -84,9 +84,14 @@ class CustomerService {
     return ensureResponse(API_ENDPOINTS.CUSTOMERS, response.data, isApiCustomer);
   }
 
-  async getByFilter({ search, prioritySyncStatus }: ICustomerQuery) {
+  async getByFilter({ search, prioritySyncStatus, clientKind }: ICustomerQuery) {
     const response = await httpClient.get<unknown>(API_ENDPOINTS.CUSTOMERS, {
-      params: { search: search.trim() || null, prioritySyncStatus, batchSize: API_PAGE_SIZE },
+      params: {
+        search: search.trim() || null,
+        prioritySyncStatus,
+        clientKind: clientKind ?? undefined,
+        batchSize: API_PAGE_SIZE,
+      },
     });
 
     return ensureResponse(API_ENDPOINTS.CUSTOMERS, response.data, isCursorPageOf(isApiCustomer))

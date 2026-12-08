@@ -24,6 +24,7 @@ import Card from "../../../components/Card/Card";
 import { Box, useMediaQuery } from "@mui/material";
 import { useStyles } from "./CustomersTable.style";
 import CustomerMobileRow from "./CustomerMobileRow";
+import Button from "../../../components/Button/Button";
 import CustomerCreateAction from "./CustomerCreateAction";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import TextField from "../../../components/TextField/TextField";
@@ -38,9 +39,15 @@ import LoadingState from "../../../components/LoadingState/LoadingState";
 import { useProgressiveRows } from "../../../hooks/progressive-rows.hook";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import ScrollingList from "../../../components/ScrollingList/ScrollingList";
+import { CUSTOMER_TABLE_HEADERS } from "../../../constants/customer.constant";
 import { CUSTOMER_COLUMNS, CUSTOMER_TABLE_MIN_WIDTH } from "../columns/customer-columns";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 import CustomerEditButton from "../../../components/CustomerEditButton/CustomerEditButton";
+import { CLIENT_KIND_OPTIONS, type ClientKindType } from "../../../constants/client-kind.constant";
+import {
+  BUTTON_SIZES,
+  BUTTON_VARIANTS,
+} from "../../../components/Button/constants/button.constants";
 
 interface ICustomersTableProps {
   onCreate: () => void;
@@ -54,12 +61,14 @@ const CustomersTable = ({ onEdit, onCreate }: ICustomersTableProps) => {
   const isMobile = useMediaQuery(MOBILE_LAYOUT_QUERY);
   const [search, setSearch] = useState("");
   const [filterId, setFilterId] = useState<string>(ALL_CUSTOMERS_FILTER_ID);
+  const [kind, setKind] = useState<ClientKindType | null>(null);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
 
   const activeFilter =
     CUSTOMER_SYNC_FILTERS.find(filter => filter.id === filterId) ?? CUSTOMER_SYNC_FILTERS[0];
   const customersQuery = useCustomersQuery({
     search: debouncedSearch,
+    clientKind: kind,
     prioritySyncStatus: activeFilter.status,
   });
   const statusCountsQuery = useCustomerSyncStatusCountsQuery();
@@ -72,7 +81,7 @@ const CustomersTable = ({ onEdit, onCreate }: ICustomersTableProps) => {
   } = useProgressiveRows(
     customers,
     CUSTOMER_PAGE_SIZE,
-    JSON.stringify([filterId, debouncedSearch]),
+    JSON.stringify([filterId, debouncedSearch, kind]),
   );
   const sentinel = hasMore && <Box ref={nextRef} sx={{ minHeight: 1 }} />;
   const statusCounts = statusCountsQuery.data ?? null;
@@ -127,6 +136,23 @@ const CustomersTable = ({ onEdit, onCreate }: ICustomersTableProps) => {
             />
           </Box>
         </Box>
+      </Box>
+      <Box role="group" sx={styles.row({ gap: "6px" })} aria-label={CUSTOMER_TABLE_HEADERS.KIND}>
+        <Button
+          text="הכול"
+          size={BUTTON_SIZES.COMPACT}
+          onClick={() => setKind(null)}
+          variant={kind === null ? BUTTON_VARIANTS.PRIMARY : BUTTON_VARIANTS.NEUTRAL}
+        />
+        {CLIENT_KIND_OPTIONS.map(option => (
+          <Button
+            key={option.id}
+            text={option.label}
+            size={BUTTON_SIZES.COMPACT}
+            onClick={() => setKind(kind === option.id ? null : option.id)}
+            variant={kind === option.id ? BUTTON_VARIANTS.PRIMARY : BUTTON_VARIANTS.NEUTRAL}
+          />
+        ))}
       </Box>
       {queryError && <InlineError message={getApiErrorMessage(queryError)} />}
       {customersQuery.isPending && <LoadingState label={CUSTOMERS_COPY.LOADING} />}

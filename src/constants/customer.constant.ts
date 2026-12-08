@@ -28,6 +28,9 @@ export const CUSTOMER_TABLE_HEADERS = {
   CUSTOMER: "לקוח",
   CONTACT: "פרטי קשר של הלקוח",
   SYNC: "סנכרון Priority",
+  KIND: "סוג",
+  PROJECTS: "פרויקטים",
+  OPEN_QUOTATIONS: "הצעות פתוחות",
 } as const;
 
 export const CUSTOMER_SYNC_FILTERS: ICustomerSyncFilter[] = [
