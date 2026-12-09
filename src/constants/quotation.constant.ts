@@ -210,3 +210,18 @@ export const QUOTATION_WORKSPACE_TABS = [
   { id: "items", label: "פריטים" },
   { id: "document", label: "מסמך" },
 ];
+
+export const QUOTATION_LOG_COPY = {
+  TITLE: "יומן ההצעה",
+  EMPTY: "אין עדיין פעולות ביומן",
+  VERSION: "גרסה",
+  ACTIONS: {
+    submit: "נשלחה לאישור",
+    approve: "אושרה",
+    return: "הוחזרה לעריכה",
+    reject: "הוחזרה לתיקון",
+    resubmit: "נשלחה שוב לאישור",
+    cancel: "בוטלה",
+    restore: "שוחזרה",
+  },
+} as const;

@@ -37,6 +37,7 @@ export const QUERY_ROOTS = {
 } as const;
 
 export const QUERY_KEYS = {
+  quotationLog: (id: string) => ["quotations", "log", id],
   projectContacts: (projectId: string) => [QUERY_ROOTS.PROJECT_CONTACTS, projectId],
   projectBilling: (projectId: string) => [QUERY_ROOTS.PROJECT_BILLING, projectId],
   projectBills: (projectId: string) => [QUERY_ROOTS.PROJECT_BILLING, projectId, "bills"],

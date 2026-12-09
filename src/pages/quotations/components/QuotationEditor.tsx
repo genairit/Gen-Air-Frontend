@@ -21,6 +21,7 @@ import {
 import type { FC } from "react";
 import Button from "./QuotationButton";
 import { useRef, useState } from "react";
+import QuotationLog from "./QuotationLog";
 import styles from "../quotation.module.css";
 import QuotationInput from "./QuotationInput";
 import QuotationSelect from "./QuotationSelect";
@@ -775,6 +776,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
           }
         />
       )}
+      <QuotationLog id={quotation.id} version={quotation.version} />
       <QuotationSummary
         blocked={blocked}
         onChange={update}

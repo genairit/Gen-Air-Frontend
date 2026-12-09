@@ -68,7 +68,12 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
     .join(" · ");
   return (
     <>
-      <Box component="tr" className={styles.item} data-role={line.equipmentRole}>
+      <Box
+        component="tr"
+        className={styles.item}
+        data-role={line.equipmentRole}
+        data-missing-price={!readOnly && priceNeedsReview && Number(line.quantity) > 0}
+      >
         <Box scope="row" component="th">
           {readOnly ? (
             <Box component="span">{labelContent}</Box>

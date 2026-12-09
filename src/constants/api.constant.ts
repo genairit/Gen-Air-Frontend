@@ -46,6 +46,7 @@ export const API_ENDPOINTS = {
   quotationCancel: (id: string) => `/quotation/${id}/cancel`,
   quotationUnseenOrders: "/quotation/unseen-orders",
   quotationBillingSeen: (id: string) => `/quotation/${id}/billing-seen`,
+  quotationLog: (id: string) => `/quotation/${id}/log`,
   quotationOpenOrder: (id: string) => `/quotation/${id}/open-order`,
   quotationRestore: (id: string) => `/quotation/${id}/restore`,
   quotationSalesAgent: (id: string) => `/quotation/${id}/sales-agent`,
