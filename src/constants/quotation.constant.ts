@@ -14,6 +14,12 @@ export const QUOTATION_CANCELLATION_KIND = {
 } as const;
 export const QUOTATION_KIND = { QUOTE: "quote", ORDER: "order" } as const;
 export type TQuotationKind = (typeof QUOTATION_KIND)[keyof typeof QUOTATION_KIND];
+export const QUOTATION_LEAVE_COPY = {
+  TITLE: "לפני שיוצאים: מה הסטטוס של ההצעה?",
+  TEXT: "ביציאה בוחרים סטטוס. טיוטה תקפוץ למי שבטיפולה בעוד 3 ימים, כדי שלא תיעלם.",
+  KEEP: "להשאיר טיוטה",
+  SUBMIT: "שליחה לאישור",
+} as const;
 export const QUOTATION_ORDER_COPY = {
   BUTTON: "פתיחת הזמנה לביצוע",
   TITLE: "פתיחת הזמנה לביצוע",

@@ -31,6 +31,7 @@ import QuotationSummary from "./QuotationSummary";
 import QuotationPayments from "./QuotationPayments";
 import QuotationOpenOrder from "./QuotationOpenOrder";
 import QuotationWorkspace from "./QuotationWorkspace";
+import QuotationLeaveGuard from "./QuotationLeaveGuard";
 import QuotationRoomWizard from "./QuotationRoomWizard";
 import QuotationDiagnostics from "./QuotationDiagnostics";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -166,7 +167,21 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
     editor.requiresReload ||
     editor.commandForbidden;
   const navigationPending = !editor.deleted && (editor.dirty || editor.busy || rebrand.busy);
-  const blocker = useUnsavedChangesNavigation(navigationPending);
+  const leaveGuardActive =
+    editable &&
+    !editor.deleted &&
+    quotation.kind !== QUOTATION_KIND.ORDER &&
+    quotation.status === QUOTATION_STATUS.DRAFT;
+  const emptyDraft =
+    leaveGuardActive &&
+    !navigationPending &&
+    (quotation.taskLinks ?? []).length === 0 &&
+    quotation.sections.every(section => section.items.length === 0);
+  const blocker = useUnsavedChangesNavigation(
+    navigationPending || leaveGuardActive,
+    false,
+    navigationPending,
+  );
   useQuotationDeletedNavigation(editor.deleted, quotation.id, quotation.primaryProject?.id ?? null);
   const isSummaryVisible =
     !editable ||
@@ -729,7 +744,16 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
       {sharing.isBuilding && (
         <QuotationApartmentSharingCard sharing={sharing} canEdit={editable} quotation={quotation} />
       )}
-      {blocker.state === "blocked" && (
+      {leaveGuardActive && !navigationPending && (
+        <QuotationLeaveGuard
+          blocker={blocker}
+          id={quotation.id}
+          empty={emptyDraft}
+          version={quotation.version}
+          onSubmitForReview={() => editor.transition(QUOTATION_STATUS.REVIEW)}
+        />
+      )}
+      {blocker.state === "blocked" && navigationPending && (
         <Card>
           <Box component="p">יש שינויים שטרם נשמרו. הניווט ימשיך לאחר שמירה מוצלחת.</Box>
           <Button text="הישאר בהצעה" onClick={() => blocker.reset()} />

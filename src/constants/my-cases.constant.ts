@@ -25,6 +25,7 @@ export const FOLLOW_UP_COPY = {
   STALE_DRAFT_HINT: "לא נערכה 3 ימים",
   AWAITING_HINT: "נשלחה",
   STILL_WAITING: "עדיין מחכה",
+  KEEP_DRAFT: "להשאיר טיוטה",
   SNOOZE_DAYS: 3,
 } as const;
 

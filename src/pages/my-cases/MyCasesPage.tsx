@@ -19,6 +19,12 @@ import {
   MY_CASE_SECTION_LABELS,
 } from "../../constants/my-cases.constant";
 
+import {
+  useFollowUpsQuery,
+  useKeepDraftMutation,
+  useSnoozeFollowUpMutation,
+} from "../../hooks/queries/follow-up.query";
+
 import { useState } from "react";
 import { Box } from "@mui/material";
 import Card from "../../components/Card/Card";
@@ -45,7 +51,6 @@ import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
 import { GLOBAL_SEARCH_SHORTCUT_KEY } from "../../constants/global-search.constant";
 import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
-import { useFollowUpsQuery, useSnoozeFollowUpMutation } from "../../hooks/queries/follow-up.query";
 
 const ALL = "";
 
@@ -57,6 +62,7 @@ const MyCasesPage = () => {
   const { data: tasks = [], isLoading, isError } = useMyOpenTasks();
   const followUps = useFollowUpsQuery().data?.quotations ?? [];
   const snooze = useSnoozeFollowUpMutation();
+  const keepDraft = useKeepDraftMutation();
   const canUpdateQuotations = hasPermission(useSessionUser(), PERMISSIONS.QUOTATIONS_UPDATE);
 
   if (isLoading) return <LoadingState />;
@@ -148,6 +154,14 @@ const MyCasesPage = () => {
                       date: addDaysToDateInput(FOLLOW_UP_COPY.SNOOZE_DAYS),
                     });
                   }}
+                />
+              )}
+              {notice.kind === "stale_draft" && canUpdateQuotations && (
+                <Button
+                  size="compact"
+                  disabled={keepDraft.isPending}
+                  text={FOLLOW_UP_COPY.KEEP_DRAFT}
+                  onClick={() => keepDraft.mutate(notice.quotationId)}
                 />
               )}
               <Chip

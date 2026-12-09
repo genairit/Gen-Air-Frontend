@@ -16,6 +16,16 @@ export const useFollowUpsQuery = () => {
   });
 };
 
+/** "Leave as a draft": push the stale-draft notice out by 3 days. */
+export const useKeepDraftMutation = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (quotationId: string) => followUpService.remindLater(quotationId),
+    onSettled: () => client.invalidateQueries({ queryKey: QUERY_KEYS.FOLLOW_UPS }),
+  });
+};
+
 /** "Still waiting": pushes the customer follow-up of a sent quote out again. */
 export const useSnoozeFollowUpMutation = () => {
   const client = useQueryClient();

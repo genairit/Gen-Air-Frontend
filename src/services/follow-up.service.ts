@@ -17,5 +17,10 @@ class FollowUpService {
     const response = await httpClient.get<unknown>(API_ENDPOINTS.FOLLOW_UPS);
     return ensureResponse(API_ENDPOINTS.FOLLOW_UPS, response.data, isFollowUps);
   }
+
+  /** "Leave as a draft": the draft's follow-up waits another 3 days. */
+  async remindLater(quotationId: string): Promise<void> {
+    await httpClient.post(API_ENDPOINTS.followUpDraftRemind(quotationId));
+  }
 }
 export const followUpService = new FollowUpService();

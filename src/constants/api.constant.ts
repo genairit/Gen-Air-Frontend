@@ -116,6 +116,7 @@ export const API_ENDPOINTS = {
   TRASH: "/trash",
   TRACKING: "/tracking",
   FOLLOW_UPS: "/follow-ups",
+  followUpDraftRemind: (id: string) => `/follow-ups/drafts/${id}/remind-later`,
   appSetting: (key: string) => `/app-setting/${key}`,
   driveTemplateFolder: (id: string) => `/drive-template-folder/${id}`,
   PROJECT_STAGES: "/project-stage",
