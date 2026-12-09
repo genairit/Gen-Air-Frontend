@@ -1,7 +1,8 @@
 import { Box } from "@mui/material";
-import type { FC, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import Chip from "../../../../components/Chip/Chip";
+import { useState, type FC, type ReactNode } from "react";
+import ApartmentNotesDialog from "./ApartmentNotesDialog";
 import Button from "../../../../components/Button/Button";
 import { theme } from "../../../../constants/theme.constants";
 import { TASK_STATUSES } from "../../../../constants/task.constant";
@@ -69,6 +70,15 @@ const ApartmentExpandedPanel: FC<IApartmentExpandedPanelProps> = ({
   const openTasks = (tasksQuery.data?.pages.flatMap(page => page.items) ?? []).filter(
     task => task.status !== TASK_STATUSES.COMPLETED,
   ).length;
+  const [isNotesOpen, setIsNotesOpen] = useState(false);
+  const documents = apartment.commercial?.documents;
+  const planCount = documents?.plans.length ?? 0;
+  const orderCount = documents?.orders.length ?? 0;
+  const quoteFiles = documents?.quotations ?? [];
+  const warnings = [
+    planCount > 1 && `${planCount} ${APARTMENT_ROW_COPY.PLANS_COUNT}`,
+    orderCount > 1 && `${orderCount} ${APARTMENT_ROW_COPY.ORDERS_COUNT}`,
+  ].filter(Boolean);
   const contact = [apartment.contactName, apartment.contactRole].filter(Boolean).join(" · ");
 
   return (
@@ -169,6 +179,20 @@ const ApartmentExpandedPanel: FC<IApartmentExpandedPanelProps> = ({
             <Muted text={APARTMENT_ROW_COPY.NO_DRIVE_FOLDER} />
           )}
         </Field>
+        {quoteFiles.length > 0 && (
+          <Field label={`${APARTMENT_ROW_COPY.DRIVE_QUOTES} (${quoteFiles.length})`}>
+            <Box sx={APARTMENT_COLUMN_STYLES.cell}>
+              {quoteFiles.slice(0, 3).map(file => (
+                <Link key={file.url} href={file.url} text={file.label} />
+              ))}
+            </Box>
+          </Field>
+        )}
+        {warnings.length > 0 && (
+          <Field label={APARTMENT_ROW_COPY.ATTENTION}>
+            <Chip label={warnings.join(" · ")} />
+          </Field>
+        )}
         {apartment.waitingReason && (
           <Field label={APARTMENT_ROW_COPY.WAITING_REASON}>{apartment.waitingReason}</Field>
         )}
@@ -181,6 +205,20 @@ const ApartmentExpandedPanel: FC<IApartmentExpandedPanelProps> = ({
             <Muted text={APARTMENT_ROW_COPY.NO_NOTES} />
           )}
         </Field>
+        <Field label={APARTMENT_ROW_COPY.NOTES_EDIT_TITLE}>
+          <Button
+            variant={BUTTON_VARIANTS.NEUTRAL}
+            text={APARTMENT_ROW_COPY.NOTES_EDIT}
+            onClick={() => setIsNotesOpen(true)}
+          />
+        </Field>
+        {isNotesOpen && (
+          <ApartmentNotesDialog
+            notes={apartment.notes}
+            apartmentId={apartment.id}
+            onClose={() => setIsNotesOpen(false)}
+          />
+        )}
       </Box>
     </Box>
   );

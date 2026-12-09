@@ -1,4 +1,9 @@
 import {
+  APARTMENT_TABLE_HEADERS,
+  APARTMENT_COMMERCIAL_COPY,
+} from "../../../../../constants/apartment.constant";
+
+import {
   getPlanChip,
   getOrderChip,
   getOrderAmount,
@@ -11,14 +16,10 @@ import ApartmentStageCell from "./cells/ApartmentStageCell";
 import ApartmentSelectCell from "./cells/ApartmentSelectCell";
 import ApartmentExpandToggle from "./cells/ApartmentExpandToggle";
 import CheckBox from "../../../../../components/CheckBox/CheckBox";
+import { APARTMENT_COLUMN_STYLES } from "./apartment-columns.style";
 import ApartmentCommercialCell from "./cells/ApartmentCommercialCell";
 import ApartmentOrderAmountCell from "./cells/ApartmentOrderAmountCell";
 import ApartmentEndCustomerCell from "./cells/ApartmentEndCustomerCell";
-import { APARTMENT_COLUMN_STYLES } from "./apartment-columns.style";
-import {
-  APARTMENT_TABLE_HEADERS,
-  APARTMENT_COMMERCIAL_COPY,
-} from "../../../../../constants/apartment.constant";
 import type { IDataTableColumn } from "../../../../../interfaces/data-table.interface";
 import type { IApartmentSelection } from "../../../../../interfaces/apartment.interface";
 import type { IApiProject, IApiProjectStage } from "../../../../../interfaces/api.interface";
