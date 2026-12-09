@@ -1,4 +1,11 @@
 import {
+  withType,
+  newBoqType,
+  withoutType,
+  stepAfterQuestions,
+} from "../../../../utilities/boq-estimate.utility";
+
+import {
   BOQ_COPY,
   BOQ_SCOPE_LABELS,
   BOQ_WORKFLOW_COPY,
@@ -45,7 +52,6 @@ import { formatMoney } from "../../../../utilities/project-billing.utility";
 import { boqEstimateService } from "../../../../services/boq-estimate.service";
 import { FileDownloadManager } from "../../../../managers/file-download.manager";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
-import { newBoqType, withType, withoutType } from "../../../../utilities/boq-estimate.utility";
 
 interface IBoqEstimateEditorProps {
   canManage: boolean;
@@ -250,9 +256,17 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
         )}
       </Card>
       <BoqQuestions
+        step={data.step}
         disabled={!canManage}
         questions={data.questions ?? []}
-        onChange={questions => setData({ ...data, questions })}
+        onApplied={() => setData({ ...data, step: 5 })}
+        onChange={questions =>
+          setData({
+            ...data,
+            questions,
+            step: stepAfterQuestions(data.step, data.questions ?? [], questions),
+          })
+        }
       />
       {showTypes &&
         data.types.map(type => (

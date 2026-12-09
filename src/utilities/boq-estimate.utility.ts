@@ -107,3 +107,19 @@ export const toNumberOrZero = (value: string): number => {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 };
+
+/** Workflow step after the questions change (prototype boqAnswer): answering one moves a file still before step 4 to "שאלות לבירור". */
+export const stepAfterQuestions = (
+  step: number | undefined,
+  before: IBoqQuestion[],
+  after: IBoqQuestion[],
+): number => {
+  const current = step ?? 1;
+  const answered = (list: IBoqQuestion[]) => list.filter(question => question.answer).length;
+
+  return answered(after) > answered(before) && current < 4 ? 4 : current;
+};
+
+/** All questions answered while the file is before "תיקון לפי תשובות" (step 5): the quantities can be updated now. */
+export const canMarkAnswersApplied = (step: number | undefined, questions: IBoqQuestion[]) =>
+  questions.length > 0 && questions.every(question => question.answer) && (step ?? 1) < 5;

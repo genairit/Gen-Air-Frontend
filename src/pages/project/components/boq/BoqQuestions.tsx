@@ -12,16 +12,25 @@ import CheckBox from "../../../../components/CheckBox/CheckBox";
 import CardHeader from "../../../../components/CardHeader/CardHeader";
 import { BOQ_WORKFLOW_COPY } from "../../../../constants/boq-estimate.constant";
 import type { IBoqQuestion } from "../../../../interfaces/boq-estimate.interface";
+import { canMarkAnswersApplied } from "../../../../utilities/boq-estimate.utility";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
 
 interface IBoqQuestionsProps {
+  step?: number;
   disabled: boolean;
+  onApplied: () => void;
   questions: IBoqQuestion[];
   onChange: (questions: IBoqQuestion[]) => void;
 }
 
 /** Questions to clear up with the architect / client; a permanent one is kept as a standing rule. */
-const BoqQuestions: FC<IBoqQuestionsProps> = ({ questions, disabled, onChange }) => {
+const BoqQuestions: FC<IBoqQuestionsProps> = ({
+  step,
+  questions,
+  disabled,
+  onChange,
+  onApplied,
+}) => {
   const [draft, setDraft] = useState("");
   const open = questions.filter(question => !question.answer).length;
   const patch = (id: string, change: Partial<IBoqQuestion>) =>
@@ -73,6 +82,13 @@ const BoqQuestions: FC<IBoqQuestionsProps> = ({ questions, disabled, onChange })
           )}
         </Box>
       ))}
+      {!disabled && canMarkAnswersApplied(step, questions) && (
+        <Button
+          onClick={onApplied}
+          variant={BUTTON_VARIANTS.PRIMARY}
+          text={BOQ_WORKFLOW_COPY.ANSWERS_APPLIED}
+        />
+      )}
       {!disabled && (
         <Box sx={{ display: "flex", gap: "8px", alignItems: "end" }}>
           <BoqTextField
