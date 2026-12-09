@@ -117,6 +117,12 @@ const ProjectCards = ({ query, toolbar }: IProjectCardsProps) => {
   const openStage = canChangeStage ? setStageTarget : undefined;
   const list = useProjectPagesQuery(query);
   const projects = list.data?.pages.flatMap(page => page.items) ?? [];
+  const buildings = projects.filter(project => getProjectKind(project) === "building");
+  const others = projects.filter(project => getProjectKind(project) !== "building");
+  const groups = [
+    { id: "buildings", title: BOARD_COPY.BUILDINGS_GROUP, items: buildings },
+    { id: "others", title: BOARD_COPY.OTHER_GROUP, items: others },
+  ].filter(group => group.items.length > 0);
   return (
     <Box sx={styles.board} component="section" aria-label={BOARD_COPY.TABLE_TITLE}>
       <Card gap="10px" padding="12px">
@@ -136,18 +142,26 @@ const ProjectCards = ({ query, toolbar }: IProjectCardsProps) => {
             </Box>
           )}
           {list.isPending && <LoadingState label={BOARD_COPY.LOADING} />}
-          {projects.length > 0 && (
-            <Box sx={styles.grid}>
-              {projects.map(project => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  onStageClick={openStage}
-                  canEditPhase={canEditPhase}
-                />
-              ))}
+          {groups.map(group => (
+            <Box key={group.id} sx={styles.group} component="section" aria-label={group.title}>
+              {groups.length > 1 && (
+                <Box component="h2" sx={styles.groupTitle}>
+                  {group.title}
+                  <Chip label={String(group.items.length)} />
+                </Box>
+              )}
+              <Box sx={styles.grid}>
+                {group.items.map(project => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onStageClick={openStage}
+                    canEditPhase={canEditPhase}
+                  />
+                ))}
+              </Box>
             </Box>
-          )}
+          ))}
           {list.isSuccess && !projects.length && (
             <Box role="status" sx={styles.address}>
               {BOARD_COPY.NO_RESULTS}
