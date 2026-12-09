@@ -5,6 +5,7 @@ import {
 
 import { useState } from "react";
 import { Box } from "@mui/material";
+import PlanStepper from "./PlanStepper";
 import Card from "../../../components/Card/Card";
 import Button from "../../../components/Button/Button";
 import { useSessionUser } from "../../../store/session.store";
@@ -65,6 +66,7 @@ export default function EngineeringDrawingPanel({
           }))}
         />
       )}
+      {active && <PlanStepper status={active.status} />}
       {active ? (
         <EngineeringDrawingReview
           key={active.id}
