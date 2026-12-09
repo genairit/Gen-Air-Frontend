@@ -1,3 +1,8 @@
+import {
+  useCreateProjectQuotation,
+  useProjectQuotationsQuery,
+} from "../../hooks/queries/quotation.query";
+
 import { useState } from "react";
 import { Box } from "@mui/material";
 import styles from "./quotation.module.css";
@@ -12,13 +17,15 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import QuotationSalesAgentPicker from "./components/QuotationSalesAgentPicker";
-import { useCreateProjectQuotation } from "../../hooks/queries/quotation.query";
+import { findEmptyDraft } from "../../utilities/quotation-empty-draft.utility";
 
 const ProjectQuotationCreateForm = ({ project }: { project: IApiProject }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [salesAgentId, setSalesAgentId] = useState<string | null>(null);
   const create = useCreateProjectQuotation();
+  const existing = useProjectQuotationsQuery(project.id);
+  const emptyDraft = findEmptyDraft(existing.data?.pages.flatMap(page => page.items) ?? []);
 
   const submit = () => {
     if (!project.customerId || create.isPending) {
@@ -45,6 +52,20 @@ const ProjectQuotationCreateForm = ({ project }: { project: IApiProject }) => {
       </Box>
       {project.customerId ? (
         <>
+          {emptyDraft && (
+            <Box>
+              יש כבר הצעה ריקה בתיק ({emptyDraft.number}).{" "}
+              <Button
+                text="פתיחת ההצעה הריקה"
+                onClick={() =>
+                  navigate(buildQuotationPath(emptyDraft.id), {
+                    replace: true,
+                    state: location.state,
+                  })
+                }
+              />
+            </Box>
+          )}
           <QuotationSalesAgentPicker
             value={salesAgentId}
             onChange={setSalesAgentId}
