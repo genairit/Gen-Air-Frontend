@@ -183,6 +183,10 @@ export const APARTMENT_PAGE_COPY = {
 export const EDIT_APARTMENT_COPY = {
   TITLE: "עריכת דירה",
   SAVE: "שמור שינויים",
+  DELETE: "מחק דירה",
+  DELETE_TITLE: "מחיקת דירה",
+  DELETE_TEXT: (name: string) =>
+    `למחוק את ${name}? אפשר למחוק רק דירה בלי תוכניות, הצעות או משימות פתוחות, והיא תעבור לסל המחזור.`,
 } as const;
 
 export const ADD_APARTMENT_COPY = {
