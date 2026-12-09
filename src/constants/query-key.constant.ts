@@ -81,6 +81,7 @@ export const QUERY_KEYS = {
   driveNameCheck: (projectId: string) => ["project-drive", projectId, "name-check"],
   PLANS_LIST: ["plans-list"],
   FINANCE: ["finance"],
+  UNSEEN_ORDERS: ["quotations", "unseen-orders"],
   FINANCE_MONTHLY: ["finance", "monthly"],
   TRASH: ["trash"],
   TRACKING: ["tracking"],

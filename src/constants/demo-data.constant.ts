@@ -275,9 +275,24 @@ export const DEMO_PROJECT_ROLE_ASSIGNMENTS: IRoleAssignment[] = [
 export const DEMO_STATUS_STAGES: IStatusStage[] = [
   { id: "not-started", name: "טרם פנינו", tag: "קבוע", description: "טרם פנינו ללקוח" },
   { id: "in-progress", name: "בטיפול", tag: "קבוע", description: "הדירה בטיפול מול הלקוח" },
-  { id: "approved-upgrade", name: "מאושר – שדרוג", tag: "קבוע", description: "הלקוח אישר ביצוע עם שדרוג" },
-  { id: "approved-standard", name: "מאושר – סטנדרט", tag: "קבוע", description: "הלקוח אישר ביצוע לפי תוכנית סטנדרט" },
-  { id: "no-air-conditioning", name: "לא לוקח מיזוג", tag: "קבוע", description: "הלקוח לא לוקח מיזוג" },
+  {
+    id: "approved-upgrade",
+    name: "מאושר – שדרוג",
+    tag: "קבוע",
+    description: "הלקוח אישר ביצוע עם שדרוג",
+  },
+  {
+    id: "approved-standard",
+    name: "מאושר – סטנדרט",
+    tag: "קבוע",
+    description: "הלקוח אישר ביצוע לפי תוכנית סטנדרט",
+  },
+  {
+    id: "no-air-conditioning",
+    name: "לא לוקח מיזוג",
+    tag: "קבוע",
+    description: "הלקוח לא לוקח מיזוג",
+  },
 ];
 
 export const DEMO_EMPLOYEES: IEmployee[] = [

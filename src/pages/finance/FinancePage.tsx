@@ -20,6 +20,7 @@ import { usePageStyles } from "../page.style";
 import Tabs from "../../components/Tabs/Tabs";
 import Card from "../../components/Card/Card";
 import { useNavigate } from "react-router-dom";
+import UnseenOrdersCard from "./UnseenOrdersCard";
 import { FINANCE_STYLES } from "./FinancePage.style";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import TextField from "../../components/TextField/TextField";
@@ -104,11 +105,14 @@ const FinancePage = () => {
   const all = query.data;
   if (all.length === 0) {
     return (
-      <EmptyState
-        icon={ICON_NAMES.INVOICE}
-        title={FINANCE_COPY.EMPTY_TITLE}
-        description={FINANCE_COPY.EMPTY_DESCRIPTION}
-      />
+      <Box sx={FINANCE_STYLES.stack}>
+        <UnseenOrdersCard />
+        <EmptyState
+          icon={ICON_NAMES.INVOICE}
+          title={FINANCE_COPY.EMPTY_TITLE}
+          description={FINANCE_COPY.EMPTY_DESCRIPTION}
+        />
+      </Box>
     );
   }
 
@@ -143,6 +147,7 @@ const FinancePage = () => {
 
   return (
     <Box sx={FINANCE_STYLES.stack}>
+      <UnseenOrdersCard />
       <Box sx={FINANCE_STYLES.tiles}>
         {tiles.map(([value, label, target]) => (
           <Card

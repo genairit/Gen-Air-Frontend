@@ -124,7 +124,13 @@ export const SHOWCASE_TOP_BAR_USER: IPerson = {
   avatarTone: AVATAR_TONES.CHARCOAL,
 };
 
-export const PROJECT_STATUS_OPTIONS = ["טרם פנינו", "בטיפול", "מאושר – שדרוג", "מאושר – סטנדרט", "לא לוקח מיזוג"];
+export const PROJECT_STATUS_OPTIONS = [
+  "טרם פנינו",
+  "בטיפול",
+  "מאושר – שדרוג",
+  "מאושר – סטנדרט",
+  "לא לוקח מיזוג",
+];
 
 export const MANAGER_FILTER_OPTIONS = ["כל המנהלים", "אביעד כהן", "דוד בן שחר", "יוסי בראון"];
 

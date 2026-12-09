@@ -20,6 +20,14 @@ export const FINANCE_COPY = {
   LOADING: "טוען נתוני גבייה…",
 } as const;
 
+export const UNSEEN_ORDERS_COPY = {
+  TITLE: "הזמנות חדשות",
+  SUBTITLE: "הזמנות שנפתחו וממתינות שהגבייה תראה אותן",
+  OPEN: "פתיחה",
+  SEEN: "ראיתי",
+  ORDERED: (when: string, by: string): string => `נפתחה ${when}${by ? ` ע״י ${by}` : ""}`,
+} as const;
+
 export const FINANCE_FILTER_LABELS = {
   [FINANCE_FILTERS.NOW]: "לגבות עכשיו",
   [FINANCE_FILTERS.BALANCE]: "יש יתרה",
