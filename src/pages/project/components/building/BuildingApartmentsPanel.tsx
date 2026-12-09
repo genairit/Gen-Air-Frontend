@@ -10,18 +10,23 @@ import { useSessionUser } from "../../../../store/session.store";
 import { PERMISSIONS } from "../../../../constants/permission.constant";
 import type { IApiProject } from "../../../../interfaces/api.interface";
 import { hasPermission } from "../../../../utilities/permission.utility";
+import NoticeBanner from "../../../../components/NoticeBanner/NoticeBanner";
 import { MOBILE_LAYOUT_QUERY } from "../../../../constants/layout.constant";
 import { buildNewApartmentPath } from "../../../../utilities/route.utility";
 import { useApartmentImport } from "../../../../hooks/apartment-import.hook";
 import { BUILDING_PAGE_COPY } from "../../../../constants/apartment.constant";
 import { ALL_STAGES_TILE_ID } from "../../../../constants/stage-tile.constant";
 import { useProjectStagesQuery } from "../../../../hooks/queries/project.query";
+import { cleanAnswers } from "../../../../utilities/project-questionnaire.utility";
 import ApartmentImport from "../../../../components/ApartmentImport/ApartmentImport";
 import { toStageTiles, toStageFilter } from "../../../../utilities/stage-tile.utility";
 import { useApartmentStageCountsQuery } from "../../../../hooks/queries/apartment.query";
+import { QUESTIONNAIRE_COPY } from "../../../../constants/project-questionnaire.constant";
 import { useProjectWorkspaceQuery } from "../../../../hooks/project-workspace-query.hook";
 import { BUTTON_VARIANTS } from "../../../../components/Button/constants/button.constants";
 import { canImportApartments } from "../../../../utilities/apartment-import-permission.utility";
+import { useProjectQuestionnaireQuery } from "../../../../hooks/queries/project-questionnaire.query";
+import { NOTICE_VARIANTS } from "../../../../vendor/smartbase/components/NoticeCard/constants/notice-card.constant";
 
 interface IBuildingApartmentsPanelProps {
   project: IApiProject;
@@ -38,6 +43,10 @@ const BuildingApartmentsPanel: FC<IBuildingApartmentsPanelProps> = ({ project })
   const activeTileId = params.get("apartmentStage") ?? ALL_STAGES_TILE_ID;
   const setActiveTileId = (id: string) => update("apartmentStage", id, true);
   const apartmentImport = useApartmentImport(project.id);
+  const questionnaireQuery = useProjectQuestionnaireQuery(project.id);
+  const isQuestionnaireMissing =
+    questionnaireQuery.isSuccess &&
+    Object.keys(cleanAnswers(questionnaireQuery.data.answers ?? {})).length === 0;
   const stagesQuery = useProjectStagesQuery();
   const stageCountsQuery = useApartmentStageCountsQuery(project.id);
 
@@ -118,6 +127,13 @@ const BuildingApartmentsPanel: FC<IBuildingApartmentsPanelProps> = ({ project })
         onDownloadReport={apartmentImport.downloadReport}
         onDownloadTemplate={apartmentImport.downloadTemplate}
       />
+      {isQuestionnaireMissing && (
+        <NoticeBanner
+          variant={NOTICE_VARIANTS.warning}
+          title={QUESTIONNAIRE_COPY.MISSING_TITLE}
+          lines={[QUESTIONNAIRE_COPY.MISSING_LINE]}
+        />
+      )}
       {!compactHeight && !isMobile && stageControls}
 
       <ApartmentsTable

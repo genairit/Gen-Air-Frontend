@@ -27,4 +27,6 @@ export const QUESTIONNAIRE_COPY = {
   LOAD_ERROR: "טעינת השאלון נכשלה",
   NOT_ANSWERED: "לא נבחר",
   FACTS_TITLE: "שאלון הבניין",
+  MISSING_TITLE: "חובה למלא שאלון פרויקט",
+  MISSING_LINE: "השאלון עוד לא מולא. פותחים את פרטי הפרויקט בראש העמוד ועונים על שאלות הפרויקט.",
 } as const;
