@@ -235,6 +235,13 @@ export const QUOTATION_MORE_COPY = {
   ARCHIVED_NOTICE: "ההצעה בארכיון – לקריאה בלבד. אפשר להחזיר אותה לפעילות.",
 } as const;
 
+export const QUOTATION_STICKY_COPY = {
+  LABEL: "סיכום ההצעה",
+  TO_PROJECT: "לפרויקט ‹",
+  PRETAX: "לפני מע״מ",
+  TOTAL: "כולל מע״מ",
+} as const;
+
 export const QUOTATION_DETAILS_COPY = {
   TITLE: "פרטי הצעה",
   OPEN: "הצגה",

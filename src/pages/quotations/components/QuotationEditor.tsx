@@ -37,6 +37,7 @@ import QuotationLeaveGuard from "./QuotationLeaveGuard";
 import QuotationRoomWizard from "./QuotationRoomWizard";
 import QuotationDiagnostics from "./QuotationDiagnostics";
 import QuotationDetailsPanel from "./QuotationDetailsPanel";
+import QuotationStickyBar from "./QuotationStickyBar";
 import { useLocation, useNavigate } from "react-router-dom";
 import QuotationDecimalInput from "./QuotationDecimalInput";
 import BackLink from "../../../components/BackLink/BackLink";
@@ -995,6 +996,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
           </Box>
         }
       />
+      <QuotationStickyBar quotation={quotation} />
     </Box>
   );
 };
