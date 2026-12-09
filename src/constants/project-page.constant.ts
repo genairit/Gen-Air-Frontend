@@ -46,3 +46,10 @@ export const PROJECT_TIMELINE_COPY = {
   note: "הערה",
   SYSTEM: "המערכת",
 } as const;
+
+export const PROJECT_RULES_COPY = {
+  TITLE: "הנחיות לתיק",
+  BUILDING: "הערות הבניין",
+  NOTES: "הערות התיק",
+  LOWERING: "הנמכה לתאורה",
+} as const;

@@ -1,6 +1,7 @@
 import { Box } from "@mui/material";
 import type { FC, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import ProjectRulesBar from "./ProjectRulesBar";
 import ProjectPhasePill from "./ProjectPhasePill";
 import Button from "../../../components/Button/Button";
 import WaitingReasonBanner from "./WaitingReasonBanner";
@@ -43,41 +44,44 @@ const ProjectPageHeader: FC<IProjectPageHeaderProps> = ({ project, children }) =
   ) : null;
 
   return (
-    <ProjectHeader
-      compact
-      title={project.name}
-      stageNote={stageNote}
-      stageControl={stageControl}
-      stage={formatStageLabel(project.stage?.name ?? "")}
-      stageDotColor={project.stage?.color ?? theme.palette.primary}
-      actions={
-        <>
-          <ProjectPhasePill project={project} canEdit={canEdit} />
-          {canArchive && (
-            <Button
-              size="compact"
-              disabled={archive.isPending}
-              variant={BUTTON_VARIANTS.NEUTRAL}
-              text={project.archivedAt ? PROJECT_PAGE_COPY.UNARCHIVE : PROJECT_PAGE_COPY.ARCHIVE}
-              onClick={() =>
-                archive.mutate({ projectId: project.id, archived: !project.archivedAt })
-              }
-            />
-          )}
-          {canEdit && (
-            <Button
-              icon={ICON_NAMES.EDIT}
-              size="compact"
-              text={PROJECT_PAGE_COPY.EDIT}
-              variant={BUTTON_VARIANTS.NEUTRAL}
-              onClick={() => navigate(buildEditProjectPath(project.id))}
-            />
-          )}
-        </>
-      }
-    >
-      {children}
-    </ProjectHeader>
+    <>
+      <ProjectHeader
+        compact
+        title={project.name}
+        stageNote={stageNote}
+        stageControl={stageControl}
+        stage={formatStageLabel(project.stage?.name ?? "")}
+        stageDotColor={project.stage?.color ?? theme.palette.primary}
+        actions={
+          <>
+            <ProjectPhasePill project={project} canEdit={canEdit} />
+            {canArchive && (
+              <Button
+                size="compact"
+                disabled={archive.isPending}
+                variant={BUTTON_VARIANTS.NEUTRAL}
+                text={project.archivedAt ? PROJECT_PAGE_COPY.UNARCHIVE : PROJECT_PAGE_COPY.ARCHIVE}
+                onClick={() =>
+                  archive.mutate({ projectId: project.id, archived: !project.archivedAt })
+                }
+              />
+            )}
+            {canEdit && (
+              <Button
+                icon={ICON_NAMES.EDIT}
+                size="compact"
+                text={PROJECT_PAGE_COPY.EDIT}
+                variant={BUTTON_VARIANTS.NEUTRAL}
+                onClick={() => navigate(buildEditProjectPath(project.id))}
+              />
+            )}
+          </>
+        }
+      >
+        {children}
+      </ProjectHeader>
+      <ProjectRulesBar project={project} />
+    </>
   );
 };
 
