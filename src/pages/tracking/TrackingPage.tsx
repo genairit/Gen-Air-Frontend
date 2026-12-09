@@ -4,11 +4,13 @@ import {
   TASK_TYPE_VALUES,
 } from "../../constants/task-type.constant";
 
+import { useState } from "react";
 import { Box } from "@mui/material";
 import { usePageStyles } from "../page.style";
 import Chip from "../../components/Chip/Chip";
 import { TRACKING_STYLES } from "./TrackingPage.style";
 import { ICON_NAMES } from "../../constants/icon.constant";
+import TextField from "../../components/TextField/TextField";
 import DataTable from "../../components/DataTable/DataTable";
 import EmptyState from "../../components/EmptyState/EmptyState";
 import { toEmployeeRows } from "../../utilities/tracking.utility";
@@ -19,6 +21,7 @@ import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { QUOTATION_STATUS_LABELS } from "../../constants/quotation.constant";
 import type { IDataTableColumn } from "../../interfaces/data-table.interface";
 import type { ITrackingEmployeeRow } from "../../interfaces/tracking.interface";
+import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
 import { TRACKING_COPY, TRACKING_TABLE_MIN_WIDTH } from "../../constants/tracking.constant";
 
 const statusLabel = (status: string): string =>
@@ -27,12 +30,17 @@ const statusLabel = (status: string): string =>
 const TrackingPage = () => {
   const styles = usePageStyles();
   const query = useTrackingQuery();
+  const [search, setSearch] = useState("");
 
   if (query.isPending) return <LoadingState label={TRACKING_COPY.LOADING} />;
   if (query.isError) return <InlineError message={getApiErrorMessage(query.error)} />;
 
-  const rows = toEmployeeRows(query.data.tasks);
-  if (rows.length === 0 && query.data.quotations.length === 0) {
+  const needle = search.trim().toLocaleLowerCase("he");
+  const allRows = toEmployeeRows(query.data.tasks);
+  const rows = needle
+    ? allRows.filter(row => row.name.toLocaleLowerCase("he").includes(needle))
+    : allRows;
+  if (allRows.length === 0 && query.data.quotations.length === 0) {
     return (
       <EmptyState
         icon={ICON_NAMES.TASKS}
@@ -81,6 +89,14 @@ const TrackingPage = () => {
 
   const toolbar = (
     <Box sx={styles.stack({ gap: "8px" })}>
+      <TextField
+        compact
+        value={search}
+        onChange={setSearch}
+        type={FIELD_TYPES.SEARCH}
+        startIcon={ICON_NAMES.SEARCH}
+        placeholder={TRACKING_COPY.SEARCH_PLACEHOLDER}
+      />
       <Box component="span" sx={styles.caption}>
         {TRACKING_COPY.QUOTATIONS}
       </Box>

@@ -1,5 +1,6 @@
 export const TRACKING_COPY = {
   LOADING: "טוען את נתוני המעקב…",
+  SEARCH_PLACEHOLDER: "חיפוש עובד",
   EMPLOYEE: "עובד",
   TOTAL: "פתוחות",
   URGENT: "דחופות",
