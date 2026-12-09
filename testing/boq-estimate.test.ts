@@ -86,3 +86,18 @@ test("typed numbers become positive numbers or zero", () => {
   assert.equal(toNumberOrZero("abc"), 0);
   assert.equal(toNumberOrZero(""), 0);
 });
+
+test("permanent rules carry over once, answers kept", async () => {
+  const { permanentRules } = await import("../src/utilities/boq-estimate.utility.ts");
+  const estimate = (questions: unknown[]) => ({ data: { types: [], questions } }) as never;
+  const rules = permanentRules([
+    estimate([
+      { id: "a", title: "גובה תקרה", answer: "2.6", permanent: true },
+      { id: "b", title: "זמני", answer: "x" },
+    ]),
+    estimate([{ id: "c", title: "גובה תקרה", answer: "2.7", permanent: true }]),
+  ]);
+  assert.equal(rules.length, 1);
+  assert.equal(rules[0]?.answer, "2.6");
+  assert.notEqual(rules[0]?.id, "a");
+});

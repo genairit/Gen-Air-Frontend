@@ -24,11 +24,11 @@ import { PERMISSIONS } from "../../../constants/permission.constant";
 import { hasPermission } from "../../../utilities/permission.utility";
 import SelectField from "../../../components/SelectField/SelectField";
 import InlineError from "../../../components/InlineError/InlineError";
-import { emptyBoqData } from "../../../utilities/boq-estimate.utility";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { formatMoney } from "../../../utilities/project-billing.utility";
 import type { TBoqScope } from "../../../interfaces/boq-estimate.interface";
 import { BOQ_COPY, BOQ_SCOPE_LABELS } from "../../../constants/boq-estimate.constant";
+import { emptyBoqData, permanentRules } from "../../../utilities/boq-estimate.utility";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
 
 interface IProjectBoqEstimatesProps {
@@ -66,7 +66,11 @@ const ProjectBoqEstimates: FC<IProjectBoqEstimatesProps> = ({ projectId }) => {
 
   const submit = () =>
     create.mutate(
-      { name: name.trim() || BOQ_COPY.TAB_TITLE, scope, data: emptyBoqData() },
+      {
+        name: name.trim() || BOQ_COPY.TAB_TITLE,
+        scope,
+        data: emptyBoqData(permanentRules(query.data)),
+      },
       {
         onSuccess: created => {
           setCreating(false);

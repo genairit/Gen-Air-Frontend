@@ -1,6 +1,8 @@
 import type {
   IBoqType,
   TBoqSystem,
+  IBoqEstimate,
+  IBoqQuestion,
   IBoqPriceItem,
   IBoqEstimateData,
 } from "../interfaces/boq-estimate.interface";
@@ -33,7 +35,24 @@ export const newBoqType = (system: TBoqSystem = "mc"): IBoqType => ({
   removed: [],
 });
 
-export const emptyBoqData = (): IBoqEstimateData => ({ types: [newBoqType()] });
+/** Questions marked as permanent rules in a project's earlier estimates, carried over (with their answers) once each. */
+export const permanentRules = (estimates: IBoqEstimate[]): IBoqQuestion[] => {
+  const seen = new Set<string>();
+
+  return estimates
+    .flatMap(estimate => estimate.data.questions ?? [])
+    .filter(question => {
+      if (!question.permanent || seen.has(question.title)) return false;
+      seen.add(question.title);
+      return true;
+    })
+    .map(question => ({ ...question, id: crypto.randomUUID() }));
+};
+
+export const emptyBoqData = (rules: IBoqQuestion[] = []): IBoqEstimateData => ({
+  types: [newBoqType()],
+  ...(rules.length > 0 ? { questions: rules } : {}),
+});
 
 export const withType = (
   data: IBoqEstimateData,
