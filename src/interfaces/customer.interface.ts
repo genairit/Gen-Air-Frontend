@@ -1,4 +1,5 @@
 import type { IApiCustomer } from "./api.interface";
+import type { SaleTypeType } from "../constants/sale-type.constant";
 import type { IPaymentStage } from "./payment-configuration.interface";
 import type { IValidationResult } from "./validation-result.interface";
 import type { ClientKindType } from "../constants/client-kind.constant";
@@ -33,6 +34,7 @@ export interface ICreateCustomerPayload {
   phone: string;
   email: string;
   address: string;
+  saleType?: SaleTypeType | null;
   paymentSchedule?: IPaymentStage[];
   clientKind: ClientKindType | null;
   paymentTerms?: PaymentTermsType | null;
@@ -41,10 +43,11 @@ export interface ICreateCustomerPayload {
 
 export type ICustomerCreateRequest = Omit<
   ICreateCustomerPayload,
-  "phone" | "email" | "taxId" | "clientKind"
+  "phone" | "email" | "taxId" | "clientKind" | "saleType"
 > & {
   taxId: string | null;
   clientKind?: ClientKindType;
+  saleType?: SaleTypeType | null;
   primaryContactId?: string | null;
   contactName?: string | null;
   phone: string | null;
@@ -57,7 +60,7 @@ export type TCustomerUpdateRequest = Partial<
 
 export type CustomerFormFieldType = Exclude<
   keyof ICreateCustomerPayload,
-  "customerType" | "clientKind" | "paymentTerms" | "paymentSchedule"
+  "customerType" | "clientKind" | "saleType" | "paymentTerms" | "paymentSchedule"
 >;
 
 export type TCustomerFormErrors = Partial<Record<keyof ICreateCustomerPayload, string>>;

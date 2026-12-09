@@ -5,6 +5,12 @@ import {
 } from "../../../utilities/option.utility";
 
 import {
+  isSaleType,
+  SALE_TYPE_OPTIONS,
+  SALE_TYPE_DEFAULT_COPY,
+} from "../../../constants/sale-type.constant";
+
+import {
   isClientKind,
   CLIENT_KIND_COPY,
   CLIENT_KIND_OPTIONS,
@@ -106,6 +112,12 @@ const CustomerForm: FC<ICustomerFormProps> = ({
     updateValues({ clientKind: isClientKind(clientKind) ? clientKind : null });
   };
 
+  const changeSaleType = (label: string | null) => {
+    const saleType = findOptionIdByLabel(SALE_TYPE_OPTIONS, label);
+
+    updateValues({ saleType: isSaleType(saleType) ? saleType : null });
+  };
+
   const save = () => {
     setIsSubmitAttempted(true);
 
@@ -150,6 +162,14 @@ const CustomerForm: FC<ICustomerFormProps> = ({
           title={CLIENT_KIND_COPY.TITLE}
           options={getOptionLabels(CLIENT_KIND_OPTIONS)}
           value={findOptionLabelById(CLIENT_KIND_OPTIONS, values.clientKind)}
+        />
+        <Autocomplete
+          isAutocomplete={false}
+          onChange={changeSaleType}
+          disabled={mutation.isPending}
+          title={SALE_TYPE_DEFAULT_COPY.TITLE}
+          options={getOptionLabels(SALE_TYPE_OPTIONS)}
+          value={findOptionLabelById(SALE_TYPE_OPTIONS, values.saleType ?? null)}
         />
       </CustomerFieldsCard>
       <CustomerFieldsCard

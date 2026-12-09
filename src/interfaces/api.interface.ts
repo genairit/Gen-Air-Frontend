@@ -3,6 +3,7 @@ import type { ICustomerContact } from "./customer-contact.interface";
 import type { IPaymentStage } from "./payment-configuration.interface";
 import type { PermissionType } from "../constants/permission.constant";
 import type { ClientKindType } from "../constants/client-kind.constant";
+import type { SaleTypeType } from "../constants/sale-type.constant";
 import type { ProjectPhaseType } from "../constants/project-phase.constant";
 import type { PaymentTermsType } from "../constants/payment-terms.constant";
 import type { FolderContentStatusType } from "../constants/drive-folder.constant";
@@ -250,6 +251,7 @@ export interface IApiCustomer {
   prioritySyncError: string | null;
   paymentSchedule?: IPaymentStage[];
   clientKind?: ClientKindType | null;
+  saleType?: SaleTypeType | null;
   paymentTerms?: PaymentTermsType | null;
   customerType: ProjectDetailFieldSetType;
   primaryContact?: ICustomerContact | null;
