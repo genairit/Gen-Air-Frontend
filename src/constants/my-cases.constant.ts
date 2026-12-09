@@ -18,6 +18,12 @@ export const MY_CASE_SECTION_ORDER: MyCaseSectionType[] = [
   MY_CASE_SECTIONS.WAITING,
 ];
 
+export const PLAN_QUEUE_COPY = {
+  MINE_TITLE: "תוכניות שמחכות לי",
+  CHECK_TITLE: "תוכניות לבדיקה ואישור לביצוע",
+  VERSION: "גרסה",
+} as const;
+
 export const APPROVAL_QUEUE_COPY = {
   TITLE: "הצעות שמחכות לאישור",
   HINT: "ממתינה לאישור",

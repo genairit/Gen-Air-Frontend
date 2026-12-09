@@ -15,6 +15,7 @@ import {
 import {
   MY_CASES_COPY,
   FOLLOW_UP_COPY,
+  PLAN_QUEUE_COPY,
   APPROVAL_QUEUE_COPY,
   MY_CASE_SECTION_ORDER,
   MY_CASE_SECTION_LABELS,
@@ -46,13 +47,17 @@ import { PERMISSIONS } from "../../constants/permission.constant";
 import InlineError from "../../components/InlineError/InlineError";
 import SelectField from "../../components/SelectField/SelectField";
 import { hasPermission } from "../../utilities/permission.utility";
+import { buildProjectTabPath } from "../../utilities/route.utility";
 import { QUOTATION_STATUS } from "../../constants/quotation.constant";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
+import { usePlanListQuery } from "../../hooks/queries/plan-list.query";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
+import { PROJECT_TABS } from "../../constants/project-workspace.constant";
 import { useQuotationListQuery } from "../../hooks/queries/quotation.query";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
 import { GLOBAL_SEARCH_SHORTCUT_KEY } from "../../constants/global-search.constant";
+import { DRAWING_STATUS_LABELS } from "../../constants/engineering-drawing.constant";
 import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
 
 const ALL = "";
@@ -70,6 +75,18 @@ const MyCasesPage = () => {
   const canUpdateQuotations = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_UPDATE);
   const canApprove = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_APPROVE);
   const inReview = useQuotationListQuery("", QUOTATION_STATUS.REVIEW, false);
+  const canReadPlans = hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_READ);
+  const canApprovePlans = hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_APPROVE);
+  const plans = usePlanListQuery({ enabled: canReadPlans }).data ?? [];
+  const myName = sessionUser ? `${sessionUser.firstName} ${sessionUser.lastName}`.trim() : "";
+  const myPlans = plans.filter(
+    plan => plan.submitterName === myName && !["executing", "complete"].includes(plan.status),
+  );
+  const checkPlans = canApprovePlans ? plans.filter(plan => plan.status === "accepted") : [];
+  const planBlocks = [
+    { id: "mine", title: PLAN_QUEUE_COPY.MINE_TITLE, items: myPlans },
+    { id: "check", title: PLAN_QUEUE_COPY.CHECK_TITLE, items: checkPlans },
+  ].filter(block => block.items.length > 0);
   const reviewQuotations = canApprove
     ? (inReview.data?.pages.flatMap(page => page.items) ?? [])
     : [];
@@ -152,6 +169,41 @@ const MyCasesPage = () => {
           ))}
         </Card>
       )}
+
+      {planBlocks.map(block => (
+        <Card gap="8px" key={block.id} ariaLabel={block.title}>
+          <Box sx={styles.sectionHeader}>
+            <Box component="b" sx={styles.sectionTitle}>
+              {block.title}
+            </Box>
+            <Chip variant={CHIP_VARIANTS.PLAIN} label={`${block.items.length}`} />
+          </Box>
+          {block.items.map(plan => (
+            <Box key={plan.id} sx={styles.caseRow}>
+              <Box
+                type="button"
+                component="button"
+                sx={styles.caseHead}
+                onClick={() =>
+                  navigate(
+                    buildProjectTabPath(
+                      plan.parentProjectId ?? plan.projectId,
+                      PROJECT_TABS.plans.id,
+                    ),
+                  )
+                }
+              >
+                <Box sx={styles.caseTitle}>{plan.parentProjectName ?? plan.projectName}</Box>
+                <Box sx={styles.casePlace}>
+                  {PLAN_QUEUE_COPY.VERSION} {plan.version} ·{" "}
+                  {DRAWING_STATUS_LABELS[plan.status as keyof typeof DRAWING_STATUS_LABELS] ??
+                    plan.status}
+                </Box>
+              </Box>
+            </Box>
+          ))}
+        </Card>
+      ))}
 
       {followUps.length > 0 && (
         <Card gap="8px">
