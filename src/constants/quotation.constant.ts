@@ -10,6 +10,19 @@ export const QUOTATION_STATUS = {
 } as const;
 export const QUOTATION_CANCELLATION_KIND = {
   MANUAL: "manual",
+  MOVED_TO_ORDER: "moved_to_order",
+} as const;
+export const QUOTATION_KIND = { QUOTE: "quote", ORDER: "order" } as const;
+export type TQuotationKind = (typeof QUOTATION_KIND)[keyof typeof QUOTATION_KIND];
+export const QUOTATION_ORDER_COPY = {
+  BUTTON: "פתיחת הזמנה לביצוע",
+  TITLE: "פתיחת הזמנה לביצוע",
+  CONFIRM: "פתיחת הזמנה",
+  CANCEL: "ביטול",
+  BUSY: "פותח הזמנה…",
+  TEXT: (number: string): string =>
+    `תיפתח הזמנה לביצוע מהצעה ${number}, תישמר כ־PDF בתיקיית "הזמנה לביצוע" בדרייב, ההצעה תעבור ל"בוטלה – עבר להזמנה", ויפתחו משימות תוכנית וגבייה.`,
+  BADGE: "הזמנה לביצוע",
 } as const;
 export const QUOTATION_LIFECYCLE_ACTION = {
   SUBMIT: "submit",

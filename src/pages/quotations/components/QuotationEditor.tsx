@@ -1,5 +1,7 @@
 import {
+  QUOTATION_KIND,
   QUOTATION_BRANDS,
+  QUOTATION_ORDER_COPY,
   QUOTATION_CONFIRMATION,
   QUOTATION_STATUS_LABELS,
   MAX_QUOTATION_CANCELLATION_REASON_LENGTH,
@@ -27,6 +29,7 @@ import Card from "../../../components/Card/Card";
 import { useQuery } from "@tanstack/react-query";
 import QuotationSummary from "./QuotationSummary";
 import QuotationPayments from "./QuotationPayments";
+import QuotationOpenOrder from "./QuotationOpenOrder";
 import QuotationWorkspace from "./QuotationWorkspace";
 import QuotationRoomWizard from "./QuotationRoomWizard";
 import QuotationDiagnostics from "./QuotationDiagnostics";
@@ -361,6 +364,11 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
               >
                 {needsCorrection ? "נדרש תיקון" : statusLabel}
               </Box>
+              {quotation.kind === QUOTATION_KIND.ORDER && (
+                <Box component="span" className={styles.badge} data-status={quotation.status}>
+                  {QUOTATION_ORDER_COPY.BADGE}
+                </Box>
+              )}
             </Box>
             <Box component="div" className={styles.quotationActions}>
               {editable &&
@@ -413,6 +421,16 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
                   text={QUOTATION_SHEET_COPY.FINANCE}
                 />
               )}
+              {canCancel &&
+                quotation.status === QUOTATION_STATUS.APPROVED &&
+                quotation.kind !== QUOTATION_KIND.ORDER && (
+                  <QuotationOpenOrder
+                    id={quotation.id}
+                    blocked={blocked}
+                    number={quotation.number}
+                    version={quotation.version}
+                  />
+                )}
               {canCancelQuotation && (
                 <Button
                   disabled={blocked}

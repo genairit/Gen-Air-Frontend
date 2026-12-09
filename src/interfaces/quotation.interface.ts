@@ -3,6 +3,7 @@ import type {
   TQuotationSystem,
   TQuotationLifecycleAction,
   TQuotationRestorableStatus,
+  TQuotationKind,
   TQuotationCancellationKind,
 } from "../constants/quotation.constant";
 
@@ -132,6 +133,9 @@ export interface IQuotation {
   warnings: IQuotationWarning[];
   salesAgentName?: string | null;
   saleType?: SaleTypeType | null;
+  kind?: TQuotationKind;
+  fromQuotationId?: string | null;
+  orderedAt?: string | null;
   taskLinks?: IQuotationTaskLink[];
   paymentSchedule: IPaymentStage[];
   targetPretaxAmount: string | null;

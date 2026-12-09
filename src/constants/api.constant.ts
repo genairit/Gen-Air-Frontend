@@ -44,6 +44,7 @@ export const API_ENDPOINTS = {
   quotationApartmentOptions: (id: string) => `/quotation/${id}/apartment-options`,
   projectQuotations: (projectId: string) => `/quotation/project/${projectId}`,
   quotationCancel: (id: string) => `/quotation/${id}/cancel`,
+  quotationOpenOrder: (id: string) => `/quotation/${id}/open-order`,
   quotationRestore: (id: string) => `/quotation/${id}/restore`,
   quotationSalesAgent: (id: string) => `/quotation/${id}/sales-agent`,
   catalogueById: (id: string) => `/catalogue-item/${id}`,

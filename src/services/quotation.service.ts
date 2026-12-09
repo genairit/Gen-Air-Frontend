@@ -46,10 +46,7 @@ export const quotationService = {
     }
     return { pdf: response.data, filename: decodeURIComponent(encodedFilename) };
   },
-  async exportSheet(
-    id: string,
-    format: "xlsx" | "tsv",
-  ): Promise<{ file: Blob; filename: string }> {
+  async exportSheet(id: string, format: "xlsx" | "tsv"): Promise<{ file: Blob; filename: string }> {
     const response = await httpClient.get<Blob>(API_ENDPOINTS.quotationSheet(id, format), {
       responseType: "blob",
     });
@@ -185,6 +182,11 @@ export const quotationService = {
       version: quotation.version,
       reason,
     });
+    return ensureResponse(endpoint, response.data, isQuotation);
+  },
+  async openOrder(quotation: Pick<IQuotation, "id" | "version">): Promise<IQuotation> {
+    const endpoint = API_ENDPOINTS.quotationOpenOrder(quotation.id);
+    const response = await httpClient.post<unknown>(endpoint, { version: quotation.version });
     return ensureResponse(endpoint, response.data, isQuotation);
   },
   async restore(quotation: Pick<IQuotation, "id" | "version">): Promise<IQuotation> {
