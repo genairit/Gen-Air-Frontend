@@ -34,3 +34,14 @@ test("a zero-quantity option line does not count as a pipe", () => {
   q.sections[0].items.push({ equipmentRole: "pipe", quantity: "0", quotedPrice: "10" } as never);
   assert.equal(quotationSendChecks(q).length, 1);
 });
+
+test("an apartment quote without any credit is flagged", () => {
+  const plain = quote(["pipe"], "5000", null);
+  assert.equal(quotationSendChecks(plain, { isApartment: true }).length, 1);
+  assert.equal(quotationSendChecks(plain).length, 0);
+  const credited = {
+    ...plain,
+    sections: [{ items: [line("pipe"), { ...line("none", "-1"), sku: "X" }] }],
+  } as unknown as IQuotation;
+  assert.equal(quotationSendChecks(credited, { isApartment: true }).length, 0);
+});

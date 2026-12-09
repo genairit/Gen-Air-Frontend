@@ -76,6 +76,7 @@ import QuotationApartmentSharingCard from "./sharing/QuotationApartmentSharingCa
 import { quotationCustomerKey } from "../../../constants/quotation-customer.constant";
 import { validateQuotationReason } from "../../../utilities/quotation-reason.utility";
 import { QUOTATION_LIFECYCLE_BUTTON_SX } from "../../../constants/quotation.constant";
+import { QUOTATION_PROJECT_KIND } from "../../../constants/quotation-sharing.constant";
 import { quotationSendChecks } from "../../../utilities/quotation-send-checks.utility";
 import ArchitectAnalysisStatus from "../../project/components/ArchitectAnalysisStatus";
 import { QUOTATION_SHARING_COPY } from "../../../constants/quotation-sharing.constant";
@@ -727,7 +728,6 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
         blocked={blocked}
         canRecord={editable}
         version={quotation.version}
-        checks={quotationSendChecks(quotation)}
         key={quotation.id + ":" + quotation.version}
         approved={quotation.status === QUOTATION_STATUS.APPROVED}
         canDownload={canExport && hasPermission(sessionUser, PERMISSIONS.DRIVE_READ)}
@@ -736,6 +736,9 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
           publication.publication?.documentKind === "order" ||
           publication.publication?.state === "untracked"
         }
+        checks={quotationSendChecks(quotation, {
+          isApartment: quotation.primaryProject?.kind === QUOTATION_PROJECT_KIND.APARTMENT,
+        })}
         published={
           publication.publication?.state === "published" &&
           publication.publication.sourceVersion === quotation.version &&

@@ -3,8 +3,10 @@ import {
   QUOTATION_SEND_CHECK_COPY,
 } from "../constants/quotation-send-check.constant";
 
+import { isCreditLine } from "./quotation-credit.utility";
 import { isOptionLine } from "./quotation-document.utility";
 import { EQUIPMENT_ROLE } from "../constants/quotation.constant";
+import { isStandardCredit } from "./quotation-line-price.utility";
 import type { IQuotation } from "../interfaces/quotation.interface";
 import { SALE_TYPES, SALE_TYPE_DETAILS } from "../constants/sale-type.constant";
 
@@ -18,7 +20,10 @@ const SMALL_COUNTERPART = {
 } as const;
 
 /** Add-ons that tend to get lost and payment terms that do not fit the amount; the sender confirms them before sending. */
-export const quotationSendChecks = (quotation: IQuotation): string[] => {
+export const quotationSendChecks = (
+  quotation: IQuotation,
+  options: { isApartment?: boolean } = {},
+): string[] => {
   const lines = quotation.sections.flatMap(section => section.items);
   const priced = lines.filter(line => Number(line.quantity) > 0 && !isOptionLine(line));
   const hasEquipment = priced.some(
@@ -29,6 +34,11 @@ export const quotationSendChecks = (quotation: IQuotation): string[] => {
   const checks: string[] = [];
 
   if (hasEquipment && !hasPipe) checks.push(QUOTATION_SEND_CHECK_COPY.NO_PIPE);
+
+  const hasCredit = lines.some(line => isCreditLine(line) || isStandardCredit(line));
+  if (options.isApartment && priced.length > 0 && !hasCredit) {
+    checks.push(QUOTATION_SEND_CHECK_COPY.NO_CREDIT);
+  }
 
   const saleType = quotation.saleType;
   const big = Number(quotation.totals.pretax) > LARGE_ORDER_PRETAX;
