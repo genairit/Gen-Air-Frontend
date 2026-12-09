@@ -45,3 +45,17 @@ test("an apartment quote without any credit is flagged", () => {
   } as unknown as IQuotation;
   assert.equal(quotationSendChecks(credited, { isApartment: true }).length, 0);
 });
+
+test("a need written in the project notes must have a line in the quote", () => {
+  const plain = {
+    ...quote(["pipe"], "5000", null),
+    notes: "",
+  } as unknown as IQuotation;
+  assert.equal(quotationSendChecks(plain, { projectNotes: "צריך מנוף לגג" }).length, 1);
+  assert.equal(quotationSendChecks(plain, { projectNotes: "ללא" }).length, 0);
+  const covered = {
+    ...plain,
+    sections: [{ items: [{ ...line("pipe"), description: "שירות מנוף" }] }],
+  } as unknown as IQuotation;
+  assert.equal(quotationSendChecks(covered, { projectNotes: "צריך מנוף לגג" }).length, 0);
+});

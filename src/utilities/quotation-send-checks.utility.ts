@@ -19,10 +19,18 @@ const SMALL_COUNTERPART = {
   [SALE_TYPES.BUILDING_LARGE]: SALE_TYPES.BUILDING,
 } as const;
 
+/** Needs written in the project notes that must have a line in the quote (prototype qSaveSend). */
+const SPECIAL_NEEDS: [string, RegExp][] = [
+  ["מנוף", /מנוף/],
+  ["פיגום", /פיגום/],
+  ["סנפלינג / גלישה", /סנפלינג|גלישה|אלפיניסט/],
+  ["משאבת ניקוז", /משאבת\s*ניקוז|משאבת\s*עיבוי/],
+];
+
 /** Add-ons that tend to get lost and payment terms that do not fit the amount; the sender confirms them before sending. */
 export const quotationSendChecks = (
   quotation: IQuotation,
-  options: { isApartment?: boolean } = {},
+  options: { isApartment?: boolean; projectNotes?: string } = {},
 ): string[] => {
   const lines = quotation.sections.flatMap(section => section.items);
   const priced = lines.filter(line => Number(line.quantity) > 0 && !isOptionLine(line));
@@ -38,6 +46,15 @@ export const quotationSendChecks = (
   const hasCredit = lines.some(line => isCreditLine(line) || isStandardCredit(line));
   if (options.isApartment && priced.length > 0 && !hasCredit) {
     checks.push(QUOTATION_SEND_CHECK_COPY.NO_CREDIT);
+  }
+
+  if (options.projectNotes) {
+    const text = `${lines.map(line => line.description).join(" ")}`;
+    for (const [name, pattern] of SPECIAL_NEEDS) {
+      if (pattern.test(options.projectNotes) && !pattern.test(text)) {
+        checks.push(QUOTATION_SEND_CHECK_COPY.SPECIAL_NEED(name));
+      }
+    }
   }
 
   const saleType = quotation.saleType;

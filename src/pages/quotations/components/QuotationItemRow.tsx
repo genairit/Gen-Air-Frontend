@@ -12,6 +12,7 @@ import type { IQuotationLine } from "../../../interfaces/quotation.interface";
 import { useDeveloperPercent } from "../../../contexts/quotation-pricing.context";
 import { markAddedWords } from "../../../utilities/quotation-description.utility";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
+import { QUOTATION_NO_SELL, QUOTATION_NO_SELL_COPY } from "../../../constants/quotation.constant";
 
 const OPTION_LINE_NOTE = "אופציה · כמות 0 – בהצעה יופיע רק מחיר ליחידה, לא נכנס לסה״כ";
 
@@ -72,7 +73,11 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
         component="tr"
         className={styles.item}
         data-role={line.equipmentRole}
-        data-missing-price={!readOnly && priceNeedsReview && Number(line.quantity) > 0}
+        data-missing-price={
+          !readOnly &&
+          ((priceNeedsReview && Number(line.quantity) > 0) ||
+            line.catalogueStatus === QUOTATION_NO_SELL)
+        }
       >
         <Box scope="row" component="th">
           {readOnly ? (
@@ -148,6 +153,9 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
             />
           ) : (
             <Box component="bdi">{price}</Box>
+          )}
+          {!readOnly && line.catalogueStatus === QUOTATION_NO_SELL && (
+            <Box component="small">{QUOTATION_NO_SELL_COPY}</Box>
           )}
           {!readOnly && priceNeedsReview && <Box component="small">בדקו מחיר יחידה</Box>}
         </Box>

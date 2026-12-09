@@ -242,3 +242,7 @@ export const QUOTATION_DETAILS_COPY = {
   DEVELOPER: "רווח יזם",
   AGENT: "סוכן",
 } as const;
+
+/** Catalogue status of an item marked not for sale; such a line is flagged red until it is replaced or removed. */
+export const QUOTATION_NO_SELL = "nosell";
+export const QUOTATION_NO_SELL_COPY = "⛔ מוצר לא למכירה – להחליף או למחוק";

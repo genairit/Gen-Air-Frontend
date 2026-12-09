@@ -55,6 +55,8 @@ import QuotationCustomerDecision from "./QuotationCustomerDecision";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import QuotationPublicationNotice from "./QuotationPublicationNotice";
 import { hasPermission } from "../../../utilities/permission.utility";
+import { buildQuotationPath } from "../../../utilities/route.utility";
+import { useProjectQuery } from "../../../hooks/queries/project.query";
 import { getAssignedRoles } from "../../../utilities/user-role.utility";
 import { TEXT_DIRECTIONS } from "../../../constants/direction.constant";
 import { useCustomerQuery } from "../../../hooks/queries/customer.query";
@@ -69,7 +71,6 @@ import { useQuotationRebrand } from "../../../hooks/quotation-rebrand.hook";
 import { APP_SETTING_LIST_KEYS } from "../../../constants/app-setting.constant";
 import QuotationCustomerPaymentDefault from "./QuotationCustomerPaymentDefault";
 import { buildQuotationClonePath } from "../../../constants/navigation.constant";
-import { buildQuotationPath } from "../../../utilities/route.utility";
 import { QUOTATION_LIFECYCLE_COPY } from "../../../constants/quotation.constant";
 import { TASK_QUOTATION_COPY } from "../../../constants/task-quotation.constant";
 import { SessionRequestManager } from "../../../managers/session-request.manager";
@@ -363,6 +364,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const rejectionAction = canReject ? requestRejection : null;
   const changeSalesAgent = (salesAgentId: string | null): void =>
     update({ ...quotation, salesAgentId });
+  const project = useProjectQuery(quotation.primaryProject?.id ?? null);
   const moreOptions: IChoiceMenuOption[] = [
     ...(canClone &&
     quotation.brands.length === 1 &&
@@ -755,14 +757,15 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
           publication.publication?.documentKind === "order" ||
           publication.publication?.state === "untracked"
         }
-        checks={quotationSendChecks(quotation, {
-          isApartment: quotation.primaryProject?.kind === QUOTATION_PROJECT_KIND.APARTMENT,
-        })}
         published={
           publication.publication?.state === "published" &&
           publication.publication.sourceVersion === quotation.version &&
           publication.publication.documentKind === "quotation"
         }
+        checks={quotationSendChecks(quotation, {
+          isApartment: quotation.primaryProject?.kind === QUOTATION_PROJECT_KIND.APARTMENT,
+          projectNotes: [project.data?.notes, project.data?.parentNotes].filter(Boolean).join(" "),
+        })}
       />
       {sharing.isBuilding && (
         <QuotationApartmentSharingCard sharing={sharing} canEdit={editable} quotation={quotation} />

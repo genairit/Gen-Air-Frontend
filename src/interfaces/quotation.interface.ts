@@ -72,6 +72,8 @@ export interface IQuotationLine {
   circuit: string | null;
   catalogueItemId: string;
   includesRemote: boolean;
+  /** The catalogue status of the item right now ("nosell" = marked not for sale). */
+  catalogueStatus?: string;
   controlKind: string | null;
   capacityBtu: number | null;
   parentItemId: string | null;
