@@ -1,14 +1,22 @@
+import {
+  getMissingClientDetails,
+  formatCustomerContactDetails,
+} from "../../../utilities/customer-contact.utility";
+
 import { Box } from "@mui/material";
+import Chip from "../../../components/Chip/Chip";
 import { CUSTOMER_COLUMN_STYLES } from "./customer-columns.style";
 import type { IApiCustomer } from "../../../interfaces/api.interface";
 import { CLIENT_KIND_LABELS } from "../../../constants/client-kind.constant";
 import { CUSTOMER_TABLE_HEADERS } from "../../../constants/customer.constant";
 import type { IDataTableColumn } from "../../../interfaces/data-table.interface";
+import { CUSTOMER_CONTACT_COPY } from "../../../constants/customer-contact.constant";
 import CustomerSyncChip from "../../../components/CustomerSyncChip/CustomerSyncChip";
-import { formatCustomerContactDetails } from "../../../utilities/customer-contact.utility";
 import { formatPriorityId, formatCustomerTaxId } from "../../../utilities/customer.utility";
 
 export const CUSTOMER_TABLE_MIN_WIDTH = 900;
+
+const missing = getMissingClientDetails;
 
 export const CUSTOMER_COLUMNS: IDataTableColumn<IApiCustomer>[] = [
   {
@@ -23,6 +31,12 @@ export const CUSTOMER_COLUMNS: IDataTableColumn<IApiCustomer>[] = [
         <Box dir="ltr" component="span" sx={CUSTOMER_COLUMN_STYLES.caption}>
           {formatCustomerTaxId(customer)}
         </Box>
+        {missing(customer).length > 0 && (
+          <Chip
+            variant="alert"
+            label={`${CUSTOMER_CONTACT_COPY.MISSING}: ${missing(customer).join(", ")}`}
+          />
+        )}
       </Box>
     ),
   },

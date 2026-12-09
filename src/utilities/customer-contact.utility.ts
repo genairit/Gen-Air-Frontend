@@ -85,3 +85,14 @@ export const getMissingContactDetails = (contact: {
   ...(contact.phone?.trim() ? [] : [CUSTOMER_CONTACT_COPY.MISSING_PHONE]),
   ...(contact.email?.trim() ? [] : [CUSTOMER_CONTACT_COPY.MISSING_EMAIL]),
 ];
+
+/** What a client is still missing (prototype missingClient): tax id plus the primary contact's phone and email. */
+export const getMissingClientDetails = (client: {
+  taxId?: string | null;
+  primaryContact?: { phone?: string | null; email?: string | null } | null;
+  phone?: string | null;
+  email?: string | null;
+}): string[] => [
+  ...(client.taxId?.trim() ? [] : [CUSTOMER_CONTACT_COPY.MISSING_TAX_ID]),
+  ...getMissingContactDetails(client.primaryContact ?? client),
+];

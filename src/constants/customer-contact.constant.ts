@@ -3,6 +3,7 @@ import { FIELD_TYPES } from "../components/TextField/constants/textfield.constan
 
 export const CUSTOMER_CONTACT_COPY = {
   MISSING: "חסרים פרטים",
+  MISSING_TAX_ID: "ח.פ / ת.ז",
   MISSING_PHONE: "טלפון",
   MISSING_EMAIL: "מייל",
   SUMMARY_LABEL: "פרטי קשר של הלקוח",
