@@ -7,3 +7,9 @@ export const QUOTATION_SEND_CHECK_COPY = {
   SALE_TYPE: (suggested: string) => `לפי סכום ההצעה מתאים סוג המכירה "${suggested}"`,
   CONFIRM: "זה בכוונה – בדקתי",
 } as const;
+
+export const QUOTATION_SEND_COPY = {
+  TITLE: "העתק (CC)",
+  HINT: "אפשר להוסיף כתובות נוספות, מופרדות בפסיק. הן יופיעו בהעתק של המייל",
+  INVALID: "יש כתובת דוא״ל שאינה תקינה",
+} as const;

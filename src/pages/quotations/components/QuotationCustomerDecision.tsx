@@ -3,6 +3,11 @@ import {
   type CustomerQuotationAction,
 } from "../../../services/quotation-customer.service";
 
+import {
+  QUOTATION_SEND_COPY,
+  QUOTATION_SEND_CHECK_COPY,
+} from "../../../constants/quotation-send-check.constant";
+
 import type { FC } from "react";
 import { useState } from "react";
 import { Box } from "@mui/material";
@@ -21,7 +26,6 @@ import { QUOTATION_SHARING_KEYS } from "../../../constants/quotation-sharing.con
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { refreshEngineeringFileActions } from "../../../actions/engineering-file.action";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
-import { QUOTATION_SEND_CHECK_COPY } from "../../../constants/quotation-send-check.constant";
 
 interface Props {
   id: string;
@@ -38,6 +42,19 @@ interface Props {
 }
 
 const MAX_RECIPIENTS = 20;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** The CC field: addresses separated by comma, semicolon or space. */
+const parseCopyEmails = (text: string): { valid: string[]; invalid: string[] } => {
+  const parts = text
+    .split(/[,;\s]+/)
+    .map(part => part.trim().toLowerCase())
+    .filter(part => part !== "");
+  return {
+    valid: [...new Set(parts.filter(part => EMAIL_PATTERN.test(part)))].slice(0, MAX_RECIPIENTS),
+    invalid: parts.filter(part => !EMAIL_PATTERN.test(part)),
+  };
+};
 
 const QuotationCustomerDecision: FC<Props> = ({
   id,
@@ -56,6 +73,8 @@ const QuotationCustomerDecision: FC<Props> = ({
   const [recipient, setRecipient] = useState("");
   const [selectedEmails, setSelectedEmails] = useState<string[]>([]);
   const [recordManually, setRecordManually] = useState(false);
+  const [copyText, setCopyText] = useState("");
+  const copyEmails = parseCopyEmails(copyText);
   const cache = useQueryClient();
   const authorization = SessionRequestManager.getAuthorizationGeneration();
   const key = quotationCustomerKey(authorization, id, version);
@@ -97,6 +116,7 @@ const QuotationCustomerDecision: FC<Props> = ({
           id,
           version,
           selected.map(contact => contact.email),
+          copyEmails.valid,
         );
       }
       if (kind === "reschedule")
@@ -221,6 +241,17 @@ const QuotationCustomerDecision: FC<Props> = ({
                       </Box>
                     );
                   })}
+                  <TextField
+                    value={copyText}
+                    disabled={locked}
+                    onChange={setCopyText}
+                    type={FIELD_TYPES.TEXT}
+                    title={QUOTATION_SEND_COPY.TITLE}
+                    infoText={QUOTATION_SEND_COPY.HINT}
+                    warningText={
+                      copyEmails.invalid.length > 0 ? QUOTATION_SEND_COPY.INVALID : undefined
+                    }
+                  />
                   {selectionLimitReached && (
                     <Box component="p" role="status">
                       אפשר לבחור עד {MAX_RECIPIENTS} נמענים.
@@ -262,6 +293,7 @@ const QuotationCustomerDecision: FC<Props> = ({
                       locked ||
                       !recipients.isSuccess ||
                       !selected.length ||
+                      copyEmails.invalid.length > 0 ||
                       (checks.length > 0 && !checksConfirmed)
                     }
                   />

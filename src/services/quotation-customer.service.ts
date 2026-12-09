@@ -53,9 +53,13 @@ export const quotationCustomerService = {
     const { data } = await httpClient.get<unknown>(url);
     return ensureResponse(url, data, isArrayOf(isRecipient));
   },
-  async send(id: string, version: number, recipients: string[]) {
+  async send(id: string, version: number, recipients: string[], cc: string[] = []) {
     const url = `${API_ENDPOINTS.quotationById(id)}/customer-deliveries/send`;
-    const { data } = await httpClient.post<unknown>(url, { version, recipients });
+    const { data } = await httpClient.post<unknown>(url, {
+      version,
+      recipients,
+      ...(cc.length > 0 ? { cc } : {}),
+    });
     return ensureResponse(url, data, isArrayOf(isDelivery));
   },
   async history(id: string) {
