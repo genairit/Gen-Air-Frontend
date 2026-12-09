@@ -6,8 +6,8 @@ import {
 import { isCreditLine } from "./quotation-credit.utility";
 import { isOptionLine } from "./quotation-document.utility";
 import { EQUIPMENT_ROLE } from "../constants/quotation.constant";
-import { isStandardCredit } from "./quotation-line-price.utility";
 import type { IQuotation } from "../interfaces/quotation.interface";
+import { isPipeLine, isStandardCredit } from "./quotation-line-price.utility";
 import { SALE_TYPES, SALE_TYPE_DETAILS } from "../constants/sale-type.constant";
 
 const LARGE_COUNTERPART = {
@@ -38,7 +38,9 @@ export const quotationSendChecks = (
     line =>
       line.equipmentRole === EQUIPMENT_ROLE.INDOOR || line.equipmentRole === EQUIPMENT_ROLE.OUTDOOR,
   );
-  const hasPipe = priced.some(line => line.equipmentRole === EQUIPMENT_ROLE.PIPE);
+  const hasPipe = priced.some(line =>
+    isPipeLine({ ...line, quantity: line.quantity, quotedPrice: line.quotedPrice }),
+  );
   const checks: string[] = [];
 
   if (hasEquipment && !hasPipe) checks.push(QUOTATION_SEND_CHECK_COPY.NO_PIPE);

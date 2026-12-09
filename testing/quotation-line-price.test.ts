@@ -1,9 +1,10 @@
-import { test } from "node:test";
-import assert from "node:assert/strict";
 import {
   isStandardCredit,
   quotationLineUnitPrice,
 } from "../src/utilities/quotation-line-price.utility.ts";
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
 
 const line = (quotedPrice: string, quantity = "1", extra: object = {}) => ({
   quotedPrice,
@@ -35,4 +36,14 @@ test("a negative quantity is half price with no developer share", () => {
 test("the developer credit item and negative prices are left alone", () => {
   assert.equal(quotationLineUnitPrice(line("-500", "1", { sku: "REFUND" }), "10"), "-500");
   assert.equal(quotationLineUnitPrice(line("-5"), "10"), "-5");
+});
+
+test("the IN-PI item and a pipe description count as a pipe even when the role is other", () => {
+  const base = { quantity: "1", quotedPrice: "100", equipmentRole: "other" };
+  assert.equal(quotationLineUnitPrice({ ...base, sku: "IN-PI", description: "גז" }, "10"), "150");
+  assert.equal(
+    quotationLineUnitPrice({ ...base, sku: "X", description: "הכנות צנרת" }, "10"),
+    "150",
+  );
+  assert.equal(quotationLineUnitPrice({ ...base, sku: "X", description: "תעלה" }, "10"), "111.11");
 });

@@ -3,13 +3,21 @@ import { EQUIPMENT_ROLE, QUOTATION_DECIMAL } from "../constants/quotation.consta
 
 /** Fixed price of a pipe line when the quote has a developer percent (matches the backend / prototype PIPE_FIXED). */
 const DEVELOPER_PIPE_PRICE = "150";
+const PIPE_SKU = "IN-PI";
 
 interface IPricedLine {
   sku?: string;
   quantity: string;
   quotedPrice: string;
+  description?: string;
   equipmentRole?: string | null;
 }
+
+/** A pipe line (prototype isPipe): the pipe role, the IN-PI item, or a description that says צנרת. */
+export const isPipeLine = (line: IPricedLine): boolean =>
+  line.equipmentRole === EQUIPMENT_ROLE.PIPE ||
+  line.sku === PIPE_SKU ||
+  /צנרת/.test(line.description ?? "");
 
 const decimal = (value: string): InstanceType<typeof QUOTATION_DECIMAL> => {
   const parsed = new QUOTATION_DECIMAL(value.trim() === "" ? 0 : value);
@@ -33,7 +41,7 @@ export const quotationLineUnitPrice = (line: IPricedLine, developerPercent = "0"
   if (percent.lte(0) || percent.gte(100)) {
     return price.toFixed();
   }
-  if (line.equipmentRole === EQUIPMENT_ROLE.PIPE) {
+  if (isPipeLine(line)) {
     return DEVELOPER_PIPE_PRICE;
   }
 
