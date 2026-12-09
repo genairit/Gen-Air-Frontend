@@ -120,7 +120,7 @@ export const routes: RouteObject[] = [
           {
             path: ROUTE_PATHS.BOQS,
             element: (
-              <RequireFeature permission={PERMISSIONS.ENGINEERING_ESTIMATES_READ}>
+              <RequireFeature permission={PERMISSIONS.PROJECT_BOQ_READ}>
                 <BoqsPage />
               </RequireFeature>
             ),
