@@ -33,11 +33,11 @@ import QuotationMoreMenu from "./QuotationMoreMenu";
 import QuotationPayments from "./QuotationPayments";
 import QuotationOpenOrder from "./QuotationOpenOrder";
 import QuotationWorkspace from "./QuotationWorkspace";
+import QuotationStickyBar from "./QuotationStickyBar";
 import QuotationLeaveGuard from "./QuotationLeaveGuard";
 import QuotationRoomWizard from "./QuotationRoomWizard";
 import QuotationDiagnostics from "./QuotationDiagnostics";
 import QuotationDetailsPanel from "./QuotationDetailsPanel";
-import QuotationStickyBar from "./QuotationStickyBar";
 import { useLocation, useNavigate } from "react-router-dom";
 import QuotationDecimalInput from "./QuotationDecimalInput";
 import BackLink from "../../../components/BackLink/BackLink";
@@ -69,6 +69,7 @@ import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { QUOTATION_STATUS } from "../../../constants/quotation.constant";
 import { useQuotationEditor } from "../../../hooks/quotation-editor.hook";
 import { useHashTargetFocus } from "../../../hooks/hash-target-focus.hook";
+import { PROJECT_PHASES } from "../../../constants/project-phase.constant";
 import { QUOTATION_MORE_COPY } from "../../../constants/quotation.constant";
 import { useQuotationRebrand } from "../../../hooks/quotation-rebrand.hook";
 import { APP_SETTING_LIST_KEYS } from "../../../constants/app-setting.constant";
@@ -164,8 +165,11 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
     confirmBlocked: editor.busy || editor.dirty,
     onChange: update,
   });
+  const project = useProjectQuery(quotation.primaryProject?.id ?? null);
+  const projectDone = project.data?.phase === PROJECT_PHASES.DONE;
   const disabled =
     !editable ||
+    projectDone ||
     editor.commandBusy ||
     rebrand.busy ||
     Boolean(quotation.archivedAt) ||
@@ -368,7 +372,6 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const rejectionAction = canReject ? requestRejection : null;
   const changeSalesAgent = (salesAgentId: string | null): void =>
     update({ ...quotation, salesAgentId });
-  const project = useProjectQuery(quotation.primaryProject?.id ?? null);
   const queryClient = useQueryClient();
   const toggleArchive = async (): Promise<void> => {
     await quotationService.setArchived(quotation.id, !quotation.archivedAt);
@@ -764,6 +767,11 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
       )}
       {isEditorVisible && (
         <QuotationRoomWizard onChange={update} disabled={disabled} quotation={quotation} />
+      )}
+      {projectDone && (
+        <Box component="span" className={styles.muted}>
+          {QUOTATION_MORE_COPY.PROJECT_DONE_NOTICE}
+        </Box>
       )}
       {quotation.archivedAt && (
         <Box component="span" className={styles.muted}>

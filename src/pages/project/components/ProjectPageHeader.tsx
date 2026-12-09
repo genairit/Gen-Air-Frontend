@@ -13,6 +13,7 @@ import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
 import { hasPermission } from "../../../utilities/permission.utility";
 import { buildEditProjectPath } from "../../../utilities/route.utility";
+import { PROJECT_PHASES } from "../../../constants/project-phase.constant";
 import ProjectHeader from "../../../components/ProjectHeader/ProjectHeader";
 import { PROJECT_PAGE_COPY } from "../../../constants/project-page.constant";
 import { isWaitingForResponseStage } from "../../../utilities/stage-reason.utility";
@@ -35,6 +36,8 @@ const ProjectPageHeader: FC<IProjectPageHeaderProps> = ({ project, children }) =
   const stageControl = canChangeStage ? <ProjectStageSelector project={project} /> : null;
   const stageNote = project.archivedAt ? (
     <Box component="span">{PROJECT_PAGE_COPY.ARCHIVED_NOTICE}</Box>
+  ) : project.phase === PROJECT_PHASES.DONE ? (
+    <Box component="span">{PROJECT_PAGE_COPY.DONE_NOTICE}</Box>
   ) : isWaitingForResponseStage(project.stageId) ? (
     <WaitingReasonBanner project={project} />
   ) : null;

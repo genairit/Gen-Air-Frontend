@@ -232,6 +232,7 @@ export const QUOTATION_MORE_COPY = {
   ORIGINAL: "ההצעה המקורית",
   ARCHIVE: "העברה לארכיון",
   UNARCHIVE: "החזרה מהארכיון",
+  PROJECT_DONE_NOTICE: "הפרויקט הסתיים – ההצעה וההזמנה נעולות לשינוי.",
   ARCHIVED_NOTICE: "ההצעה בארכיון – לקריאה בלבד. אפשר להחזיר אותה לפעילות.",
 } as const;
 
