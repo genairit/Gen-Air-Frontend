@@ -34,6 +34,8 @@ export const SALE_TYPE_DETAILS: Record<SaleTypeType, { name: string; short: stri
   buildingLarge: { name: "בנייה רוויה גדול (מעל 100,000 ₪)", short: "30-60-10 · ביטול 40%" },
 };
 
+export const SALE_TYPE_DEFAULT_COPY = { TITLE: "תנאי מכירה ברירת מחדל להצעות" } as const;
+
 export const SALE_TYPE_COPY = {
   TITLE: "סוג מכירה",
   NONE: "לא נבחר",

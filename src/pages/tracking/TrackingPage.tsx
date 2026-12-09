@@ -29,7 +29,9 @@ const statusLabel = (status: string): string =>
 
 const TrackingPage = () => {
   const styles = usePageStyles();
-  const query = useTrackingQuery();
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const query = useTrackingQuery({ from, to });
   const [search, setSearch] = useState("");
 
   if (query.isPending) return <LoadingState label={TRACKING_COPY.LOADING} />;
@@ -97,6 +99,22 @@ const TrackingPage = () => {
         startIcon={ICON_NAMES.SEARCH}
         placeholder={TRACKING_COPY.SEARCH_PLACEHOLDER}
       />
+      <Box sx={styles.row({ gap: "8px" })}>
+        <TextField
+          compact
+          value={from}
+          onChange={setFrom}
+          type={FIELD_TYPES.DATE}
+          label={TRACKING_COPY.FROM}
+        />
+        <TextField
+          compact
+          value={to}
+          onChange={setTo}
+          type={FIELD_TYPES.DATE}
+          label={TRACKING_COPY.TO}
+        />
+      </Box>
       <Box component="span" sx={styles.caption}>
         {TRACKING_COPY.QUOTATIONS}
       </Box>

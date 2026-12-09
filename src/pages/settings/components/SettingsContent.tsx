@@ -1,5 +1,6 @@
 import { Box } from "@mui/material";
 import BackupCard from "./BackupCard";
+import MailSwitchCard from "./MailSwitchCard";
 import PasswordCard from "./PasswordCard";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
@@ -37,6 +38,7 @@ const SettingsContent = () => {
         </Box>
       </Card>
       {canManageSettings && <ListSettingsCard />}
+      {canManageSettings && <MailSwitchCard />}
       {canManageSettings && <BackupCard />}
       <DriveTemplateCard />
       {canEditBoq && <BoqPriceListCard />}

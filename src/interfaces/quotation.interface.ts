@@ -129,6 +129,7 @@ export interface IQuotation {
   paymentTermsNote: string;
   developerPercent?: string;
   orderedAt?: string | null;
+  archivedAt?: string | null;
   taskContextLocked?: boolean;
   taskProjectLocked?: boolean;
   salesAgentId: string | null;
@@ -197,6 +198,7 @@ export interface IQuotationPage {
 export interface IQuotationListQuery {
   search: string;
   mine?: boolean;
+  archived?: boolean;
   batchCursor: string | null;
   status: TQuotationStatus | null;
 }

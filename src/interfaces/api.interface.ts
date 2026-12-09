@@ -3,6 +3,7 @@ import type { ICustomerContact } from "./customer-contact.interface";
 import type { IPaymentStage } from "./payment-configuration.interface";
 import type { PermissionType } from "../constants/permission.constant";
 import type { ClientKindType } from "../constants/client-kind.constant";
+import type { SaleTypeType } from "../constants/sale-type.constant";
 import type { ProjectPhaseType } from "../constants/project-phase.constant";
 import type { PaymentTermsType } from "../constants/payment-terms.constant";
 import type { FolderContentStatusType } from "../constants/drive-folder.constant";
@@ -145,6 +146,8 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   stage?: IApiProjectStage;
   customerId: string | null;
   priorityId: string | null;
+  archivedAt?: string | null;
+  unitStatus?: string | null;
   parentNotes?: string | null;
   driveFolderLinked?: boolean;
   driveFolderId: string | null;
@@ -157,7 +160,6 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   apartmentCredit?: string | null;
   prioritySyncedAt: string | null;
   customerBuilding?: string | null;
-  unitStatus?: string | null;
   linkedCustomerName?: string | null;
   developerAgreedPrice?: string | null;
   commercial?: IApiApartmentCommercial;
@@ -249,6 +251,7 @@ export interface IApiCustomer {
   prioritySyncError: string | null;
   paymentSchedule?: IPaymentStage[];
   clientKind?: ClientKindType | null;
+  saleType?: SaleTypeType | null;
   paymentTerms?: PaymentTermsType | null;
   customerType: ProjectDetailFieldSetType;
   primaryContact?: ICustomerContact | null;

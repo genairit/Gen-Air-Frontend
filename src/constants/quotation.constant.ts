@@ -230,6 +230,17 @@ export const QUOTATION_MORE_COPY = {
   LABEL: "עוד פעולות",
   CLONE: "צור העתק לחברה אחרת",
   ORIGINAL: "ההצעה המקורית",
+  ARCHIVE: "העברה לארכיון",
+  UNARCHIVE: "החזרה מהארכיון",
+  PROJECT_DONE_NOTICE: "הפרויקט הסתיים – ההצעה וההזמנה נעולות לשינוי.",
+  ARCHIVED_NOTICE: "ההצעה בארכיון – לקריאה בלבד. אפשר להחזיר אותה לפעילות.",
+} as const;
+
+export const QUOTATION_STICKY_COPY = {
+  LABEL: "סיכום ההצעה",
+  TO_PROJECT: "לפרויקט ‹",
+  PRETAX: "לפני מע״מ",
+  TOTAL: "כולל מע״מ",
 } as const;
 
 export const QUOTATION_DETAILS_COPY = {

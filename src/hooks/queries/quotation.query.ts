@@ -62,18 +62,19 @@ export const useQuotationListQuery = (
   search: string,
   status: TQuotationStatus | null,
   mine: boolean,
+  archived = false,
 ) =>
   useInfiniteQuery({
     initialPageParam: null as string | null,
     getNextPageParam: (page: IQuotationPage) => page.nextCursor,
-    queryKey: [...QUOTATION_QUERY_KEY, "list", search, status, mine],
+    queryKey: [...QUOTATION_QUERY_KEY, "list", search, status, mine, archived],
     queryFn: ({ pageParam }) =>
-      quotationService.list({ search, status, mine, batchCursor: pageParam }),
+      quotationService.list({ search, status, mine, archived, batchCursor: pageParam }),
   });
-export const useQuotationStatusCountsQuery = (search: string, mine: boolean) =>
+export const useQuotationStatusCountsQuery = (search: string, mine: boolean, archived = false) =>
   useQuery({
-    queryKey: [...QUOTATION_COUNTS_KEY, search, mine],
-    queryFn: () => quotationService.statusCounts(search, mine),
+    queryKey: [...QUOTATION_COUNTS_KEY, search, mine, archived],
+    queryFn: () => quotationService.statusCounts(search, mine, archived),
   });
 export const useQuotationSalesAgentsQuery = (): UseQueryResult<IQuotationSalesAgent[], Error> => {
   const user = useSessionUser();

@@ -58,10 +58,23 @@ export const quotationService = {
     }
     return { file: response.data, filename: decodeURIComponent(encodedFilename) };
   },
-  async statusCounts(search: string, mine = false): Promise<IQuotationStatusCounts> {
+  async setArchived(id: string, archived: boolean): Promise<void> {
+    await httpClient.post(
+      archived ? API_ENDPOINTS.quotationArchive(id) : API_ENDPOINTS.quotationUnarchive(id),
+    );
+  },
+  async statusCounts(
+    search: string,
+    mine = false,
+    archived = false,
+  ): Promise<IQuotationStatusCounts> {
     const endpoint = API_ENDPOINTS.QUOTATION_STATUS_COUNTS;
     const response = await httpClient.get<unknown>(endpoint, {
-      params: { search, mine: mine ? "true" : undefined },
+      params: {
+        search,
+        mine: mine ? "true" : undefined,
+        archived: archived ? "true" : undefined,
+      },
     });
     return ensureResponse(endpoint, response.data, isQuotationStatusCounts);
   },
@@ -90,7 +103,12 @@ export const quotationService = {
   },
   async list(query: IQuotationListQuery): Promise<IQuotationPage> {
     const response = await httpClient.get<unknown>(API_ENDPOINTS.QUOTATIONS, {
-      params: { ...query, mine: query.mine ? "true" : undefined, batchSize: 20 },
+      params: {
+        ...query,
+        mine: query.mine ? "true" : undefined,
+        archived: query.archived ? "true" : undefined,
+        batchSize: 20,
+      },
     });
     return ensureResponse(API_ENDPOINTS.QUOTATIONS, response.data, isQuotationPage);
   },

@@ -116,6 +116,16 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/quotation-empty-draft.test.ts",
+  output: "quotation-empty-draft.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/customer-missing-details.test.ts",
+  output: "customer-missing-details.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/quotation-credit.test.ts",
   output: "quotation-credit.test.mjs",
 });

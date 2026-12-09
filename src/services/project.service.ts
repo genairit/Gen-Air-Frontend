@@ -12,10 +12,11 @@ import { API_ENDPOINTS, API_PAGE_SIZE } from "../constants/api.constant";
 import type { ProjectPhaseType } from "../constants/project-phase.constant";
 import { isApiProject, isCursorPageOf, isProjectStageCounts } from "../utilities/guards/api.guard";
 
-const toQueryParams = ({ search, managerId, projectTypeId }: IProjectQuery) => ({
+const toQueryParams = ({ search, managerId, projectTypeId, archived }: IProjectQuery) => ({
   search: search.trim() || null,
   managerId,
   projectTypeId,
+  archived: archived ? "true" : undefined,
 });
 
 class ProjectService {
@@ -68,6 +69,14 @@ class ProjectService {
     const response = await httpClient.patch<unknown>(endpoint, payload);
 
     return ensureResponse(endpoint, response.data, isApiProject);
+  }
+
+  async setArchived(projectId: string, archived: boolean): Promise<void> {
+    await httpClient.post(
+      archived
+        ? API_ENDPOINTS.projectArchive(projectId)
+        : API_ENDPOINTS.projectUnarchive(projectId),
+    );
   }
 
   async setPhase(projectId: string, phase: ProjectPhaseType) {

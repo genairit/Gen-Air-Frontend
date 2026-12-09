@@ -1,3 +1,4 @@
+import { Box } from "@mui/material";
 import type { FC, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import ProjectPhasePill from "./ProjectPhasePill";
@@ -12,10 +13,12 @@ import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
 import { hasPermission } from "../../../utilities/permission.utility";
 import { buildEditProjectPath } from "../../../utilities/route.utility";
+import { PROJECT_PHASES } from "../../../constants/project-phase.constant";
 import ProjectHeader from "../../../components/ProjectHeader/ProjectHeader";
 import { PROJECT_PAGE_COPY } from "../../../constants/project-page.constant";
 import { isWaitingForResponseStage } from "../../../utilities/stage-reason.utility";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
+import { useSetProjectArchivedMutation } from "../../../hooks/mutations/project.mutation";
 
 interface IProjectPageHeaderProps {
   project: IApiProject;
@@ -27,8 +30,15 @@ const ProjectPageHeader: FC<IProjectPageHeaderProps> = ({ project, children }) =
   const sessionUser = useSessionUser();
   const canEdit = hasPermission(sessionUser, PERMISSIONS.PROJECTS_UPDATE);
   const canChangeStage = hasPermission(sessionUser, PERMISSIONS.PROJECTS_STATUS_CHANGE);
+  const archive = useSetProjectArchivedMutation();
+  const canArchive =
+    hasPermission(sessionUser, PERMISSIONS.SETTINGS_MANAGE) && project.parentProjectId === null;
   const stageControl = canChangeStage ? <ProjectStageSelector project={project} /> : null;
-  const stageNote = isWaitingForResponseStage(project.stageId) ? (
+  const stageNote = project.archivedAt ? (
+    <Box component="span">{PROJECT_PAGE_COPY.ARCHIVED_NOTICE}</Box>
+  ) : project.phase === PROJECT_PHASES.DONE ? (
+    <Box component="span">{PROJECT_PAGE_COPY.DONE_NOTICE}</Box>
+  ) : isWaitingForResponseStage(project.stageId) ? (
     <WaitingReasonBanner project={project} />
   ) : null;
 
@@ -43,6 +53,17 @@ const ProjectPageHeader: FC<IProjectPageHeaderProps> = ({ project, children }) =
       actions={
         <>
           <ProjectPhasePill project={project} canEdit={canEdit} />
+          {canArchive && (
+            <Button
+              size="compact"
+              disabled={archive.isPending}
+              variant={BUTTON_VARIANTS.NEUTRAL}
+              text={project.archivedAt ? PROJECT_PAGE_COPY.UNARCHIVE : PROJECT_PAGE_COPY.ARCHIVE}
+              onClick={() =>
+                archive.mutate({ projectId: project.id, archived: !project.archivedAt })
+              }
+            />
+          )}
           {canEdit && (
             <Button
               icon={ICON_NAMES.EDIT}

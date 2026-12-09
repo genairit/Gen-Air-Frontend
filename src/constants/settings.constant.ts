@@ -3,6 +3,10 @@ import { PASSWORD_RULES } from "./password.constant";
 export const SETTINGS_COPY = {
   TITLE: "הגדרות מערכת",
   APPEARANCE: "מראה האפליקציה",
+  MAIL_TITLE: "שליחת מיילים מהמערכת",
+  MAIL_SUBTITLE: "כשהשליחה כבויה אי אפשר לשלוח הצעות מחיר ללקוח במייל.",
+  MAIL_ENABLED: "שליחת מיילים פעילה",
+  MAIL_ERROR: "השמירה נכשלה. נסו שוב.",
   NEW_PASSWORD: "סיסמה חדשה",
   CURRENT_PASSWORD: "סיסמה נוכחית",
   CURRENT_PASSWORD_INCORRECT: "הסיסמה הנוכחית שגויה",

@@ -10,6 +10,7 @@ import { useStyles } from "./BoardToolbar.style";
 import Tabs from "../../../components/Tabs/Tabs";
 import Button from "../../../components/Button/Button";
 import BuildingImportDialog from "./BuildingImportDialog";
+import CheckBox from "../../../components/CheckBox/CheckBox";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import { BOARD_COPY } from "../../../constants/board.constant";
 import TextField from "../../../components/TextField/TextField";
@@ -37,6 +38,7 @@ interface IBoardToolbarProps {
   initialProjectTypeId?: string;
   onSearchChange: (search: string) => void;
   onSortChange: (value: NameSort | undefined) => void;
+  archived?: { value: boolean; onChange: (value: boolean) => void };
   statusFilter: {
     value: string;
     items: IAutocompleteOption[];
@@ -52,6 +54,7 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
   statusFilter,
   onSearchChange,
   canCreateProject,
+  archived,
   canUseAirflow,
   initialProjectTypeId,
 }) => {
@@ -82,6 +85,9 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
             defaultLabel="נוצרו לאחרונה"
           />
         </Box>
+        {archived && (
+          <CheckBox value={archived.value} text={BOARD_COPY.ARCHIVE} onChange={archived.onChange} />
+        )}
         <Box sx={styles.statusFilter}>
           <Autocomplete
             isAutocomplete={false}

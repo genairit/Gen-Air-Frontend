@@ -51,10 +51,13 @@ import type { QuotationListTabType } from "../../constants/quotation-list.consta
 import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
 
 const statusChip = (quotation: IQuotation) => (
-  <Chip
-    label={QUOTATION_STATUS_LABELS[quotation.status]}
-    dotColor={QUOTATION_STATUS_DOT_COLORS[quotation.status]}
-  />
+  <Box component="span" sx={{ display: "inline-flex", gap: "6px", alignItems: "center" }}>
+    <Chip
+      label={QUOTATION_STATUS_LABELS[quotation.status]}
+      dotColor={QUOTATION_STATUS_DOT_COLORS[quotation.status]}
+    />
+    {quotation.archivedAt && <Chip label={QUOTATION_LIST_COPY.ARCHIVED_TAG} />}
+  </Box>
 );
 
 const COLUMNS: IDataTableColumn<IQuotation>[] = [
@@ -111,9 +114,10 @@ const QuotationsPage = () => {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<QuotationListTabType>(QUOTATION_LIST_TABS.OPEN);
   const [mine, setMine] = useState(false);
+  const [archived, setArchived] = useState(false);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
-  const listQuery = useQuotationListQuery(debouncedSearch, tabToServerStatus(tab), mine);
-  const countsQuery = useQuotationStatusCountsQuery(debouncedSearch, mine);
+  const listQuery = useQuotationListQuery(debouncedSearch, tabToServerStatus(tab), mine, archived);
+  const countsQuery = useQuotationStatusCountsQuery(debouncedSearch, mine, archived);
 
   const loaded = (listQuery.data?.pages ?? []).flatMap(page => page.items);
   const rows = filterQuotationsByTab(loaded, tab);
@@ -147,6 +151,7 @@ const QuotationsPage = () => {
         <Tabs items={tabs} activeId={tab} onChange={id => setTab(id as QuotationListTabType)} />
         <Box sx={QUOTATIONS_STYLES.searchActions}>
           <CheckBox value={mine} onChange={setMine} text={QUOTATION_LIST_COPY.MINE} />
+          <CheckBox value={archived} onChange={setArchived} text={QUOTATION_LIST_COPY.ARCHIVE} />
           <Box sx={QUOTATIONS_STYLES.search}>
             <TextField
               compact

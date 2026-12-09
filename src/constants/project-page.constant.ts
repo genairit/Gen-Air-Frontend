@@ -1,5 +1,9 @@
 export const PROJECT_PAGE_COPY = {
   EDIT: "עריכת תיק",
+  ARCHIVE: "העברה לארכיון",
+  UNARCHIVE: "החזרה לפעילים",
+  DONE_NOTICE: "הפרויקט הסתיים – התוכניות וההזמנות נעולות לשינוי.",
+  ARCHIVED_NOTICE: "הפרויקט בארכיון – לא מופיע ברשימות. הכול נשמר.",
   STAGE_TITLE: "שלב התיק",
   TEAM_TITLE: "צוות התיק המוקצה",
   TEAM_STATUS: "צוות פעיל בשטח",

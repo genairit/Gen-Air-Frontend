@@ -11,6 +11,7 @@ const counts = {
   customers: null,
   contacts: 7,
   catalogue: 100,
+  plans: 3,
 };
 
 const items = [
@@ -21,6 +22,11 @@ const items = [
 
 test("adds a count to the entries that have one", () => {
   const result = withNavigationCounts(items, counts);
+  assert.equal(result[0].count, 3);
+});
+
+test("the plans entry shows the open-plans count", () => {
+  const result = withNavigationCounts([{ id: ROUTE_PATHS.PLANS, label: "תוכניות" }], counts);
   assert.equal(result[0].count, 3);
 });
 

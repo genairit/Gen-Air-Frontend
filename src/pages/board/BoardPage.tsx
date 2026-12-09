@@ -26,6 +26,7 @@ const BoardPage = () => {
   const nameSort = order === "asc" || order === "desc" ? order : undefined;
   const sessionUser = useSessionUser();
   const [search, setSearch] = useState("");
+  const [archived, setArchived] = useState(false);
   const [typeFilterId, setTypeFilterId] = useState<string | null>(null);
   const [selectedStageId, setSelectedStageId] = useState<string>(ALL_STAGES_TILE_ID);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
@@ -34,6 +35,7 @@ const BoardPage = () => {
     search: debouncedSearch,
     managerId: null,
     projectTypeId: typeFilterId,
+    archived,
   };
 
   const stagesQuery = useProjectStagesQuery();
@@ -56,6 +58,7 @@ const BoardPage = () => {
       onSearchChange={setSearch}
       canCreateProject={canCreate}
       initialProjectTypeId={selectedBuilding?.id}
+      archived={{ value: archived, onChange: setArchived }}
       canUseAirflow={hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_READ)}
       typeFilter={{
         options: typeOptions,
