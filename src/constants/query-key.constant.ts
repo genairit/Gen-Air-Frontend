@@ -77,6 +77,8 @@ export const QUERY_KEYS = {
   NAV_COUNTS: ["nav-counts"],
   STOCK: ["stock"],
   PURCHASING_FOLDERS: ["purchasing-folders"],
+  DRIVE_LINK_CANDIDATES: ["drive-link-candidates"],
+  driveNameCheck: (projectId: string) => ["project-drive", projectId, "name-check"],
   PLANS_LIST: ["plans-list"],
   FINANCE: ["finance"],
   FINANCE_MONTHLY: ["finance", "monthly"],
