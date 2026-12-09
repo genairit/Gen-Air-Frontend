@@ -15,6 +15,7 @@ import {
 import {
   MY_CASES_COPY,
   FOLLOW_UP_COPY,
+  APPROVAL_QUEUE_COPY,
   MY_CASE_SECTION_ORDER,
   MY_CASE_SECTION_LABELS,
 } from "../../constants/my-cases.constant";
@@ -45,9 +46,11 @@ import { PERMISSIONS } from "../../constants/permission.constant";
 import InlineError from "../../components/InlineError/InlineError";
 import SelectField from "../../components/SelectField/SelectField";
 import { hasPermission } from "../../utilities/permission.utility";
+import { QUOTATION_STATUS } from "../../constants/quotation.constant";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
+import { useQuotationListQuery } from "../../hooks/queries/quotation.query";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
 import { GLOBAL_SEARCH_SHORTCUT_KEY } from "../../constants/global-search.constant";
 import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
@@ -63,7 +66,13 @@ const MyCasesPage = () => {
   const followUps = useFollowUpsQuery().data?.quotations ?? [];
   const snooze = useSnoozeFollowUpMutation();
   const keepDraft = useKeepDraftMutation();
-  const canUpdateQuotations = hasPermission(useSessionUser(), PERMISSIONS.QUOTATIONS_UPDATE);
+  const sessionUser = useSessionUser();
+  const canUpdateQuotations = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_UPDATE);
+  const canApprove = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_APPROVE);
+  const inReview = useQuotationListQuery("", QUOTATION_STATUS.REVIEW, false);
+  const reviewQuotations = canApprove
+    ? (inReview.data?.pages.flatMap(page => page.items) ?? [])
+    : [];
 
   if (isLoading) return <LoadingState />;
   if (isError) {
@@ -115,6 +124,34 @@ const MyCasesPage = () => {
           </Card>
         ))}
       </Box>
+
+      {reviewQuotations.length > 0 && (
+        <Card gap="8px" ariaLabel={APPROVAL_QUEUE_COPY.TITLE}>
+          <Box sx={styles.sectionHeader}>
+            <Box component="b" sx={styles.sectionTitle}>
+              {APPROVAL_QUEUE_COPY.TITLE}
+            </Box>
+            <Chip variant={CHIP_VARIANTS.PLAIN} label={`${reviewQuotations.length}`} />
+          </Box>
+          {reviewQuotations.map(quotation => (
+            <Box key={quotation.id} sx={styles.caseRow}>
+              <Box
+                type="button"
+                component="button"
+                sx={styles.caseHead}
+                onClick={() => navigate(buildQuotationPath(quotation.id))}
+              >
+                <Box sx={styles.caseTitle}>{quotation.customerName ?? quotation.number}</Box>
+                <Box sx={styles.casePlace}>
+                  {quotation.number}
+                  {quotation.projectName ? ` · ${quotation.projectName}` : ""} ·{" "}
+                  {APPROVAL_QUEUE_COPY.HINT}
+                </Box>
+              </Box>
+            </Box>
+          ))}
+        </Card>
+      )}
 
       {followUps.length > 0 && (
         <Card gap="8px">
