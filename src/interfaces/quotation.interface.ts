@@ -1,9 +1,9 @@
 import type {
+  TQuotationKind,
   TQuotationStatus,
   TQuotationSystem,
   TQuotationLifecycleAction,
   TQuotationRestorableStatus,
-  TQuotationKind,
   TQuotationCancellationKind,
 } from "../constants/quotation.constant";
 
@@ -116,14 +116,17 @@ export interface IQuotation {
   brands: string[];
   updatedAt: string;
   customerId: string;
-  customerName?: string;
-  internalNotes: string;
   /** Printed on the customer PDF before the standard terms. */
   customerNote: string;
+  customerName?: string;
+  internalNotes: string;
+  kind?: TQuotationKind;
   discountPercent: string;
   projectId: string | null;
   status: TQuotationStatus;
   paymentTermsNote: string;
+  developerPercent?: string;
+  orderedAt?: string | null;
   taskContextLocked?: boolean;
   taskProjectLocked?: boolean;
   salesAgentId: string | null;
@@ -133,9 +136,7 @@ export interface IQuotation {
   warnings: IQuotationWarning[];
   salesAgentName?: string | null;
   saleType?: SaleTypeType | null;
-  kind?: TQuotationKind;
   fromQuotationId?: string | null;
-  orderedAt?: string | null;
   taskLinks?: IQuotationTaskLink[];
   paymentSchedule: IPaymentStage[];
   targetPretaxAmount: string | null;
@@ -289,6 +290,7 @@ export interface IQuotationSavePayload extends Pick<
   | "paymentTermsNote"
   | "paymentSchedule"
   | "discountPercent"
+  | "developerPercent"
   | "targetPretaxAmount"
   | "apartmentOfferType"
   | "saleType"

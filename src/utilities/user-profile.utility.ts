@@ -1,9 +1,10 @@
-import { EMPTY_USER_PROFILE_VALUES } from "../constants/user-profile.constant";
 import type {
-  IFlaggedPerson,
   IUserProfile,
+  IFlaggedPerson,
   IUserProfileValues,
 } from "../interfaces/user-profile.interface";
+
+import { EMPTY_USER_PROFILE_VALUES } from "../constants/user-profile.constant";
 
 export const toProfileValues = (profile: IUserProfile | null | undefined): IUserProfileValues =>
   profile

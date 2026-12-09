@@ -23,8 +23,8 @@ export const quotationMoney = (value: string): string => {
   const sign = rounded.isNegative() && !rounded.isZero() ? "-" : "";
   return `${sign}₪${BigInt(whole).toLocaleString("he-IL")}.${fraction}`;
 };
-export const quotationLineMoney = (line: IQuotationLine): string =>
-  quotationMoney(quotationLineAmount(line));
+export const quotationLineMoney = (line: IQuotationLine, developerPercent = "0"): string =>
+  quotationMoney(quotationLineAmount(line, developerPercent));
 export const quotationPayload = (quotation: IQuotation): IQuotationSavePayload => {
   const {
     version,
@@ -38,6 +38,7 @@ export const quotationPayload = (quotation: IQuotation): IQuotationSavePayload =
     paymentTermsNote,
     paymentSchedule,
     discountPercent,
+    developerPercent,
     targetPretaxAmount,
     apartmentOfferType,
     saleType,
@@ -56,6 +57,7 @@ export const quotationPayload = (quotation: IQuotation): IQuotationSavePayload =
     paymentTermsNote,
     paymentSchedule,
     discountPercent,
+    developerPercent: developerPercent ?? "0",
     targetPretaxAmount,
     apartmentOfferType,
     saleType: saleType ?? null,

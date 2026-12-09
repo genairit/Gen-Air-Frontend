@@ -149,7 +149,7 @@ export const isQuotationLine = (value: unknown): value is IQuotationLine => {
     value.sku === CREDIT_SKU
       ? isDecimal(value.quotedPrice)
       : isNonnegativeDecimal(value.quotedPrice);
-  const values = price && isNonnegativeDecimal(value.quantity);
+  const values = price && isDecimal(value.quantity);
   const metadata =
     isNullableString(value.parentItemId) &&
     isNullableString(value.circuit) &&

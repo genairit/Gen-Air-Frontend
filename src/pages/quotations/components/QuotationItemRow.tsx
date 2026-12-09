@@ -9,6 +9,7 @@ import { useFocusAddedInput } from "../../../hooks/focus-added-input.hook";
 import { isCreditLine } from "../../../utilities/quotation-credit.utility";
 import { isOptionLine } from "../../../utilities/quotation-document.utility";
 import type { IQuotationLine } from "../../../interfaces/quotation.interface";
+import { useDeveloperPercent } from "../../../contexts/quotation-pricing.context";
 import { markAddedWords } from "../../../utilities/quotation-description.utility";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
 
@@ -38,7 +39,8 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
   const quantityRef = useFocusAddedInput(focusQuantity, onQuantityFocused);
   const parent = line.parentItemId ? items.find(item => item.id === line.parentItemId) : null;
   const showFields = !readOnly && !expanded;
-  const amount = quotationLineMoney(line);
+  const developerPercent = useDeveloperPercent();
+  const amount = quotationLineMoney(line, developerPercent);
   const price = `${quotationDecimalInput(line.quotedPrice)} ₪`;
   const unitCount = quotationDecimalInput(line.quantity);
   const priceNeedsReview = !line.quotedPrice.trim() || Number(line.quotedPrice) === 0;
@@ -113,7 +115,6 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
         <Box component="td">
           {showFields && !parent ? (
             <QuotationDecimalInput
-              min="0"
               caption=""
               type="number"
               step="0.0001"

@@ -106,6 +106,18 @@ const QuotationSummary: FC<IQuotationSummaryProps> = ({
             onChange({ ...quotation, targetPretaxAmount: event.target.value || null })
           }
         />
+        <QuotationDecimalInput
+          min="0"
+          max="99.99"
+          step="0.01"
+          type="number"
+          disabled={disabled}
+          value={quotation.developerPercent ?? "0"}
+          label="אחוז יזם (המחיר מחושב כך שהיזם מקבל את האחוז מהמחיר הסופי)"
+          onChange={event =>
+            onChange({ ...quotation, developerPercent: event.target.value || "0" })
+          }
+        />
         <Box component="span" className={styles.muted}>
           סכום היעד גובר על אחוז ההנחה. הנחה בסכום נשמרת כסכום יעד קבוע ואינה מתעדכנת כששורות
           משתנות.

@@ -9,6 +9,7 @@ import styles from "../quotation-document.module.css";
 import type { IQuotation } from "../../../interfaces/quotation.interface";
 import { QUOTATION_ROW_COPY } from "../../../constants/quotation.constant";
 import { quotationLineAmount } from "../../../utilities/quotation-document.utility";
+import { quotationLineUnitPrice } from "../../../utilities/quotation-line-price.utility";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
 
 const QuotationDocumentItems: FC<{ quotation: IQuotation }> = ({ quotation }) => (
@@ -78,10 +79,14 @@ const QuotationDocumentItems: FC<{ quotation: IQuotation }> = ({ quotation }) =>
                       </Box>
                     </Box>
                     <Box component="td">
-                      <Box component="bdi">{line.quotedPrice} ₪</Box>
+                      <Box component="bdi">
+                        {quotationLineUnitPrice(line, quotation.developerPercent)} ₪
+                      </Box>
                     </Box>
                     <Box component="td">
-                      <Box component="bdi">{quotationLineAmount(line)} ₪</Box>
+                      <Box component="bdi">
+                        {quotationLineAmount(line, quotation.developerPercent)} ₪
+                      </Box>
                     </Box>
                   </Box>
                 ))}

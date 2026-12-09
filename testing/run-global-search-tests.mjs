@@ -106,6 +106,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/quotation-line-price.test.ts",
+  output: "quotation-line-price.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/quotation-send-checks.test.ts",
   output: "quotation-send-checks.test.mjs",
 });

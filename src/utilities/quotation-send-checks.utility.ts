@@ -1,11 +1,12 @@
+import {
+  LARGE_ORDER_PRETAX,
+  QUOTATION_SEND_CHECK_COPY,
+} from "../constants/quotation-send-check.constant";
+
 import { isOptionLine } from "./quotation-document.utility";
 import { EQUIPMENT_ROLE } from "../constants/quotation.constant";
 import type { IQuotation } from "../interfaces/quotation.interface";
 import { SALE_TYPES, SALE_TYPE_DETAILS } from "../constants/sale-type.constant";
-import {
-  QUOTATION_SEND_CHECK_COPY,
-  LARGE_ORDER_PRETAX,
-} from "../constants/quotation-send-check.constant";
 
 const LARGE_COUNTERPART = {
   [SALE_TYPES.PRIVATE]: SALE_TYPES.LARGE,

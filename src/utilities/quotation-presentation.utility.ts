@@ -48,9 +48,15 @@ export const quotationSaveLabel = ({
   }
   return `נשמר בשרת · ${formatRelativeTime(updatedAt)}`;
 };
-export const quotationSectionAmount = (section: IQuotationSection): string => {
+export const quotationSectionAmount = (
+  section: IQuotationSection,
+  developerPercent = "0",
+): string => {
   return section.items
-    .reduce((total, line) => total.plus(quotationLineAmount(line)), new QUOTATION_DECIMAL(0))
+    .reduce(
+      (total, line) => total.plus(quotationLineAmount(line, developerPercent)),
+      new QUOTATION_DECIMAL(0),
+    )
     .toFixed(2);
 };
 const circuitCapacity = (lines: IQuotationLine[], role: string): Decimal =>

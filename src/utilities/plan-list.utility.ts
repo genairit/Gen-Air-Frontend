@@ -27,7 +27,11 @@ export const filterPlans = (plans: IPlanListEntry[], tab: string, search: string
         : plan.status === tab,
   );
   const bySearch = needle
-    ? byTab.filter(plan => normalize(`${plan.projectName} ${plan.parentProjectName ?? ""} ${plan.submitterName}`).includes(needle))
+    ? byTab.filter(plan =>
+        normalize(
+          `${plan.projectName} ${plan.parentProjectName ?? ""} ${plan.submitterName}`,
+        ).includes(needle),
+      )
     : byTab;
 
   return [...bySearch].sort(

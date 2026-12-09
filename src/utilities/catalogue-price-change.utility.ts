@@ -1,11 +1,12 @@
-import type {
-  IPriceChangeInput,
-  TPriceRounding,
-} from "../interfaces/catalogue-price-change.interface";
 import {
   PRICE_CHANGE_COPY,
   PRICE_CHANGE_MAX_PERCENT,
 } from "../constants/catalogue-price-change.constant";
+
+import type {
+  TPriceRounding,
+  IPriceChangeInput,
+} from "../interfaces/catalogue-price-change.interface";
 
 export interface IPriceChangeDraft {
   brand: string;

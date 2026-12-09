@@ -16,6 +16,7 @@ import QuotationItemRow from "./QuotationItemRow";
 import styles from "../quotation-items.module.css";
 import QuotationSystemForm from "./QuotationSystemForm";
 import QuotationCataloguePicker from "./QuotationCataloguePicker";
+import { useDeveloperPercent } from "../../../contexts/quotation-pricing.context";
 import { quotationSectionHeading } from "../../../utilities/quotation-floor.utility";
 import { quotationSectionAmount } from "../../../utilities/quotation-presentation.utility";
 import type { IQuotation, IQuotationSection } from "../../../interfaces/quotation.interface";
@@ -51,7 +52,8 @@ const QuotationSection: FC<IQuotationSectionProps> = ({
   const [confirm, setConfirm] = useState(false);
   const [addedLineId, setAddedLineId] = useState<string | null>(null);
   const heading = quotationSectionHeading(section);
-  const amount = quotationMoney(quotationSectionAmount(section));
+  const developerPercent = useDeveloperPercent();
+  const amount = quotationMoney(quotationSectionAmount(section, developerPercent));
   return (
     <>
       {(heading || !readOnly) && (

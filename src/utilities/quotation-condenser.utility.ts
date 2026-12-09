@@ -1,3 +1,9 @@
+import {
+  EQUIPMENT_ROLE,
+  QUOTATION_SYSTEM,
+  QUOTATION_DECIMAL,
+} from "../constants/quotation.constant";
+
 import type {
   IQuotation,
   ICatalogueItem,
@@ -6,11 +12,6 @@ import type {
 
 import { catalogueLine } from "./quotation.utility";
 import { CONDENSER_LOAD_TARGET } from "../constants/quotation-condenser.constant";
-import {
-  QUOTATION_DECIMAL,
-  QUOTATION_SYSTEM,
-  EQUIPMENT_ROLE,
-} from "../constants/quotation.constant";
 
 const hasRole = (section: IQuotationSection, role: string) =>
   section.items.some(line => line.equipmentRole === role && Number(line.quantity) > 0);
