@@ -230,6 +230,9 @@ export const QUOTATION_MORE_COPY = {
   LABEL: "עוד פעולות",
   CLONE: "צור העתק לחברה אחרת",
   ORIGINAL: "ההצעה המקורית",
+  ARCHIVE: "העברה לארכיון",
+  UNARCHIVE: "החזרה מהארכיון",
+  ARCHIVED_NOTICE: "ההצעה בארכיון – לקריאה בלבד. אפשר להחזיר אותה לפעילות.",
 } as const;
 
 export const QUOTATION_DETAILS_COPY = {

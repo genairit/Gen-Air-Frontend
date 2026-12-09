@@ -37,6 +37,8 @@ export const QUOTATION_STATUS_DOT_COLORS: Record<TQuotationStatus, string> = {
 export const QUOTATION_LIST_COPY = {
   SEARCH_PLACEHOLDER: "חיפוש מספר, לקוח, פרויקט",
   MINE: "שלי",
+  ARCHIVE: "ארכיון",
+  ARCHIVED_TAG: "ארכיון",
   EMPTY: "אין הצעות מחיר להצגה",
   LOADING: "טוען הצעות מחיר…",
   NUMBER: "מספר",

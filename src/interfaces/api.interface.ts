@@ -145,6 +145,8 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   stage?: IApiProjectStage;
   customerId: string | null;
   priorityId: string | null;
+  archivedAt?: string | null;
+  unitStatus?: string | null;
   parentNotes?: string | null;
   driveFolderLinked?: boolean;
   driveFolderId: string | null;
@@ -157,7 +159,6 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   apartmentCredit?: string | null;
   prioritySyncedAt: string | null;
   customerBuilding?: string | null;
-  unitStatus?: string | null;
   linkedCustomerName?: string | null;
   developerAgreedPrice?: string | null;
   commercial?: IApiApartmentCommercial;

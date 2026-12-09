@@ -10,6 +10,7 @@ export const BOARD_FILTER_ALL = {
 } as const;
 
 export const BOARD_COPY = {
+  ARCHIVE: "ארכיון",
   NEW_PROJECT: "תיק חדש",
   LOADING: "טוען את לוח התיקים...",
   LOADING_MORE: "טוען עוד תיקים...",

@@ -7,6 +7,7 @@ import type { ApartmentOwnershipType } from "../constants/apartment-commercial.c
 
 export interface IProjectQuery {
   search: string;
+  archived?: boolean;
   managerId: string | null;
   projectTypeId: string | null;
 }
@@ -116,12 +117,12 @@ export interface IApartmentChanges {
   customerFloor?: number;
   hasOwnLighting?: boolean;
   customerApartment?: string;
+  unitStatus?: string | null;
   customerName?: string | null;
   customerPhone?: string | null;
   engineerUserId?: string | null;
   apartmentCredit?: string | null;
   customerBuilding?: string | null;
-  unitStatus?: string | null;
   contacts?: IProjectContactInput[];
   developerAgreedPrice?: string | null;
   members?: IProjectMemberAssignment[];

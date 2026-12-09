@@ -97,4 +97,17 @@ export const setProjectPhaseAction = async ({
   await invalidateProjectQueries();
 };
 
+export const setProjectArchivedAction = async ({
+  projectId,
+  archived,
+}: {
+  projectId: string;
+  archived: boolean;
+}) => {
+  const context = new AuthorizationContext();
+  await projectService.setArchived(projectId, archived);
+  context.assertCurrent();
+  await invalidateProjectQueries();
+};
+
 export const refreshProjectQueriesAction = invalidateProjectQueries;

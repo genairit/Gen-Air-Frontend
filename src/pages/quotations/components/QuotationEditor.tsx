@@ -1,6 +1,7 @@
 import {
   QUOTATION_KIND,
   QUOTATION_BRANDS,
+  QUOTATION_QUERY_KEY,
   QUOTATION_ORDER_COPY,
   QUOTATION_CONFIRMATION,
   QUOTATION_STATUS_LABELS,
@@ -27,7 +28,6 @@ import QuotationInput from "./QuotationInput";
 import QuotationSelect from "./QuotationSelect";
 import QuotationDelete from "./QuotationDelete";
 import Card from "../../../components/Card/Card";
-import { useQuery } from "@tanstack/react-query";
 import QuotationSummary from "./QuotationSummary";
 import QuotationMoreMenu from "./QuotationMoreMenu";
 import QuotationPayments from "./QuotationPayments";
@@ -45,6 +45,7 @@ import QuotationProjectPicker from "./QuotationProjectPicker";
 import { useSessionUser } from "../../../store/session.store";
 import TextField from "../../../components/TextField/TextField";
 import QuotationCustomerPicker from "./QuotationCustomerPicker";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { buildTaskPath } from "../../../utilities/route.utility";
 import { useListSetting } from "../../../hooks/app-setting.hook";
 import { USER_ROLES } from "../../../constants/user-role.constant";
@@ -56,6 +57,7 @@ import { PERMISSIONS } from "../../../constants/permission.constant";
 import QuotationPublicationNotice from "./QuotationPublicationNotice";
 import { hasPermission } from "../../../utilities/permission.utility";
 import { buildQuotationPath } from "../../../utilities/route.utility";
+import { quotationService } from "../../../services/quotation.service";
 import { useProjectQuery } from "../../../hooks/queries/project.query";
 import { getAssignedRoles } from "../../../utilities/user-role.utility";
 import { TEXT_DIRECTIONS } from "../../../constants/direction.constant";
@@ -165,6 +167,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
     !editable ||
     editor.commandBusy ||
     rebrand.busy ||
+    Boolean(quotation.archivedAt) ||
     quotation.status === QUOTATION_STATUS.APPROVED ||
     quotation.status === QUOTATION_STATUS.CANCELLED;
   const blocked =
@@ -365,6 +368,12 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const changeSalesAgent = (salesAgentId: string | null): void =>
     update({ ...quotation, salesAgentId });
   const project = useProjectQuery(quotation.primaryProject?.id ?? null);
+  const queryClient = useQueryClient();
+  const toggleArchive = async (): Promise<void> => {
+    await quotationService.setArchived(quotation.id, !quotation.archivedAt);
+    await queryClient.invalidateQueries({ queryKey: QUOTATION_QUERY_KEY });
+    await editor.reload();
+  };
   const moreOptions: IChoiceMenuOption[] = [
     ...(canClone &&
     quotation.brands.length === 1 &&
@@ -392,6 +401,18 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
             label: QUOTATION_SHEET_COPY.FINANCE,
             onSelect: sheet.copyForFinance,
             disabled: blocked || sheet.busy,
+          },
+        ]
+      : []),
+    ...(editable && quotation.status !== QUOTATION_STATUS.REVIEW
+      ? [
+          {
+            id: "archive",
+            disabled: blocked,
+            label: quotation.archivedAt
+              ? QUOTATION_MORE_COPY.UNARCHIVE
+              : QUOTATION_MORE_COPY.ARCHIVE,
+            onSelect: () => void toggleArchive(),
           },
         ]
       : []),
@@ -742,6 +763,11 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
       )}
       {isEditorVisible && (
         <QuotationRoomWizard onChange={update} disabled={disabled} quotation={quotation} />
+      )}
+      {quotation.archivedAt && (
+        <Box component="span" className={styles.muted}>
+          {QUOTATION_MORE_COPY.ARCHIVED_NOTICE}
+        </Box>
       )}
       <QuotationPublicationNotice {...publication} />
       <QuotationCustomerDecision
