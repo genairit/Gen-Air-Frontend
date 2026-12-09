@@ -223,11 +223,13 @@ const formatTimestamp = (value: string | null) =>
 
 export const formatTaskFollowUp = (task: IApiTask) => {
   const source = task.queueQuotation ?? task;
-  if (source.status !== TASK_STATUSES.WAITING_FOR_RESPONSE) return "";
+  const isApproval = source.status === TASK_STATUSES.SENT_FOR_APPROVAL;
+  if (source.status !== TASK_STATUSES.WAITING_FOR_RESPONSE && !isApproval) return "";
   const date = toDateInputValue(source.followUpAt ?? null);
-  return [source.waitingFor && `ממתין לתשובת ${source.waitingFor}`, date && `מעקב ${date}`]
-    .filter(Boolean)
-    .join(" · ");
+  const who = isApproval
+    ? `נשלח לאישור ${source.waitingFor ?? ""}`.trim()
+    : `ממתין לתשובת ${source.waitingFor}`;
+  return [source.waitingFor && who, date && `מעקב ${date}`].filter(Boolean).join(" · ");
 };
 
 export const formatTaskCreatedCaption = (task: IApiTask) =>

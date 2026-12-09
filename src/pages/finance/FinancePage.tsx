@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 import { usePageStyles } from "../page.style";
 import Tabs from "../../components/Tabs/Tabs";
 import Card from "../../components/Card/Card";
+import { useNavigate } from "react-router-dom";
 import { FINANCE_STYLES } from "./FinancePage.style";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import TextField from "../../components/TextField/TextField";
@@ -91,6 +92,7 @@ const COLUMNS: IDataTableColumn<IFinanceRow>[] = [
 ];
 
 const FinancePage = () => {
+  const navigate = useNavigate();
   const styles = usePageStyles();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FinanceFilterType>(FINANCE_FILTERS.BALANCE);
@@ -164,6 +166,9 @@ const FinancePage = () => {
         columns={COLUMNS}
         getRowId={row => row.projectId}
         minWidth={FINANCE_TABLE_MIN_WIDTH}
+        onRowClick={row =>
+          navigate(buildProjectTabPath(row.projectId, PROJECT_TABS.developerOrder.id))
+        }
         footer={
           <Box component="span" sx={styles.caption}>
             {rows.length === 0 ? FINANCE_COPY.NO_MATCH : `${rows.length} פרויקטים`}
