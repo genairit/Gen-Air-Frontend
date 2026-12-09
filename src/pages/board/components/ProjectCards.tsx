@@ -13,6 +13,7 @@ import NextPage from "../../../components/ScrollingList/NextPage";
 import { formatStageLabel } from "../../../utilities/text.utility";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
+import ProgressBar from "../../../components/ProgressBar/ProgressBar";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import AvatarStack from "../../../components/AvatarStack/AvatarStack";
@@ -77,6 +78,15 @@ const ProjectCard = ({ project, onStageClick, canEditPhase = false }: IProjectCa
       {customer && <Box sx={styles.customer}>{customer}</Box>}
       {displayAddress && <Box sx={styles.address}>{displayAddress}</Box>}
       <ProjectPhasePill project={project} canEdit={canEditPhase} />
+      {typeof project.collectedPercent === "number" && (
+        <ProgressBar
+          size="small"
+          title="שלבי גבייה שהושגו"
+          value={project.collectedPercent}
+          caption={`${project.collectedPercent}%`}
+          ariaLabel={`נגבה ${project.collectedPercent}%`}
+        />
+      )}
       <Box sx={styles.footer}>
         {onStageClick && stageChip ? (
           <ButtonBase
