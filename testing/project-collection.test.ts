@@ -144,6 +144,7 @@ test("round-trips api milestones through form rows", () => {
       label: "מקדמה",
       isReached: true,
       amount: 330000,
+      triggerEvent: "manual" as const,
     },
   ];
   const rows = toMilestoneRows(fromApiMilestones(api));
