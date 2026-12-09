@@ -40,3 +40,20 @@ export const DRAWING_TABS = [
   { id: "review", label: "בדיקה" },
   { id: "plan", label: "תוכנית" },
 ];
+
+/** The prototype's "עכשיו" card: what the plan is waiting for in each status (STEP_HINT). */
+export const PLAN_STEP_HINTS: Record<keyof typeof PLAN_STATUS_NAMES, string> = {
+  planning: "מעלים PDF (ו־DWG) ושולחים ללקוח / לאדריכלית לאישור. כל אחת יכולה לשלוח.",
+  review: "העובדת עברה על רשימת הבדיקה. מחכים לאישור מנהל הפרויקט.",
+  ready: "המנהל אישר. עכשיו שולחים ללקוח / לאדריכלית לאישור.",
+  sent: "מחכים לאישור הלקוח / האדריכלית.",
+  accepted: "התוכנית אושרה ע\"י הלקוח. עכשיו ממלאים צ'קליסט ומאשרים לביצוע. כל אחת יכולה לאשר.",
+  returned: "מתקנים לפי ההערות ומחזירים לבדיקה.",
+  complete: "שולחים לביצוע. חובה DWG + ZIP.",
+  executing: "",
+};
+
+export const PLAN_NOW_COPY = {
+  NOW: "עכשיו",
+  RETURN_NOTE: "הערות לתיקון",
+} as const;
