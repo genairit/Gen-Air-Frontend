@@ -1,4 +1,10 @@
 import {
+  BOQ_COPY,
+  BOQ_SCOPE_LABELS,
+  BOQ_WORKFLOW_COPY,
+} from "../../../../constants/boq-estimate.constant";
+
+import {
   useBoqPreviewQuery,
   useBoqSettingsQuery,
   useBoqEstimateMutations,
@@ -17,8 +23,10 @@ import {
 
 import type { FC } from "react";
 import { Box } from "@mui/material";
+import BoqWorkflow from "./BoqWorkflow";
 import { useMemo, useState } from "react";
 import BoqTextField from "./BoqTextField";
+import BoqQuestions from "./BoqQuestions";
 import BoqTypeEditor from "./BoqTypeEditor";
 import { useNavigate } from "react-router-dom";
 import BoqSmokeSection from "./BoqSmokeSection";
@@ -36,7 +44,6 @@ import SelectField from "../../../../components/SelectField/SelectField";
 import { formatMoney } from "../../../../utilities/project-billing.utility";
 import { boqEstimateService } from "../../../../services/boq-estimate.service";
 import { FileDownloadManager } from "../../../../managers/file-download.manager";
-import { BOQ_COPY, BOQ_SCOPE_LABELS } from "../../../../constants/boq-estimate.constant";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
 import { newBoqType, withType, withoutType } from "../../../../utilities/boq-estimate.utility";
 
@@ -47,6 +54,10 @@ interface IBoqEstimateEditorProps {
 }
 
 const SCOPE_ITEMS = Object.entries(BOQ_SCOPE_LABELS).map(([value, label]) => ({ value, label }));
+const SCALE_ITEMS = [
+  { value: "1:50", label: "1:50" },
+  { value: "1:100", label: "1:100" },
+];
 const SMOKE_SCOPES: TBoqScope[] = ["smoke", "smokeonly"];
 
 /** Edits one estimate: the server prices the draft live from the price list, and saving stores it. */
@@ -180,6 +191,30 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
             onChange={event => setScope(event.target.value as TBoqScope)}
           />
         </Box>
+        <Box sx={styles.row({ gap: "12px" })}>
+          <SelectField
+            items={SCALE_ITEMS}
+            disabled={!canManage}
+            value={data.scale ?? "1:50"}
+            title={BOQ_WORKFLOW_COPY.SCALE}
+            ariaLabel={BOQ_WORKFLOW_COPY.SCALE}
+            onChange={event =>
+              setData({ ...data, scale: event.target.value === "1:100" ? "1:100" : "1:50" })
+            }
+          />
+          <BoqTextField
+            disabled={!canManage}
+            type={FIELD_TYPES.TEXT}
+            value={data.notes ?? ""}
+            title={BOQ_WORKFLOW_COPY.NOTES}
+            onChange={notes => setData({ ...data, notes })}
+          />
+        </Box>
+        <BoqWorkflow
+          step={data.step ?? 1}
+          disabled={!canManage}
+          onStep={step => setData({ ...data, step })}
+        />
         {failed && <InlineError message={failed} />}
         {result.missing.length > 0 && (
           <InlineError
@@ -189,6 +224,11 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
           />
         )}
       </Card>
+      <BoqQuestions
+        disabled={!canManage}
+        questions={data.questions ?? []}
+        onChange={questions => setData({ ...data, questions })}
+      />
       {showTypes &&
         data.types.map(type => (
           <BoqTypeEditor

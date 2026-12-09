@@ -69,7 +69,10 @@ const BoqTypeEditor: FC<IBoqTypeEditorProps> = ({
     label: `${item.code} · ${item.description}`,
   }));
   const pickable = [{ value: NONE, label: "בחירת פריט" }, ...choices];
-  const text = (key: "name" | "floor" | "pipe" | "ductSegs" | "grS" | "grR" | "planned", title: string) => (
+  const text = (
+    key: "name" | "floor" | "pipe" | "ductSegs" | "grS" | "grR" | "planned",
+    title: string,
+  ) => (
     <BoqTextField
       title={title}
       disabled={disabled}

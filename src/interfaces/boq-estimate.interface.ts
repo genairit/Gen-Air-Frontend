@@ -79,10 +79,10 @@ export interface IBoqType {
   id: string;
   ga?: number;
   name: string;
-  floor?: string;
   grS?: string;
   grR?: string;
   pipe?: string;
+  floor?: string;
   count?: number;
   equip?: string;
   bends?: number;
@@ -108,9 +108,21 @@ export interface ISmokeRow {
 
 export type TBoqProjectPrices = Record<string, number | string>;
 
+export interface IBoqQuestion {
+  id: string;
+  title: string;
+  answer?: string;
+  permanent?: boolean;
+}
+
 export interface IBoqEstimateData {
+  /** Workflow step 1-8 (prototype BOQ_STEPS). */
+  step?: number;
+  notes?: string;
   types: IBoqType[];
   openPrice?: string[];
+  scale?: "1:50" | "1:100";
+  questions?: IBoqQuestion[];
   params?: Partial<IBoqParams>;
   projPrices?: TBoqProjectPrices;
   smoke?: { margin?: number; rows?: ISmokeRow[] };
@@ -172,8 +184,8 @@ export interface IBoqEstimate {
   scope: TBoqScope;
   projectId: string;
   updatedAt: string;
-  quotationId: string | null;
   data: IBoqEstimateData;
+  quotationId: string | null;
   result: IBoqEstimateResult;
 }
 
@@ -184,8 +196,23 @@ export interface IBoqEstimateInput {
 }
 
 export interface IBoqQuotationResult {
-  quotationId: string;
   created: boolean;
+  quotationId: string;
   /** Whether the quote PDF and the workbook reached the project's Drive quotations folder. */
   drive: "saved" | "failed";
+}
+
+/** One row of the all-projects BOQ list. */
+export interface IBoqEstimateListItem {
+  id: string;
+  name: string;
+  scope: TBoqScope;
+  step: number;
+  total: number;
+  projectId: string;
+  updatedAt: string;
+  openQuestions: number;
+  missingPrices: number;
+  projectName: string | null;
+  ownerName: string | null;
 }

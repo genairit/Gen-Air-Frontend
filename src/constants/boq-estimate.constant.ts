@@ -125,3 +125,29 @@ export const BOQ_SETTINGS_COPY = {
   ERROR: "שמירה נכשלה",
   LOAD_ERROR: "טעינת המחירון נכשלה",
 } as const;
+
+/** The prototype's eight BOQ workflow steps (BOQ_STEPS). */
+export const BOQ_STEPS = [
+  "פתיחה",
+  "אישור להוצאה",
+  "פירוק תוכניות",
+  "שאלות לבירור",
+  "תיקון לפי תשובות",
+  "סקיצה לאישור",
+  "הצעה ללקוח",
+  "נשלח ללקוח",
+] as const;
+
+export const BOQ_WORKFLOW_COPY = {
+  STEPS_LABEL: "שלבי כתב הכמויות",
+  NEXT: "לשלב הבא",
+  NOTES: "דגשים",
+  SCALE: 'קנ"מ',
+  QUESTIONS: "שאלות לבירור",
+  QUESTION_PLACEHOLDER: "שאלה חדשה",
+  ADD_QUESTION: "הוספת שאלה",
+  ANSWER: "תשובה",
+  PERMANENT: "כלל קבוע",
+  OPEN_QUESTIONS: "שאלות פתוחות",
+  NO_QUESTIONS: "אין שאלות",
+} as const;

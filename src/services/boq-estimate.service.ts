@@ -1,3 +1,4 @@
+import type { IBoqEstimateListItem } from "../interfaces/boq-estimate.interface";
 import type {
   IBoqParams,
   IBoqSettings,
@@ -32,6 +33,17 @@ const isEstimate = (value: unknown): value is IBoqEstimate =>
   isNullableString(value.quotationId) &&
   isRecord(value.data) &&
   isResult(value.result);
+
+const isListItem = (value: unknown): value is IBoqEstimateListItem =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  typeof value.name === "string" &&
+  typeof value.projectId === "string" &&
+  typeof value.step === "number" &&
+  typeof value.total === "number" &&
+  typeof value.openQuestions === "number" &&
+  isNullableString(value.projectName) &&
+  isNullableString(value.ownerName);
 
 const isSettings = (value: unknown): value is IBoqSettings =>
   isRecord(value) &&
@@ -69,6 +81,12 @@ class BoqEstimateService {
     const endpoint = API_ENDPOINTS.boqPreview();
     const response = await httpClient.post<unknown>(endpoint, input);
     return ensureResponse(endpoint, response.data, isResult);
+  }
+
+  async listAll() {
+    const endpoint = API_ENDPOINTS.boqEstimatesAll();
+    const response = await httpClient.get<unknown>(endpoint);
+    return ensureResponse(endpoint, response.data, isArrayOf(isListItem));
   }
 
   async list(projectId: string) {
