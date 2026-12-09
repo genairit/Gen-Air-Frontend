@@ -1,9 +1,15 @@
+import ProjectNameSort, {
+  type NameSort,
+} from "../../../components/ProjectNameSort/ProjectNameSort";
+
 import type { FC } from "react";
+import { useState } from "react";
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useStyles } from "./BoardToolbar.style";
 import Tabs from "../../../components/Tabs/Tabs";
 import Button from "../../../components/Button/Button";
+import BuildingImportDialog from "./BuildingImportDialog";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import { BOARD_COPY } from "../../../constants/board.constant";
 import TextField from "../../../components/TextField/TextField";
@@ -12,10 +18,8 @@ import { TABS_VARIANTS } from "../../../constants/tabs.constant";
 import { MOBILE_LAYOUT_QUERY } from "../../../constants/layout.constant";
 import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import type { IDropdownOption } from "../../../interfaces/dropdown.interface";
+import { BUILDING_IMPORT_COPY } from "../../../constants/building-import.constant";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
-import ProjectNameSort, {
-  type NameSort,
-} from "../../../components/ProjectNameSort/ProjectNameSort";
 import type { IAutocompleteOption } from "../../../vendor/smartbase/interfaces/autocomplete.interface";
 
 interface IBoardFilter {
@@ -52,6 +56,7 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
   initialProjectTypeId,
 }) => {
   const navigate = useNavigate();
+  const [importing, setImporting] = useState(false);
   const styles = useStyles();
 
   return (
@@ -95,6 +100,15 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
             sx={{ display: "none", [`@media ${MOBILE_LAYOUT_QUERY}`]: { display: "inline-flex" } }}
           />
         )}
+        {canCreateProject && (
+          <Button
+            size="compact"
+            variant="neutral"
+            text={BUILDING_IMPORT_COPY.BUTTON}
+            onClick={() => setImporting(true)}
+          />
+        )}
+        {importing && <BuildingImportDialog onClose={() => setImporting(false)} />}
         {canCreateProject && (
           <Button
             size="compact"

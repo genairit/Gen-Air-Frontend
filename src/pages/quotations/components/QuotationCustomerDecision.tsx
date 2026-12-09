@@ -3,6 +3,11 @@ import {
   type CustomerQuotationAction,
 } from "../../../services/quotation-customer.service";
 
+import {
+  QUOTATION_SEND_COPY,
+  QUOTATION_SEND_CHECK_COPY,
+} from "../../../constants/quotation-send-check.constant";
+
 import type { FC } from "react";
 import { useState } from "react";
 import { Box } from "@mui/material";
@@ -28,6 +33,8 @@ interface Props {
   version: number;
   canSend: boolean;
   blocked: boolean;
+  /** Things to confirm before sending (missing pipe, sale type that does not fit the amount). */
+  checks: string[];
   approved: boolean;
   canRecord: boolean;
   published: boolean;
@@ -35,6 +42,19 @@ interface Props {
 }
 
 const MAX_RECIPIENTS = 20;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** The CC field: addresses separated by comma, semicolon or space. */
+const parseCopyEmails = (text: string): { valid: string[]; invalid: string[] } => {
+  const parts = text
+    .split(/[,;\s]+/)
+    .map(part => part.trim().toLowerCase())
+    .filter(part => part !== "");
+  return {
+    valid: [...new Set(parts.filter(part => EMAIL_PATTERN.test(part)))].slice(0, MAX_RECIPIENTS),
+    invalid: parts.filter(part => !EMAIL_PATTERN.test(part)),
+  };
+};
 
 const QuotationCustomerDecision: FC<Props> = ({
   id,
@@ -46,11 +66,15 @@ const QuotationCustomerDecision: FC<Props> = ({
   canDownload,
   legacy,
   blocked,
+  checks,
 }) => {
+  const [checksConfirmed, setChecksConfirmed] = useState(false);
   const [followUpDate, setFollowUpDate] = useState("");
   const [recipient, setRecipient] = useState("");
   const [selectedEmails, setSelectedEmails] = useState<string[]>([]);
   const [recordManually, setRecordManually] = useState(false);
+  const [copyText, setCopyText] = useState("");
+  const copyEmails = parseCopyEmails(copyText);
   const cache = useQueryClient();
   const authorization = SessionRequestManager.getAuthorizationGeneration();
   const key = quotationCustomerKey(authorization, id, version);
@@ -92,6 +116,7 @@ const QuotationCustomerDecision: FC<Props> = ({
           id,
           version,
           selected.map(contact => contact.email),
+          copyEmails.valid,
         );
       }
       if (kind === "reschedule")
@@ -216,6 +241,17 @@ const QuotationCustomerDecision: FC<Props> = ({
                       </Box>
                     );
                   })}
+                  <TextField
+                    value={copyText}
+                    disabled={locked}
+                    onChange={setCopyText}
+                    type={FIELD_TYPES.TEXT}
+                    title={QUOTATION_SEND_COPY.TITLE}
+                    infoText={QUOTATION_SEND_COPY.HINT}
+                    warningText={
+                      copyEmails.invalid.length > 0 ? QUOTATION_SEND_COPY.INVALID : undefined
+                    }
+                  />
                   {selectionLimitReached && (
                     <Box component="p" role="status">
                       אפשר לבחור עד {MAX_RECIPIENTS} נמענים.
@@ -233,12 +269,33 @@ const QuotationCustomerDecision: FC<Props> = ({
                   title="נמען לשליחה שבוצעה ידנית"
                 />
               )}
+              {(canSend || recordManually) && !outstanding && checks.length > 0 && (
+                <Box sx={{ display: "grid", gap: 0.5 }}>
+                  <Box component="b">{QUOTATION_SEND_CHECK_COPY.TITLE}</Box>
+                  {checks.map(check => (
+                    <Box key={check} component="span">
+                      {check}
+                    </Box>
+                  ))}
+                  <CheckBox
+                    value={checksConfirmed}
+                    text={QUOTATION_SEND_CHECK_COPY.CONFIRM}
+                    onChange={async checked => setChecksConfirmed(checked)}
+                  />
+                </Box>
+              )}
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
                 {canSend && !outstanding && (
                   <Button
                     text="שליחת PDF בדוא״ל"
                     onClick={() => action.mutate("send")}
-                    disabled={locked || !recipients.isSuccess || !selected.length}
+                    disabled={
+                      locked ||
+                      !recipients.isSuccess ||
+                      !selected.length ||
+                      copyEmails.invalid.length > 0 ||
+                      (checks.length > 0 && !checksConfirmed)
+                    }
                   />
                 )}
                 {outstanding && (
@@ -251,10 +308,12 @@ const QuotationCustomerDecision: FC<Props> = ({
                 )}
                 {outstanding || recordManually ? (
                   <Button
-                    disabled={locked || !address}
                     variant={BUTTON_VARIANTS.SECONDARY}
                     onClick={() => action.mutate("record")}
                     text={outstanding ? "אימתתי מסירה לכל הנמענים" : "שמירת תיעוד השליחה"}
+                    disabled={
+                      locked || !address || (!outstanding && checks.length > 0 && !checksConfirmed)
+                    }
                   />
                 ) : (
                   <Button

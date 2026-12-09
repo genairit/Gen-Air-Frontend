@@ -48,7 +48,7 @@ const sample = {
   description: null,
   dueDate: null,
   isUrgent: false,
-  status: "not_started",
+  status: "to_do",
   urgencyMarkedById: null,
   urgencyMarkedAt: null,
   createdAt: "2026-10-14T00:00:00Z",
@@ -101,10 +101,10 @@ test("task guards accept legacy nulls and reject malformed task/status/count con
     urgent: 0,
     byStatus: {
       waiting_for_response: 0,
-      not_started: 1,
+      to_do: 1,
       in_progress: 0,
-      in_review: 0,
-      proposal_sent: 0,
+      sent_for_approval: 0,
+      completed: 0,
     },
   };
   assert.equal(isTaskCounts(counts), true);
@@ -128,20 +128,20 @@ test("counts strip selected tabs and use a cache key based on base filters", asy
     urgent: 0,
     byStatus: {
       waiting_for_response: 0,
-      not_started: 0,
+      to_do: 0,
       in_progress: 0,
-      in_review: 0,
-      proposal_sent: 0,
+      sent_for_approval: 0,
+      completed: 0,
     },
   };
   fixture.response = counts;
-  const query = { projectId: "project-1", status: "in_review", isUrgent: true, unassigned: false };
+  const query = { projectId: "project-1", status: "sent_for_approval", isUrgent: true, unassigned: false };
   await taskService.getCounts(query);
   assert.equal("status" in fixture.requests.at(-1).params, false);
   assert.equal("isUrgent" in fixture.requests.at(-1).params, false);
   assert.deepEqual(
     QUERY_KEYS.taskCounts(query),
-    QUERY_KEYS.taskCounts({ ...query, status: "not_started", isUrgent: false }),
+    QUERY_KEYS.taskCounts({ ...query, status: "to_do", isUrgent: false }),
   );
 });
 
@@ -212,14 +212,14 @@ test("personal tasks keep search, tabs and cursor pagination on the caller-scope
   fixture.response = { items: [sample], nextCursor: "personal-next-page" };
   const page = await taskService.getMyTasks({ search: "  project  ", isUrgent: true }, null);
   await taskService.getMyTasks({ search: "project", isUrgent: true }, page.nextCursor);
-  await taskService.getMyTasks({ status: "in_review" }, null);
+  await taskService.getMyTasks({ status: "sent_for_approval" }, null);
   const requests = fixture.requests.slice(before);
   assert.equal(requests.length, 3);
   assert.ok(requests.every(request => request.url === "/task/my-tasks"));
   assert.equal(requests[0].params.search, "project");
   assert.equal(requests[0].params.isUrgent, true);
   assert.equal(requests[1].params.batchCursor, "personal-next-page");
-  assert.equal(requests[2].params.status, "in_review");
+  assert.equal(requests[2].params.status, "sent_for_approval");
   assert.ok(requests.every(request => !("assigneeId" in request.params)));
 });
 
@@ -229,10 +229,10 @@ test("personal counts use the authenticated caller endpoint and validate its res
     urgent: 1,
     byStatus: {
       waiting_for_response: 0,
-      not_started: 1,
+      to_do: 1,
       in_progress: 1,
-      in_review: 0,
-      proposal_sent: 0,
+      sent_for_approval: 0,
+      completed: 0,
     },
   };
   assert.equal((await taskService.getMyCounts()).total, 2);

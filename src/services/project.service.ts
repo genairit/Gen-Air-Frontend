@@ -9,6 +9,7 @@ import { httpClient, ensureResponse } from "./http-client.service";
 import { PROJECT_BOARD_PAGE_SIZE } from "../constants/board.constant";
 import { toStageMovePayload } from "../utilities/stage-reason.utility";
 import { API_ENDPOINTS, API_PAGE_SIZE } from "../constants/api.constant";
+import type { ProjectPhaseType } from "../constants/project-phase.constant";
 import { isApiProject, isCursorPageOf, isProjectStageCounts } from "../utilities/guards/api.guard";
 
 const toQueryParams = ({ search, managerId, projectTypeId }: IProjectQuery) => ({
@@ -65,6 +66,13 @@ class ProjectService {
   async update(projectId: string, payload: IProjectPayload) {
     const endpoint = API_ENDPOINTS.projectById(projectId);
     const response = await httpClient.patch<unknown>(endpoint, payload);
+
+    return ensureResponse(endpoint, response.data, isApiProject);
+  }
+
+  async setPhase(projectId: string, phase: ProjectPhaseType) {
+    const endpoint = API_ENDPOINTS.projectById(projectId);
+    const response = await httpClient.patch<unknown>(endpoint, { phase });
 
     return ensureResponse(endpoint, response.data, isApiProject);
   }

@@ -68,3 +68,6 @@ export const formatRelativeTime = (date: string | Date | null) => {
 
 export const sortByNewest = <TItem extends { createdAt: string }>(items: TItem[]) =>
   [...items].sort((first, second) => moment(second.createdAt).diff(moment(first.createdAt)));
+
+export const addDaysToDateInput = (days: number): string =>
+  moment().add(days, "days").format(DATE_FORMAT.DATE_INPUT);

@@ -52,6 +52,10 @@ export const engineeringEstimateService = {
     });
     return ensureResponse(ESTIMATE_ENDPOINT, response.data, isEstimatePage);
   },
+  listAll: async (batchCursor: string | null): Promise<IEstimatePage> => {
+    const response = await httpClient.get<unknown>(ESTIMATE_ENDPOINT, { params: { batchCursor } });
+    return ensureResponse(ESTIMATE_ENDPOINT, response.data, isEstimatePage);
+  },
   get: async (id: string): Promise<IEngineeringEstimate> => {
     const endpoint = detail(id);
     const response = await httpClient.get<unknown>(endpoint);

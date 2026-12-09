@@ -22,14 +22,16 @@ import {
 } from "../../../utilities/existing-drive-folder-error.utility";
 
 import { Box } from "@mui/material";
-import type { FC, ReactNode } from "react";
 import DriveFolderList from "./DriveFolderList";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
 import ProjectDriveUpload from "./ProjectDriveUpload";
 import Button from "../../../components/Button/Button";
+import DriveBulkLinkDialog from "./DriveBulkLinkDialog";
 import ProjectDriveActions from "./ProjectDriveActions";
 import ProjectDriveFileRow from "./ProjectDriveFileRow";
+import { useState, type FC, type ReactNode } from "react";
+import DriveNameCheckNotice from "./DriveNameCheckNotice";
 import DriveUnavailableBanner from "./DriveUnavailableBanner";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import { useSessionUser } from "../../../store/session.store";
@@ -43,6 +45,7 @@ import NoticeBanner from "../../../components/NoticeBanner/NoticeBanner";
 import { DRIVE_FILE_COPY } from "../../../constants/drive-file.constant";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
+import { DRIVE_CHECK_COPY } from "../../../constants/drive-check.constant";
 import DriveTemplateCompletionNotice from "./DriveTemplateCompletionNotice";
 import { useDriveFeedbackStore } from "../../../store/drive-feedback.store";
 import { useProjectDriveQuery } from "../../../hooks/queries/project.query";
@@ -68,12 +71,16 @@ const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
   shareWithApartments = false,
 }) => {
   const styles = usePageStyles();
+  const [isBulkLinkOpen, setIsBulkLinkOpen] = useState(false);
   const feedback = useDriveFeedbackStore();
   const showFeedback = feedback.projectId === projectId && Boolean(feedback.message);
   const rootQuery = useProjectDriveQuery(projectId, null);
   const sharedQuery = useSharedDocumentQuery(projectId, shareWithApartments);
   const selectSharedDocument = useSelectSharedDocumentMutation();
-  const canChangeSharedDocument = hasPermission(useSessionUser(), PERMISSIONS.DRIVE_MOVE);
+  const sessionUser = useSessionUser();
+  const canChangeSharedDocument = hasPermission(sessionUser, PERMISSIONS.DRIVE_MOVE);
+  const canReadDrive = hasPermission(sessionUser, PERMISSIONS.DRIVE_READ);
+  const canLinkFolders = canReadDrive && hasPermission(sessionUser, PERMISSIONS.PROJECTS_UPDATE);
   const sharedDocument = shareWithApartments
     ? {
         selectedFileId: sharedQuery.data?.file?.id ?? null,
@@ -166,6 +173,15 @@ const ProjectDriveCard: FC<IProjectDriveCardProps> = ({
           {rootQuery.isPending && <LoadingState label={PROJECT_PAGE_STATUS_COPY.LOADING_FILES} />}
           {showUnavailableBanner && <DriveUnavailableBanner onRetry={rootQuery.refetch} />}
           {isMissingFolder && <DriveProvisioningNotice projectId={projectId} />}
+          {isMissingFolder && canLinkFolders && (
+            <Button
+              variant={BUTTON_VARIANTS.NEUTRAL}
+              text={DRIVE_CHECK_COPY.BULK_BUTTON}
+              onClick={() => setIsBulkLinkOpen(true)}
+            />
+          )}
+          {isBulkLinkOpen && <DriveBulkLinkDialog onClose={() => setIsBulkLinkOpen(false)} />}
+          {rootQuery.isSuccess && canReadDrive && <DriveNameCheckNotice projectId={projectId} />}
           {hasOtherError && <InlineError message={getProjectMutationError(rootQuery.error)} />}
           {hasLinkedFolderError && (
             <Button

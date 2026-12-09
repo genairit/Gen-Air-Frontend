@@ -1,7 +1,4 @@
-import {
-  SeverityLevels,
-  SEVERITY_LEVEL_COLORS,
-} from "../constants/colors.constants";
+import { SeverityLevels, SEVERITY_LEVEL_COLORS } from "../constants/colors.constants";
 
 export interface IHelperText {
   text: string;
@@ -34,5 +31,5 @@ export const getHelperText = ({
     },
   ];
 
-  return levels.find((item) => item.text) || levels[levels.length - 1];
+  return levels.find(item => item.text) || levels[levels.length - 1];
 };

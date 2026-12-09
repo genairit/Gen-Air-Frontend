@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import ProjectPhasePill from "./ProjectPhasePill";
 import Button from "../../../components/Button/Button";
 import WaitingReasonBanner from "./WaitingReasonBanner";
 import ProjectStageSelector from "./ProjectStageSelector";
@@ -41,6 +42,7 @@ const ProjectPageHeader: FC<IProjectPageHeaderProps> = ({ project, children }) =
       stageDotColor={project.stage?.color ?? theme.palette.primary}
       actions={
         <>
+          <ProjectPhasePill project={project} canEdit={canEdit} />
           {canEdit && (
             <Button
               icon={ICON_NAMES.EDIT}

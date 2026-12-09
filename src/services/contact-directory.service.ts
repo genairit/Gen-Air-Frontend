@@ -44,6 +44,10 @@ class ContactDirectoryService {
     return ensureResponse(DIRECTORY_ENDPOINT, response.data, isCustomerContact);
   }
 
+  async merge(dropId: string, keepId: string): Promise<void> {
+    await httpClient.post(`${DIRECTORY_ENDPOINT}/${dropId}/merge`, { keepId });
+  }
+
   async archive(id: string): Promise<void> {
     await httpClient.delete(DIRECTORY_ENDPOINT + "/" + id);
   }

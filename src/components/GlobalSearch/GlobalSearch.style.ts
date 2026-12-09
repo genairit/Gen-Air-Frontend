@@ -1,0 +1,70 @@
+import { createStyles } from "../../create-styles";
+import { theme } from "../../constants/theme.constants";
+
+export const useStyles = () =>
+  createStyles({
+    root: {
+      flex: "1 1 180px",
+      maxWidth: 420,
+      minWidth: 0,
+      position: "relative",
+    },
+    field: {
+      gap: "8px",
+      display: "flex",
+      alignItems: "center",
+      padding: "0 12px",
+      height: theme.controlHeight.dense,
+      borderRadius: theme.radius.pill,
+      border: `1px solid ${theme.glass.rim}`,
+      backgroundColor: theme.colors.white,
+      "&:focus-within": { boxShadow: theme.glass.focus },
+    },
+    input: {
+      flex: 1,
+      minWidth: 0,
+      fontSize: 14,
+      fontFamily: theme.font.body,
+    },
+    panel: {
+      top: "calc(100% + 6px)",
+      insetInline: 0,
+      zIndex: 20,
+      maxHeight: 420,
+      overflowY: "auto",
+      position: "absolute",
+      padding: "6px",
+      borderRadius: theme.radius.panel,
+      border: `1px solid ${theme.glass.rim}`,
+      backgroundColor: theme.glass.strong,
+      boxShadow: theme.glass.shadow,
+    },
+    groupLabel: {
+      fontSize: 12,
+      fontWeight: 700,
+      padding: "6px 10px 2px",
+      color: theme.palette.textMuted,
+    },
+    row: (isActive: boolean) => ({
+      gap: "2px",
+      width: "100%",
+      border: 0,
+      display: "flex",
+      cursor: "pointer",
+      textAlign: "start",
+      flexDirection: "column",
+      padding: "6px 10px",
+      fontFamily: theme.font.body,
+      borderRadius: theme.radius.badge,
+      backgroundColor: isActive ? theme.button.secondary : "transparent",
+    }),
+    rowTitle: { fontSize: 14, fontWeight: 600 },
+    rowSubtitle: {
+      fontSize: 12,
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+      color: theme.palette.textMuted,
+    },
+    message: { padding: "10px", fontSize: 13, color: theme.palette.textMuted },
+  });

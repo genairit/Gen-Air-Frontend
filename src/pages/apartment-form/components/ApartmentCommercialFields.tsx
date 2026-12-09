@@ -13,6 +13,7 @@ import { Box } from "@mui/material";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
 import TextField from "../../../components/TextField/TextField";
+import { useListSettings } from "../../../hooks/app-setting.hook";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import Autocomplete from "../../../components/Autocomplete/Autocomplete";
 import { toErrorValidator } from "../../../utilities/field-feedback.utility";
@@ -36,6 +37,10 @@ const ApartmentCommercialFields: FC<IApartmentCommercialFieldsProps> = ({
   isSubmitAttempted,
 }) => {
   const styles = usePageStyles();
+  const lists = useListSettings();
+  const unitStatusItems = [
+    ...new Set([...lists.unitStatuses, values.unitStatus].filter(Boolean)),
+  ].map(status => ({ value: status, label: status }));
   const creditError = toAmountError(values.apartmentCredit, isSubmitAttempted);
   const agreedPriceError = toAmountError(values.developerAgreedPrice, isSubmitAttempted);
   const options = Object.entries(APARTMENT_OWNERSHIP_LABELS).map(([value, label]) => ({
@@ -56,6 +61,14 @@ const ApartmentCommercialFields: FC<IApartmentCommercialFieldsProps> = ({
           onChange={ownership =>
             onChange({ apartmentOwnership: isApartmentOwnership(ownership) ? ownership : null })
           }
+        />
+        <Autocomplete
+          isClearable
+          isAutocomplete={false}
+          items={unitStatusItems}
+          value={values.unitStatus || null}
+          title={APARTMENT_COMMERCIAL_FIELDS.UNIT_STATUS}
+          onChange={status => onChange({ unitStatus: status ?? "" })}
         />
         <TextField
           isLtr

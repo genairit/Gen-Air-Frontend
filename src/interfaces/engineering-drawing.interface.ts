@@ -17,11 +17,11 @@ export interface IDrawingEvent {
 export interface IEngineeringDrawing {
   id: string;
   version: number;
-  driveId: string;
-  fileName: string;
+  driveId: string | null;
+  fileName: string | null;
   submitterId: string;
   checklist: string[];
-  driveVersion: string;
+  driveVersion: string | null;
   status: DrawingStatus;
   events: IDrawingEvent[];
   quotationId: string | null;

@@ -128,14 +128,26 @@ export const parseMilestonesFromTerms = (terms: string): IMilestoneInput[] =>
 
       const label = part.replace(match[0], "").replace(MILESTONE_PARSING.LABEL_EDGES, "");
 
-      return [{ percent: match[1], label: label || part, isReached: false }];
+      return [
+        {
+          percent: match[1],
+          label: label || part,
+          isReached: false,
+          triggerEvent: "manual" as const,
+        },
+      ];
     });
 
 export const toMilestoneRows = (milestones: IMilestoneInput[]): IMilestoneFormRow[] =>
   milestones.map((milestone, index) => ({ ...milestone, key: `milestone-${index}` }));
 
 export const fromApiMilestones = (milestones: IApiMilestone[]): IMilestoneInput[] =>
-  milestones.map(({ label, percent, isReached }) => ({ label, percent, isReached }));
+  milestones.map(({ label, percent, isReached, triggerEvent }) => ({
+    label,
+    percent,
+    isReached,
+    triggerEvent,
+  }));
 
 export const isMilestoneValid = (milestone: IMilestoneInput): boolean =>
   milestone.label.trim().length > 0 &&
@@ -155,8 +167,9 @@ export const isMilestoneTotalComplete = (milestones: IMilestoneInput[]): boolean
   Math.round(sumMilestonePercents(milestones) * 100) === MILESTONE_LIMITS.TOTAL_PERCENT * 100;
 
 export const toMilestonePayload = (milestones: IMilestoneInput[]): IMilestoneInput[] =>
-  milestones.map(({ label, percent, isReached }) => ({
+  milestones.map(({ label, percent, isReached, triggerEvent }) => ({
     isReached,
+    triggerEvent,
     label: label.trim(),
     percent: percent.trim(),
   }));

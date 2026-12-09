@@ -42,6 +42,7 @@ import type {
 } from "../../interfaces/quotation.interface";
 
 import { isPaymentTerms } from "./api.guard";
+import { CREDIT_SKU } from "../../constants/quotation-credit.constant";
 import type { IQuotationStatusCounts } from "../../interfaces/quotation.interface";
 import type { IQuotationTaskLink } from "../../interfaces/task-quotation.interface";
 import type { TQuotationRestorableStatus } from "../../constants/quotation.constant";
@@ -104,7 +105,6 @@ export const isQuotationSystem = (value: unknown): value is TQuotationSystem =>
 export const isDecimal = (value: unknown): value is string =>
   typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value) && Number.isFinite(Number(value));
 const isNonnegativeDecimal = (value: unknown): boolean => isDecimal(value) && Number(value) >= 0;
-const isPositiveDecimal = (value: unknown): boolean => isDecimal(value) && Number(value) > 0;
 const isControlKind = (value: unknown): boolean =>
   value === null || Object.values(CONTROL_KIND).some(kind => kind === value);
 const isEquipmentRole = (value: unknown): boolean =>
@@ -145,7 +145,11 @@ export const isQuotationLine = (value: unknown): value is IQuotationLine => {
     "unit",
     "location",
   ]);
-  const values = isNonnegativeDecimal(value.quotedPrice) && isPositiveDecimal(value.quantity);
+  const price =
+    value.sku === CREDIT_SKU
+      ? isDecimal(value.quotedPrice)
+      : isNonnegativeDecimal(value.quotedPrice);
+  const values = price && isDecimal(value.quantity);
   const metadata =
     isNullableString(value.parentItemId) &&
     isNullableString(value.circuit) &&
@@ -185,6 +189,7 @@ const hasQuotationIdentity = (value: { [field: string]: unknown }): boolean =>
     "brand",
     "paymentTermsNote",
     "internalNotes",
+    "customerNote",
     "updatedAt",
   ]) &&
   isQuotationStatus(value.status) &&

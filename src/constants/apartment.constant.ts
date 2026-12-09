@@ -7,6 +7,7 @@ import type {
 
 import { CHIP_VARIANTS } from "./chip.constant";
 import { validateFloor } from "../utilities/validators";
+import { DRAWING_STATUS_LABELS } from "./engineering-drawing.constant";
 import { FIELD_TYPES } from "../components/TextField/constants/textfield.constants";
 import { validateApartmentNumber } from "../utilities/validators/apartment-number.validator";
 
@@ -82,6 +83,7 @@ export const APARTMENT_TABLE_HEADERS = {
   APARTMENT: "דירה",
   END_CUSTOMER: "לקוח קצה",
   STAGE: "שלב",
+  UNIT_STATUS: "סטטוס",
   QUOTATION: "הצעת מחיר",
   ORDER: "הזמנה",
   ORDER_AMOUNT: "סכום הזמנה",
@@ -89,6 +91,11 @@ export const APARTMENT_TABLE_HEADERS = {
 } as const;
 
 export const APARTMENT_ROW_COPY = {
+  EDIT_TITLE: "עריכה",
+  EDIT: "עריכת הדירה",
+  TASKS: "משימות",
+  NO_TASKS: "אין משימות",
+  OPEN_TASKS: "משימות פתוחות",
   EXPAND: "תקציר הדירה",
   COLLAPSE: "סגירת התקציר",
   CHANGE_STATUS: "שינוי סטטוס הדירה",
@@ -130,14 +137,7 @@ export const APARTMENT_COMMERCIAL_COPY = {
     approved: "מאושרת",
     cancelled: "מבוטלת",
   },
-  PLAN: {
-    review: "ממתינה לאישור מנהל",
-    ready: "מוכנה לשליחה",
-    sent: "נשלחה ללקוח",
-    returned: "הוחזרה לתיקון",
-    accepted: "אושרה על ידי הלקוח",
-    complete: "הושלמה",
-  },
+  PLAN: DRAWING_STATUS_LABELS,
 } as const;
 
 export const APARTMENT_PAGE_COPY = {
@@ -183,6 +183,10 @@ export const APARTMENT_PAGE_COPY = {
 export const EDIT_APARTMENT_COPY = {
   TITLE: "עריכת דירה",
   SAVE: "שמור שינויים",
+  DELETE: "מחק דירה",
+  DELETE_TITLE: "מחיקת דירה",
+  DELETE_TEXT: (name: string) =>
+    `למחוק את ${name}? אפשר למחוק רק דירה בלי תוכניות, הצעות או משימות פתוחות, והיא תעבור לסל המחזור.`,
 } as const;
 
 export const ADD_APARTMENT_COPY = {

@@ -2,6 +2,7 @@ import {
   NAVIGATION_LABELS,
   BACK_LINK_BY_ROUTE,
   PAGE_TITLE_BY_ROUTE,
+  PAGE_SUBTITLE_BY_ROUTE,
   ACTIVE_NAVIGATION_BY_ROUTE,
 } from "../constants/navigation.constant";
 
@@ -32,11 +33,17 @@ export const getPageTitle = (pathname: string) => {
   return PAGE_TITLE_BY_ROUTE[route];
 };
 
+export const getPageSubtitle = (pathname: string) => {
+  const route = findMatchingRoute(pathname, Object.keys(PAGE_SUBTITLE_BY_ROUTE));
+
+  return route ? PAGE_SUBTITLE_BY_ROUTE[route] : "";
+};
+
 export const getActiveNavigationId = (pathname: string) => {
   const route = findMatchingRoute(pathname, Object.keys(ACTIVE_NAVIGATION_BY_ROUTE));
 
   if (!route) {
-    return ROUTE_PATHS.BOARD;
+    return ROUTE_PATHS.HOME;
   }
 
   return ACTIVE_NAVIGATION_BY_ROUTE[route];
@@ -81,6 +88,9 @@ export const getQuotationReturnPath = (returnTo: unknown, projectId: string | nu
     return fallback;
   }
   const { pathname = "", search } = parsePath(returnTo);
+  if (pathname === ROUTE_PATHS.QUOTATIONS) {
+    return ROUTE_PATHS.QUOTATIONS + (search ?? "");
+  }
   const isProject =
     matchPath(ROUTE_PATHS.PROJECT, pathname) || matchPath(ROUTE_PATHS.APARTMENT, pathname);
   if (!isProject) {
@@ -125,9 +135,11 @@ export const getBackLinkTarget = (
       [PROJECT_TABS.orders.id]: NAVIGATION_LABELS.BACK_TO_ORDERS,
     };
     const label =
-      to === ROUTE_PATHS.BOARD
-        ? NAVIGATION_LABELS.BACK_TO_BOARD
-        : (labels[tab ?? ""] ?? NAVIGATION_LABELS.BACK_TO_QUOTATIONS);
+      parsePath(to).pathname === ROUTE_PATHS.QUOTATIONS
+        ? NAVIGATION_LABELS.BACK_TO_QUOTATIONS
+        : to === ROUTE_PATHS.BOARD
+          ? NAVIGATION_LABELS.BACK_TO_BOARD
+          : (labels[tab ?? ""] ?? NAVIGATION_LABELS.BACK_TO_QUOTATIONS);
     return { label, to };
   }
   const route = findMatchingRoute(pathname, Object.keys(BACK_LINK_BY_ROUTE));
@@ -160,3 +172,6 @@ export const buildTaskPath = (taskId: string) => generatePath(ROUTE_PATHS.TASK, 
 
 export const buildQuotationPath = (quotationId: string): string =>
   generatePath(ROUTE_PATHS.QUOTATION, { [ROUTE_PARAMS.QUOTATION_ID]: quotationId });
+
+/** Where a signed-in user lands. The prototype sends billing users and admins to a finance dashboard (not built yet). */
+export const getDefaultRoute = () => ROUTE_PATHS.HOME;

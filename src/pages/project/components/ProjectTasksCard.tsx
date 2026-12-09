@@ -5,6 +5,13 @@ import {
   formatAssigneeLabel,
 } from "../../../utilities/task.utility";
 
+import {
+  type TaskType,
+  TASK_TYPE_LABELS,
+  isProtectedTaskType,
+  TASK_TYPE_PICK_VALUES,
+} from "../../../constants/task-type.constant";
+
 import { Box, Link } from "@mui/material";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
@@ -35,7 +42,6 @@ import TaskStatusChip from "../../../components/TaskStatusChip/TaskStatusChip";
 import TaskUrgentChip from "../../../components/TaskUrgentChip/TaskUrgentChip";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { useTasksQuery, useProjectProtectedTasksQuery } from "../../../hooks/queries/task.query";
-import { TASK_TYPES, TASK_TYPE_LABELS, type TaskType } from "../../../constants/task-type.constant";
 
 interface IProjectTasksCardProps {
   project: IApiProject;
@@ -73,8 +79,8 @@ const ProjectTasksCard: FC<IProjectTasksCardProps> = ({ project }) => {
     setCreatedTaskId(taskId);
     setCreatingType(null);
   };
-  const taskTypeOptions = Object.values(TASK_TYPES).map(taskType => {
-    const isProtected = taskType !== TASK_TYPES.GENERAL;
+  const taskTypeOptions = TASK_TYPE_PICK_VALUES.map(taskType => {
+    const isProtected = isProtectedTaskType(taskType);
     const slot = slotsQuery.data?.find(item => item.taskType === taskType);
     const disabled =
       isProtected && (slotsQuery.isPending || slotsQuery.isError || slot?.available === false);

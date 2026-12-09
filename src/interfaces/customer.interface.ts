@@ -1,6 +1,7 @@
 import type { IApiCustomer } from "./api.interface";
 import type { IPaymentStage } from "./payment-configuration.interface";
 import type { IValidationResult } from "./validation-result.interface";
+import type { ClientKindType } from "../constants/client-kind.constant";
 import type { PaymentTermsType } from "../constants/payment-terms.constant";
 import type { PrioritySyncStatusType } from "../constants/priority-sync.constant";
 import type { TFieldType } from "../components/TextField/constants/textfield.constants";
@@ -33,12 +34,17 @@ export interface ICreateCustomerPayload {
   email: string;
   address: string;
   paymentSchedule?: IPaymentStage[];
+  clientKind: ClientKindType | null;
   paymentTerms?: PaymentTermsType | null;
   customerType: ProjectDetailFieldSetType;
 }
 
-export type ICustomerCreateRequest = Omit<ICreateCustomerPayload, "phone" | "email" | "taxId"> & {
+export type ICustomerCreateRequest = Omit<
+  ICreateCustomerPayload,
+  "phone" | "email" | "taxId" | "clientKind"
+> & {
   taxId: string | null;
+  clientKind?: ClientKindType;
   primaryContactId?: string | null;
   contactName?: string | null;
   phone: string | null;
@@ -51,7 +57,7 @@ export type TCustomerUpdateRequest = Partial<
 
 export type CustomerFormFieldType = Exclude<
   keyof ICreateCustomerPayload,
-  "customerType" | "paymentTerms" | "paymentSchedule"
+  "customerType" | "clientKind" | "paymentTerms" | "paymentSchedule"
 >;
 
 export type TCustomerFormErrors = Partial<Record<keyof ICreateCustomerPayload, string>>;
@@ -69,4 +75,23 @@ export interface ICustomerFormField {
 
 export interface ICustomerOwnContactField extends Omit<ICustomerFormField, "field"> {
   field: "phone" | "email";
+}
+
+export type CustomerDuplicateReason = "tax_id" | "phone" | "email" | "name";
+
+export interface ICustomerDuplicate {
+  id: string;
+  name: string;
+  taxId: string | null;
+  phone: string | null;
+  email: string | null;
+  reasons: CustomerDuplicateReason[];
+}
+
+export interface ICustomerDuplicateQuery {
+  name?: string;
+  phone?: string;
+  email?: string;
+  taxId?: string;
+  excludeId?: string;
 }

@@ -16,11 +16,12 @@ import { FIELD_TYPES } from "../../TextField/constants/textfield.constants";
 
 interface IJennyComposerProps {
   chat: IJennyChat;
+  placeholder?: string;
   isFullScreen: boolean;
   inputRef: RefObject<HTMLTextAreaElement | null>;
 }
 
-const JennyComposer: FC<IJennyComposerProps> = ({ chat, inputRef, isFullScreen }) => {
+const JennyComposer: FC<IJennyComposerProps> = ({ chat, inputRef, isFullScreen, placeholder }) => {
   const styles = useStyles();
 
   const handleKeyDown = async (event: KeyboardEvent<HTMLDivElement>) => {
@@ -50,7 +51,7 @@ const JennyComposer: FC<IJennyComposerProps> = ({ chat, inputRef, isFullScreen }
           minRows={JENNY_COMPOSER_ROWS.MIN}
           maxRows={JENNY_COMPOSER_ROWS.MAX}
           maxLength={JENNY_MESSAGE_MAX_LENGTH}
-          placeholder={JENNY_COPY.PLACEHOLDER}
+          placeholder={placeholder ?? JENNY_COPY.PLACEHOLDER}
           slotProps={{ htmlInput: { "aria-label": JENNY_COPY.INPUT_LABEL } }}
         />
       </Box>

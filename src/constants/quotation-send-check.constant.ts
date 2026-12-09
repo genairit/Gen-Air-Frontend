@@ -1,0 +1,17 @@
+/** The prototype treats an order above this pretax amount as a "large" sale. */
+export const LARGE_ORDER_PRETAX = 100000;
+
+export const QUOTATION_SEND_CHECK_COPY = {
+  TITLE: "רגע לפני ששולחים",
+  SPECIAL_NEED: (name: string) => `בהערות הפרויקט כתוב "${name}" ואין שורה כזו בהצעה`,
+  NO_PIPE: "אין צנרת בהצעה",
+  NO_CREDIT: "הצעה לדירה בבנייה רוויה – לא בוצע זיכוי ללקוח (זיכוי יזם / 50%)",
+  SALE_TYPE: (suggested: string) => `לפי סכום ההצעה מתאים סוג המכירה "${suggested}"`,
+  CONFIRM: "זה בכוונה – בדקתי",
+} as const;
+
+export const QUOTATION_SEND_COPY = {
+  TITLE: "העתק (CC)",
+  HINT: "אפשר להוסיף כתובות נוספות, מופרדות בפסיק. הן יופיעו בהעתק של המייל",
+  INVALID: "יש כתובת דוא״ל שאינה תקינה",
+} as const;

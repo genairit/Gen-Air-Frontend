@@ -3,6 +3,11 @@ import {
   quotationHasPaymentConflict,
 } from "../../../utilities/quotation-payment.utility";
 
+import {
+  targetFromDiscountAmount,
+  discountAmountFromTarget,
+} from "../../../utilities/quotation-discount.utility";
+
 import type { FC } from "react";
 import { Box } from "@mui/material";
 import Button from "./QuotationButton";
@@ -12,6 +17,7 @@ import QuotationWarnings from "./QuotationWarnings";
 import QuotationDecimalInput from "./QuotationDecimalInput";
 import { quotationMoney } from "../../../utilities/quotation.utility";
 import { QUOTATION_STATUS } from "../../../constants/quotation.constant";
+import ApproverNotice from "../../../components/ApproverNotice/ApproverNotice";
 import { QUOTATION_LIFECYCLE_BUTTON_SX } from "../../../constants/quotation.constant";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
@@ -80,14 +86,41 @@ const QuotationSummary: FC<IQuotationSummaryProps> = ({
           step="0.01"
           type="number"
           disabled={disabled}
+          label="הנחה בסכום ₪ (מחשבת סכום יעד)"
+          value={discountAmountFromTarget(totals.subtotal, quotation.targetPretaxAmount)}
+          onChange={event =>
+            onChange({
+              ...quotation,
+              targetPretaxAmount: targetFromDiscountAmount(totals.subtotal, event.target.value),
+            })
+          }
+        />
+        <QuotationDecimalInput
+          min="0"
+          step="0.01"
+          type="number"
+          disabled={disabled}
           label="סכום סופי לפני מע״מ (יעד)"
           value={quotation.targetPretaxAmount ?? ""}
           onChange={event =>
             onChange({ ...quotation, targetPretaxAmount: event.target.value || null })
           }
         />
+        <QuotationDecimalInput
+          min="0"
+          max="99.99"
+          step="0.01"
+          type="number"
+          disabled={disabled}
+          value={quotation.developerPercent ?? "0"}
+          label="אחוז יזם (המחיר מחושב כך שהיזם מקבל את האחוז מהמחיר הסופי)"
+          onChange={event =>
+            onChange({ ...quotation, developerPercent: event.target.value || "0" })
+          }
+        />
         <Box component="span" className={styles.muted}>
-          סכום היעד גובר על אחוז ההנחה.
+          סכום היעד גובר על אחוז ההנחה. הנחה בסכום נשמרת כסכום יעד קבוע ואינה מתעדכנת כששורות
+          משתנות.
         </Box>
       </Card>
       <Card>
@@ -115,6 +148,7 @@ const QuotationSummary: FC<IQuotationSummaryProps> = ({
             onAcknowledge={onAcknowledge}
           />
         )}
+        {isReview && <ApproverNotice label="מאשרי הצעות" role="quoteApprover" />}
         {canResubmit && onResubmit && (
           <Button disabled={blocked} onClick={onResubmit} text="שליחה מחדש לבדיקה" />
         )}

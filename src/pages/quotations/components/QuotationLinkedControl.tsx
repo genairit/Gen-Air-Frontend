@@ -13,6 +13,7 @@ import CheckBox from "../../../components/CheckBox/CheckBox";
 import { CONTROL_KIND } from "../../../constants/quotation.constant";
 import { quotationLineMoney } from "../../../utilities/quotation.utility";
 import type { IQuotationLine } from "../../../interfaces/quotation.interface";
+import { useDeveloperPercent } from "../../../contexts/quotation-pricing.context";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
 
 interface IQuotationLinkedControlProps {
@@ -30,7 +31,8 @@ const QuotationLinkedControl: FC<IQuotationLinkedControlProps> = ({
   onRemove,
 }) => {
   const kind = line.controlKind === CONTROL_KIND.REMOTE ? "שלט" : "טרמוסטט";
-  const amount = quotationLineMoney(line);
+  const developerPercent = useDeveloperPercent();
+  const amount = quotationLineMoney(line, developerPercent);
   const quantity = quotationDecimalInput(line.quantity);
   const parents = quotationControlParents(items, line);
 

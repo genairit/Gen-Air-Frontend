@@ -10,6 +10,25 @@ export const QUOTATION_STATUS = {
 } as const;
 export const QUOTATION_CANCELLATION_KIND = {
   MANUAL: "manual",
+  MOVED_TO_ORDER: "moved_to_order",
+} as const;
+export const QUOTATION_KIND = { QUOTE: "quote", ORDER: "order" } as const;
+export type TQuotationKind = (typeof QUOTATION_KIND)[keyof typeof QUOTATION_KIND];
+export const QUOTATION_LEAVE_COPY = {
+  TITLE: "לפני שיוצאים: מה הסטטוס של ההצעה?",
+  TEXT: "ביציאה בוחרים סטטוס. טיוטה תקפוץ למי שבטיפולה בעוד 3 ימים, כדי שלא תיעלם.",
+  KEEP: "להשאיר טיוטה",
+  SUBMIT: "שליחה לאישור",
+} as const;
+export const QUOTATION_ORDER_COPY = {
+  BUTTON: "פתיחת הזמנה לביצוע",
+  TITLE: "פתיחת הזמנה לביצוע",
+  CONFIRM: "פתיחת הזמנה",
+  CANCEL: "ביטול",
+  BUSY: "פותח הזמנה…",
+  TEXT: (number: string): string =>
+    `תיפתח הזמנה לביצוע מהצעה ${number}, תישמר כ־PDF בתיקיית "הזמנה לביצוע" בדרייב, ההצעה תעבור ל"בוטלה – עבר להזמנה", ויפתחו משימות תוכנית וגבייה.`,
+  BADGE: "הזמנה לביצוע",
 } as const;
 export const QUOTATION_LIFECYCLE_ACTION = {
   SUBMIT: "submit",
@@ -81,9 +100,15 @@ export type TQuotationCommand = (typeof QUOTATION_COMMAND)[keyof typeof QUOTATIO
 export type TQuotationSystem = (typeof QUOTATION_SYSTEM)[keyof typeof QUOTATION_SYSTEM];
 export const QUOTATION_STATUS_LABELS = {
   [QUOTATION_STATUS.DRAFT]: "טיוטה",
-  [QUOTATION_STATUS.REVIEW]: "בבדיקה",
-  [QUOTATION_STATUS.APPROVED]: "מאושרת לשליחה",
-  [QUOTATION_STATUS.CANCELLED]: "מבוטלת",
+  [QUOTATION_STATUS.REVIEW]: "ממתינה לאישור",
+  [QUOTATION_STATUS.APPROVED]: "אושרה – לשליחה",
+  [QUOTATION_STATUS.CANCELLED]: "בוטלה",
+} as const;
+/** Derived states of the prototype's qStatusLabel that sit on top of the stored status. */
+export const QUOTATION_DERIVED_STATUS_LABELS = {
+  NEEDS_FIX: "נדרש תיקון",
+  SENT: "נשלחה ללקוח",
+  ORDER: "הזמנה",
 } as const;
 export const QUOTATION_SYSTEM_LABELS = {
   VRF: "מערכת VRF",
@@ -185,3 +210,39 @@ export const QUOTATION_WORKSPACE_TABS = [
   { id: "items", label: "פריטים" },
   { id: "document", label: "מסמך" },
 ];
+
+export const QUOTATION_LOG_COPY = {
+  TITLE: "יומן ההצעה",
+  EMPTY: "אין עדיין פעולות ביומן",
+  VERSION: "גרסה",
+  ACTIONS: {
+    submit: "נשלחה לאישור",
+    approve: "אושרה",
+    return: "הוחזרה לעריכה",
+    reject: "הוחזרה לתיקון",
+    resubmit: "נשלחה שוב לאישור",
+    cancel: "בוטלה",
+    restore: "שוחזרה",
+  },
+} as const;
+
+export const QUOTATION_MORE_COPY = {
+  LABEL: "עוד פעולות",
+  CLONE: "צור העתק לחברה אחרת",
+  ORIGINAL: "ההצעה המקורית",
+} as const;
+
+export const QUOTATION_DETAILS_COPY = {
+  TITLE: "פרטי הצעה",
+  OPEN: "הצגה",
+  CLOSE: "סגירה",
+  NONE: "—",
+  PAYMENT: "תנאי תשלום",
+  DISCOUNT: "הנחה",
+  DEVELOPER: "רווח יזם",
+  AGENT: "סוכן",
+} as const;
+
+/** Catalogue status of an item marked not for sale; such a line is flagged red until it is replaced or removed. */
+export const QUOTATION_NO_SELL = "nosell";
+export const QUOTATION_NO_SELL_COPY = "⛔ מוצר לא למכירה – להחליף או למחוק";

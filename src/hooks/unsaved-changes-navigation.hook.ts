@@ -2,7 +2,11 @@ import { useEffect } from "react";
 import type { Blocker } from "react-router-dom";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
 
-export const useUnsavedChangesNavigation = (pending: boolean, includeSearch = false): Blocker => {
+export const useUnsavedChangesNavigation = (
+  pending: boolean,
+  includeSearch = false,
+  warnOnUnload = pending,
+): Blocker => {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       pending &&
@@ -10,7 +14,7 @@ export const useUnsavedChangesNavigation = (pending: boolean, includeSearch = fa
         (includeSearch && currentLocation.search !== nextLocation.search)),
   );
   useBeforeUnload(event => {
-    if (pending) {
+    if (warnOnUnload) {
       event.preventDefault();
     }
   });

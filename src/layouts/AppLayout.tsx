@@ -1,4 +1,11 @@
 import {
+  getPageTitle,
+  getPageSubtitle,
+  getBackLinkTarget,
+  getActiveNavigationId,
+} from "../utilities/route.utility";
+
+import {
   BRAND,
   NAVIGATION_LABELS,
   APP_NAVIGATION_ITEMS,
@@ -12,24 +19,29 @@ import { useQuery } from "@tanstack/react-query";
 import TopBar from "../components/TopBar/TopBar";
 import Sidebar from "../components/Sidebar/Sidebar";
 import BackLink from "../components/BackLink/BackLink";
+import { useNavCounts } from "../hooks/nav-counts.hook";
 import { ICON_NAMES } from "../constants/icon.constant";
 import { useSessionUser } from "../store/session.store";
+import { useContextBar } from "../hooks/context-bar.hook";
 import BrandLogo from "../components/BrandLogo/BrandLogo";
 import { ROUTE_PATHS } from "../constants/routes.constant";
 import { toPerson } from "../utilities/mappers/user.mapper";
 import SidebarAction from "../components/Sidebar/SidebarAction";
 import { quotationService } from "../services/quotation.service";
+import ContextCrumbs from "../components/ContextBar/ContextCrumbs";
+import ContextActions from "../components/ContextBar/ContextActions";
 import { BRAND_LOGO_WIDTHS } from "../constants/brand-logo.constant";
 import { clearSessionAction } from "../actions/session-reset.action";
+import { buildGreetingSubtitle } from "../utilities/greeting.utility";
 import { QUOTATION_DETAIL_KEY } from "../constants/quotation.constant";
 import { switchActiveRoleAction } from "../actions/role-switch.action";
 import MobileBottomNav from "../components/MobileBottomNav/MobileBottomNav";
+import { withNavigationCounts } from "../utilities/navigation-count.utility";
 import { refreshSessionUserAction } from "../actions/session-refresh.action";
 import { Outlet, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { SessionBroadcastManager } from "../managers/session-broadcast.manager";
 import { useWorkspaceScrollRestoration } from "../hooks/workspace-scroll-restoration.hook";
 import { filterNavigationByPermissions } from "../utilities/navigation-permission.utility";
-import { getPageTitle, getBackLinkTarget, getActiveNavigationId } from "../utilities/route.utility";
 
 const AppLayout = () => {
   const styles = useStyles();
@@ -37,6 +49,7 @@ const AppLayout = () => {
   const { pathname, state } = useLocation();
   const { viewport, recordScroll } = useWorkspaceScrollRestoration();
   const sessionUser = useSessionUser();
+  const contextBar = useContextBar();
   const quotationId = matchPath(ROUTE_PATHS.QUOTATION, pathname)?.params.quotationId ?? "";
   const { data: quotationProjectId } = useQuery({
     enabled: false,
@@ -45,7 +58,11 @@ const AppLayout = () => {
     select: quotation => quotation.primaryProject?.id ?? null,
   });
   useEffect(() => SessionBroadcastManager.subscribeToUserChanges(refreshSessionUserAction), []);
-  const navigationItems = filterNavigationByPermissions(APP_NAVIGATION_ITEMS, sessionUser);
+  const navCounts = useNavCounts(Boolean(sessionUser));
+  const navigationItems = withNavigationCounts(
+    filterNavigationByPermissions(APP_NAVIGATION_ITEMS, sessionUser),
+    navCounts,
+  );
   const mobileItems = filterNavigationByPermissions(MOBILE_NAVIGATION_ITEMS, sessionUser);
   const airflowNavigation = navigationItems.find(item => item.id === ROUTE_PATHS.AIRFLOW);
   if (airflowNavigation && !mobileItems.some(item => item.id === ROUTE_PATHS.BOARD)) {
@@ -121,6 +138,13 @@ const AppLayout = () => {
           leading={topBarLeading}
           title={getPageTitle(pathname)}
           titleComponent={titleComponent}
+          crumbs={<ContextCrumbs crumbs={contextBar.crumbs} />}
+          actions={<ContextActions actions={contextBar.actions} />}
+          subtitle={
+            pathname === ROUTE_PATHS.HOME
+              ? buildGreetingSubtitle(accountMenuProps.user.name, new Date().getHours())
+              : getPageSubtitle(pathname)
+          }
           {...accountMenuProps}
         />
         <Box

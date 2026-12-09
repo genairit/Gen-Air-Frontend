@@ -14,7 +14,7 @@ export class EnvironmentManager {
 
     this.properties = Object.entries(import.meta.env).reduce(
       (properties, [key, value]) => {
-        if (typeof value === 'string') {
+        if (typeof value === "string") {
           properties[key] = value;
         }
 
@@ -28,7 +28,7 @@ export class EnvironmentManager {
   public static get(key: string, options?: IGetValueOptions): string {
     this.setup();
 
-    const value = this.properties[key] || options?.defaultValue || '';
+    const value = this.properties[key] || options?.defaultValue || "";
 
     if (!value && options?.errorOnMissing) {
       throw new Error(`${key} is missing from the environment variables`);

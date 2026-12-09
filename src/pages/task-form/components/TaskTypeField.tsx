@@ -1,7 +1,7 @@
 import {
   type TaskType,
   TASK_TYPE_LABELS,
-  TASK_TYPE_VALUES,
+  TASK_TYPE_PICK_VALUES,
 } from "../../../constants/task-type.constant";
 
 import type { FC } from "react";
@@ -22,9 +22,9 @@ const TaskTypeField: FC<ITaskTypeFieldProps> = ({ value, onChange, disabled = fa
       isAutocomplete={false}
       title={NEW_TASK_COPY.TASK_TYPE}
       value={TASK_TYPE_LABELS[value]}
-      options={TASK_TYPE_VALUES.map(type => TASK_TYPE_LABELS[type])}
+      options={TASK_TYPE_PICK_VALUES.map(type => TASK_TYPE_LABELS[type])}
       onChange={label => {
-        const type = TASK_TYPE_VALUES.find(item => TASK_TYPE_LABELS[item] === label);
+        const type = TASK_TYPE_PICK_VALUES.find(item => TASK_TYPE_LABELS[item] === label);
         if (type) {
           onChange(type);
         }

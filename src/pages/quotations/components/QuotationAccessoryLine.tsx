@@ -13,6 +13,7 @@ import QuotationDecimalInput from "./QuotationDecimalInput";
 import { EQUIPMENT_ROLE } from "../../../constants/quotation.constant";
 import { quotationLineMoney } from "../../../utilities/quotation.utility";
 import type { IQuotationLine } from "../../../interfaces/quotation.interface";
+import { useDeveloperPercent } from "../../../contexts/quotation-pricing.context";
 
 interface IQuotationAccessoryLineProps {
   disabled: boolean;
@@ -33,7 +34,8 @@ const QuotationAccessoryLine: FC<IQuotationAccessoryLineProps> = ({
   const quantityLabel = pipe ? "מטרים" : "כמות";
   const priceLabel = pipe ? "מחיר למטר" : "מחיר";
   const hint = pipe ? "סה״כ מטרים למערכת" : "פריט מתוך המחירון";
-  const amount = quotationLineMoney(line);
+  const developerPercent = useDeveloperPercent();
+  const amount = quotationLineMoney(line, developerPercent);
   return (
     <Box component="div" data-role={line.equipmentRole} className={styles.accessoryLine}>
       <Box component="div" className={styles.accessoryTitle}>

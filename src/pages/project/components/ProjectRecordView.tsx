@@ -9,6 +9,7 @@ import ProjectPageHeader from "./ProjectPageHeader";
 import ProjectIntakeCard from "./ProjectIntakeCard";
 import ProjectTimelineCard from "./ProjectTimelineCard";
 import ProjectCustomerCard from "./ProjectCustomerCard";
+import ProjectBoqEstimates from "./ProjectBoqEstimates";
 import ProjectFilesWorkspace from "./ProjectFilesWorkspace";
 import ProjectEstimatesPanel from "./ProjectEstimatesPanel";
 import ProjectQuotationsCard from "./ProjectQuotationsCard";
@@ -16,12 +17,13 @@ import { useSessionUser } from "../../../store/session.store";
 import ProjectPlanUploadButton from "./ProjectPlanUploadButton";
 import ProjectBillingPanel from "./billing/ProjectBillingPanel";
 import ArchitectQuotationJenny from "./ArchitectQuotationJenny";
-import ProjectPurchaseDocuments from "./ProjectPurchaseDocuments";
+import ProjectProgressPanel from "./progress/ProjectProgressPanel";
 import BuildingInheritedCard from "./building/BuildingInheritedCard";
+import BuildingQuestionnaire from "./building/BuildingQuestionnaire";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import type { IApiProject } from "../../../interfaces/api.interface";
+import ProjectExecutionPanel from "./execution/ProjectExecutionPanel";
 import { hasPermission } from "../../../utilities/permission.utility";
-import ProjectPurchaseCreateButton from "./ProjectPurchaseCreateButton";
 import ProjectEstimateCreateButton from "./ProjectEstimateCreateButton";
 import BuildingApartmentsPanel from "./building/BuildingApartmentsPanel";
 import ProjectQuotationCreateButton from "./ProjectQuotationCreateButton";
@@ -54,7 +56,7 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
     !canReadDrive &&
     hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ) &&
     hasPermission(sessionUser, PERMISSIONS.ENGINEERING_ESTIMATES_MANAGE);
-  const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
+  const canReadBoq = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
   const canReadProject = hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
@@ -68,6 +70,12 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
             <BuildingInheritedCard building={project} />
           ) : (
             <ProjectIntakeCard onEdit={null} project={project} />
+          )}
+          {building && canReadProject && (
+            <BuildingQuestionnaire
+              projectId={project.id}
+              canEdit={hasPermission(sessionUser, PERMISSIONS.PROJECTS_UPDATE)}
+            />
           )}
           {fieldSet && (
             <ProjectCustomerCard
@@ -99,8 +107,20 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
     ...(building
       ? [{ ...PROJECT_TABS.apartments, content: <BuildingApartmentsPanel project={project} /> }]
       : []),
+    ...(building && canReadProject && canReadTasks
+      ? [
+          {
+            ...PROJECT_TABS.progress,
+            content: <ProjectProgressPanel projectId={project.id} />,
+          },
+        ]
+      : []),
     ...(building && canReadProject
       ? [
+          {
+            ...PROJECT_TABS.execution,
+            content: <ProjectExecutionPanel projectId={project.id} />,
+          },
           {
             ...PROJECT_TABS.developerOrder,
             content: <ProjectBillingPanel canEdit={canEdit} projectId={project.id} />,
@@ -167,12 +187,11 @@ const ProjectRecordView: FC<IProjectRecordViewProps> = ({ project }) => {
           },
         ]
       : []),
-    ...(canReadPurchase
+    ...(canReadBoq
       ? [
           {
-            ...PROJECT_TABS.purchase,
-            action: <ProjectPurchaseCreateButton projectId={project.id} />,
-            content: <ProjectPurchaseDocuments projectId={project.id} />,
+            ...PROJECT_TABS.boq,
+            content: <ProjectBoqEstimates projectId={project.id} />,
           },
         ]
       : []),

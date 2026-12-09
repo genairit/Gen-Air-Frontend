@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Box } from "@mui/material";
 import ContactUsage from "./ContactUsage";
+import Chip from "../../components/Chip/Chip";
 import { usePageStyles } from "../page.style";
 import Button from "../../components/Button/Button";
 import { ICON_NAMES } from "../../constants/icon.constant";
@@ -8,7 +9,9 @@ import { useSessionUser } from "../../store/session.store";
 import { ELLIPSIS_TEXT } from "../../styles/templates.style";
 import DataTable from "../../components/DataTable/DataTable";
 import TextField from "../../components/TextField/TextField";
+import { CHIP_VARIANTS } from "../../constants/chip.constant";
 import ContactDirectoryEditor from "./ContactDirectoryEditor";
+import ContactMergeDialog from "./ContactMergeDialog";
 import NextPage from "../../components/ScrollingList/NextPage";
 import { QUERY_ROOTS } from "../../constants/query-key.constant";
 import { PERMISSIONS } from "../../constants/permission.constant";
@@ -21,20 +24,34 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import type { IDataTableColumn } from "../../interfaces/data-table.interface";
 import { contactDirectoryService } from "../../services/contact-directory.service";
+import { getMissingContactDetails } from "../../utilities/customer-contact.utility";
 import type { IDirectoryContact } from "../../interfaces/customer-contact.interface";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
+import { CONTACT_MERGE_COPY } from "../../constants/contact-merge.constant";
+import { CUSTOMER_CONTACT_COPY as CONTACT_COPY } from "../../constants/customer-contact.constant";
 
 const COLUMNS: IDataTableColumn<IDirectoryContact>[] = [
   {
     id: "name",
     header: "שם",
     track: "minmax(112px,1.2fr)",
-    render: row => (
-      <Box title={row.name} component="strong" sx={{ ...ELLIPSIS_TEXT, display: "block" }}>
-        {row.name}
-      </Box>
-    ),
+    render: row => {
+      const missing = getMissingContactDetails(row);
+      return (
+        <Box sx={{ display: "grid", gap: "2px", minWidth: 0 }}>
+          <Box title={row.name} component="strong" sx={{ ...ELLIPSIS_TEXT, display: "block" }}>
+            {row.name}
+          </Box>
+          {missing.length > 0 && (
+            <Chip
+              variant={CHIP_VARIANTS.ALERT}
+              label={`${CONTACT_COPY.MISSING}: ${missing.join(", ")}`}
+            />
+          )}
+        </Box>
+      );
+    },
   },
   {
     id: "role",
@@ -80,6 +97,7 @@ export default function ContactsPage() {
   const [search, setSearch] = useState("");
   const client = useQueryClient();
   const [removing, setRemoving] = useState<IDirectoryContact | null>(null);
+  const [merging, setMerging] = useState<IDirectoryContact | null>(null);
   const archive = useMutation({
     mutationFn: (id: string) => contactDirectoryService.archive(id),
     onSuccess: () => client.invalidateQueries({ queryKey: [QUERY_ROOTS.CONTACT_DIRECTORY] }),
@@ -90,6 +108,7 @@ export default function ContactsPage() {
   const canCreate = hasPermission(user, PERMISSIONS.PROJECTS_UPDATE);
   const canDelete = customers && hasPermission(user, PERMISSIONS.CUSTOMERS_DELETE);
   const canEdit = hasPermission(user, PERMISSIONS.CUSTOMERS_UPDATE);
+  const canMerge = canEdit && canDelete;
   const query = useInfiniteQuery({
     queryKey: [QUERY_ROOTS.CONTACT_DIRECTORY, "page", user?.id, user?.role, customers, term],
     initialPageParam: null as string | null,
@@ -146,7 +165,7 @@ export default function ContactsPage() {
         ariaLabel="אנשי קשר"
         getRowId={row => row.id}
         endAdornment={<NextPage query={query} />}
-        actionTrack={canDelete && canEdit ? "90px" : "48px"}
+        actionTrack={canMerge ? "132px" : canDelete && canEdit ? "90px" : "48px"}
         {...(canEdit || canDelete
           ? {
               renderRowAction: (row: IDirectoryContact) => (
@@ -158,6 +177,15 @@ export default function ContactsPage() {
                       icon={ICON_NAMES.EDIT}
                       ariaLabel={`עריכת ${row.name}`}
                       onClick={() => setEditor({ contact: row })}
+                    />
+                  )}
+                  {canMerge && (
+                    <Button
+                      size="compact"
+                      variant="neutral"
+                      icon={ICON_NAMES.CUSTOMER}
+                      ariaLabel={`${CONTACT_MERGE_COPY.BUTTON} · ${row.name}`}
+                      onClick={() => setMerging(row)}
                     />
                   )}
                   {canDelete && !row.projects.length && !row.customer && (
@@ -196,6 +224,7 @@ export default function ContactsPage() {
           }}
         />
       )}
+      {merging && <ContactMergeDialog duplicate={merging} onClose={() => setMerging(null)} />}
       {editor && (
         <ContactDirectoryEditor
           contact={editor.contact}

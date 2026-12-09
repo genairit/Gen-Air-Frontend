@@ -86,6 +86,19 @@ export interface ITimelineFileLink {
   label: string;
 }
 
+export type ProjectTimelineKindType = "stage" | "task" | "quotation" | "note";
+
+/** One line of the project's merged history as the server sends it. */
+export interface IProjectTimelineEntry {
+  id: string;
+  at: string;
+  subject: string;
+  toStatus: string | null;
+  actorName: string | null;
+  fromStatus: string | null;
+  kind: ProjectTimelineKindType;
+}
+
 export interface ITimelineEntry {
   id: string;
   date: string;

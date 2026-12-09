@@ -1,0 +1,252 @@
+import {
+  buildTaskPath,
+  buildProjectPath,
+  buildCustomerPath,
+  buildQuotationPath,
+} from "../../utilities/route.utility";
+
+import {
+  groupMyCases,
+  projectKeyOf,
+  summarizeMyTasks,
+  projectFilterOptions,
+} from "../../utilities/my-cases.utility";
+
+import {
+  MY_CASES_COPY,
+  FOLLOW_UP_COPY,
+  MY_CASE_SECTION_ORDER,
+  MY_CASE_SECTION_LABELS,
+} from "../../constants/my-cases.constant";
+
+import {
+  useFollowUpsQuery,
+  useKeepDraftMutation,
+  useSnoozeFollowUpMutation,
+} from "../../hooks/queries/follow-up.query";
+
+import { useState } from "react";
+import { Box } from "@mui/material";
+import Card from "../../components/Card/Card";
+import Chip from "../../components/Chip/Chip";
+import { usePageStyles } from "../page.style";
+import { useNavigate } from "react-router-dom";
+import { useStyles } from "./MyCasesPage.style";
+import Button from "../../components/Button/Button";
+import { ICON_NAMES } from "../../constants/icon.constant";
+import { useSessionUser } from "../../store/session.store";
+import { CHIP_VARIANTS } from "../../constants/chip.constant";
+import { ROUTE_PATHS } from "../../constants/routes.constant";
+import { useMyOpenTasks } from "../../hooks/my-open-tasks.hook";
+import EmptyState from "../../components/EmptyState/EmptyState";
+import type { IApiTask } from "../../interfaces/task.interface";
+import { addDaysToDateInput } from "../../utilities/date.utility";
+import { PERMISSIONS } from "../../constants/permission.constant";
+import InlineError from "../../components/InlineError/InlineError";
+import SelectField from "../../components/SelectField/SelectField";
+import { hasPermission } from "../../utilities/permission.utility";
+import LoadingState from "../../components/LoadingState/LoadingState";
+import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
+import { getApiErrorMessage } from "../../utilities/api-error.utility";
+import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
+import { GLOBAL_SEARCH_SHORTCUT_KEY } from "../../constants/global-search.constant";
+import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
+
+const ALL = "";
+
+const MyCasesPage = () => {
+  const styles = useStyles();
+  const page = usePageStyles();
+  const navigate = useNavigate();
+  const [projectKey, setProjectKey] = useState(ALL);
+  const { data: tasks = [], isLoading, isError } = useMyOpenTasks();
+  const followUps = useFollowUpsQuery().data?.quotations ?? [];
+  const snooze = useSnoozeFollowUpMutation();
+  const keepDraft = useKeepDraftMutation();
+  const canUpdateQuotations = hasPermission(useSessionUser(), PERMISSIONS.QUOTATIONS_UPDATE);
+
+  if (isLoading) return <LoadingState />;
+  if (isError) {
+    return <InlineError message={MY_CASES_COPY.LOAD_ERROR} />;
+  }
+
+  const options = projectFilterOptions(tasks);
+  const activeKey = options.some(option => option.value === projectKey) ? projectKey : ALL;
+  const visible = tasks.filter(task => !activeKey || projectKeyOf(task) === activeKey);
+  const counts = summarizeMyTasks(visible);
+  const cases = groupMyCases(visible);
+  const openCase = (item: (typeof cases)[number]) =>
+    navigate(
+      item.projectId
+        ? buildProjectPath(item.projectId)
+        : item.customerId
+          ? buildCustomerPath(item.customerId)
+          : buildTaskPath(item.tasks[0].id),
+    );
+  const tiles = [
+    [counts.urgent, MY_CASES_COPY.TILE_URGENT],
+    [counts.waiting, MY_CASES_COPY.TILE_WAITING],
+    [counts.approval, MY_CASES_COPY.TILE_APPROVAL],
+  ] as const;
+  const renderChip = (task: IApiTask) => (
+    <Box
+      key={task.id}
+      type="button"
+      component="button"
+      sx={styles.taskChip}
+      onClick={() => navigate(buildTaskPath(task.id))}
+    >
+      <TaskTypeChip taskType={task.taskType} />
+      <TaskStatusChip status={task.status} />
+    </Box>
+  );
+
+  return (
+    <Box sx={page.page}>
+      <Box sx={styles.tiles}>
+        {tiles.map(([value, label]) => (
+          <Card key={label} ariaLabel={label} onClick={() => navigate(ROUTE_PATHS.TASKS)}>
+            <Box component="b" sx={styles.tileValue}>
+              {value}
+            </Box>
+            <Box component="span" sx={styles.tileLabel}>
+              {label}
+            </Box>
+          </Card>
+        ))}
+      </Box>
+
+      {followUps.length > 0 && (
+        <Card gap="8px">
+          <Box sx={styles.sectionHeader}>
+            <Box component="b" sx={styles.sectionTitle}>
+              {FOLLOW_UP_COPY.TITLE}
+            </Box>
+            <Chip label={`${followUps.length}`} variant={CHIP_VARIANTS.PLAIN} />
+          </Box>
+          {snooze.isError && <InlineError message={getApiErrorMessage(snooze.error)} />}
+          {followUps.map(notice => (
+            <Box sx={styles.caseRow} key={notice.quotationId}>
+              <Box
+                type="button"
+                component="button"
+                sx={styles.caseHead}
+                onClick={() => navigate(buildQuotationPath(notice.quotationId))}
+              >
+                <Box sx={styles.caseTitle}>{notice.customerName ?? notice.number}</Box>
+                <Box sx={styles.casePlace}>
+                  {notice.number} ·{" "}
+                  {notice.kind === "stale_draft"
+                    ? FOLLOW_UP_COPY.STALE_DRAFT_HINT
+                    : `${FOLLOW_UP_COPY.AWAITING_HINT} ${new Date(notice.since).toLocaleDateString("he-IL")}`}
+                </Box>
+              </Box>
+              {notice.sourceVersion !== null && canUpdateQuotations && (
+                <Button
+                  size="compact"
+                  disabled={snooze.isPending}
+                  text={FOLLOW_UP_COPY.STILL_WAITING}
+                  onClick={() => {
+                    if (notice.sourceVersion === null) return;
+                    snooze.mutate({
+                      id: notice.quotationId,
+                      version: notice.sourceVersion,
+                      date: addDaysToDateInput(FOLLOW_UP_COPY.SNOOZE_DAYS),
+                    });
+                  }}
+                />
+              )}
+              {notice.kind === "stale_draft" && canUpdateQuotations && (
+                <Button
+                  size="compact"
+                  disabled={keepDraft.isPending}
+                  text={FOLLOW_UP_COPY.KEEP_DRAFT}
+                  onClick={() => keepDraft.mutate(notice.quotationId)}
+                />
+              )}
+              <Chip
+                variant={notice.kind === "stale_draft" ? CHIP_VARIANTS.INSET : CHIP_VARIANTS.ALERT}
+                label={
+                  notice.kind === "stale_draft"
+                    ? FOLLOW_UP_COPY.STALE_DRAFT
+                    : FOLLOW_UP_COPY.AWAITING_CUSTOMER
+                }
+              />
+            </Box>
+          ))}
+        </Card>
+      )}
+
+      <Card gap="8px">
+        <Box sx={styles.toolbar}>
+          <Chip
+            variant={CHIP_VARIANTS.PLAIN}
+            label={`${cases.length} תיקים · ${visible.length} משימות`}
+          />
+          {options.length > 1 && (
+            <Box sx={styles.filter}>
+              <SelectField
+                compact
+                value={activeKey}
+                ariaLabel={MY_CASES_COPY.PROJECT_FILTER_LABEL}
+                onChange={event => setProjectKey(event.target.value)}
+                items={[{ value: ALL, label: MY_CASES_COPY.ALL_PROJECTS }, ...options]}
+              />
+            </Box>
+          )}
+          <Box sx={styles.spacer} />
+          <Button
+            text={MY_CASES_COPY.OPEN_CASE}
+            variant={BUTTON_VARIANTS.PRIMARY}
+            onClick={() => {
+              document.dispatchEvent(
+                new KeyboardEvent("keydown", { key: GLOBAL_SEARCH_SHORTCUT_KEY }),
+              );
+            }}
+          />
+          <Button text={MY_CASES_COPY.ALL_TASKS} onClick={() => navigate(ROUTE_PATHS.TASKS)} />
+        </Box>
+
+        {cases.length === 0 && (
+          <EmptyState
+            icon={ICON_NAMES.TASKS}
+            title={MY_CASES_COPY.EMPTY_TITLE}
+            description={MY_CASES_COPY.EMPTY_DESCRIPTION}
+          />
+        )}
+
+        {MY_CASE_SECTION_ORDER.map(section => {
+          const items = cases.filter(item => item.section === section);
+          if (items.length === 0) return null;
+
+          return (
+            <Box key={section}>
+              <Box sx={styles.sectionHeader}>
+                <Box component="b" sx={styles.sectionTitle}>
+                  {MY_CASE_SECTION_LABELS[section]}
+                </Box>
+                <Chip label={`${items.length}`} variant={CHIP_VARIANTS.PLAIN} />
+              </Box>
+              {items.map(item => (
+                <Box key={item.key} sx={styles.caseRow}>
+                  <Box
+                    type="button"
+                    component="button"
+                    sx={styles.caseHead}
+                    onClick={() => openCase(item)}
+                  >
+                    <Box sx={styles.caseTitle}>{item.title}</Box>
+                    {item.place && <Box sx={styles.casePlace}>{item.place}</Box>}
+                  </Box>
+                  <Box sx={styles.chips}>{item.tasks.map(renderChip)}</Box>
+                </Box>
+              ))}
+            </Box>
+          );
+        })}
+      </Card>
+    </Box>
+  );
+};
+
+export default MyCasesPage;

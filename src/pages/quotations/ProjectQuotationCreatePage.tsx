@@ -6,6 +6,7 @@ import Button from "./components/QuotationButton";
 import type { IApiProject } from "../../interfaces/api.interface";
 import InlineError from "../../components/InlineError/InlineError";
 import { buildQuotationPath } from "../../utilities/route.utility";
+import QuotationScanImport from "./components/QuotationScanImport";
 import { useProjectQuery } from "../../hooks/queries/project.query";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
@@ -50,6 +51,14 @@ const ProjectQuotationCreateForm = ({ project }: { project: IApiProject }) => {
             disabled={create.isPending}
           />
           <Button onClick={submit} text="יצירת הצעה" isLoading={create.isPending} />
+          <QuotationScanImport
+            projectId={project.id}
+            salesAgentId={salesAgentId}
+            customerId={project.customerId}
+            onCreated={quotation =>
+              navigate(buildQuotationPath(quotation.id), { replace: true, state: location.state })
+            }
+          />
         </>
       ) : (
         <InlineError message="יש לקשר לקוח לתיק כדי ליצור הצעת מחיר." />

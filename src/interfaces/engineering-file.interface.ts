@@ -5,6 +5,9 @@ export interface ICaseItem {
   id: string;
   text: string;
   done: boolean;
+  stage?: string | null;
+  /** YYYY-MM-DD */
+  due?: string | null;
 }
 
 export interface ICaseTask {

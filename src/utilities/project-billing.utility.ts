@@ -90,7 +90,8 @@ const isApiBuildingDetails = (value: unknown): value is IApiBuildingDeveloperDet
   isNullableString(value.paymentTerms) &&
   isNullableString(value.tenantSheetUrl) &&
   isNullableString(value.retentionTerms) &&
-  isNullableString(value.insuranceTerms);
+  isNullableString(value.insuranceTerms) &&
+  isNullableString(value.tamaApartments);
 
 export const isApiDeveloperOrdersRead = (value: unknown): value is IApiDeveloperOrdersRead =>
   isRecord(value) &&
@@ -122,6 +123,7 @@ const isApiMilestone = (value: unknown): value is IApiMilestone =>
   typeof value.percent === "string" &&
   typeof value.projectId === "string" &&
   typeof value.isReached === "boolean" &&
+  typeof value.triggerEvent === "string" &&
   isNumber(value.position) &&
   isNullableNumber(value.amount);
 
@@ -228,6 +230,7 @@ export const toBuildingDetailsValues = (
   tenantSheetUrl: details.tenantSheetUrl ?? "",
   retentionTerms: details.retentionTerms ?? "",
   insuranceTerms: details.insuranceTerms ?? "",
+  tamaApartments: details.tamaApartments ?? "",
 });
 
 const getOptionalError = (value: string, isValid: boolean, message: string): string => {
@@ -274,6 +277,7 @@ export const toBuildingDetailsInput = (
   developerPaymentTerms: toOptionalText(values.paymentTerms),
   developerRetentionTerms: toOptionalText(values.retentionTerms),
   developerInsuranceTerms: toOptionalText(values.insuranceTerms),
+  tamaApartments: toOptionalText(values.tamaApartments),
 });
 
 export const getDifferenceLabel = (difference: number | null): string =>
@@ -309,6 +313,7 @@ export const toBuildingDetailTiles = (
     textTile(BUILDING_DETAILS_FIELDS.PAYMENT_TERMS, details.paymentTerms),
     textTile(BUILDING_DETAILS_FIELDS.RETENTION_TERMS, details.retentionTerms),
     textTile(BUILDING_DETAILS_FIELDS.INSURANCE_TERMS, details.insuranceTerms),
+    textTile(BUILDING_DETAILS_FIELDS.TAMA_APARTMENTS, details.tamaApartments),
     {
       isLtr: false,
       href: details.tenantSheetUrl,

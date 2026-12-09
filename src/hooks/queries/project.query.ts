@@ -54,6 +54,12 @@ export const useProjectTransitionsQuery = (projectId: string) =>
     queryFn: () => projectActivityService.getTransitions(projectId),
   });
 
+export const useProjectTimelineQuery = (projectId: string) =>
+  useQuery({
+    queryKey: QUERY_KEYS.timeline(projectId),
+    queryFn: () => projectActivityService.getTimeline(projectId),
+  });
+
 export const useProjectDriveQuery = (projectId: string, folderId: string | null, enabled = true) =>
   useQuery({
     retry: false,

@@ -1,6 +1,6 @@
-import type { FC } from "react";
 import { Box } from "@mui/material";
 import JennyMessage from "./JennyMessage";
+import type { FC, ReactNode } from "react";
 import JennyEmptyState from "./JennyEmptyState";
 import JennyErrorNotice from "./JennyErrorNotice";
 import { useThreadStyles } from "../JennyThread.style";
@@ -13,11 +13,12 @@ import { JENNY_COPY, JENNY_SCROLL_PIN_THRESHOLD_PX } from "../../../constants/je
 
 interface IJennyThreadProps {
   chat: IJennyChat;
+  emptyState?: ReactNode;
   canOpenSources: boolean;
   onRetry: () => Promise<void>;
 }
 
-const JennyThread: FC<IJennyThreadProps> = ({ chat, onRetry, canOpenSources }) => {
+const JennyThread: FC<IJennyThreadProps> = ({ chat, onRetry, emptyState, canOpenSources }) => {
   const styles = useThreadStyles();
 
   const { containerRef, trackPinnedState } = useScrollPinnedToBottom<HTMLDivElement>({
@@ -36,7 +37,7 @@ const JennyThread: FC<IJennyThreadProps> = ({ chat, onRetry, canOpenSources }) =
         onScroll={trackPinnedState}
         aria-label={JENNY_COPY.THREAD_LABEL}
       >
-        {!chat.hasMessages && <JennyEmptyState />}
+        {!chat.hasMessages && (emptyState ?? <JennyEmptyState />)}
         {chat.messages.map(message => (
           <JennyMessage key={message.id} message={message} canOpenSources={canOpenSources} />
         ))}

@@ -1,5 +1,12 @@
+import {
+  useDrawingMutation,
+  useEngineeringDrawingsQuery,
+} from "../../../hooks/queries/engineering-drawing.query";
+
 import { useState } from "react";
 import { Box } from "@mui/material";
+import PlanStepper from "./PlanStepper";
+import PlanNowCard from "./PlanNowCard";
 import Card from "../../../components/Card/Card";
 import Button from "../../../components/Button/Button";
 import { useSessionUser } from "../../../store/session.store";
@@ -12,7 +19,6 @@ import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import EngineeringDrawingSubmission from "./EngineeringDrawingSubmission";
 import { DRAWING_STATUS_LABELS } from "../../../constants/engineering-drawing.constant";
-import { useEngineeringDrawingsQuery } from "../../../hooks/queries/engineering-drawing.query";
 
 export default function EngineeringDrawingPanel({
   projectId,
@@ -22,6 +28,7 @@ export default function EngineeringDrawingPanel({
   constraints?: string;
 }) {
   const query = useEngineeringDrawingsQuery(projectId);
+  const start = useDrawingMutation(projectId);
   const [selected, setSelected] = useState("");
   const [openVersion, setOpenVersion] = useState<number | null>(null);
   const canSubmit = hasPermission(useSessionUser(), PERMISSIONS.EXECUTION_PLANS_SUBMIT);
@@ -40,8 +47,12 @@ export default function EngineeringDrawingPanel({
     );
   const latest = query.data[0];
   const active = query.data.find(row => row.id === selected) ?? latest;
-  const canCreate = canSubmit && (!latest || ["returned", "complete"].includes(latest.status));
-  const showForm = canCreate && (openVersion === (latest?.version ?? 0) || !latest);
+  const planning = latest?.status === "planning";
+  const canCreate =
+    canSubmit && (!latest || ["returned", "complete", "executing"].includes(latest.status));
+  const showForm =
+    (planning && canSubmit) || (canCreate && (openVersion === (latest?.version ?? 0) || !latest));
+  const formVersion = planning ? latest.version - 1 : (latest?.version ?? 0);
   return (
     <Card ariaLabel="תוכניות הנדסיות">
       {query.data.length > 1 && (
@@ -56,6 +67,8 @@ export default function EngineeringDrawingPanel({
           }))}
         />
       )}
+      {active && <PlanStepper status={active.status} />}
+      {active && active.id === latest.id && <PlanNowCard drawing={active} />}
       {active ? (
         <EngineeringDrawingReview
           key={active.id}
@@ -67,6 +80,15 @@ export default function EngineeringDrawingPanel({
       ) : (
         <Box component="strong">טרם הוגשה תוכנית לבדיקה</Box>
       )}
+      {canCreate && !planning && (
+        <Button
+          text="פתיחת תוכנית בתכנון"
+          disabled={start.isPending}
+          isLoading={start.isPending}
+          onClick={() => start.mutate({ start: true })}
+        />
+      )}
+      {start.isError && <InlineError message={getApiErrorMessage(start.error)} />}
       {canCreate && latest && (
         <Button
           text={showForm ? "סגירת טופס הגשה" : "הגשת גרסה חדשה"}
@@ -78,9 +100,9 @@ export default function EngineeringDrawingPanel({
       )}
       {showForm && (
         <EngineeringDrawingSubmission
+          key={formVersion}
           projectId={projectId}
-          key={latest?.version ?? 0}
-          version={latest?.version ?? 0}
+          version={formVersion}
           onSubmitted={() => setOpenVersion(null)}
         />
       )}

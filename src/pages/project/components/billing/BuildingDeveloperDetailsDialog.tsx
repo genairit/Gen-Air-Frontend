@@ -102,6 +102,15 @@ const BuildingDeveloperDetailsDialog: FC<IBuildingDeveloperDetailsDialogProps> =
           />
           <TextField
             isLtr
+            id="building-tama-apartments"
+            type={FIELD_TYPES.TEXT}
+            value={values.tamaApartments}
+            title={BUILDING_DETAILS_FIELDS.TAMA_APARTMENTS}
+            validator={toErrorValidator("")}
+            onChange={tamaApartments => change({ tamaApartments })}
+          />
+          <TextField
+            isLtr
             id="building-tenant-sheet"
             type={FIELD_TYPES.TEXT}
             value={values.tenantSheetUrl}

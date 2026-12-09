@@ -22,6 +22,7 @@ export const normalizeCustomerForm = (values: ICreateCustomerPayload): ICustomer
   phone: values.phone.trim() || null,
   email: values.email.trim() || null,
   customerType: values.customerType,
+  ...(values.clientKind && { clientKind: values.clientKind }),
 });
 
 export const customerFormValues = (customer: IApiCustomer): ICreateCustomerPayload => ({
@@ -29,6 +30,7 @@ export const customerFormValues = (customer: IApiCustomer): ICreateCustomerPaylo
   taxId: customer.taxId ?? "",
   address: customer.address,
   customerType: customer.customerType,
+  clientKind: customer.clientKind ?? null,
   phone: (customer.primaryContact ? customer.primaryContact.phone : customer.phone) ?? "",
   email: (customer.primaryContact ? customer.primaryContact.email : customer.email) ?? "",
   ...customerPaymentConfiguration(customer),
@@ -57,6 +59,7 @@ export const customerFormChanges = (
     ...Object.fromEntries(changedFields),
     ...(migrateContact && { phone: after.phone, email: after.email }),
     ...(before.customerType !== after.customerType && { customerType: after.customerType }),
+    ...(before.clientKind !== after.clientKind && { clientKind: after.clientKind }),
     ...(paymentChanged && { paymentTerms, paymentSchedule }),
   };
 };

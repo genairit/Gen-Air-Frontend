@@ -1,4 +1,5 @@
 import type {
+  TQuotationKind,
   TQuotationStatus,
   TQuotationSystem,
   TQuotationLifecycleAction,
@@ -12,6 +13,7 @@ import type {
 } from "../constants/quotation-sharing.constant";
 
 import type { ITimelineEntry } from "./project.interface";
+import type { SaleTypeType } from "../constants/sale-type.constant";
 import type { IQuotationTaskLink } from "./task-quotation.interface";
 import type { IPaymentStage } from "./payment-configuration.interface";
 
@@ -70,11 +72,15 @@ export interface IQuotationLine {
   circuit: string | null;
   catalogueItemId: string;
   includesRemote: boolean;
+  /** The catalogue status of the item right now ("nosell" = marked not for sale). */
+  catalogueStatus?: string;
   controlKind: string | null;
   capacityBtu: number | null;
   parentItemId: string | null;
   includesThermostat: boolean;
   equipmentType: string | null;
+  /** The catalogue wording, present on quotes not yet approved; used to bold the words a person added. */
+  catalogueDescription?: string;
   requestedCapacityBtu: number | null;
 }
 export interface IQuotationSection {
@@ -112,12 +118,17 @@ export interface IQuotation {
   brands: string[];
   updatedAt: string;
   customerId: string;
+  /** Printed on the customer PDF before the standard terms. */
+  customerNote: string;
   customerName?: string;
   internalNotes: string;
+  kind?: TQuotationKind;
   discountPercent: string;
   projectId: string | null;
   status: TQuotationStatus;
   paymentTermsNote: string;
+  developerPercent?: string;
+  orderedAt?: string | null;
   taskContextLocked?: boolean;
   taskProjectLocked?: boolean;
   salesAgentId: string | null;
@@ -126,6 +137,8 @@ export interface IQuotation {
   sections: IQuotationSection[];
   warnings: IQuotationWarning[];
   salesAgentName?: string | null;
+  saleType?: SaleTypeType | null;
+  fromQuotationId?: string | null;
   taskLinks?: IQuotationTaskLink[];
   paymentSchedule: IPaymentStage[];
   targetPretaxAmount: string | null;
@@ -183,6 +196,7 @@ export interface IQuotationPage {
 }
 export interface IQuotationListQuery {
   search: string;
+  mine?: boolean;
   batchCursor: string | null;
   status: TQuotationStatus | null;
 }
@@ -278,9 +292,12 @@ export interface IQuotationSavePayload extends Pick<
   | "paymentTermsNote"
   | "paymentSchedule"
   | "discountPercent"
+  | "developerPercent"
   | "targetPretaxAmount"
   | "apartmentOfferType"
+  | "saleType"
   | "internalNotes"
+  | "customerNote"
 > {
   sections: IQuotationSaveSection[];
 }

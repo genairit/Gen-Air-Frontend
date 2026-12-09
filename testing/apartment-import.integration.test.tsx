@@ -350,7 +350,7 @@ test("commercial display preserves zero and exact decimal credit distinct from m
   assert.equal(formatApartmentAmount(null), "לא הוזן");
   assert.equal(formatApartmentAmount("0.00"), "0.00 ₪");
   assert.equal(formatApartmentAmount("123456789012.34"), "123456789012.34 ₪");
-  assert.equal(formatApartmentOwnership("landowner"), "בעל קרקע בתמ״א");
+  assert.equal(formatApartmentOwnership("landowner"), "בעל קרקע");
   assert.equal(formatApartmentOwnership("buyer"), "רוכש");
   assert.equal(formatApartmentOwnership(null), "לא הוגדר");
   assert.equal(isApartmentCredit("-1"), false);

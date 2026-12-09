@@ -23,6 +23,7 @@ import { useFocusAddedInput } from "../../../hooks/focus-added-input.hook";
 import { QUOTATION_DEFAULTS } from "../../../constants/quotation.constant";
 import { QUOTATION_CIRCUITS } from "../../../constants/quotation.constant";
 import type { IQuotationLine } from "../../../interfaces/quotation.interface";
+import { useDeveloperPercent } from "../../../contexts/quotation-pricing.context";
 
 interface IQuotationLineProps {
   disabled: boolean;
@@ -49,7 +50,8 @@ const QuotationLine: FC<IQuotationLineProps> = ({
   );
   const isControl = line.equipmentRole === EQUIPMENT_ROLE.CONTROL;
   const parents = quotationControlParents(items, line);
-  const amount = quotationLineMoney(line);
+  const developerPercent = useDeveloperPercent();
+  const amount = quotationLineMoney(line, developerPercent);
   const accessory = [EQUIPMENT_ROLE.PIPE, EQUIPMENT_ROLE.HEADER].some(
     role => role === line.equipmentRole,
   );
@@ -118,7 +120,6 @@ const QuotationLine: FC<IQuotationLineProps> = ({
       </Box>
       <Box component="div" className={styles.lineQuantity}>
         <QuotationDecimalInput
-          min="0.0001"
           type="number"
           step="0.0001"
           ref={quantityRef}

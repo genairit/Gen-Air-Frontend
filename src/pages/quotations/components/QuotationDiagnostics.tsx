@@ -4,16 +4,25 @@ import styles from "../quotation.module.css";
 import Icon from "../../../components/Icon/Icon";
 import Card from "../../../components/Card/Card";
 import { ICON_NAMES } from "../../../constants/icon.constant";
+import QuotationCondenserHint from "./QuotationCondenserHint";
 import type { IQuotation } from "../../../interfaces/quotation.interface";
 import { quotationCircuits } from "../../../utilities/quotation-presentation.utility";
+import { needsCondenser, withCondenser } from "../../../utilities/quotation-condenser.utility";
 import ValidationMessageText from "../../../components/ValidationMessageText/ValidationMessageText";
 
 interface IQuotationDiagnosticsProps {
+  disabled: boolean;
   quotation: IQuotation;
+  onChange: (quotation: IQuotation) => void;
 }
-const QuotationDiagnostics: FC<IQuotationDiagnosticsProps> = ({ quotation }) => {
+const QuotationDiagnostics: FC<IQuotationDiagnosticsProps> = ({
+  quotation,
+  disabled,
+  onChange,
+}) => {
   const circuits = quotationCircuits(quotation);
-  if (!circuits.length) {
+  const missing = quotation.sections.filter(needsCondenser);
+  if (!circuits.length && !missing.length) {
     return null;
   }
   return (
@@ -50,6 +59,14 @@ const QuotationDiagnostics: FC<IQuotationDiagnosticsProps> = ({ quotation }) => 
           </Box>
         ))}
       </Box>
+      {missing.map(section => (
+        <QuotationCondenserHint
+          key={section.id}
+          section={section}
+          disabled={disabled}
+          onAdd={item => onChange(withCondenser(quotation, section.id, item))}
+        />
+      ))}
     </Card>
   );
 };

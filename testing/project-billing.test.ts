@@ -34,6 +34,7 @@ const DETAILS = {
   tenantSheetUrl: null,
   retentionTerms: null,
   insuranceTerms: null,
+  tamaApartments: null,
 };
 const AGREED_PRICES = {
   sum: 3030339,
@@ -209,6 +210,7 @@ test("validates the building developer details and trims empty text to null", ()
     developerPaymentTerms: null,
     developerRetentionTerms: null,
     developerInsuranceTerms: null,
+    tamaApartments: null,
   });
   assert.notEqual(getBuildingDetailsErrors({ ...values, profitPct: "abc" }).profitPct, "");
   assert.notEqual(
@@ -246,10 +248,10 @@ test("builds the building detail tiles with the not-entered fallback", () => {
     ...DETAILS,
     tenantSheetUrl: "https://docs.google.com/spreadsheets/d/1",
   });
-  assert.equal(tiles.length, 5);
+  assert.equal(tiles.length, 6);
   assert.equal(tiles[0].value, "10%");
   assert.equal(tiles[2].value, "לא הוזן");
-  assert.equal(tiles[4].href, "https://docs.google.com/spreadsheets/d/1");
+  assert.equal(tiles[5].href, "https://docs.google.com/spreadsheets/d/1");
   assert.equal(toBuildingDetailTiles({ ...DETAILS, profitPct: null })[0].value, "לא הוזן");
 });
 

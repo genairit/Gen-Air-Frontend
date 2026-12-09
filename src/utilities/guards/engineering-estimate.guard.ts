@@ -131,6 +131,7 @@ const isEstimateListItem = (value: unknown): value is IEstimateListItem =>
   isNullableString(value.projectId) &&
   (value.subtotal === undefined || isNullableString(value.subtotal)) &&
   (value.createdByName === undefined || isNullableString(value.createdByName)) &&
+  (value.projectName === undefined || isNullableString(value.projectName)) &&
   isString(value.status) &&
   Object.hasOwn(ESTIMATE_STATUS_LABELS, value.status);
 

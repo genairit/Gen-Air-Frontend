@@ -31,7 +31,7 @@ test("marks an approved accepted quotation as moved to order", () => {
 
 test("shows the latest plan status with its version", () => {
   const chip = getPlanChip({ ...EMPTY, plan: { status: "returned", version: 3 } });
-  assert.equal(chip?.label, "הוחזרה לתיקון");
+  assert.equal(chip?.label, "הערות לתיקון");
   assert.equal(chip?.caption, "גרסה 3");
   assert.equal(chip?.dotColor, theme.colors.error);
 });

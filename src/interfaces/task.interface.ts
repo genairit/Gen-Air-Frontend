@@ -71,6 +71,7 @@ export interface ITaskQuery {
   isUrgent?: boolean | null;
   customerId?: string | null;
   assigneeId?: string | null;
+  taskType?: TaskType | null;
   unassigned?: boolean | null;
   status?: TaskStatusType | null;
 }
@@ -79,6 +80,7 @@ export interface ITaskTableQuery {
   search: string;
   filterId: string;
   sort: TaskSortType;
+  taskType?: TaskType | null;
 }
 
 export interface ITaskSummary {
@@ -105,8 +107,11 @@ export interface ICreateTaskPayload {
   projectId: string;
   taskType: TaskType;
   description: string;
+  waitingFor?: string;
   dueDate: string | null;
   assigneeId: string | null;
+  /** Set together: the task starts out waiting for an answer or an approval from `waitingFor`. */
+  status?: "waiting_for_response" | "sent_for_approval";
 }
 
 export type TUpdateTaskPayload = Partial<Omit<ICreateTaskPayload, "taskType">>;
@@ -122,8 +127,10 @@ export interface ITaskFormValues {
   isUrgent: boolean;
   taskType: TaskType;
   description: string;
+  waitingFor?: string;
   projectId: string | null;
   assigneeOptionId: string | null;
+  waitingStatus?: "waiting_for_response" | "sent_for_approval" | "";
 }
 
 export interface ITaskLinkReader {

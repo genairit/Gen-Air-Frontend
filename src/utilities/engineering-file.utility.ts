@@ -1,15 +1,9 @@
 import { TASK_STATUS_LABELS } from "../constants/task.constant";
 import type { TaskType } from "../constants/task-type.constant";
+import { DRAWING_STATUS_LABELS } from "../constants/engineering-drawing.constant";
 import type { IEngineeringFile, ICaseTask } from "../interfaces/engineering-file.interface";
 
-const DRAWING_STATUSES: Record<string, string> = {
-  review: "ממתינה לבדיקת מנהל",
-  returned: "הוחזרה לתיקון",
-  ready: "מוכנה לשליחה",
-  sent: "ממתינה לאישור הלקוח",
-  accepted: "ממתינה לצ׳קליסט סופי",
-  complete: "הושלם",
-};
+const DRAWING_STATUSES: Record<string, string> = DRAWING_STATUS_LABELS;
 
 export function fileAreaStatus(
   file: IEngineeringFile,

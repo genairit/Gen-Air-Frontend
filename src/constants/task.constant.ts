@@ -8,30 +8,45 @@ import type { IUserQuery } from "../interfaces/api-request.interface";
 
 export const TASK_STATUSES = {
   WAITING_FOR_RESPONSE: "waiting_for_response",
-  NOT_STARTED: "not_started",
+  TO_DO: "to_do",
   IN_PROGRESS: "in_progress",
-  IN_REVIEW: "in_review",
-  PROPOSAL_SENT: "proposal_sent",
+  SENT_FOR_APPROVAL: "sent_for_approval",
+  COMPLETED: "completed",
 } as const;
 
 export type TaskStatusType = (typeof TASK_STATUSES)[keyof typeof TASK_STATUSES];
+
+/** Statuses that wait on somebody outside the task; both carry a "who" and a follow-up date. */
+export const isAwaitingAnswer = (status: TaskStatusType): boolean =>
+  status === TASK_STATUSES.WAITING_FOR_RESPONSE || status === TASK_STATUSES.SENT_FOR_APPROVAL;
+
+export const NEW_TASK_WAIT_COPY = {
+  TITLE: "מצב התחלתי",
+  NONE: "לביצוע",
+  WAITING: "מחכה לתשובה",
+  APPROVAL: "נשלחה לאישור",
+  WHO: "ממי ממתינים?",
+  HINT: "אפשר לפתוח משימה שכבר ממתינה לתשובה או לאישור. מעקב נקבע אוטומטית לעוד 3 ימים.",
+} as const;
+
+export const WAIT_WHO_CHOICES = ["לקוח", "אדריכל", "יזם", "יועץ"] as const;
 
 export const TASK_STATUS_VALUES: TaskStatusType[] = Object.values(TASK_STATUSES);
 
 export const TASK_STATUS_LABELS: Record<TaskStatusType, string> = {
   waiting_for_response: "מחכה לתשובה",
-  not_started: "טרם בעבודה",
+  to_do: "לביצוע",
   in_progress: "בעבודה",
-  in_review: "בבדיקה",
-  proposal_sent: "נשלח",
+  sent_for_approval: "נשלחה לאישור",
+  completed: "הושלם",
 };
 
 export const TASK_STATUS_DOT_COLORS: Record<TaskStatusType, string> = {
   waiting_for_response: theme.palette.statusGray,
-  not_started: theme.palette.charcoal,
+  to_do: theme.palette.charcoal,
   in_progress: theme.palette.primary,
-  in_review: theme.palette.airBlueOutline,
-  proposal_sent: theme.palette.danger,
+  sent_for_approval: theme.palette.airBlueOutline,
+  completed: theme.palette.danger,
 };
 
 export const TASK_STATUS_TABS = TASK_STATUS_VALUES.map(status => ({
@@ -42,7 +57,7 @@ export const TASK_STATUS_TABS = TASK_STATUS_VALUES.map(status => ({
 
 export const TASK_QUEUE_FILTER_LABELS: Partial<Record<TaskStatusType, string>> = {
   waiting_for_response: "ממתין לתשובה",
-  in_review: "דורש אישור",
+  sent_for_approval: "דורש אישור",
 };
 
 export const TASK_FILTER_IDS = {
@@ -80,6 +95,11 @@ export const EMPTY_TASK_FORM: ITaskFormValues = {
   projectId: null,
   assigneeOptionId: POOL_ASSIGNEE_ID,
 };
+
+export const TASK_TYPE_FILTER_COPY = {
+  LABEL: "סוג משימה",
+  ALL: "כל הסוגים",
+} as const;
 
 export const TASKS_PAGE_COPY = {
   SEARCH_LABEL: "חיפוש משימות",

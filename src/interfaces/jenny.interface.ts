@@ -2,7 +2,7 @@ import type { ReactNode, RefObject } from "react";
 import type { JennyRoleType, JennyContextType } from "../constants/jenny.constant";
 
 export interface IJennyContext {
-  id: string;
+  id?: string;
   type: JennyContextType;
 }
 

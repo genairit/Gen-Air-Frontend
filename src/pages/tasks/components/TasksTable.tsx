@@ -6,6 +6,12 @@ import {
 } from "../../../utilities/task.utility";
 
 import {
+  TASK_FILTER_IDS,
+  TASKS_PAGE_COPY,
+  TASK_TYPE_FILTER_COPY,
+} from "../../../constants/task.constant";
+
+import {
   TASK_SORTS,
   TASK_SORT_COPY,
   TASK_SORT_OPTIONS,
@@ -42,10 +48,10 @@ import { retryTaskQueriesAction } from "../../../actions/task-query.action";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useClaimTaskMutation } from "../../../hooks/mutations/task.mutation";
 import { buildTaskColumns, TASK_TABLE_MIN_WIDTH } from "../columns/task-columns";
-import { TASK_FILTER_IDS, TASKS_PAGE_COPY } from "../../../constants/task.constant";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { useMyTasksQuery, useMyTaskCountsQuery } from "../../../hooks/queries/task.query";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
+import { TASK_TYPE_VALUES, TASK_TYPE_LABELS } from "../../../constants/task-type.constant";
 
 interface ITasksTableProps {
   canClaim: boolean;
@@ -79,7 +85,9 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
       { replace: true, preventScrollReset: true },
     );
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
-  const query = toSortedTaskQuery({ filterId, search: debouncedSearch, sort });
+  const rawType = params.get("type");
+  const taskType = TASK_TYPE_VALUES.find(type => type === rawType) ?? null;
+  const query = toSortedTaskQuery({ filterId, search: debouncedSearch, sort, taskType });
   const tasksQuery = useMyTasksQuery(query);
   const countsQuery = useMyTaskCountsQuery();
   const claimMutation = useClaimTaskMutation();
@@ -134,6 +142,18 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
             onChange={value => setParam("q", value)}
             placeholder={TASKS_PAGE_COPY.SEARCH_PLACEHOLDER}
             slotProps={{ htmlInput: { "aria-label": TASKS_PAGE_COPY.SEARCH_LABEL } }}
+          />
+        </Box>
+        <Box sx={tableStyles.sort}>
+          <SelectField
+            compact
+            value={taskType ?? ""}
+            ariaLabel={TASK_TYPE_FILTER_COPY.LABEL}
+            onChange={event => setParam("type", event.target.value)}
+            items={[
+              { value: "", label: TASK_TYPE_FILTER_COPY.ALL },
+              ...TASK_TYPE_VALUES.map(type => ({ value: type, label: TASK_TYPE_LABELS[type] })),
+            ]}
           />
         </Box>
         <Box sx={tableStyles.sort}>

@@ -22,9 +22,8 @@ import ProjectFilesWorkspace from "../../project/components/ProjectFilesWorkspac
 import ProjectQuotationsCard from "../../project/components/ProjectQuotationsCard";
 import ProjectWorkspace from "../../../components/ProjectWorkspace/ProjectWorkspace";
 import type { IApiProject, IApiProjectStage } from "../../../interfaces/api.interface";
-import ProjectPurchaseDocuments from "../../project/components/ProjectPurchaseDocuments";
+import ProjectBoqEstimates from "../../project/components/ProjectBoqEstimates";
 import ProjectPeoplePanel from "../../../components/ProjectPeoplePanel/ProjectPeoplePanel";
-import ProjectPurchaseCreateButton from "../../project/components/ProjectPurchaseCreateButton";
 import ProjectHeaderDetails from "../../../components/ProjectHeaderDetails/ProjectHeaderDetails";
 import ProjectQuotationCreateButton from "../../project/components/ProjectQuotationCreateButton";
 import CustomerContactSummary from "../../../components/CustomerContacts/CustomerContactSummary";
@@ -43,7 +42,7 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
   const canEdit = hasPermission(sessionUser, PERMISSIONS.PROJECTS_UPDATE);
   const canReadQuotations = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_READ);
 
-  const canReadPurchase = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
+  const canReadBoq = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
   const canReadFile = canReadTasks && hasPermission(sessionUser, PERMISSIONS.PROJECTS_READ);
   const headerDetails = (
     <ProjectHeaderDetails
@@ -101,12 +100,11 @@ const ApartmentView: FC<IApartmentViewProps> = ({ stages, building, apartment })
           },
         ]
       : []),
-    ...(canReadPurchase
+    ...(canReadBoq
       ? [
           {
-            ...PROJECT_TABS.purchase,
-            action: <ProjectPurchaseCreateButton projectId={apartment.id} />,
-            content: <ProjectPurchaseDocuments projectId={apartment.id} />,
+            ...PROJECT_TABS.boq,
+            content: <ProjectBoqEstimates projectId={apartment.id} />,
           },
         ]
       : []),

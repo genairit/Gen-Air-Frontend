@@ -1,19 +1,32 @@
 import { parseDateInput } from "./date.utility";
 import { isDecimal } from "./guards/quotation.guard";
 import { QUOTATION_DECIMAL } from "../constants/quotation.constant";
+import { quotationLineUnitPrice } from "./quotation-line-price.utility";
 import type { IQuotation, IQuotationLine } from "../interfaces/quotation.interface";
 import type { IQuotationDocumentContext } from "../interfaces/quotation-document.interface";
 
 const amount = (value: string | null) => new QUOTATION_DECIMAL(isDecimal(value) ? value : 0);
 
 export const quotationLineAmount = (
-  line: Pick<IQuotationLine, "quantity" | "quotedPrice">,
-): string => amount(line.quantity).times(amount(line.quotedPrice)).toFixed(2);
+  line: Pick<IQuotationLine, "quantity" | "quotedPrice"> &
+    Partial<Pick<IQuotationLine, "sku" | "equipmentRole">>,
+  developerPercent = "0",
+): string =>
+  amount(line.quantity)
+    .times(amount(quotationLineUnitPrice(line, developerPercent)))
+    .toFixed(2);
+
+/** Quantity 0 with a price: shown to the client as an option (unit price only) and left out of the totals. */
+export const isOptionLine = (line: Pick<IQuotationLine, "quantity" | "quotedPrice">): boolean =>
+  line.quantity.trim() !== "" && Number(line.quantity) === 0 && Number(line.quotedPrice) > 0;
 
 export const quotationDraftTotals = (quotation: IQuotation): IQuotation["totals"] => {
   const subtotal = quotation.sections
     .flatMap(section => section.items)
-    .reduce((sum, line) => sum.plus(quotationLineAmount(line)), amount("0"));
+    .reduce(
+      (sum, line) => sum.plus(quotationLineAmount(line, quotation.developerPercent)),
+      amount("0"),
+    );
   const pretax =
     quotation.targetPretaxAmount == null
       ? subtotal

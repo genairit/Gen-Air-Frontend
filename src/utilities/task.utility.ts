@@ -116,6 +116,13 @@ export const toDateInputValue = (date: string | null) =>
 
 export const getTodayInputValue = () => formatDate(new Date(), DATE_FORMAT.DATE_INPUT);
 
+/** Follow-up date for a task waiting on someone: keep a future one, else three days from now. */
+export const getFollowUpInputValue = (current: string | null) => {
+  const existing = toDateInputValue(current);
+  if (existing && existing >= getTodayInputValue()) return existing;
+  return formatDate(new Date(Date.now() + 3 * 86400000), DATE_FORMAT.DATE_INPUT);
+};
+
 export const formatAssigneeLabel = (task: IApiTask) => {
   if (!task.assignee) {
     return TASKS_PAGE_COPY.POOL;
@@ -216,11 +223,13 @@ const formatTimestamp = (value: string | null) =>
 
 export const formatTaskFollowUp = (task: IApiTask) => {
   const source = task.queueQuotation ?? task;
-  if (source.status !== TASK_STATUSES.WAITING_FOR_RESPONSE) return "";
+  const isApproval = source.status === TASK_STATUSES.SENT_FOR_APPROVAL;
+  if (source.status !== TASK_STATUSES.WAITING_FOR_RESPONSE && !isApproval) return "";
   const date = toDateInputValue(source.followUpAt ?? null);
-  return [source.waitingFor && `ממתין לתשובת ${source.waitingFor}`, date && `מעקב ${date}`]
-    .filter(Boolean)
-    .join(" · ");
+  const who = isApproval
+    ? `נשלח לאישור ${source.waitingFor ?? ""}`.trim()
+    : `ממתין לתשובת ${source.waitingFor}`;
+  return [source.waitingFor && who, date && `מעקב ${date}`].filter(Boolean).join(" · ");
 };
 
 export const formatTaskCreatedCaption = (task: IApiTask) =>
@@ -252,8 +261,14 @@ export const toTaskQuery = (filterId: string, search: string): ITaskQuery => ({
   status: isTaskStatus(filterId) ? filterId : null,
 });
 
-export const toSortedTaskQuery = ({ filterId, search, sort }: ITaskTableQuery): ITaskQuery => ({
+export const toSortedTaskQuery = ({
+  filterId,
+  search,
+  sort,
+  taskType = null,
+}: ITaskTableQuery): ITaskQuery => ({
   ...toTaskQuery(filterId, search.trim()),
+  ...(taskType ? { taskType } : {}),
   sort,
 });
 
@@ -365,6 +380,10 @@ export const getTaskDueDateError = (dueDate: string) => {
   return null;
 };
 
+/** A task that starts out waiting needs to say who it waits for. */
+export const isWaitingChoiceIncomplete = (values: ITaskFormValues): boolean =>
+  Boolean(values.waitingStatus) && !(values.waitingFor ?? "").trim();
+
 export const getTaskFormErrors = (values: ITaskFormValues): TTaskFormErrors => {
   const errors: TTaskFormErrorEntry[] = [
     ["projectId", values.projectId ? null : NEW_TASK_COPY.MISSING_PROJECT],
@@ -389,6 +408,10 @@ export const toCreateTaskPayload = (values: ITaskFormValues): ICreateTaskPayload
     title: values.title.trim(),
     assigneeId: toAssigneeId(values.assigneeOptionId),
     description: values.description.trim(),
+    ...(values.waitingStatus && {
+      status: values.waitingStatus,
+      waitingFor: (values.waitingFor ?? "").trim(),
+    }),
   };
 };
 

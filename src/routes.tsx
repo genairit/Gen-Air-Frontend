@@ -1,16 +1,25 @@
 import AppLayout from "./layouts/AppLayout";
+import HomeRoute from "./layouts/HomeRoute";
 import TaskPage from "./pages/task/TaskPage";
+import BoqsPage from "./pages/boqs/BoqsPage";
 import LoginPage from "./pages/login/LoginPage";
 import BoardPage from "./pages/board/BoardPage";
 import TasksPage from "./pages/tasks/TasksPage";
+import StockPage from "./pages/stock/StockPage";
+import PlansPage from "./pages/plans/PlansPage";
+import TrashPage from "./pages/trash/TrashPage";
+import FinancePage from "./pages/finance/FinancePage";
 import AirflowPage from "./pages/airflow/AirflowPage";
 import RequireFeature from "./layouts/RequireFeature";
 import RequireSession from "./layouts/RequireSession";
 import ProjectPage from "./pages/project/ProjectPage";
+import TrackingPage from "./pages/tracking/TrackingPage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import CustomerPage from "./pages/customer/CustomerPage";
 import ContactsPage from "./pages/contacts/ContactsPage";
 import { ROUTE_PATHS } from "./constants/routes.constant";
+import AssistantPage from "./pages/assistant/AssistantPage";
+import DashboardPage from "./pages/dashboard/DashboardPage";
 import ApartmentPage from "./pages/apartment/ApartmentPage";
 import ComponentsShowcase from "./pages/ComponentsShowcase";
 import EmployeesPage from "./pages/employees/EmployeesPage";
@@ -19,13 +28,13 @@ import CataloguePage from "./pages/catalogue/CataloguePage";
 import QuotationPage from "./pages/quotations/QuotationPage";
 import { Navigate, type RouteObject } from "react-router-dom";
 import { PERMISSIONS } from "./constants/permission.constant";
-import ProjectBoqPage from "./pages/project-boq/ProjectBoqPage";
+import PurchasingPage from "./pages/purchasing/PurchasingPage";
+import QuotationsRoute from "./pages/quotations/QuotationsRoute";
 import ProjectFormPage from "./pages/project-form/ProjectFormPage";
 import NewCustomerPage from "./pages/customer-form/NewCustomerPage";
 import QuotationClonePage from "./pages/quotations/QuotationClonePage";
 import NewApartmentPage from "./pages/apartment-form/NewApartmentPage";
 import { PROJECT_FORM_MODES } from "./constants/project-form.constant";
-import LegacyQuotationsRedirect from "./pages/quotations/LegacyQuotationsRedirect";
 import ProjectQuotationCreatePage from "./pages/quotations/ProjectQuotationCreatePage";
 import EngineeringEstimatesPage from "./pages/engineering-estimates/EngineeringEstimatesPage";
 
@@ -39,7 +48,7 @@ export const routes: RouteObject[] = [
         children: [
           {
             path: ROUTE_PATHS.QUOTATIONS,
-            element: <LegacyQuotationsRedirect />,
+            element: <QuotationsRoute />,
           },
           ...[
             { path: ROUTE_PATHS.PROJECT_QUOTATION_CREATE, element: <ProjectQuotationCreatePage /> },
@@ -65,6 +74,84 @@ export const routes: RouteObject[] = [
             ),
           },
           {
+            path: ROUTE_PATHS.STOCK,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                <StockPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.TRACKING,
+            element: (
+              <RequireFeature permission={PERMISSIONS.SETTINGS_MANAGE}>
+                <TrackingPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.TRASH,
+            element: (
+              <RequireFeature permission={PERMISSIONS.SETTINGS_MANAGE}>
+                <TrashPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.DASHBOARD,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PAYMENTS_RECORD}>
+                <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                  <DashboardPage />
+                </RequireFeature>
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.FINANCE,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PAYMENTS_RECORD}>
+                <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                  <FinancePage />
+                </RequireFeature>
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.BOQS,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PROJECT_BOQ_READ}>
+                <BoqsPage />
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.ASSISTANT,
+            element: <AssistantPage />,
+          },
+          {
+            path: ROUTE_PATHS.PLANS,
+            element: (
+              <RequireFeature permission={PERMISSIONS.EXECUTION_PLANS_READ}>
+                <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                  <RequireFeature permission={PERMISSIONS.DRIVE_READ}>
+                    <PlansPage />
+                  </RequireFeature>
+                </RequireFeature>
+              </RequireFeature>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.PURCHASING,
+            element: (
+              <RequireFeature permission={PERMISSIONS.PROJECTS_READ}>
+                <RequireFeature permission={PERMISSIONS.DRIVE_READ}>
+                  <PurchasingPage />
+                </RequireFeature>
+              </RequireFeature>
+            ),
+          },
+          {
             path: ROUTE_PATHS.CATALOGUE,
             element: (
               <RequireFeature permission={PERMISSIONS.QUOTATIONS_READ}>
@@ -79,6 +166,10 @@ export const routes: RouteObject[] = [
                 <QuotationPage />
               </RequireFeature>
             ),
+          },
+          {
+            path: ROUTE_PATHS.HOME,
+            element: <HomeRoute />,
           },
           {
             path: ROUTE_PATHS.BOARD,
@@ -101,22 +192,6 @@ export const routes: RouteObject[] = [
             element: (
               <RequireFeature permission={PERMISSIONS.ENGINEERING_ESTIMATES_READ}>
                 <EngineeringEstimatesPage />
-              </RequireFeature>
-            ),
-          },
-          {
-            path: ROUTE_PATHS.PROJECT_BOQS,
-            element: (
-              <RequireFeature permission={PERMISSIONS.PROJECT_BOQ_READ}>
-                <Navigate replace to={ROUTE_PATHS.BOARD} />
-              </RequireFeature>
-            ),
-          },
-          {
-            path: ROUTE_PATHS.PROJECT_BOQ,
-            element: (
-              <RequireFeature permission={PERMISSIONS.PROJECT_BOQ_READ}>
-                <ProjectBoqPage />
               </RequireFeature>
             ),
           },

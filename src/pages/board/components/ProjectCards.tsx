@@ -16,6 +16,7 @@ import type { IApiProject } from "../../../interfaces/api.interface";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import AvatarStack from "../../../components/AvatarStack/AvatarStack";
+import ProjectPhasePill from "../../project/components/ProjectPhasePill";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import ScrollingList from "../../../components/ScrollingList/ScrollingList";
@@ -37,9 +38,10 @@ interface IStageTarget {
 }
 interface IProjectCardProps {
   project: IApiProject;
+  canEditPhase?: boolean;
   onStageClick?: (target: IStageTarget) => void;
 }
-const ProjectCard = ({ project, onStageClick }: IProjectCardProps) => {
+const ProjectCard = ({ project, onStageClick, canEditPhase = false }: IProjectCardProps) => {
   const building = getProjectKind(project) === "building";
   const summary = toProjectSummary(project);
   const customer = project.linkedCustomerName || project.customer?.name || project.customerName;
@@ -74,6 +76,7 @@ const ProjectCard = ({ project, onStageClick }: IProjectCardProps) => {
       </Box>
       {customer && <Box sx={styles.customer}>{customer}</Box>}
       {displayAddress && <Box sx={styles.address}>{displayAddress}</Box>}
+      <ProjectPhasePill project={project} canEdit={canEditPhase} />
       <Box sx={styles.footer}>
         {onStageClick && stageChip ? (
           <ButtonBase
@@ -97,7 +100,9 @@ const ProjectCard = ({ project, onStageClick }: IProjectCardProps) => {
 };
 
 const ProjectCards = ({ query, toolbar }: IProjectCardsProps) => {
-  const canChangeStage = hasPermission(useSessionUser(), PERMISSIONS.PROJECTS_STATUS_CHANGE);
+  const sessionUser = useSessionUser();
+  const canChangeStage = hasPermission(sessionUser, PERMISSIONS.PROJECTS_STATUS_CHANGE);
+  const canEditPhase = hasPermission(sessionUser, PERMISSIONS.PROJECTS_UPDATE);
   const [stageTarget, setStageTarget] = useState<IStageTarget | null>(null);
   const openStage = canChangeStage ? setStageTarget : undefined;
   const list = useProjectPagesQuery(query);
@@ -124,7 +129,12 @@ const ProjectCards = ({ query, toolbar }: IProjectCardsProps) => {
           {projects.length > 0 && (
             <Box sx={styles.grid}>
               {projects.map(project => (
-                <ProjectCard key={project.id} project={project} onStageClick={openStage} />
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  onStageClick={openStage}
+                  canEditPhase={canEditPhase}
+                />
               ))}
             </Box>
           )}

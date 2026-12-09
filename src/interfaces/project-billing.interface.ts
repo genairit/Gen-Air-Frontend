@@ -1,3 +1,4 @@
+import type { MilestoneTriggerType } from "../constants/project-billing.constant";
 import type { BillStatusType, PriceImportStatusType } from "../constants/project-billing.constant";
 
 export interface IApiDeveloperOrder {
@@ -23,6 +24,7 @@ export interface IApiBuildingDeveloperDetails {
   tenantSheetUrl: string | null;
   retentionTerms: string | null;
   insuranceTerms: string | null;
+  tamaApartments: string | null;
 }
 
 export interface IBuildingDeveloperDetailsInput {
@@ -31,6 +33,7 @@ export interface IBuildingDeveloperDetailsInput {
   developerPaymentTerms: string | null;
   developerRetentionTerms: string | null;
   developerInsuranceTerms: string | null;
+  tamaApartments: string | null;
 }
 
 export interface IBuildingDeveloperDetailsFormValues {
@@ -39,6 +42,7 @@ export interface IBuildingDeveloperDetailsFormValues {
   tenantSheetUrl: string;
   retentionTerms: string;
   insuranceTerms: string;
+  tamaApartments: string;
 }
 
 export interface IApiDeveloperOrdersRead {
@@ -80,12 +84,14 @@ export interface IApiMilestone {
   projectId: string;
   isReached: boolean;
   amount: number | null;
+  triggerEvent: MilestoneTriggerType;
 }
 
 export interface IMilestoneInput {
   label: string;
   percent: string;
   isReached: boolean;
+  triggerEvent: MilestoneTriggerType;
 }
 
 export interface IMilestoneFormRow extends IMilestoneInput {

@@ -20,10 +20,15 @@ import { useProjectQuotationsQuery } from "../../../hooks/queries/quotation.quer
 import { useEngineeringDrawingsQuery } from "../../../hooks/queries/engineering-drawing.query";
 import { useEngineeringFile } from "../../../hooks/engineering-file.hook";
 import { useEstimatesQuery } from "../../../hooks/engineering-estimate.hook";
+import { useBoqEstimatesQuery } from "../../../hooks/queries/boq-estimate.query";
+import { BOQ_SCOPE_LABELS } from "../../../constants/boq-estimate.constant";
 import { useTasksQuery } from "../../../hooks/queries/task.query";
 import { DRAWING_STATUS_LABELS } from "../../../constants/engineering-drawing.constant";
 import { ESTIMATE_STATUS_LABELS } from "../../../constants/engineering-estimate.constant";
-import { QUOTATION_STATUS_LABELS } from "../../../constants/quotation.constant";
+import {
+  QUOTATION_STATUS_LABELS,
+  QUOTATION_DERIVED_STATUS_LABELS,
+} from "../../../constants/quotation.constant";
 import { TASK_STATUS_LABELS } from "../../../constants/task.constant";
 import { buildTaskPath, projectQuotationOrigin } from "../../../utilities/route.utility";
 import {
@@ -143,6 +148,8 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
   const quotes = useProjectQuotationsQuery(project.id, canReadQuotes);
   const drawings = useEngineeringDrawingsQuery(project.id, canDraw);
   const estimates = useEstimatesQuery(project.id, canReadEstimates);
+  const canReadBoq = hasPermission(user, PERMISSIONS.PROJECT_BOQ_READ);
+  const boqEstimates = useBoqEstimatesQuery(project.id, canReadBoq);
   const tasks = useTasksQuery({ projectId: project.id }, canReadTasks);
   const openTab = (tab: keyof typeof PROJECT_TABS) =>
     update(PROJECT_TAB_PARAM, PROJECT_TABS[tab].id);
@@ -167,9 +174,9 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
             ? "אושרה על ידי הלקוח"
             : "הזמנה"
           : quote.customerState === "waiting"
-            ? "ממתינה ללקוח"
+            ? QUOTATION_DERIVED_STATUS_LABELS.SENT
             : quotationNeedsCorrection(quote)
-              ? "הוחזרה לתיקון"
+              ? QUOTATION_DERIVED_STATUS_LABELS.NEEDS_FIX
               : QUOTATION_STATUS_LABELS[quote.status],
         onOpen: () => navigate(buildProjectQuotationPath(quote), { state: quotationReturn }),
       }));
@@ -259,6 +266,20 @@ const ProjectOverview = ({ project, canDraw }: { project: IApiProject; canDraw: 
           action: canCreateEstimate && (
             <ProjectEstimateCreateButton projectId={project.id} returnTab="overview" />
           ),
+        })
+      : []),
+    ...(canReadBoq
+      ? overviewRows({
+          id: "boq-estimates",
+          label: "חישוב כמויות",
+          query: boqEstimates,
+          items: (boqEstimates.data ?? []).map((estimate) => ({
+            id: estimate.id,
+            name: estimate.name,
+            status: BOQ_SCOPE_LABELS[estimate.scope],
+            onOpen: () => openTab("boq"),
+          })),
+          showAll: () => openTab("boq"),
         })
       : []),
     ...(canReadTasks

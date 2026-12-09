@@ -35,8 +35,8 @@ import { PERMISSIONS } from "../../../constants/permission.constant";
 import ApartmentLightingDraftCard from "./ApartmentLightingDraftCard";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
-import { buildApartmentPath } from "../../../utilities/route.utility";
 import CustomerFormPopup from "../../customer-form/CustomerFormPopup";
+import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { useCustomerQuery } from "../../../hooks/queries/customer.query";
 import { isCustomerSelectable } from "../../../utilities/customer.utility";
 import { useProjectFormTabs } from "../../../hooks/project-form-tabs.hook";
@@ -48,9 +48,11 @@ import { FIELD_INPUT_LIMITS } from "../../../constants/field-validation.constant
 import ProjectDetailsCard from "../../project-form/components/ProjectDetailsCard";
 import { validatePhoneNumber } from "../../../utilities/validators/phone.validator";
 import type { IApartmentEditValues } from "../../../interfaces/apartment.interface";
+import { useDeleteProjectMutation } from "../../../hooks/mutations/project.mutation";
 import ProjectWorkspace from "../../../components/ProjectWorkspace/ProjectWorkspace";
 import { isProjectContactRole } from "../../../utilities/project-contact-role.utility";
 import type { IApiProject, IApiProjectStage } from "../../../interfaces/api.interface";
+import { buildApartmentPath, buildProjectPath } from "../../../utilities/route.utility";
 import { getLightingHeightError } from "../../../utilities/project-constraints.utility";
 import type { IProjectContactLink } from "../../../interfaces/project-contact.interface";
 import { useUpdateApartmentMutation } from "../../../hooks/mutations/apartment.mutation";
@@ -117,6 +119,14 @@ const EditApartmentForm: FC<IEditApartmentFormProps> = ({
     isLegacyCustomer &&
     !!values.customerPhone.trim() &&
     !validatePhoneNumber(values.customerPhone.trim()).isValid;
+
+  const deleteMutation = useDeleteProjectMutation();
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const canDelete = hasPermission(user, PERMISSIONS.PROJECTS_DELETE);
+  const confirmDelete = async () => {
+    await deleteMutation.mutateAsync(apartment.id);
+    navigate(buildProjectPath(building.id), { replace: true });
+  };
 
   const exit = () =>
     navigate(
@@ -348,23 +358,52 @@ const EditApartmentForm: FC<IEditApartmentFormProps> = ({
           {updateMutation.isError && (
             <InlineError message={getProjectMutationError(updateMutation.error)} />
           )}
-          <Box sx={styles.endRow}>
-            <Button
-              onClick={exit}
-              size={BUTTON_SIZES.COMPACT}
-              text={APARTMENT_PAGE_COPY.CANCEL}
-              variant={BUTTON_VARIANTS.NEUTRAL}
-              disabled={updateMutation.isPending}
-            />
-            <Button
-              onClick={save}
-              icon={ICON_NAMES.SAVE}
-              size={BUTTON_SIZES.COMPACT}
-              text={EDIT_APARTMENT_COPY.SAVE}
-              disabled={updateMutation.isPending}
-              isLoading={updateMutation.isPending}
-            />
+          <Box sx={styles.spacedRow}>
+            <Box>
+              {canDelete && (
+                <Button
+                  icon={ICON_NAMES.DELETE}
+                  size={BUTTON_SIZES.COMPACT}
+                  text={EDIT_APARTMENT_COPY.DELETE}
+                  variant={BUTTON_VARIANTS.DANGER}
+                  onClick={() => setIsDeleteOpen(true)}
+                  disabled={updateMutation.isPending || deleteMutation.isPending}
+                />
+              )}
+            </Box>
+            <Box sx={styles.endRow}>
+              <Button
+                onClick={exit}
+                size={BUTTON_SIZES.COMPACT}
+                text={APARTMENT_PAGE_COPY.CANCEL}
+                variant={BUTTON_VARIANTS.NEUTRAL}
+                disabled={updateMutation.isPending}
+              />
+              <Button
+                onClick={save}
+                icon={ICON_NAMES.SAVE}
+                size={BUTTON_SIZES.COMPACT}
+                text={EDIT_APARTMENT_COPY.SAVE}
+                disabled={updateMutation.isPending}
+                isLoading={updateMutation.isPending}
+              />
+            </Box>
           </Box>
+          {isDeleteOpen && (
+            <GenericPopup
+              open
+              title={EDIT_APARTMENT_COPY.DELETE_TITLE}
+              guidelines={EDIT_APARTMENT_COPY.DELETE_TEXT(apartment.name)}
+              onClose={() => setIsDeleteOpen(false)}
+              buttons={{
+                primary: { text: EDIT_APARTMENT_COPY.DELETE, onClick: confirmDelete },
+                secondary: {
+                  text: APARTMENT_PAGE_COPY.CANCEL,
+                  onClick: () => setIsDeleteOpen(false),
+                },
+              }}
+            />
+          )}
         </>
       }
     />

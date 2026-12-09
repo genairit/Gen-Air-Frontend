@@ -14,14 +14,18 @@ import CheckBox from "../../../../../components/CheckBox/CheckBox";
 import ApartmentCommercialCell from "./cells/ApartmentCommercialCell";
 import ApartmentOrderAmountCell from "./cells/ApartmentOrderAmountCell";
 import ApartmentEndCustomerCell from "./cells/ApartmentEndCustomerCell";
-import { APARTMENT_TABLE_HEADERS } from "../../../../../constants/apartment.constant";
+import { APARTMENT_COLUMN_STYLES } from "./apartment-columns.style";
+import {
+  APARTMENT_TABLE_HEADERS,
+  APARTMENT_COMMERCIAL_COPY,
+} from "../../../../../constants/apartment.constant";
 import type { IDataTableColumn } from "../../../../../interfaces/data-table.interface";
 import type { IApartmentSelection } from "../../../../../interfaces/apartment.interface";
 import type { IApiProject, IApiProjectStage } from "../../../../../interfaces/api.interface";
 
 export const getApartmentPanelId = (apartmentId: string) => `apartment-panel-${apartmentId}`;
 
-export const APARTMENT_TABLE_MIN_WIDTH = 1130;
+export const APARTMENT_TABLE_MIN_WIDTH = 1240;
 
 interface IApartmentExpansion {
   toggle: (apartmentId: string) => void;
@@ -87,6 +91,16 @@ const buildDetailColumns = (
     track: "minmax(150px, 1fr)",
     header: APARTMENT_TABLE_HEADERS.STAGE,
     render: apartment => <ApartmentStageCell stages={stages} apartment={apartment} />,
+  },
+  {
+    id: "unitStatus",
+    track: "minmax(110px, 0.8fr)",
+    header: APARTMENT_TABLE_HEADERS.UNIT_STATUS,
+    render: apartment => (
+      <Box component="span" sx={apartment.unitStatus ? undefined : APARTMENT_COLUMN_STYLES.caption}>
+        {apartment.unitStatus || APARTMENT_COMMERCIAL_COPY.NONE}
+      </Box>
+    ),
   },
   {
     id: "quotation",

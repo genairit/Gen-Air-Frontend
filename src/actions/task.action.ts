@@ -4,17 +4,18 @@ import {
   snapshotTaskStatusAction,
 } from "./task-status-cache.action";
 
+import type {
+  ITaskCreation,
+  ITaskFollowUpInput,
+  TUpdateTaskPayload,
+} from "../interfaces/task.interface";
+
 import { taskService } from "../services/task.service";
 import { queryClient } from "../providers/query-client";
 import type { TaskStatusType } from "../constants/task.constant";
 import { getApiErrorMessage } from "../utilities/api-error.utility";
 import { QUERY_KEYS, QUERY_ROOTS } from "../constants/query-key.constant";
 import { AuthorizationContext } from "../managers/authorization-context.manager";
-import type {
-  ITaskCreation,
-  ITaskFollowUpInput,
-  TUpdateTaskPayload,
-} from "../interfaces/task.interface";
 
 export const refreshTaskQueriesAction = () =>
   Promise.all([
@@ -23,6 +24,8 @@ export const refreshTaskQueriesAction = () =>
     queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.TASK] }),
     queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.TASK_COUNTS] }),
     queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.TASK_TRANSITIONS] }),
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MY_OPEN_TASKS }),
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.NAV_COUNTS }),
   ]);
 
 const markUrgentWhenRequested = async (

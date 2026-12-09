@@ -10,6 +10,10 @@ import { toTelephoneHref } from "../../../utilities/phone.utility";
 import type { IApiCustomer } from "../../../interfaces/api.interface";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { CUSTOMER_OWN_CONTACT_COPY } from "../../../constants/customer-own-contact.constant";
+import {
+  toGmailComposeHref,
+  toWhatsAppHref,
+} from "../../../utilities/customer-quick-links.utility";
 
 interface ICustomerPrimaryContactCardProps {
   customer: IApiCustomer;
@@ -23,6 +27,8 @@ const CustomerPrimaryContactCard: FC<ICustomerPrimaryContactCardProps> = ({ cust
   const email = primary?.email ?? null;
   const phoneHref = phone ? toTelephoneHref(phone) : null;
   const emailHref = email ? `mailto:${email}` : null;
+  const gmailHref = toGmailComposeHref(email, customer.name);
+  const whatsAppHref = toWhatsAppHref(phone);
   const phoneValue = phone ?? CUSTOMER_OWN_CONTACT_COPY.EMPTY_PHONE;
   const emailValue = email ?? CUSTOMER_OWN_CONTACT_COPY.EMPTY_EMAIL;
   return (
@@ -45,6 +51,20 @@ const CustomerPrimaryContactCard: FC<ICustomerPrimaryContactCardProps> = ({ cust
           value={emailValue}
           label={CUSTOMER_OWN_CONTACT_COPY.EMAIL_LABEL}
         />
+        {gmailHref && (
+          <DetailTile
+            href={gmailHref}
+            label={CUSTOMER_OWN_CONTACT_COPY.GMAIL_LABEL}
+            value={CUSTOMER_OWN_CONTACT_COPY.GMAIL_VALUE}
+          />
+        )}
+        {whatsAppHref && (
+          <DetailTile
+            href={whatsAppHref}
+            label={CUSTOMER_OWN_CONTACT_COPY.WHATSAPP_LABEL}
+            value={CUSTOMER_OWN_CONTACT_COPY.WHATSAPP_VALUE}
+          />
+        )}
       </Box>
       {onEdit && (
         <Box sx={styles.row({ gap: "8px" })}>

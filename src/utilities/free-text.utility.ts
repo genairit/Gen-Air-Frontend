@@ -27,7 +27,7 @@ import type {
 import { REGEX_SANITIZATION } from "../constants/regex.constants";
 
 export const getFreeTextChipPalette = (
-  status: TFreeTextStatusType | null
+  status: TFreeTextStatusType | null,
 ): IFreeTextChipPalette => {
   if (status === null) {
     return FREE_TEXT_CHIP_PENDING;
@@ -45,7 +45,7 @@ export const getFreeTextChipLabel = (status: TFreeTextStatusType | null): string
 };
 
 export const buildFreeTextStatusMessage = (
-  summary: IFreeTextValidationSummary | null
+  summary: IFreeTextValidationSummary | null,
 ): string | null => {
   if (summary == null || summary.status === null) {
     return null;
@@ -170,7 +170,7 @@ export const shouldBackspaceEditPreviousWord = ({
 
 export const resolveWordStatuses = (
   words: string[],
-  segments: IFreeTextSegment[]
+  segments: IFreeTextSegment[],
 ): (TFreeTextStatusType | null)[] =>
   words.map((word, wordIndex) => {
     const segment = segments[wordIndex] ?? null;
@@ -217,6 +217,6 @@ export const selectPresentDivergentWords = ({
   const normalizedFieldWords = buildNormalizedWordSet(words);
 
   return (divergentWords ?? []).filter(divergentWord =>
-    normalizedFieldWords.has(normalizeFreeTextWord(divergentWord))
+    normalizedFieldWords.has(normalizeFreeTextWord(divergentWord)),
   );
 };

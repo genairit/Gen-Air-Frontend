@@ -165,7 +165,7 @@ for (const [initialStatus, nextStatus, expectedReviews] of [
   });
 }
 test("quotations belong to project navigation", () => {
-  assert.equal(getActiveNavigationId("/quotations/quotation-1"), "/");
+  assert.equal(getActiveNavigationId("/quotations/quotation-1"), "/quotations");
 });
 
 test("unsaved edits block navigation until the server accepts the save", async () => {
@@ -613,9 +613,15 @@ test("diagnostics hide without VRF equipment and display a missing condenser rat
   const { catalogueFixture } = await import("./quotation.fixture");
   const quotation = quotationFixture();
   const renderer = { value: null as ReturnType<typeof create> | null };
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  const view = () => (
+    <QueryClientProvider client={client}>
+      <QuotationDiagnostics quotation={quotation} />
+    </QueryClientProvider>
+  );
   try {
     await act(async () => {
-      renderer.value = create(<QuotationDiagnostics quotation={quotation} />);
+      renderer.value = create(view());
     });
     assert.equal(renderer.value!.toJSON(), null);
     quotation.sections = [
@@ -628,7 +634,7 @@ test("diagnostics hide without VRF equipment and display a missing condenser rat
       },
     ];
     await act(async () => {
-      renderer.value!.update(<QuotationDiagnostics quotation={quotation} />);
+      renderer.value!.update(view());
     });
     const content = JSON.stringify(renderer.value!.toJSON());
     assert.ok(content.includes("48000"));
@@ -1078,7 +1084,7 @@ test("quotation back links preserve the opening project and resolve direct links
   );
   assert.equal(
     getBackLinkTarget("/quotations/q1", { quotationReturnTo: "https://elsewhere.invalid" })?.to,
-    "/",
+    "/projects",
   );
   assert.equal(getBackLinkTarget("/projects/a1/quotations/new")?.to, "/projects/a1?tab=quotations");
   assert.equal(
@@ -1106,7 +1112,7 @@ for (const status of ["draft", "review", "approved"] as const) {
           ? { quotationReturnTo: sharedOrigin, buildingSearch: "?floor=3" }
           : null;
       const destinations = {
-        draft: "/",
+        draft: "/projects",
         review: "/projects/building?tab=quotations",
         approved: sharedOrigin,
       };

@@ -26,3 +26,19 @@ export const PROJECT_PAGE_STATUS_COPY = {
   NO_TRANSITIONS: "אין עדיין שינויי סטטוס",
   NO_MEMBERS: "לא הוקצו אנשי צוות לתיק",
 } as const;
+
+export const PROJECT_NOTE_COPY = {
+  LABEL: "הוספת הערה ליומן",
+  PLACEHOLDER: "מה קרה? שיחה עם הלקוח, החלטה, מה ממתינים לו…",
+  ADD: "הוספה ליומן",
+  ERROR: "שמירת ההערה נכשלה",
+  MAX_LENGTH: 500,
+} as const;
+
+export const PROJECT_TIMELINE_COPY = {
+  stage: "שלב",
+  task: "משימה",
+  quotation: "הצעה",
+  note: "הערה",
+  SYSTEM: "המערכת",
+} as const;

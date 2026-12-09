@@ -15,6 +15,13 @@ export const useStyles = () =>
       border: `1px solid ${theme.glass.rim}`,
       backgroundColor: theme.glass.strong,
     },
+    spacer: { flex: 1 },
+    titleBlock: { minWidth: 0, display: "flex", flexDirection: "column" },
+    subtitle: {
+      fontSize: 12,
+      color: theme.palette.textMuted,
+      "@media (max-width: 700px)": { display: "none" },
+    },
     title: {
       margin: 0,
       fontSize: 16,

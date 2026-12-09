@@ -6,8 +6,15 @@ import QuotationDecimalInput from "./QuotationDecimalInput";
 import QuotationLinkedControl from "./QuotationLinkedControl";
 import { quotationLineMoney } from "../../../utilities/quotation.utility";
 import { useFocusAddedInput } from "../../../hooks/focus-added-input.hook";
+import { isCreditLine } from "../../../utilities/quotation-credit.utility";
+import { isOptionLine } from "../../../utilities/quotation-document.utility";
 import type { IQuotationLine } from "../../../interfaces/quotation.interface";
+import { useDeveloperPercent } from "../../../contexts/quotation-pricing.context";
+import { markAddedWords } from "../../../utilities/quotation-description.utility";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
+import { QUOTATION_NO_SELL, QUOTATION_NO_SELL_COPY } from "../../../constants/quotation.constant";
+
+const OPTION_LINE_NOTE = "אופציה · כמות 0 – בהצעה יופיע רק מחיר ליחידה, לא נכנס לסה״כ";
 
 interface IQuotationItemRowProps {
   readOnly: boolean;
@@ -33,11 +40,24 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
   const quantityRef = useFocusAddedInput(focusQuantity, onQuantityFocused);
   const parent = line.parentItemId ? items.find(item => item.id === line.parentItemId) : null;
   const showFields = !readOnly && !expanded;
-  const amount = quotationLineMoney(line);
+  const developerPercent = useDeveloperPercent();
+  const amount = quotationLineMoney(line, developerPercent);
   const price = `${quotationDecimalInput(line.quotedPrice)} ₪`;
   const unitCount = quotationDecimalInput(line.quantity);
   const priceNeedsReview = !line.quotedPrice.trim() || Number(line.quotedPrice) === 0;
   const label = line.description || line.sku;
+  const addedWords = markAddedWords(line.catalogueDescription, line.description, line.sku);
+  const labelContent = addedWords
+    ? addedWords.map((segment, index) =>
+        segment.added ? (
+          <Box key={index} component="strong">
+            {segment.text}
+          </Box>
+        ) : (
+          segment.text
+        ),
+      )
+    : label;
   const details = [
     line.location,
     line.circuit && `מעגל ${line.circuit}`,
@@ -49,10 +69,19 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
     .join(" · ");
   return (
     <>
-      <Box component="tr" className={styles.item} data-role={line.equipmentRole}>
+      <Box
+        component="tr"
+        className={styles.item}
+        data-role={line.equipmentRole}
+        data-missing-price={
+          !readOnly &&
+          ((priceNeedsReview && Number(line.quantity) > 0) ||
+            line.catalogueStatus === QUOTATION_NO_SELL)
+        }
+      >
         <Box scope="row" component="th">
           {readOnly ? (
-            <Box component="span">{label}</Box>
+            <Box component="span">{labelContent}</Box>
           ) : (
             <Box
               type="button"
@@ -64,7 +93,7 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
               onClick={() => setExpanded(!expanded)}
               aria-controls={`line-details-${line.id}`}
             >
-              {label}
+              {labelContent}
               <Box component="span" aria-hidden="true">
                 {expanded ? "▴" : "▾"}
               </Box>
@@ -75,6 +104,7 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
               {line.sku}
             </Box>
           </Box>
+          {isOptionLine(line) && <Box component="small">{OPTION_LINE_NOTE}</Box>}
           {details && <Box component="small">{details}</Box>}
           {line.capacityBtu && (
             <Box component="small">
@@ -96,7 +126,6 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
           {showFields && !parent ? (
             <QuotationDecimalInput
               caption=""
-              min="0.0001"
               type="number"
               step="0.0001"
               ref={quantityRef}
@@ -113,17 +142,20 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
         <Box component="td">
           {showFields ? (
             <QuotationDecimalInput
-              min="0"
               caption=""
               type="number"
               step="0.0001"
               label="מחיר ליחידה"
               disabled={disabled}
               value={line.quotedPrice}
+              min={isCreditLine(line) ? undefined : "0"}
               onChange={event => onChange({ ...line, quotedPrice: event.target.value })}
             />
           ) : (
             <Box component="bdi">{price}</Box>
+          )}
+          {!readOnly && line.catalogueStatus === QUOTATION_NO_SELL && (
+            <Box component="small">{QUOTATION_NO_SELL_COPY}</Box>
           )}
           {!readOnly && priceNeedsReview && <Box component="small">בדקו מחיר יחידה</Box>}
         </Box>

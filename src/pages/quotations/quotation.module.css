@@ -1037,3 +1037,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* a priced line with no unit price: red row until it is filled in (prototype "missing") */
+.item[data-missing-price="true"] {
+  background: #fff2f2;
+}
