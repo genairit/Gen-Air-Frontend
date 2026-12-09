@@ -34,6 +34,7 @@ interface IBoardToolbarProps {
   nameSort?: NameSort;
   canUseAirflow: boolean;
   typeFilter: IBoardFilter;
+  phaseFilter: IBoardFilter;
   canCreateProject: boolean;
   initialProjectTypeId?: string;
   onSearchChange: (search: string) => void;
@@ -51,6 +52,7 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
   nameSort,
   onSortChange,
   typeFilter,
+  phaseFilter,
   statusFilter,
   onSearchChange,
   canCreateProject,
@@ -132,6 +134,19 @@ const BoardToolbar: FC<IBoardToolbarProps> = ({
           ariaLabel={BOARD_COPY.TYPE_FILTER}
           activeId={typeFilter.selectedId ?? ""}
           items={typeFilter.options.map(option => ({ id: String(option.id), label: option.label }))}
+        />
+      </Box>
+      <Box sx={{ width: "100%", minWidth: 0 }}>
+        <Tabs
+          isScrollable
+          variant={TABS_VARIANTS.PILLS}
+          onChange={phaseFilter.onChange}
+          ariaLabel={BOARD_COPY.PHASE_FILTER}
+          activeId={phaseFilter.selectedId ?? ""}
+          items={phaseFilter.options.map(option => ({
+            id: String(option.id),
+            label: option.label,
+          }))}
         />
       </Box>
     </Box>

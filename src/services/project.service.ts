@@ -12,7 +12,8 @@ import { API_ENDPOINTS, API_PAGE_SIZE } from "../constants/api.constant";
 import type { ProjectPhaseType } from "../constants/project-phase.constant";
 import { isApiProject, isCursorPageOf, isProjectStageCounts } from "../utilities/guards/api.guard";
 
-const toQueryParams = ({ search, managerId, projectTypeId, archived }: IProjectQuery) => ({
+const toQueryParams = ({ search, managerId, projectTypeId, archived, phase }: IProjectQuery) => ({
+  phase: phase ?? undefined,
   search: search.trim() || null,
   managerId,
   projectTypeId,

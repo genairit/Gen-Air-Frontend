@@ -4,6 +4,11 @@ import {
   useProjectStageCountsQuery,
 } from "../../hooks/queries/project.query";
 
+import {
+  PROJECT_PHASE_OPTIONS,
+  type ProjectPhaseType,
+} from "../../constants/project-phase.constant";
+
 import { useState } from "react";
 import BoardJenny from "./components/BoardJenny";
 import { useSearchParams } from "react-router-dom";
@@ -18,8 +23,8 @@ import { useDebouncedValue } from "../../hooks/debounced-value.hook";
 import { ALL_STAGES_TILE_ID } from "../../constants/stage-tile.constant";
 import { toKindGroupOptions } from "../../utilities/project-phase.utility";
 import type { IProjectQuery } from "../../interfaces/api-request.interface";
-import { ALL_OPTION_ID, BOARD_FILTER_ALL } from "../../constants/board.constant";
 import { toStageFilter, toStageFilterOptions } from "../../utilities/stage-tile.utility";
+import { BOARD_COPY, ALL_OPTION_ID, BOARD_FILTER_ALL } from "../../constants/board.constant";
 
 const BoardPage = () => {
   const [params, setParams] = useSearchParams();
@@ -29,12 +34,14 @@ const BoardPage = () => {
   const [search, setSearch] = useState("");
   const [archived, setArchived] = useState(false);
   const [typeFilterId, setTypeFilterId] = useState<string | null>(null);
+  const [phase, setPhase] = useState<ProjectPhaseType | null>(null);
   const [selectedStageId, setSelectedStageId] = useState<string>(ALL_STAGES_TILE_ID);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
 
   const query: IProjectQuery = {
     search: debouncedSearch,
     managerId: null,
+    phase,
     projectTypeId: typeFilterId,
     archived,
   };
@@ -73,6 +80,11 @@ const BoardPage = () => {
         items: toStageFilterOptions(stages, counts),
         value: selectedStageId,
         onChange: id => setSelectedStageId(id ?? ALL_STAGES_TILE_ID),
+      }}
+      phaseFilter={{
+        options: withAllOption(BOARD_COPY.ALL_PHASES, PROJECT_PHASE_OPTIONS),
+        selectedId: phase ?? ALL_OPTION_ID,
+        onChange: id => setPhase((id || null) as ProjectPhaseType | null),
       }}
       onSortChange={next =>
         setParams(
