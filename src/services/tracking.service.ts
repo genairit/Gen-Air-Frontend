@@ -23,8 +23,10 @@ const isTracking = (value: unknown): value is ITracking =>
   isArrayOf(isQuotationRow)(value.quotations);
 
 class TrackingService {
-  async get() {
-    const response = await httpClient.get<unknown>(API_ENDPOINTS.TRACKING);
+  async get(range: { from?: string; to?: string } = {}) {
+    const response = await httpClient.get<unknown>(API_ENDPOINTS.TRACKING, {
+      params: { from: range.from || undefined, to: range.to || undefined },
+    });
     return ensureResponse(API_ENDPOINTS.TRACKING, response.data, isTracking);
   }
 }
