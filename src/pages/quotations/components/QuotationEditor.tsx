@@ -29,12 +29,14 @@ import QuotationDelete from "./QuotationDelete";
 import Card from "../../../components/Card/Card";
 import { useQuery } from "@tanstack/react-query";
 import QuotationSummary from "./QuotationSummary";
+import QuotationMoreMenu from "./QuotationMoreMenu";
 import QuotationPayments from "./QuotationPayments";
 import QuotationOpenOrder from "./QuotationOpenOrder";
 import QuotationWorkspace from "./QuotationWorkspace";
 import QuotationLeaveGuard from "./QuotationLeaveGuard";
 import QuotationRoomWizard from "./QuotationRoomWizard";
 import QuotationDiagnostics from "./QuotationDiagnostics";
+import QuotationDetailsPanel from "./QuotationDetailsPanel";
 import { useLocation, useNavigate } from "react-router-dom";
 import QuotationDecimalInput from "./QuotationDecimalInput";
 import BackLink from "../../../components/BackLink/BackLink";
@@ -62,13 +64,16 @@ import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { QUOTATION_STATUS } from "../../../constants/quotation.constant";
 import { useQuotationEditor } from "../../../hooks/quotation-editor.hook";
 import { useHashTargetFocus } from "../../../hooks/hash-target-focus.hook";
+import { QUOTATION_MORE_COPY } from "../../../constants/quotation.constant";
 import { useQuotationRebrand } from "../../../hooks/quotation-rebrand.hook";
 import { APP_SETTING_LIST_KEYS } from "../../../constants/app-setting.constant";
 import QuotationCustomerPaymentDefault from "./QuotationCustomerPaymentDefault";
 import { buildQuotationClonePath } from "../../../constants/navigation.constant";
+import { buildQuotationPath } from "../../../utilities/route.utility";
 import { QUOTATION_LIFECYCLE_COPY } from "../../../constants/quotation.constant";
 import { TASK_QUOTATION_COPY } from "../../../constants/task-quotation.constant";
 import { SessionRequestManager } from "../../../managers/session-request.manager";
+import type { IChoiceMenuOption } from "../../../components/ChoiceMenu/ChoiceMenu";
 import { Box, Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { useQuotationPublication } from "../../../hooks/quotation-publication.hook";
 import { QUOTATION_DETAIL_HEADING_ID } from "../../../constants/quotation.constant";
@@ -358,6 +363,47 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const rejectionAction = canReject ? requestRejection : null;
   const changeSalesAgent = (salesAgentId: string | null): void =>
     update({ ...quotation, salesAgentId });
+  const moreOptions: IChoiceMenuOption[] = [
+    ...(canClone &&
+    quotation.brands.length === 1 &&
+    quotation.sections.some(section => section.brand === quotation.brands[0])
+      ? [
+          {
+            id: "clone",
+            disabled: blocked,
+            label: QUOTATION_MORE_COPY.CLONE,
+            onSelect: () =>
+              navigate(buildQuotationClonePath(quotation.id), { state: location.state }),
+          },
+        ]
+      : []),
+    ...(canExport
+      ? [
+          {
+            id: "excel",
+            onSelect: sheet.downloadExcel,
+            disabled: blocked || sheet.busy,
+            label: sheet.busy ? QUOTATION_SHEET_COPY.EXCEL_BUSY : QUOTATION_SHEET_COPY.EXCEL,
+          },
+          {
+            id: "finance",
+            label: QUOTATION_SHEET_COPY.FINANCE,
+            onSelect: sheet.copyForFinance,
+            disabled: blocked || sheet.busy,
+          },
+        ]
+      : []),
+    ...(quotation.fromQuotationId
+      ? [
+          {
+            id: "original",
+            label: QUOTATION_MORE_COPY.ORIGINAL,
+            onSelect: () => navigate(buildQuotationPath(quotation.fromQuotationId ?? "")),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <Box component="main" className={styles.editorPage}>
       <Card depth="flat">
@@ -402,18 +448,6 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
                     }}
                   />
                 )}
-              {canClone &&
-                quotation.brands.length === 1 &&
-                quotation.sections.some(section => section.brand === quotation.brands[0]) && (
-                  <Button
-                    disabled={blocked}
-                    text="צור העתק לחברה אחרת"
-                    variant={BUTTON_VARIANTS.NEUTRAL}
-                    onClick={() =>
-                      navigate(buildQuotationClonePath(quotation.id), { state: location.state })
-                    }
-                  />
-                )}
               {canExport && (
                 <Button
                   onClick={pdf.download}
@@ -422,22 +456,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
                   text={pdf.busy ? "מכין PDF..." : "ייצוא PDF"}
                 />
               )}
-              {canExport && (
-                <Button
-                  onClick={sheet.downloadExcel}
-                  disabled={blocked || sheet.busy}
-                  variant={BUTTON_VARIANTS.NEUTRAL}
-                  text={sheet.busy ? QUOTATION_SHEET_COPY.EXCEL_BUSY : QUOTATION_SHEET_COPY.EXCEL}
-                />
-              )}
-              {canExport && (
-                <Button
-                  onClick={sheet.copyForFinance}
-                  disabled={blocked || sheet.busy}
-                  variant={BUTTON_VARIANTS.NEUTRAL}
-                  text={QUOTATION_SHEET_COPY.FINANCE}
-                />
-              )}
+              <QuotationMoreMenu options={moreOptions} />
               {canCancel &&
                 quotation.status === QUOTATION_STATUS.APPROVED &&
                 quotation.kind !== QUOTATION_KIND.ORDER && (
@@ -779,6 +798,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
           }
         />
       )}
+      <QuotationDetailsPanel quotation={quotation} />
       <QuotationLog id={quotation.id} version={quotation.version} />
       <QuotationSummary
         blocked={blocked}

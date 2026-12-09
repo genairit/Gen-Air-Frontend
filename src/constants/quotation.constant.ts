@@ -225,3 +225,20 @@ export const QUOTATION_LOG_COPY = {
     restore: "שוחזרה",
   },
 } as const;
+
+export const QUOTATION_MORE_COPY = {
+  LABEL: "עוד פעולות",
+  CLONE: "צור העתק לחברה אחרת",
+  ORIGINAL: "ההצעה המקורית",
+} as const;
+
+export const QUOTATION_DETAILS_COPY = {
+  TITLE: "פרטי הצעה",
+  OPEN: "הצגה",
+  CLOSE: "סגירה",
+  NONE: "—",
+  PAYMENT: "תנאי תשלום",
+  DISCOUNT: "הנחה",
+  DEVELOPER: "רווח יזם",
+  AGENT: "סוכן",
+} as const;
