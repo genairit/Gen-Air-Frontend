@@ -25,15 +25,17 @@ export const APP_NAVIGATION_ITEMS: INavigationItem[] = [
   { id: ROUTE_PATHS.SETTINGS, label: "הגדרות", icon: ICON_NAMES.SETTINGS },
 ];
 
+const MOBILE_PRIMARY_IDS: string[] = [
+  ROUTE_PATHS.HOME,
+  ROUTE_PATHS.TASKS,
+  ROUTE_PATHS.BOARD,
+  ROUTE_PATHS.QUOTATIONS,
+];
+
+/** The phone bar shows the four daily pages; everything else (and the exit) goes to the "עוד" sheet. */
 export const MOBILE_NAVIGATION_ITEMS: INavigationItem[] = [
-  { id: ROUTE_PATHS.HOME, label: "התיקים שלי", icon: ICON_NAMES.HOME },
-  { id: ROUTE_PATHS.TASKS, label: "משימות", icon: ICON_NAMES.TASKS },
-  { id: ROUTE_PATHS.BOARD, label: "פרויקטים", icon: ICON_NAMES.PROJECTS },
-  { id: ROUTE_PATHS.CUSTOMERS, label: "לקוחות", icon: ICON_NAMES.CUSTOMER },
-  { id: ROUTE_PATHS.CONTACTS, label: "אנשי קשר", icon: ICON_NAMES.CONTACTS },
-  { id: ROUTE_PATHS.CATALOGUE, label: "כרטיס פריט", icon: ICON_NAMES.HVAC },
-  { id: ROUTE_PATHS.EMPLOYEES, label: "עובדים", icon: ICON_NAMES.CONTACTS },
-  { id: ROUTE_PATHS.SETTINGS, label: "הגדרות", icon: ICON_NAMES.SETTINGS },
+  ...MOBILE_PRIMARY_IDS.flatMap(id => APP_NAVIGATION_ITEMS.filter(item => item.id === id)),
+  ...APP_NAVIGATION_ITEMS.filter(item => !MOBILE_PRIMARY_IDS.includes(item.id)),
   { id: ROUTE_PATHS.LOGIN, label: "יציאה", icon: ICON_NAMES.LOGOUT },
 ];
 
