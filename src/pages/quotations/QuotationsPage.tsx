@@ -15,6 +15,7 @@ import {
   OPEN_TAB_MIN_ROWS,
   QUOTATION_LIST_COPY,
   QUOTATION_LIST_TABS,
+  NEW_QUOTATION_POPUP_COPY,
   QUOTATION_LIST_TAB_ORDER,
   QUOTATION_LIST_MIN_WIDTH,
   QUOTATION_LIST_TAB_LABELS,
@@ -28,13 +29,17 @@ import Card from "../../components/Card/Card";
 import Chip from "../../components/Chip/Chip";
 import { useNavigate } from "react-router-dom";
 import { Box, useMediaQuery } from "@mui/material";
+import Button from "../../components/Button/Button";
 import CheckBox from "../../components/CheckBox/CheckBox";
 import { formatDate } from "../../utilities/date.utility";
+import { useSessionUser } from "../../store/session.store";
 import { QUOTATIONS_STYLES } from "./QuotationsPage.style";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import TextField from "../../components/TextField/TextField";
 import DataTable from "../../components/DataTable/DataTable";
 import { ROUTE_PATHS } from "../../constants/routes.constant";
+import { PERMISSIONS } from "../../constants/permission.constant";
+import { hasPermission } from "../../utilities/permission.utility";
 import { buildQuotationPath } from "../../utilities/route.utility";
 import InlineError from "../../components/InlineError/InlineError";
 import { useScrollReached } from "../../hooks/scroll-reached.hook";
@@ -45,6 +50,7 @@ import { MOBILE_LAYOUT_QUERY } from "../../constants/layout.constant";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import type { IQuotation } from "../../interfaces/quotation.interface";
+import NewQuotationProjectPopup from "./components/NewQuotationProjectPopup";
 import { QUOTATION_STATUS_LABELS } from "../../constants/quotation.constant";
 import type { IDataTableColumn } from "../../interfaces/data-table.interface";
 import type { QuotationListTabType } from "../../constants/quotation-list.constant";
@@ -115,6 +121,8 @@ const QuotationsPage = () => {
   const [tab, setTab] = useState<QuotationListTabType>(QUOTATION_LIST_TABS.OPEN);
   const [mine, setMine] = useState(false);
   const [archived, setArchived] = useState(false);
+  const [isNewOpen, setIsNewOpen] = useState(false);
+  const canCreate = hasPermission(useSessionUser(), PERMISSIONS.QUOTATIONS_CREATE);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const listQuery = useQuotationListQuery(debouncedSearch, tabToServerStatus(tab), mine, archived);
   const countsQuery = useQuotationStatusCountsQuery(debouncedSearch, mine, archived);
@@ -150,6 +158,14 @@ const QuotationsPage = () => {
       <Box sx={styles.spacedRow}>
         <Tabs items={tabs} activeId={tab} onChange={id => setTab(id as QuotationListTabType)} />
         <Box sx={QUOTATIONS_STYLES.searchActions}>
+          {canCreate && (
+            <Button
+              size="compact"
+              icon={ICON_NAMES.ADD}
+              onClick={() => setIsNewOpen(true)}
+              text={NEW_QUOTATION_POPUP_COPY.BUTTON}
+            />
+          )}
           <CheckBox value={mine} onChange={setMine} text={QUOTATION_LIST_COPY.MINE} />
           <CheckBox value={archived} onChange={setArchived} text={QUOTATION_LIST_COPY.ARCHIVE} />
           <Box sx={QUOTATIONS_STYLES.search}>
@@ -164,6 +180,7 @@ const QuotationsPage = () => {
           </Box>
         </Box>
       </Box>
+      {isNewOpen && <NewQuotationProjectPopup onClose={() => setIsNewOpen(false)} />}
       {queryError && <InlineError message={getApiErrorMessage(queryError)} />}
       {listQuery.isPending && <LoadingState label={QUOTATION_LIST_COPY.LOADING} />}
       {listQuery.isSuccess && rows.length === 0 && !hasNextPage && (

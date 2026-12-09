@@ -34,6 +34,14 @@ export const QUOTATION_STATUS_DOT_COLORS: Record<TQuotationStatus, string> = {
   cancelled: theme.palette.danger,
 };
 
+export const NEW_QUOTATION_POPUP_COPY = {
+  TITLE: "הצעה חדשה: באיזה תיק?",
+  SEARCH: "חיפוש תיק לפי שם, קוד, כתובת או לקוח",
+  EMPTY: "לא נמצא תיק מתאים",
+  CANCEL: "ביטול",
+  BUTTON: "הצעה חדשה",
+} as const;
+
 export const QUOTATION_LIST_COPY = {
   SEARCH_PLACEHOLDER: "חיפוש מספר, לקוח, פרויקט",
   MINE: "שלי",
