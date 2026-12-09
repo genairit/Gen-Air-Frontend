@@ -139,6 +139,9 @@ export const BOQ_STEPS = [
 ] as const;
 
 export const BOQ_WORKFLOW_COPY = {
+  SKETCH_APPROVE: "אישור סקיצה",
+  SKETCH_APPROVED: "הסקיצה אושרה",
+  SKETCH_REOPEN: "פתיחת הסקיצה מחדש",
   STEPS_LABEL: "שלבי כתב הכמויות",
   NEXT: "לשלב הבא",
   NOTES: "דגשים",

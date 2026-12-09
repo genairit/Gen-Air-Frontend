@@ -123,6 +123,7 @@ export interface IBoqEstimateData {
   openPrice?: string[];
   scale?: "1:50" | "1:100";
   questions?: IBoqQuestion[];
+  sketch?: { approved: boolean; approvedAt?: string };
   params?: Partial<IBoqParams>;
   projPrices?: TBoqProjectPrices;
   smoke?: { margin?: number; rows?: ISmokeRow[] };

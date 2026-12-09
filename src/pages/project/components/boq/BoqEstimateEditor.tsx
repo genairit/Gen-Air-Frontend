@@ -210,6 +210,31 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
             onChange={notes => setData({ ...data, notes })}
           />
         </Box>
+        <Box sx={styles.row({ gap: "8px" })}>
+          {data.sketch?.approved && <Box component="b">{BOQ_WORKFLOW_COPY.SKETCH_APPROVED}</Box>}
+          {canManage && (
+            <Button
+              size={BUTTON_SIZES.COMPACT}
+              variant={BUTTON_VARIANTS.SECONDARY}
+              text={
+                data.sketch?.approved
+                  ? BOQ_WORKFLOW_COPY.SKETCH_REOPEN
+                  : BOQ_WORKFLOW_COPY.SKETCH_APPROVE
+              }
+              onClick={() =>
+                setData(
+                  data.sketch?.approved
+                    ? { ...data, sketch: { approved: false } }
+                    : {
+                        ...data,
+                        step: Math.max(data.step ?? 1, 7),
+                        sketch: { approved: true, approvedAt: new Date().toISOString() },
+                      },
+                )
+              }
+            />
+          )}
+        </Box>
         <BoqWorkflow
           step={data.step ?? 1}
           disabled={!canManage}
