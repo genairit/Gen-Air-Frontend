@@ -10,12 +10,13 @@ import { useSearchParams } from "react-router-dom";
 import BoardToolbar from "./components/BoardToolbar";
 import ProjectCards from "./components/ProjectCards";
 import { useSessionUser } from "../../store/session.store";
+import { withAllOption } from "../../utilities/option.utility";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import { hasPermission } from "../../utilities/permission.utility";
 import { SEARCH_DEBOUNCE_MS } from "../../constants/search.constant";
 import { useDebouncedValue } from "../../hooks/debounced-value.hook";
 import { ALL_STAGES_TILE_ID } from "../../constants/stage-tile.constant";
-import { toOptions, withAllOption } from "../../utilities/option.utility";
+import { toKindGroupOptions } from "../../utilities/project-phase.utility";
 import type { IProjectQuery } from "../../interfaces/api-request.interface";
 import { ALL_OPTION_ID, BOARD_FILTER_ALL } from "../../constants/board.constant";
 import { toStageFilter, toStageFilterOptions } from "../../utilities/stage-tile.utility";
@@ -45,7 +46,10 @@ const BoardPage = () => {
   const stages = stagesQuery.data ?? [];
   const counts = countsQuery.data ?? null;
   const stageId = toStageFilter(selectedStageId);
-  const typeOptions = withAllOption(BOARD_FILTER_ALL.TYPES, toOptions(typesQuery.data ?? []));
+  const typeOptions = withAllOption(
+    BOARD_FILTER_ALL.TYPES,
+    toKindGroupOptions(typesQuery.data ?? []),
+  );
 
   const selectedBuilding = typesQuery.data?.find(
     type => type.canHaveApartments && type.id === typeFilterId,
