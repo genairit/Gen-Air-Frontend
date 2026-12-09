@@ -261,8 +261,14 @@ export const toTaskQuery = (filterId: string, search: string): ITaskQuery => ({
   status: isTaskStatus(filterId) ? filterId : null,
 });
 
-export const toSortedTaskQuery = ({ filterId, search, sort }: ITaskTableQuery): ITaskQuery => ({
+export const toSortedTaskQuery = ({
+  filterId,
+  search,
+  sort,
+  taskType = null,
+}: ITaskTableQuery): ITaskQuery => ({
   ...toTaskQuery(filterId, search.trim()),
+  ...(taskType ? { taskType } : {}),
   sort,
 });
 

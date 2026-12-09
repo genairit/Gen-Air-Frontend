@@ -71,6 +71,7 @@ export interface ITaskQuery {
   isUrgent?: boolean | null;
   customerId?: string | null;
   assigneeId?: string | null;
+  taskType?: TaskType | null;
   unassigned?: boolean | null;
   status?: TaskStatusType | null;
 }
@@ -79,6 +80,7 @@ export interface ITaskTableQuery {
   search: string;
   filterId: string;
   sort: TaskSortType;
+  taskType?: TaskType | null;
 }
 
 export interface ITaskSummary {

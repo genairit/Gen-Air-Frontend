@@ -96,6 +96,11 @@ export const EMPTY_TASK_FORM: ITaskFormValues = {
   assigneeOptionId: POOL_ASSIGNEE_ID,
 };
 
+export const TASK_TYPE_FILTER_COPY = {
+  LABEL: "סוג משימה",
+  ALL: "כל הסוגים",
+} as const;
+
 export const TASKS_PAGE_COPY = {
   SEARCH_LABEL: "חיפוש משימות",
   FILTER_LABEL: "סינון משימות",
