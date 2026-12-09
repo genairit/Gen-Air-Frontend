@@ -68,7 +68,6 @@ const DriveNameCheckNotice: FC<IDriveNameCheckNoticeProps> = ({ projectId }) => 
           ]}
         />
       )}
-      <Box aria-hidden sx={styles.caption} />
     </>
   );
 };
