@@ -15,6 +15,7 @@ import {
 import {
   MY_CASES_COPY,
   FOLLOW_UP_COPY,
+  BOQ_QUEUE_COPY,
   PLAN_QUEUE_COPY,
   APPROVAL_QUEUE_COPY,
   MY_CASE_SECTION_ORDER,
@@ -56,6 +57,7 @@ import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { PROJECT_TABS } from "../../constants/project-workspace.constant";
 import { useQuotationListQuery } from "../../hooks/queries/quotation.query";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
+import { useAllBoqEstimatesQuery } from "../../hooks/queries/boq-estimate.query";
 import { GLOBAL_SEARCH_SHORTCUT_KEY } from "../../constants/global-search.constant";
 import { DRAWING_STATUS_LABELS } from "../../constants/engineering-drawing.constant";
 import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
@@ -83,6 +85,10 @@ const MyCasesPage = () => {
     plan => plan.submitterName === myName && !["executing", "complete"].includes(plan.status),
   );
   const checkPlans = canApprovePlans ? plans.filter(plan => plan.status === "accepted") : [];
+  const canReadBoqs = hasPermission(sessionUser, PERMISSIONS.PROJECT_BOQ_READ);
+  const openQuestionBoqs = (useAllBoqEstimatesQuery({ enabled: canReadBoqs }).data ?? []).filter(
+    boq => boq.openQuestions > 0,
+  );
   const planBlocks = [
     { id: "mine", title: PLAN_QUEUE_COPY.MINE_TITLE, items: myPlans },
     { id: "check", title: PLAN_QUEUE_COPY.CHECK_TITLE, items: checkPlans },
@@ -204,6 +210,32 @@ const MyCasesPage = () => {
           ))}
         </Card>
       ))}
+
+      {openQuestionBoqs.length > 0 && (
+        <Card gap="8px" ariaLabel={BOQ_QUEUE_COPY.TITLE}>
+          <Box sx={styles.sectionHeader}>
+            <Box component="b" sx={styles.sectionTitle}>
+              {BOQ_QUEUE_COPY.TITLE}
+            </Box>
+            <Chip variant={CHIP_VARIANTS.PLAIN} label={`${openQuestionBoqs.length}`} />
+          </Box>
+          {openQuestionBoqs.map(boq => (
+            <Box key={boq.id} sx={styles.caseRow}>
+              <Box
+                type="button"
+                component="button"
+                sx={styles.caseHead}
+                onClick={() => navigate(buildProjectTabPath(boq.projectId, PROJECT_TABS.boq.id))}
+              >
+                <Box sx={styles.caseTitle}>{boq.name}</Box>
+                <Box sx={styles.casePlace}>
+                  {boq.projectName ?? ""} · {boq.openQuestions} {BOQ_QUEUE_COPY.OPEN}
+                </Box>
+              </Box>
+            </Box>
+          ))}
+        </Card>
+      )}
 
       {followUps.length > 0 && (
         <Card gap="8px">

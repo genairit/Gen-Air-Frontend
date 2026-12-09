@@ -24,6 +24,11 @@ export const PLAN_QUEUE_COPY = {
   VERSION: "גרסה",
 } as const;
 
+export const BOQ_QUEUE_COPY = {
+  TITLE: "שאלות פתוחות בכתבי כמויות",
+  OPEN: "שאלות פתוחות",
+} as const;
+
 export const APPROVAL_QUEUE_COPY = {
   TITLE: "הצעות שמחכות לאישור",
   HINT: "ממתינה לאישור",

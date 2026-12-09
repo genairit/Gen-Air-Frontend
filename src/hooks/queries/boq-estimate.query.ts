@@ -12,8 +12,9 @@ import { boqEstimateService } from "../../services/boq-estimate.service";
 import { BOQ_PREVIEW_DELAY_MS } from "../../constants/boq-estimate.constant";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 
-export const useAllBoqEstimatesQuery = () =>
+export const useAllBoqEstimatesQuery = ({ enabled = true }: { enabled?: boolean } = {}) =>
   useQuery({
+    enabled,
     queryKey: QUERY_KEYS.boqEstimatesAll(),
     queryFn: () => boqEstimateService.listAll(),
   });
