@@ -214,8 +214,7 @@ const ApartmentExpandedPanel: FC<IApartmentExpandedPanelProps> = ({
         </Field>
         {isNotesOpen && (
           <ApartmentNotesDialog
-            notes={apartment.notes}
-            apartmentId={apartment.id}
+            apartment={apartment}
             onClose={() => setIsNotesOpen(false)}
           />
         )}

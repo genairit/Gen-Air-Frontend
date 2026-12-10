@@ -1,3 +1,9 @@
+import {
+  buildTaskPath,
+  buildProjectPath,
+  buildProjectTabPath,
+} from "../../utilities/route.utility";
+
 import type { FC } from "react";
 import Card from "../Card/Card";
 import Chip from "../Chip/Chip";
@@ -16,11 +22,6 @@ import { BUTTON_VARIANTS } from "../Button/constants/button.constants";
 import ProjectChecklist from "../../pages/project/components/ProjectChecklist";
 import { CASE_DRAWER_COPY, CASE_DRAWER_SLOTS } from "../../constants/case-drawer.constant";
 import { TASK_TYPES, TASK_TYPE_LABELS, type TaskType } from "../../constants/task-type.constant";
-import {
-  buildTaskPath,
-  buildProjectPath,
-  buildProjectTabPath,
-} from "../../utilities/route.utility";
 
 interface ICaseDrawerProps {
   projectId: string;
@@ -71,7 +72,7 @@ const CaseDrawer: FC<ICaseDrawerProps> = ({ projectId, onClose }) => {
       open
       anchor="left"
       onClose={onClose}
-      PaperProps={{ sx: { width: { xs: "100%", sm: 460 } } }}
+      slotProps={{ paper: { sx: { width: { xs: "100%", sm: 460 } } } }}
     >
       <Box
         role="dialog"

@@ -1,5 +1,5 @@
-import type { FC } from "react";
 import { Box } from "@mui/material";
+import type { FC, ReactElement } from "react";
 import { usePageStyles } from "../page.style";
 import Card from "../../components/Card/Card";
 import DataTable from "../../components/DataTable/DataTable";
@@ -19,7 +19,7 @@ const month = (value: string) => value.split("-").reverse().join("/");
 const planLabel = (status: string) =>
   (DRAWING_STATUS_LABELS as Record<string, string | undefined>)[status] ?? status;
 
-const section = (title: string, empty: boolean, table: JSX.Element) => (
+const section = (title: string, empty: boolean, table: ReactElement) => (
   <Box key={title} sx={{ minWidth: 0 }}>
     <Box component="h3" sx={{ margin: "0 0 8px" }}>
       {title}

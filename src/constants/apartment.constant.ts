@@ -91,8 +91,8 @@ export const APARTMENT_TABLE_HEADERS = {
 } as const;
 
 export const APARTMENT_ROW_COPY = {
-  NOTES_EDIT_TITLE: "הערות לדירה",
-  NOTES_EDIT: "עריכת הערות",
+  NOTES_EDIT_TITLE: "הנמכה והערות לדירה",
+  NOTES_EDIT: "עריכת הנמכה והערות",
   NOTES_SAVE: "שמירה",
   NOTES_CANCEL: "ביטול",
   ATTENTION: "שימו לב",

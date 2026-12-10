@@ -45,7 +45,7 @@ export const CATALOGUE_COLUMNS: IDataTableColumn<ICatalogueItem>[] = [
     id: "system",
     header: catalogueColumnHeading("מערכת"),
     track: "minmax(80px, 1fr)",
-    render: row => <bdi>{row.directorySystem || "—"}</bdi>,
+    render: row => <Box component="bdi">{row.directorySystem || "—"}</Box>,
   },
   {
     id: "capacity",

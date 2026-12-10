@@ -96,9 +96,9 @@ const ProjectTaskInline: FC<IProjectTaskInlineProps> = ({
               disabled={status.isPending}
               text={TASK_STATUS_LABELS[value]}
               variant={task.status === value ? BUTTON_VARIANTS.PRIMARY : BUTTON_VARIANTS.NEUTRAL}
-              onClick={() =>
-                task.status !== value && status.mutate({ taskId: task.id, status: value })
-              }
+              onClick={() => {
+                if (task.status !== value) status.mutate({ taskId: task.id, status: value });
+              }}
             />
           ))}
           <Button
