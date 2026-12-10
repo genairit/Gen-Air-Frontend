@@ -18,7 +18,17 @@ export interface ITaskFollowUpNotice {
   projectName: string | null;
 }
 
+/** A plan of mine still with us (not sent, not in execution) that waited long enough. */
+export interface IPlanFollowUpNotice {
+  since: string;
+  status: string;
+  planId: string;
+  projectId: string;
+  projectName: string;
+}
+
 export interface IFollowUps {
+  plans?: IPlanFollowUpNotice[];
   quotations: IFollowUpNotice[];
   /** My quotations still in draft. */
   openDrafts?: number;

@@ -24,6 +24,7 @@ import {
 import {
   useFollowUpsQuery,
   useKeepDraftMutation,
+  usePostponePlanMutation,
   useSnoozeFollowUpMutation,
 } from "../../hooks/queries/follow-up.query";
 
@@ -71,6 +72,8 @@ const MyCasesPage = () => {
   const followUpData = useFollowUpsQuery().data;
   const followUps = followUpData?.quotations ?? [];
   const taskFollowUps = followUpData?.tasks ?? [];
+  const planFollowUps = followUpData?.plans ?? [];
+  const postponePlan = usePostponePlanMutation();
   const snooze = useSnoozeFollowUpMutation();
   const keepDraft = useKeepDraftMutation();
   const sessionUser = useSessionUser();
@@ -249,7 +252,7 @@ const MyCasesPage = () => {
         </Card>
       )}
 
-      {followUps.length + taskFollowUps.length > 0 && (
+      {followUps.length + taskFollowUps.length + planFollowUps.length > 0 && (
         <Card gap="8px">
           <Box sx={styles.sectionHeader}>
             <Box component="b" sx={styles.sectionTitle}>
@@ -257,7 +260,7 @@ const MyCasesPage = () => {
             </Box>
             <Chip
               variant={CHIP_VARIANTS.PLAIN}
-              label={`${followUps.length + taskFollowUps.length}`}
+              label={`${followUps.length + taskFollowUps.length + planFollowUps.length}`}
             />
           </Box>
           {snooze.isError && <InlineError message={getApiErrorMessage(snooze.error)} />}
@@ -352,6 +355,31 @@ const MyCasesPage = () => {
                 </Box>
               </Box>
               <Chip variant={CHIP_VARIANTS.ALERT} label={FOLLOW_UP_COPY.TASK_WAITING} />
+            </Box>
+          ))}
+          {planFollowUps.map(notice => (
+            <Box sx={styles.caseRow} key={notice.planId}>
+              <Box
+                type="button"
+                component="button"
+                sx={styles.caseHead}
+                onClick={() => navigate(buildProjectPath(notice.projectId))}
+              >
+                <Box sx={styles.caseTitle}>{notice.projectName}</Box>
+                <Box sx={styles.casePlace}>
+                  {FOLLOW_UP_COPY.PLAN_HINT} ·{" "}
+                  {(DRAWING_STATUS_LABELS as Record<string, string | undefined>)[notice.status] ??
+                    notice.status}{" "}
+                  · {new Date(notice.since).toLocaleDateString("he-IL")}
+                </Box>
+              </Box>
+              <Button
+                size="compact"
+                text={FOLLOW_UP_COPY.PLAN_LATER}
+                disabled={postponePlan.isPending}
+                onClick={() => postponePlan.mutate(notice.planId)}
+              />
+              <Chip variant={CHIP_VARIANTS.ALERT} label={FOLLOW_UP_COPY.PLAN_WAITING} />
             </Box>
           ))}
         </Card>

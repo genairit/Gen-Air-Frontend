@@ -24,8 +24,8 @@ import { useNavigate } from "react-router-dom";
 import GenericPopup from "../GenericPopup/GenericPopup";
 import { QUOTATION_INTENT } from "../../constants/quotation.constant";
 import { BUTTON_VARIANTS } from "../Button/constants/button.constants";
-import { useFollowUpsQuery } from "../../hooks/queries/follow-up.query";
-import { buildTaskPath, buildQuotationPath } from "../../utilities/route.utility";
+import { useFollowUpsQuery, usePostponePlanMutation } from "../../hooks/queries/follow-up.query";
+import { buildTaskPath, buildProjectPath, buildQuotationPath } from "../../utilities/route.utility";
 
 interface Props {
   /** "followups": my stale drafts / unanswered quotes / waiting tasks; "billing": new orders for the billing desk. */
@@ -41,13 +41,15 @@ const FollowUpPopup = ({ kind }: Props) => {
   const followUps = useFollowUpsQuery();
   const orders = useUnseenOrdersQuery();
   const seen = useMarkOrderSeenMutation();
+  const postponePlan = usePostponePlanMutation();
   const [dismissed, setDismissed] = useState(false);
   const [shownAt] = useState(() => readPopupShown(key));
   const [now] = useState(() => Date.now());
   const quotations = billing ? [] : (followUps.data?.quotations ?? []);
   const tasks = billing ? [] : (followUps.data?.tasks ?? []);
+  const plans = billing ? [] : (followUps.data?.plans ?? []);
   const unseen = billing ? (orders.data ?? []) : [];
-  const hasItems = quotations.length + tasks.length + unseen.length > 0;
+  const hasItems = quotations.length + tasks.length + plans.length + unseen.length > 0;
   const open = hasItems && !dismissed && isPopupDue(shownAt, now, interval);
 
   const close = () => {
@@ -119,6 +121,26 @@ const FollowUpPopup = ({ kind }: Props) => {
                 text={FOLLOW_UP_POPUP_COPY.OPEN}
                 variant={BUTTON_VARIANTS.SECONDARY}
                 onClick={() => go(buildTaskPath(notice.taskId))}
+              />
+            </Box>
+          ))}
+          {plans.map(notice => (
+            <Box key={notice.planId} sx={{ display: "flex", gap: 1, alignItems: "center" }}>
+              <Box sx={{ flex: 1 }}>
+                {FOLLOW_UP_POPUP_COPY.PLAN}: {notice.projectName}
+              </Box>
+              <Button
+                size="compact"
+                text={FOLLOW_UP_POPUP_COPY.OPEN}
+                variant={BUTTON_VARIANTS.SECONDARY}
+                onClick={() => go(buildProjectPath(notice.projectId))}
+              />
+              <Button
+                size="compact"
+                text={FOLLOW_UP_POPUP_COPY.PLAN_LATER}
+                variant={BUTTON_VARIANTS.NEUTRAL}
+                disabled={postponePlan.isPending}
+                onClick={() => postponePlan.mutate(notice.planId)}
               />
             </Box>
           ))}

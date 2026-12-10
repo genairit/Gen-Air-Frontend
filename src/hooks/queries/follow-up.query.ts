@@ -26,6 +26,16 @@ export const useKeepDraftMutation = () => {
   });
 };
 
+/** "Continue later" on a plan: push its notice out by 3 days. */
+export const usePostponePlanMutation = () => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: (planId: string) => followUpService.remindPlanLater(planId),
+    onSettled: () => client.invalidateQueries({ queryKey: QUERY_KEYS.FOLLOW_UPS }),
+  });
+};
+
 /** "Still waiting": pushes the customer follow-up of a sent quote out again. */
 export const useSnoozeFollowUpMutation = () => {
   const client = useQueryClient();

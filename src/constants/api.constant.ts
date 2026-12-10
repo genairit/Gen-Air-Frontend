@@ -133,6 +133,7 @@ export const API_ENDPOINTS = {
   TRASH: "/trash",
   TRACKING: "/tracking",
   FOLLOW_UPS: "/follow-ups",
+  followUpPlanRemind: (id: string) => `/follow-ups/plans/${id}/remind-later`,
   followUpDraftRemind: (id: string) => `/follow-ups/drafts/${id}/remind-later`,
   appSetting: (key: string) => `/app-setting/${key}`,
   engineeringReference: (key: string) => `/engineering-reference/${key}`,

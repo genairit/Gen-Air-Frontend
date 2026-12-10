@@ -15,16 +15,26 @@ const isTaskNotice = (value: unknown): value is IFollowUps["tasks"][number] =>
   (value.waitingFor === null || typeof value.waitingFor === "string") &&
   (value.projectName === null || typeof value.projectName === "string");
 
+const isPlanNotice = (value: unknown): value is NonNullable<IFollowUps["plans"]>[number] =>
+  isRecord(value) &&
+  hasStringFields(value, ["planId", "projectId", "projectName", "status", "since"]);
+
 const isFollowUps = (value: unknown): value is IFollowUps =>
   isRecord(value) &&
   isArrayOf(isNotice)(value.quotations) &&
   isArrayOf(isTaskNotice)(value.tasks) &&
+  (value.plans === undefined || isArrayOf(isPlanNotice)(value.plans)) &&
   (value.openDrafts === undefined || typeof value.openDrafts === "number");
 
 class FollowUpService {
   async mine() {
     const response = await httpClient.get<unknown>(API_ENDPOINTS.FOLLOW_UPS);
     return ensureResponse(API_ENDPOINTS.FOLLOW_UPS, response.data, isFollowUps);
+  }
+
+  /** "Continue later": the plan's notice waits another 3 days. */
+  async remindPlanLater(planId: string): Promise<void> {
+    await httpClient.post(API_ENDPOINTS.followUpPlanRemind(planId));
   }
 
   /** "Leave as a draft": the draft's follow-up waits another 3 days. */
