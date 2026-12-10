@@ -52,4 +52,5 @@ export const PROJECT_RULES_COPY = {
   BUILDING: "הערות הבניין",
   NOTES: "הערות התיק",
   LOWERING: "הנמכה לתאורה",
+  TAMA: "תמ״א 38",
 } as const;

@@ -158,6 +158,8 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   customer?: IApiCustomer | null;
   parentProjectId: string | null;
   phase?: ProjectPhaseType | null;
+  isTama?: boolean;
+  tamaNotes?: string | null;
   apartmentCredit?: string | null;
   prioritySyncedAt: string | null;
   customerBuilding?: string | null;
