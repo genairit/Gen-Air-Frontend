@@ -13,9 +13,49 @@ export interface ITrackingQuotationRow {
   status: string;
 }
 
+export interface ITrackingPlanRow {
+  count: number;
+  status: string;
+}
+
+export interface ITrackingAgentRow {
+  won: number;
+  sent: number;
+  name: string | null;
+}
+
+export interface ITrackingMonthRow {
+  won: number;
+  sent: number;
+  month: string;
+}
+
+export interface ITrackingReasonRow {
+  count: number;
+  reason: string;
+}
+
+export interface ITrackingPriceChange {
+  at: string;
+  summary: string;
+  undone: boolean;
+  by: string | null;
+}
+
 export interface ITracking {
   tasks: ITrackingTaskRow[];
+  plans: ITrackingPlanRow[];
+  months: ITrackingMonthRow[];
+  agents: ITrackingAgentRow[];
   quotations: ITrackingQuotationRow[];
+  cancelReasons: ITrackingReasonRow[];
+  priceChanges: ITrackingPriceChange[];
+}
+
+export interface ITrackingSelection {
+  /** null = the unassigned row. */
+  assigneeId: string | null;
+  taskType: TaskType | null;
 }
 
 export type TrackingCountsByType = { [type in TaskType]?: number };
