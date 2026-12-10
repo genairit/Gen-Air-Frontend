@@ -22,7 +22,7 @@ import {
   BUTTON_VARIANTS,
 } from "../../../../components/Button/constants/button.constants";
 
-import type { FC } from "react";
+import { useState, type FC } from "react";
 import { Box, Tooltip } from "@mui/material";
 import { usePageStyles } from "../../../page.style";
 import Chip from "../../../../components/Chip/Chip";
@@ -34,7 +34,9 @@ import CardHeader from "../../../../components/CardHeader/CardHeader";
 import EmptyState from "../../../../components/EmptyState/EmptyState";
 import InlineError from "../../../../components/InlineError/InlineError";
 import { getApiErrorMessage } from "../../../../utilities/api-error.utility";
+import { FileDownloadManager } from "../../../../managers/file-download.manager";
 import type { IDataTableColumn } from "../../../../interfaces/data-table.interface";
+import { projectExecutionService } from "../../../../services/project-execution.service";
 import { useExecutionMarksMutation } from "../../../../hooks/queries/project-execution.query";
 
 interface IExecutionMatrixProps {
@@ -57,6 +59,7 @@ const markTitle = (row: IExecutionRow, itemKey: string) => {
 
 const ExecutionMatrix: FC<IExecutionMatrixProps> = ({ projectId, execution }) => {
   const styles = usePageStyles();
+  const [exportFailed, setExportFailed] = useState(false);
   const mutation = useExecutionMarksMutation(projectId);
   const { canMark } = execution;
 
@@ -119,6 +122,23 @@ const ExecutionMatrix: FC<IExecutionMatrixProps> = ({ projectId, execution }) =>
   return (
     <Card>
       <CardHeader title={EXECUTION_COPY.TITLE} subtitle={EXECUTION_COPY.HINT} />
+      {execution.rows.length > 0 && (
+        <Button
+          size={BUTTON_SIZES.COMPACT}
+          text={EXECUTION_COPY.EXPORT}
+          variant={BUTTON_VARIANTS.SECONDARY}
+          onClick={() => {
+            setExportFailed(false);
+            projectExecutionService
+              .export(projectId)
+              .then(blob =>
+                FileDownloadManager.download(blob, `${EXECUTION_COPY.EXPORT_FILE}.xlsx`),
+              )
+              .catch(() => setExportFailed(true));
+          }}
+        />
+      )}
+      {exportFailed && <InlineError message={EXECUTION_COPY.EXPORT_ERROR} />}
       {mutation.isError && <InlineError message={getApiErrorMessage(mutation.error)} />}
       {execution.rows.length === 0 ? (
         <EmptyState

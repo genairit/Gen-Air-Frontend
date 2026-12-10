@@ -55,6 +55,18 @@ class ProjectExecutionService {
     return ensureResponse(endpoint, response.data, isExecution);
   }
 
+  async export(projectId: string): Promise<Blob> {
+    const response = await httpClient.get<unknown>(
+      API_ENDPOINTS.projectExecutionExport(projectId),
+      {
+        responseType: "blob",
+      },
+    );
+    const blob = response.data;
+    if (!(blob instanceof Blob) || blob.size === 0) throw new Error("Invalid export response");
+    return blob;
+  }
+
   async setMarks(projectId: string, input: IExecutionMarksInput) {
     const endpoint = API_ENDPOINTS.projectExecutionMarks(projectId);
     const response = await httpClient.put<unknown>(endpoint, input);

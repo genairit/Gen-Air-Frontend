@@ -16,6 +16,9 @@ export interface IExecutionStage {
 }
 
 export const EXECUTION_COPY = {
+  EXPORT: "ייצוא לאקסל",
+  EXPORT_FILE: "ביצוע",
+  EXPORT_ERROR: "ייצוא הקובץ נכשל",
   TITLE: "ביצוע",
   APARTMENT: "דירה",
   TEAM: "אנשי ביצוע",
