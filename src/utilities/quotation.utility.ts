@@ -43,6 +43,7 @@ export const quotationPayload = (quotation: IQuotation): IQuotationSavePayload =
     apartmentOfferType,
     saleType,
     internalNotes,
+    title,
     customerNote,
   } = quotation;
   return {
@@ -62,6 +63,7 @@ export const quotationPayload = (quotation: IQuotation): IQuotationSavePayload =
     apartmentOfferType,
     saleType: saleType ?? null,
     internalNotes,
+    title,
     customerNote,
     sections: quotation.sections.map(section => ({
       id: section.id,

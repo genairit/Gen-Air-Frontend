@@ -73,7 +73,7 @@ import { formatDateInputDisplay } from "../../../utilities/date.utility";
 import NoticeBanner from "../../../components/NoticeBanner/NoticeBanner";
 import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { QUOTATION_STATUS } from "../../../constants/quotation.constant";
-import { getProjectKind } from "../../../utilities/project-phase.utility";
+import { getProjectKind } from "../../../utilities/apartment.utility";
 import { useQuotationEditor } from "../../../hooks/quotation-editor.hook";
 import { useHashTargetFocus } from "../../../hooks/hash-target-focus.hook";
 import { PROJECT_PHASES } from "../../../constants/project-phase.constant";
@@ -698,6 +698,14 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
             <Accordion elevation={0} disableGutters className={styles.detailsDisclosure}>
               <AccordionSummary>פרטים נוספים</AccordionSummary>
               <AccordionDetails>
+                <TextField
+                  maxLength={200}
+                  value={quotation.title}
+                  type={FIELD_TYPES.TEXT}
+                  disabled={disabled || isSummaryVisible}
+                  title="כותרת ההצעה (מודפסת מתחת לכותרת המסמך)"
+                  onChange={title => update({ ...quotation, title })}
+                />
                 <TextField
                   multiline
                   minRows={3}

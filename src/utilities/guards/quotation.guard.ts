@@ -189,6 +189,7 @@ const hasQuotationIdentity = (value: { [field: string]: unknown }): boolean =>
     "brand",
     "paymentTermsNote",
     "internalNotes",
+    "title",
     "customerNote",
     "updatedAt",
   ]) &&

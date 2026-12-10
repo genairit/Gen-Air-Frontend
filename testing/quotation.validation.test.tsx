@@ -5,6 +5,7 @@ import { quotationFixture } from "./quotation.fixture";
 import { renderToStaticMarkup } from "react-dom/server";
 import CheckBox from "../src/components/CheckBox/CheckBox";
 import { QUOTATION_STATUS } from "../src/constants/quotation.constant";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import QuotationButton from "../src/pages/quotations/components/QuotationButton";
 import QuotationSummary from "../src/pages/quotations/components/QuotationSummary";
 import QuotationWarnings from "../src/pages/quotations/components/QuotationWarnings";
@@ -139,10 +140,15 @@ test("required warning keeps approval disabled until successful acknowledged sta
     onTransition: async () => {},
     onAcknowledge: async () => {},
   };
+  const client = new QueryClient();
   const state = { renderer: null as ReturnType<typeof create> | null };
   try {
     await act(async () => {
-      state.renderer = create(<QuotationSummary {...props} quotation={quotation} />);
+      state.renderer = create(
+        <QueryClientProvider client={client}>
+          <QuotationSummary {...props} quotation={quotation} />
+        </QueryClientProvider>,
+      );
     });
     const approval = () =>
       state
@@ -154,11 +160,19 @@ test("required warning keeps approval disabled until successful acknowledged sta
       warnings: quotation.warnings.map(warning => ({ ...warning, acknowledged: true })),
     };
     await act(async () => {
-      state.renderer!.update(<QuotationSummary {...props} quotation={acknowledged} />);
+      state.renderer!.update(
+        <QueryClientProvider client={client}>
+          <QuotationSummary {...props} quotation={acknowledged} />
+        </QueryClientProvider>,
+      );
     });
     assert.equal(approval().props.disabled, false);
     await act(async () => {
-      state.renderer!.update(<QuotationSummary {...props} blocked quotation={acknowledged} />);
+      state.renderer!.update(
+        <QueryClientProvider client={client}>
+          <QuotationSummary {...props} blocked quotation={acknowledged} />
+        </QueryClientProvider>,
+      );
     });
     assert.equal(approval().props.disabled, true);
   } finally {

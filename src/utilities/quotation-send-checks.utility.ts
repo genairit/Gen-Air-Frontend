@@ -48,9 +48,7 @@ export const quotationSendChecks = (
   if (hasEquipment && !hasPipe) checks.push(QUOTATION_SEND_CHECK_COPY.NO_PIPE);
 
   const MAMAD_LINE = /ממ"ד|עומ"ר/;
-  const hasMamadLine = priced.some(
-    line => line.category === 'ממ"ד' || MAMAD_LINE.test(line.description ?? ""),
-  );
+  const hasMamadLine = priced.some(line => MAMAD_LINE.test(line.description ?? ""));
   if (hasEquipment && /עומ/.test(options.mamadAnswer ?? "") && !hasMamadLine) {
     checks.push(QUOTATION_SEND_CHECK_COPY.NO_MAMAD);
   }

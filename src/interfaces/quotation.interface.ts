@@ -120,6 +120,7 @@ export interface IQuotation {
   updatedAt: string;
   customerId: string;
   /** Printed on the customer PDF before the standard terms. */
+  title: string;
   customerNote: string;
   customerName?: string;
   internalNotes: string;
@@ -301,6 +302,7 @@ export interface IQuotationSavePayload extends Pick<
   | "apartmentOfferType"
   | "saleType"
   | "internalNotes"
+  | "title"
   | "customerNote"
 > {
   sections: IQuotationSaveSection[];

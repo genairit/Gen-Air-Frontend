@@ -36,4 +36,6 @@ export const sumOpenPretax = (quotations: IQuotation[]) =>
     .reduce((sum, quotation) => sum + (Number(quotation.totals.pretax) || 0), 0);
 
 export const quotationClientLabel = (quotation: IQuotation, noProject: string) =>
-  [quotation.customerName, quotation.projectName ?? noProject].filter(Boolean).join(" · ");
+  [quotation.customerName, quotation.projectName ?? noProject, quotation.title]
+    .filter(Boolean)
+    .join(" · ");
