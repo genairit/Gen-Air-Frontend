@@ -1,13 +1,19 @@
 import { Box } from "@mui/material";
 import Chip from "../../components/Chip/Chip";
+import { useNavigate } from "react-router-dom";
 import { useStyles } from "./MyCasesPage.style";
+import Button from "../../components/Button/Button";
 import { Fragment, useState, type FC } from "react";
 import { CHIP_VARIANTS } from "../../constants/chip.constant";
 import type { IApiTask } from "../../interfaces/task.interface";
+import { buildProjectPath } from "../../utilities/route.utility";
 import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
+import { CASE_DRAWER_PARAM } from "../../utilities/context-bar.utility";
+import { CASE_DRAWER_COPY } from "../../constants/case-drawer.constant";
 import ProjectTaskInline from "../project/components/ProjectTaskInline";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
 import { openItemCount, type IMyCase } from "../../utilities/my-cases.utility";
+import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
 import { MY_CASE_SECTION_ORDER, MY_CASE_SECTION_LABELS } from "../../constants/my-cases.constant";
 
 interface IMyCaseSectionsProps {
@@ -18,6 +24,7 @@ interface IMyCaseSectionsProps {
 /** Cases grouped urgent / mine / waiting, each with slot chips that expand into the quick editor. */
 const MyCaseSections: FC<IMyCaseSectionsProps> = ({ cases, onOpen }) => {
   const styles = useStyles();
+  const navigate = useNavigate();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const toggle = (id: string) =>
     setExpanded(current => {
@@ -69,6 +76,16 @@ const MyCaseSections: FC<IMyCaseSectionsProps> = ({ cases, onOpen }) => {
                     {item.place && <Box sx={styles.casePlace}>{item.place}</Box>}
                   </Box>
                   <Box sx={styles.chips}>{item.tasks.map(renderChip)}</Box>
+                  {item.projectId && (
+                    <Button
+                      size="compact"
+                      variant={BUTTON_VARIANTS.NEUTRAL}
+                      text={CASE_DRAWER_COPY.CASE_BUTTON}
+                      onClick={() =>
+                        navigate(`${buildProjectPath(item.projectId ?? "")}?${CASE_DRAWER_PARAM}=1`)
+                      }
+                    />
+                  )}
                 </Box>
                 {item.tasks
                   .filter(task => expanded.has(task.id))

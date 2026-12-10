@@ -37,5 +37,15 @@ export const useEngineeringFile = (projectId: string, enabled = true) => {
         [queryKey, [QUERY_ROOTS.TASKS]].map(key => client.invalidateQueries({ queryKey: key })),
       ),
   });
-  return { summary, start, checklist, removeItem };
+  const setHandler = useMutation({
+    mutationFn: ({ kind, userId }: { kind: "case" | "billing"; userId: string | null }) =>
+      engineeringFileService.setHandler(projectId, kind, userId),
+    onSuccess: () =>
+      Promise.all(
+        [queryKey, [QUERY_ROOTS.TASKS], [QUERY_ROOTS.TASK_COUNTS]].map(key =>
+          client.invalidateQueries({ queryKey: key }),
+        ),
+      ),
+  });
+  return { summary, start, checklist, removeItem, setHandler };
 };

@@ -7,6 +7,8 @@ import type { IApiAuthorizedUser } from "../interfaces/api.interface";
 import { buildProjectPath, buildCustomerPath } from "./route.utility";
 import { buildProjectQuotationCreatePath } from "../constants/navigation.constant";
 
+export const CASE_DRAWER_PARAM = "case";
+
 export interface IContextRoute {
   projectId: string | null;
   customerId: string | null;
@@ -21,7 +23,7 @@ export interface IContextAction {
   to: string;
   label: string;
   isPrimary: boolean;
-  id: "customer" | "quotation" | "project";
+  id: "case" | "customer" | "quotation" | "project";
 }
 
 /** The project or client the current page is about (an apartment is a project of its own). */
@@ -81,6 +83,19 @@ export const buildContextActions = (
   if (HIDDEN_ACTION_ROUTES.some(route => matchPath(route, pathname))) return [];
   const actions: IContextAction[] = [];
 
+  // The case drawer ("תיק לקוח") opens over the current project page: ?case=1 on the same path.
+  if (
+    context.projectId &&
+    hasPermission(user, PERMISSIONS.PROJECTS_READ) &&
+    hasPermission(user, PERMISSIONS.TASKS_READ)
+  ) {
+    actions.push({
+      id: "case",
+      isPrimary: false,
+      label: CONTEXT_BAR_COPY.CASE,
+      to: `${pathname}?${CASE_DRAWER_PARAM}=1`,
+    });
+  }
   if (hasPermission(user, PERMISSIONS.CUSTOMERS_CREATE)) {
     actions.push({
       id: "customer",
