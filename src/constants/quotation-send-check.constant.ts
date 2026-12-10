@@ -11,6 +11,15 @@ export const QUOTATION_SEND_CHECK_COPY = {
   CONFIRM: "זה בכוונה – בדקתי",
 } as const;
 
+export const QUOTATION_PAYMENT_CONFIRM_COPY = {
+  TITLE: "אישור תנאי תשלום לפני שליחה",
+  AMOUNT: (pretax: string, total: string) => `סכום ההצעה: ${pretax} לפני מע״מ · ${total} כולל מע״מ`,
+  TERMS: (label: string) => `תנאי התשלום: ${label}`,
+  NO_TERMS: "לא נבחר סוג מכירה בהצעה",
+  CHANGE_HINT: "לשינוי תנאי התשלום יש לערוך את ההצעה (היא תחזור לטיוטה ותאושר מחדש)",
+  CONFIRM: "תנאי התשלום נבדקו",
+} as const;
+
 export const QUOTATION_SEND_COPY = {
   TITLE: "העתק (CC)",
   HINT: "אפשר להוסיף כתובות נוספות, מופרדות בפסיק. הן יופיעו בהעתק של המייל",

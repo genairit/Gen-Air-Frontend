@@ -15,6 +15,11 @@ import type {
 } from "../../../interfaces/quotation.interface";
 
 import {
+  quotationSendChecks,
+  quotationPaymentConfirmation,
+} from "../../../utilities/quotation-send-checks.utility";
+
+import {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
 } from "../../../components/Button/constants/button.constants";
@@ -88,7 +93,6 @@ import { quotationCustomerKey } from "../../../constants/quotation-customer.cons
 import { validateQuotationReason } from "../../../utilities/quotation-reason.utility";
 import { QUOTATION_LIFECYCLE_BUTTON_SX } from "../../../constants/quotation.constant";
 import { QUOTATION_PROJECT_KIND } from "../../../constants/quotation-sharing.constant";
-import { quotationSendChecks } from "../../../utilities/quotation-send-checks.utility";
 import ArchitectAnalysisStatus from "../../project/components/ArchitectAnalysisStatus";
 import { QUOTATION_SHARING_COPY } from "../../../constants/quotation-sharing.constant";
 import { quotationSaveLabel } from "../../../utilities/quotation-presentation.utility";
@@ -791,6 +795,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
         canRecord={editable}
         version={quotation.version}
         key={quotation.id + ":" + quotation.version}
+        terms={quotationPaymentConfirmation(quotation)}
         approved={quotation.status === QUOTATION_STATUS.APPROVED}
         canDownload={canExport && hasPermission(sessionUser, PERMISSIONS.DRIVE_READ)}
         canSend={editable && canExport && hasPermission(sessionUser, PERMISSIONS.DRIVE_READ)}

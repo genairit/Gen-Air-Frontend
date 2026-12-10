@@ -1,14 +1,16 @@
 import {
   LARGE_ORDER_PRETAX,
   QUOTATION_SEND_CHECK_COPY,
+  QUOTATION_PAYMENT_CONFIRM_COPY,
 } from "../constants/quotation-send-check.constant";
 
+import { formatMoney } from "./project-billing.utility";
 import { isCreditLine } from "./quotation-credit.utility";
 import { isOptionLine } from "./quotation-document.utility";
 import { EQUIPMENT_ROLE } from "../constants/quotation.constant";
 import type { IQuotation } from "../interfaces/quotation.interface";
 import { isPipeLine, isStandardCredit } from "./quotation-line-price.utility";
-import { SALE_TYPES, SALE_TYPE_DETAILS } from "../constants/sale-type.constant";
+import { SALE_TYPES, SALE_TYPE_DETAILS, saleTypeLabel } from "../constants/sale-type.constant";
 
 const LARGE_COUNTERPART = {
   [SALE_TYPES.PRIVATE]: SALE_TYPES.LARGE,
@@ -81,3 +83,14 @@ export const quotationSendChecks = (
 
   return checks;
 };
+
+/** The payment terms shown to the sender before every send, with the amount in front of them (prototype qSaveSend). */
+export const quotationPaymentConfirmation = (quotation: IQuotation): string[] => [
+  QUOTATION_PAYMENT_CONFIRM_COPY.AMOUNT(
+    formatMoney(quotation.totals.pretax),
+    formatMoney(quotation.totals.total),
+  ),
+  quotation.saleType
+    ? QUOTATION_PAYMENT_CONFIRM_COPY.TERMS(saleTypeLabel(quotation.saleType))
+    : QUOTATION_PAYMENT_CONFIRM_COPY.NO_TERMS,
+];
