@@ -1,4 +1,5 @@
 import type {
+  IExecutionNotesInput,
   IExecutionMarksInput,
   IExecutionTermsInput,
 } from "../../interfaces/project-execution.interface";
@@ -27,6 +28,16 @@ export const useExecutionMarksMutation = (projectId: string) => {
     mutationFn: ({ rowId, input }: { rowId: string; input: IExecutionMarksInput }) =>
       projectExecutionService.setMarks(rowId, input),
     onSettled: () => client.invalidateQueries({ queryKey: QUERY_KEYS.projectExecution(projectId) }),
+  });
+};
+
+export const useExecutionNotesMutation = (projectId: string) => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ rowId, input }: { rowId: string; input: IExecutionNotesInput }) =>
+      projectExecutionService.setNotes(rowId, input),
+    onSuccess: () => client.invalidateQueries({ queryKey: QUERY_KEYS.projectExecution(projectId) }),
   });
 };
 

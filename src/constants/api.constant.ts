@@ -98,6 +98,7 @@ export const API_ENDPOINTS = {
   projectExecutionExport: (projectId: string) => `/project/${projectId}/execution/export`,
   projectExecutionMarks: (projectId: string) => `/project/${projectId}/execution/marks`,
   projectExecutionTerms: (projectId: string) => `/project/${projectId}/execution/terms`,
+  projectExecutionNotes: (projectId: string) => `/project/${projectId}/execution/notes`,
   projectExecutionTeam: (projectId: string) => `/project/${projectId}/execution/team`,
   customerMerge: (customerId: string) => `/customer/${customerId}/merge`,
   customerLinkableProjects: (customerId: string) => `/customer/${customerId}/linkable-projects`,
