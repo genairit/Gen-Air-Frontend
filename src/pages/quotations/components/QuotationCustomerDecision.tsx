@@ -6,6 +6,7 @@ import {
 import {
   QUOTATION_SEND_COPY,
   QUOTATION_SEND_CHECK_COPY,
+  QUOTATION_PAYMENT_CONFIRM_COPY,
 } from "../../../constants/quotation-send-check.constant";
 
 import type { FC } from "react";
@@ -31,6 +32,8 @@ interface Props {
   id: string;
   legacy: boolean;
   version: number;
+  /** Amount and payment terms the sender confirms before every send. */
+  terms: string[];
   canSend: boolean;
   blocked: boolean;
   /** Things to confirm before sending (missing pipe, sale type that does not fit the amount). */
@@ -67,7 +70,9 @@ const QuotationCustomerDecision: FC<Props> = ({
   legacy,
   blocked,
   checks,
+  terms,
 }) => {
+  const [termsConfirmed, setTermsConfirmed] = useState(false);
   const [checksConfirmed, setChecksConfirmed] = useState(false);
   const [followUpDate, setFollowUpDate] = useState("");
   const [recipient, setRecipient] = useState("");
@@ -269,6 +274,22 @@ const QuotationCustomerDecision: FC<Props> = ({
                   title="נמען לשליחה שבוצעה ידנית"
                 />
               )}
+              {(canSend || recordManually) && !outstanding && (
+                <Box sx={{ display: "grid", gap: 0.5 }}>
+                  <Box component="b">{QUOTATION_PAYMENT_CONFIRM_COPY.TITLE}</Box>
+                  {terms.map(line => (
+                    <Box key={line} component="span">
+                      {line}
+                    </Box>
+                  ))}
+                  <Box component="span">{QUOTATION_PAYMENT_CONFIRM_COPY.CHANGE_HINT}</Box>
+                  <CheckBox
+                    value={termsConfirmed}
+                    text={QUOTATION_PAYMENT_CONFIRM_COPY.CONFIRM}
+                    onChange={async checked => setTermsConfirmed(checked)}
+                  />
+                </Box>
+              )}
               {(canSend || recordManually) && !outstanding && checks.length > 0 && (
                 <Box sx={{ display: "grid", gap: 0.5 }}>
                   <Box component="b">{QUOTATION_SEND_CHECK_COPY.TITLE}</Box>
@@ -294,6 +315,7 @@ const QuotationCustomerDecision: FC<Props> = ({
                       !recipients.isSuccess ||
                       !selected.length ||
                       copyEmails.invalid.length > 0 ||
+                      !termsConfirmed ||
                       (checks.length > 0 && !checksConfirmed)
                     }
                   />
@@ -312,7 +334,9 @@ const QuotationCustomerDecision: FC<Props> = ({
                     onClick={() => action.mutate("record")}
                     text={outstanding ? "אימתתי מסירה לכל הנמענים" : "שמירת תיעוד השליחה"}
                     disabled={
-                      locked || !address || (!outstanding && checks.length > 0 && !checksConfirmed)
+                      locked ||
+                      !address ||
+                      (!outstanding && (!termsConfirmed || (checks.length > 0 && !checksConfirmed)))
                     }
                   />
                 ) : (

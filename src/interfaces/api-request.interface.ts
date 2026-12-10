@@ -1,6 +1,7 @@
 import type { UserRoleType } from "../constants/user-role.constant";
 import type { ClientKindType } from "../constants/client-kind.constant";
 import type { IProjectContactInput } from "./project-contact.interface";
+import type { ProjectPhaseType } from "../constants/project-phase.constant";
 import type { PrioritySyncStatusType } from "../constants/priority-sync.constant";
 import type { IApiProjectIntake, IApiProjectCustomerDetails } from "./api.interface";
 import type { ApartmentOwnershipType } from "../constants/apartment-commercial.constant";
@@ -10,6 +11,7 @@ export interface IProjectQuery {
   archived?: boolean;
   managerId: string | null;
   projectTypeId: string | null;
+  phase?: ProjectPhaseType | null;
 }
 
 export interface IProjectPageQuery extends IProjectQuery {
@@ -41,6 +43,8 @@ export interface IProjectPayload
   members: IProjectMemberAssignment[];
   hasGeneralLightingCeilingLowering?: boolean;
   generalLightingCeilingLoweringHeight?: number | null;
+  isTama?: boolean;
+  tamaNotes?: string | null;
   contacts?: { contactId: string; role: string | null; isPrimary: boolean }[];
 }
 

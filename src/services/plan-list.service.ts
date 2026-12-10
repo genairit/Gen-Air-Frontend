@@ -16,7 +16,7 @@ const isPlanListEntry = (value: unknown): value is IPlanListEntry =>
   isNumber(value.version) &&
   isNullableString(value.parentProjectId) &&
   isNullableString(value.parentProjectName) &&
-  isNullableString(value.executionStatus) &&
+  typeof value.hasDrift === "boolean" &&
   isNullableString(value.updatedAt);
 
 class PlanListService {

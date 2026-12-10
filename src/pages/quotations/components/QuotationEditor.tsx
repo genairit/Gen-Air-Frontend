@@ -1,5 +1,6 @@
 import {
   QUOTATION_KIND,
+  QUOTATION_INTENT,
   QUOTATION_BRANDS,
   QUOTATION_QUERY_KEY,
   QUOTATION_ORDER_COPY,
@@ -13,6 +14,11 @@ import type {
   TQuotationStatus,
   TQuotationConfirmation,
 } from "../../../interfaces/quotation.interface";
+
+import {
+  quotationSendChecks,
+  quotationPaymentConfirmation,
+} from "../../../utilities/quotation-send-checks.utility";
 
 import {
   BUTTON_SIZES,
@@ -67,6 +73,7 @@ import { formatDateInputDisplay } from "../../../utilities/date.utility";
 import NoticeBanner from "../../../components/NoticeBanner/NoticeBanner";
 import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { QUOTATION_STATUS } from "../../../constants/quotation.constant";
+import { getProjectKind } from "../../../utilities/apartment.utility";
 import { useQuotationEditor } from "../../../hooks/quotation-editor.hook";
 import { useHashTargetFocus } from "../../../hooks/hash-target-focus.hook";
 import { PROJECT_PHASES } from "../../../constants/project-phase.constant";
@@ -87,7 +94,6 @@ import { quotationCustomerKey } from "../../../constants/quotation-customer.cons
 import { validateQuotationReason } from "../../../utilities/quotation-reason.utility";
 import { QUOTATION_LIFECYCLE_BUTTON_SX } from "../../../constants/quotation.constant";
 import { QUOTATION_PROJECT_KIND } from "../../../constants/quotation-sharing.constant";
-import { quotationSendChecks } from "../../../utilities/quotation-send-checks.utility";
 import ArchitectAnalysisStatus from "../../project/components/ArchitectAnalysisStatus";
 import { QUOTATION_SHARING_COPY } from "../../../constants/quotation-sharing.constant";
 import { quotationSaveLabel } from "../../../utilities/quotation-presentation.utility";
@@ -101,6 +107,7 @@ import { useQuotationSheet, QUOTATION_SHEET_COPY } from "../../../hooks/quotatio
 import { quotationCancellationView } from "../../../utilities/quotation-cancellation.utility";
 import { useQuotationApartmentSharing } from "../../../hooks/quotation-apartment-sharing.hook";
 import { useQuotationDeletedNavigation } from "../../../hooks/quotation-deleted-navigation.hook";
+import { useProjectQuestionnaireQuery } from "../../../hooks/queries/project-questionnaire.query";
 import { quotationActionAvailabilityMessage } from "../../../utilities/quotation-lifecycle.utility";
 import ValidationMessageText from "../../../components/ValidationMessageText/ValidationMessageText";
 import { NOTICE_VARIANTS } from "../../../vendor/smartbase/components/NoticeCard/constants/notice-card.constant";
@@ -140,7 +147,13 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const [focusVersion, setFocusVersion] = useState(0);
   const [originalCustomerId] = useState(initial.customerId);
   const [editingStatus, setEditingStatus] = useState<TQuotationStatus | null>(null);
-  const [confirmation, setConfirmation] = useState<TQuotationConfirmation | null>(null);
+  const intent = (location.state as { quotationIntent?: string } | null)?.quotationIntent;
+  // the follow-up card sends "cancelled" straight to the cancel dialog (prototype qCancel)
+  const [confirmation, setConfirmation] = useState<TQuotationConfirmation | null>(
+    intent === QUOTATION_INTENT.CANCEL && canCancel && initial.status !== QUOTATION_STATUS.CANCELLED
+      ? QUOTATION_CONFIRMATION.CANCEL
+      : null,
+  );
   const [cancellationReason, setCancellationReason] = useState("");
   const cancelReasonOptions = useListSetting(APP_SETTING_LIST_KEYS.CANCEL_REASONS);
   const [rejectionReason, setRejectionReason] = useState("");
@@ -166,6 +179,10 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
     onChange: update,
   });
   const project = useProjectQuery(quotation.primaryProject?.id ?? null);
+  const questionnaireBuildingId =
+    project.data?.parentProjectId ??
+    (project.data && getProjectKind(project.data) === "building" ? project.data.id : null);
+  const questionnaire = useProjectQuestionnaireQuery(questionnaireBuildingId);
   const projectDone = project.data?.phase === PROJECT_PHASES.DONE;
   const disabled =
     !editable ||
@@ -492,6 +509,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
                     blocked={blocked}
                     number={quotation.number}
                     version={quotation.version}
+                    autoOpen={intent === QUOTATION_INTENT.ORDER}
                   />
                 )}
               {canCancelQuotation && (
@@ -681,6 +699,14 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
               <AccordionSummary>פרטים נוספים</AccordionSummary>
               <AccordionDetails>
                 <TextField
+                  maxLength={200}
+                  value={quotation.title}
+                  type={FIELD_TYPES.TEXT}
+                  disabled={disabled || isSummaryVisible}
+                  title="כותרת ההצעה (מודפסת מתחת לכותרת המסמך)"
+                  onChange={title => update({ ...quotation, title })}
+                />
+                <TextField
                   multiline
                   minRows={3}
                   maxLength={2000}
@@ -785,6 +811,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
         canRecord={editable}
         version={quotation.version}
         key={quotation.id + ":" + quotation.version}
+        terms={quotationPaymentConfirmation(quotation)}
         approved={quotation.status === QUOTATION_STATUS.APPROVED}
         canDownload={canExport && hasPermission(sessionUser, PERMISSIONS.DRIVE_READ)}
         canSend={editable && canExport && hasPermission(sessionUser, PERMISSIONS.DRIVE_READ)}
@@ -799,6 +826,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
         }
         checks={quotationSendChecks(quotation, {
           isApartment: quotation.primaryProject?.kind === QUOTATION_PROJECT_KIND.APARTMENT,
+          mamadAnswer: questionnaire.data?.answers?.mamad,
           projectNotes: [project.data?.notes, project.data?.parentNotes].filter(Boolean).join(" "),
         })}
       />
@@ -812,6 +840,9 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
           empty={emptyDraft}
           version={quotation.version}
           onSubmitForReview={() => editor.transition(QUOTATION_STATUS.REVIEW)}
+          onCancel={
+            canCancelQuotation ? () => setConfirmation(QUOTATION_CONFIRMATION.CANCEL) : undefined
+          }
         />
       )}
       {blocker.state === "blocked" && navigationPending && (

@@ -8,6 +8,8 @@ import {
   toggleOpenPrice,
   withProjectPrice,
   equipmentChoices,
+  stepAfterQuestions,
+  canMarkAnswersApplied,
 } from "../src/utilities/boq-estimate.utility.ts";
 
 import { test } from "node:test";
@@ -89,15 +91,29 @@ test("typed numbers become positive numbers or zero", () => {
 
 test("permanent rules carry over once, answers kept", async () => {
   const { permanentRules } = await import("../src/utilities/boq-estimate.utility.ts");
-  const estimate = (questions: unknown[]) => ({ data: { types: [], questions } }) as never;
   const rules = permanentRules([
-    estimate([
-      { id: "a", title: "גובה תקרה", answer: "2.6", permanent: true },
-      { id: "b", title: "זמני", answer: "x" },
-    ]),
-    estimate([{ id: "c", title: "גובה תקרה", answer: "2.7", permanent: true }]),
+    { id: "a", title: "גובה תקרה", answer: "2.6", permanent: true },
+    { id: "b", title: "זמני", answer: "x" },
+    { id: "c", title: "גובה תקרה", answer: "2.7", permanent: true },
   ]);
   assert.equal(rules.length, 1);
   assert.equal(rules[0]?.answer, "2.6");
   assert.notEqual(rules[0]?.id, "a");
+});
+
+test("answering a question moves a file before step 4 to step 4", () => {
+  const before = [{ id: "a", title: "ש" }];
+  const after = [{ id: "a", title: "ש", answer: "כן" }];
+  assert.equal(stepAfterQuestions(1, before, after), 4);
+  assert.equal(stepAfterQuestions(6, before, after), 6);
+  assert.equal(stepAfterQuestions(1, after, after), 1);
+  assert.equal(stepAfterQuestions(undefined, before, after), 4);
+});
+
+test("the answers-applied button shows only when every question is answered before step 5", () => {
+  const done = [{ id: "a", title: "ש", answer: "כן" }];
+  assert.equal(canMarkAnswersApplied(4, done), true);
+  assert.equal(canMarkAnswersApplied(5, done), false);
+  assert.equal(canMarkAnswersApplied(4, [{ id: "a", title: "ש" }]), false);
+  assert.equal(canMarkAnswersApplied(4, []), false);
 });

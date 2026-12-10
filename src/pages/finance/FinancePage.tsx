@@ -1,6 +1,7 @@
 import {
   sumFinance,
   FINANCE_FILTERS,
+  financeHandlers,
   filterFinanceRows,
   countFinanceFilter,
   type FinanceFilterType,
@@ -10,6 +11,7 @@ import {
   FINANCE_COPY,
   FINANCE_FILTER_ORDER,
   FINANCE_FILTER_LABELS,
+  COLLECTION_STAGE_LABELS,
   FINANCE_TABLE_MIN_WIDTH,
 } from "../../constants/finance.constant";
 
@@ -18,6 +20,7 @@ import { Box } from "@mui/material";
 import { Link } from "react-router-dom";
 import { usePageStyles } from "../page.style";
 import Tabs from "../../components/Tabs/Tabs";
+import Chip from "../../components/Chip/Chip";
 import Card from "../../components/Card/Card";
 import { useNavigate } from "react-router-dom";
 import UnseenOrdersCard from "./UnseenOrdersCard";
@@ -25,10 +28,13 @@ import { FINANCE_STYLES } from "./FinancePage.style";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import TextField from "../../components/TextField/TextField";
 import DataTable from "../../components/DataTable/DataTable";
+import { CHIP_VARIANTS } from "../../constants/chip.constant";
 import EmptyState from "../../components/EmptyState/EmptyState";
+import SelectField from "../../components/SelectField/SelectField";
 import InlineError from "../../components/InlineError/InlineError";
 import { useFinanceQuery } from "../../hooks/queries/finance.query";
 import { buildProjectTabPath } from "../../utilities/route.utility";
+import { formatDateInputDisplay } from "../../utilities/date.utility";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import { formatMoney } from "../../utilities/project-billing.utility";
 import type { IFinanceRow } from "../../interfaces/finance.interface";
@@ -67,6 +73,32 @@ const COLUMNS: IDataTableColumn<IFinanceRow>[] = [
     render: row => (isProjectPhase(row.phase) ? PROJECT_PHASE_LABELS[row.phase] : ""),
   },
   {
+    id: "stage",
+    track: "minmax(90px, 0.7fr)",
+    header: FINANCE_COPY.STAGE,
+    render: row =>
+      row.stage && row.stage in COLLECTION_STAGE_LABELS ? (
+        <Chip
+          variant={row.stage === "claim" ? CHIP_VARIANTS.ALERT : CHIP_VARIANTS.INFO}
+          label={COLLECTION_STAGE_LABELS[row.stage as keyof typeof COLLECTION_STAGE_LABELS]}
+        />
+      ) : (
+        ""
+      ),
+  },
+  {
+    id: "handler",
+    track: "minmax(90px, 0.7fr)",
+    header: FINANCE_COPY.HANDLER,
+    render: row => row.handler ?? "",
+  },
+  {
+    id: "followUp",
+    track: "minmax(90px, 0.7fr)",
+    header: FINANCE_COPY.FOLLOW_UP,
+    render: row => (row.followUpOn ? formatDateInputDisplay(row.followUpOn) : ""),
+  },
+  {
     id: "orders",
     track: "minmax(100px, 0.9fr)",
     header: FINANCE_COPY.ORDERS,
@@ -96,6 +128,7 @@ const FinancePage = () => {
   const navigate = useNavigate();
   const styles = usePageStyles();
   const [search, setSearch] = useState("");
+  const [handler, setHandler] = useState("");
   const [filter, setFilter] = useState<FinanceFilterType>(FINANCE_FILTERS.BALANCE);
   const query = useFinanceQuery();
 
@@ -116,7 +149,12 @@ const FinancePage = () => {
     );
   }
 
-  const rows = filterFinanceRows(all, filter, search);
+  const handlers = financeHandlers(all);
+  const handlerItems = [
+    { value: "", label: FINANCE_COPY.ALL_HANDLERS },
+    ...handlers.map(name => ({ value: name, label: name })),
+  ];
+  const rows = filterFinanceRows(all, filter, search, handler);
   const tiles: [string, string, FinanceFilterType | null][] = [
     [formatMoney(sumFinance(all, "balance")), FINANCE_COPY.TILE_BALANCE, FINANCE_FILTERS.BALANCE],
     [formatMoney(sumFinance(all, "dueNow")), FINANCE_COPY.TILE_DUE_NOW, FINANCE_FILTERS.NOW],
@@ -127,20 +165,31 @@ const FinancePage = () => {
   const tabs = FINANCE_FILTER_ORDER.map(id => ({
     id,
     label: FINANCE_FILTER_LABELS[id],
-    count: countFinanceFilter(all, id),
+    count: countFinanceFilter(all, id, handler),
   }));
   const toolbar = (
     <Box sx={styles.stack({ gap: "16px" })}>
       <Tabs items={tabs} activeId={filter} onChange={id => setFilter(id as FinanceFilterType)} />
-      <Box sx={FINANCE_STYLES.search}>
-        <TextField
-          compact
-          value={search}
-          onChange={setSearch}
-          type={FIELD_TYPES.SEARCH}
-          startIcon={ICON_NAMES.SEARCH}
-          placeholder={FINANCE_COPY.SEARCH_PLACEHOLDER}
-        />
+      <Box sx={FINANCE_STYLES.filters}>
+        <Box sx={FINANCE_STYLES.search}>
+          <TextField
+            compact
+            value={search}
+            onChange={setSearch}
+            type={FIELD_TYPES.SEARCH}
+            startIcon={ICON_NAMES.SEARCH}
+            placeholder={FINANCE_COPY.SEARCH_PLACEHOLDER}
+          />
+        </Box>
+        {handlers.length > 0 && (
+          <SelectField
+            compact
+            value={handler}
+            items={handlerItems}
+            ariaLabel={FINANCE_COPY.HANDLER_FILTER}
+            onChange={event => setHandler(event.target.value)}
+          />
+        )}
       </Box>
     </Box>
   );

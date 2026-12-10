@@ -9,7 +9,7 @@ export const useStyles = () =>
     tiles: {
       gap: "12px",
       display: "grid",
-      gridTemplateColumns: { xs: "repeat(auto-fit, minmax(140px, 1fr))", md: "repeat(3, 1fr)" },
+      gridTemplateColumns: { xs: "repeat(auto-fit, minmax(140px, 1fr))", md: "repeat(5, 1fr)" },
     },
     tileValue: { fontSize: 28, fontWeight: 700, lineHeight: 1.1 },
     tileLabel: MUTED_CAPTION,
@@ -39,6 +39,7 @@ export const useStyles = () =>
     },
     caseTitle: { fontWeight: 700 },
     casePlace: MUTED_CAPTION,
+    inline: { padding: "8px 12px 14px", borderBottom: `1px solid ${palette.surfaceHover}` },
     chips: { gap: "8px", display: "flex", flexWrap: "wrap" },
     taskChip: {
       gap: "6px",

@@ -46,7 +46,15 @@ export interface IProjectLightingFormValues {
   generalLightingCeilingLoweringHeight: string;
 }
 
-export interface IProjectFormValues extends IProjectIntakeValues, IProjectLightingFormValues {
+export interface IProjectTamaFormValues {
+  isTama: boolean;
+  tamaNotes: string;
+}
+
+export interface IProjectFormValues
+  extends IProjectIntakeValues,
+    IProjectLightingFormValues,
+    IProjectTamaFormValues {
   name: string;
   notes: string;
   stageNote: string;

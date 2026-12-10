@@ -26,6 +26,7 @@ export const CUSTOMER_PROJECT_SKELETON_ROWS = Array.from(
 
 export const CUSTOMER_PROJECT_COPY = {
   TITLE: "תיקים של הלקוח",
+  NEW_PROJECT: "פרויקט חדש ללקוח",
   SEARCH: "חיפוש לפי שם או מזהה",
   LOADING: "טוען את תיקי הלקוח...",
   LOADING_MORE: "טוען עוד תיקים…",

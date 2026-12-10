@@ -9,6 +9,7 @@ export const FINANCE_STYLES = createStyles({
   },
   tileValue: { fontSize: 20, fontWeight: 700, lineHeight: 1.1, overflowWrap: "anywhere" },
   tileLabel: MUTED_CAPTION,
+  filters: { gap: "12px", display: "flex", flexWrap: "wrap", alignItems: "center" },
   search: { width: { xs: "100%", md: 320 } },
   link: { color: "inherit", fontWeight: 600, textDecoration: "none" },
   muted: { ...MUTED_CAPTION, fontSize: 13 },

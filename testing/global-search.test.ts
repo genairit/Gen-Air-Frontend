@@ -43,7 +43,14 @@ test("orders groups, dedupes ids and caps each group at six", () => {
 });
 
 test("never returns more than thirty results in total", () => {
-  const groups = ["customers", "contacts", "projects", "quotations", "catalogue"] as const;
+  const groups = [
+    "customers",
+    "contacts",
+    "projects",
+    "apartments",
+    "quotations",
+    "catalogue",
+  ] as const;
   const input = groups.flatMap(group =>
     Array.from({ length: 8 }, (_, i) => make(group, `${group}${i}`)),
   );
@@ -60,4 +67,16 @@ test("wraps the active index in both directions", () => {
   assert.equal(moveActiveIndex(2, 1, 3), 0);
   assert.equal(moveActiveIndex(0, -1, 3), 2);
   assert.equal(moveActiveIndex(0, 1, 0), -1);
+});
+
+test("the apartments group sits between projects and quotations", () => {
+  const sections = buildSearchSections([
+    make("quotations", "q1"),
+    make("apartments", "a1"),
+    make("projects", "p1"),
+  ]);
+  assert.deepEqual(
+    sections.map(section => section.group),
+    ["projects", "apartments", "quotations"],
+  );
 });

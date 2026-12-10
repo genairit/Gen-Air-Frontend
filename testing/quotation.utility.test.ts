@@ -148,9 +148,25 @@ test("quotation cancellation history and status counts are validated", () => {
     isQuotation({ ...cancelled, cancelledFromStatus: QUOTATION_STATUS.CANCELLED }),
     false,
   );
-  assert.ok(isQuotationStatusCounts({ all: 4, draft: 1, review: 1, approved: 1, cancelled: 1 }));
+  assert.ok(
+    isQuotationStatusCounts({
+      all: 4,
+      draft: 1,
+      review: 1,
+      approved: 1,
+      cancelled: 1,
+      followUp: 0,
+    }),
+  );
   assert.equal(
-    isQuotationStatusCounts({ all: 3, draft: 1, review: 1, approved: 1, cancelled: 1 }),
+    isQuotationStatusCounts({
+      all: 3,
+      draft: 1,
+      review: 1,
+      approved: 1,
+      cancelled: 1,
+      followUp: 0,
+    }),
     false,
   );
 });
@@ -488,6 +504,7 @@ test("status counts require complete consistent nonnegative safe integer totals"
     [QUOTATION_STATUS.REVIEW]: 0,
     [QUOTATION_STATUS.APPROVED]: 0,
     [QUOTATION_STATUS.CANCELLED]: 0,
+    followUp: 0,
   };
   assert.ok(isQuotationStatusCounts(emptyCounts));
   assert.ok(
@@ -508,7 +525,7 @@ test("status counts require complete consistent nonnegative safe integer totals"
   ]) {
     assert.equal(isQuotationStatusCounts(malformed), false, JSON.stringify(malformed));
   }
-  const fields = [QUOTATION_ALL_TAB_ID, ...Object.values(QUOTATION_STATUS)];
+  const fields = [QUOTATION_ALL_TAB_ID, ...Object.values(QUOTATION_STATUS), "followUp"];
   for (const field of fields) {
     for (const invalid of [-1, 0.5, "0", null, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
       assert.equal(

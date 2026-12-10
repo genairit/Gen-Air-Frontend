@@ -4,6 +4,8 @@ export const TRASH_KIND_LABELS: Record<TrashKindType, string> = {
   customer: "לקוח",
   project: "פרויקט",
   quotation: "הצעת מחיר",
+  contact: "איש קשר",
+  boq: "כתב כמויות",
   task: "משימה",
 };
 

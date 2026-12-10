@@ -3,6 +3,7 @@ import { QUOTATION_STATUS, type TQuotationStatus } from "./quotation.constant";
 
 export const QUOTATION_LIST_TABS = {
   OPEN: "open",
+  FOLLOW: "follow",
   ALL: "all",
   ...QUOTATION_STATUS,
 } as const;
@@ -11,6 +12,7 @@ export type QuotationListTabType = (typeof QUOTATION_LIST_TABS)[keyof typeof QUO
 
 export const QUOTATION_LIST_TAB_ORDER: QuotationListTabType[] = [
   QUOTATION_LIST_TABS.OPEN,
+  QUOTATION_LIST_TABS.FOLLOW,
   QUOTATION_LIST_TABS.ALL,
   QUOTATION_LIST_TABS.DRAFT,
   QUOTATION_LIST_TABS.REVIEW,
@@ -20,6 +22,7 @@ export const QUOTATION_LIST_TAB_ORDER: QuotationListTabType[] = [
 
 export const QUOTATION_LIST_TAB_LABELS: Record<QuotationListTabType, string> = {
   open: "פתוחות",
+  follow: "למעקב (3+ ימים)",
   all: "הכל",
   draft: "טיוטה",
   review: "ממתינות לאישור",
@@ -33,6 +36,14 @@ export const QUOTATION_STATUS_DOT_COLORS: Record<TQuotationStatus, string> = {
   approved: theme.palette.primary,
   cancelled: theme.palette.danger,
 };
+
+export const NEW_QUOTATION_POPUP_COPY = {
+  TITLE: "הצעה חדשה: באיזה תיק?",
+  SEARCH: "חיפוש תיק לפי שם, קוד, כתובת או לקוח",
+  EMPTY: "לא נמצא תיק מתאים",
+  CANCEL: "ביטול",
+  BUTTON: "הצעה חדשה",
+} as const;
 
 export const QUOTATION_LIST_COPY = {
   SEARCH_PLACEHOLDER: "חיפוש מספר, לקוח, פרויקט",

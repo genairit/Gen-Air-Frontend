@@ -7,6 +7,10 @@ export const SETTINGS_COPY = {
   MAIL_SUBTITLE: "כשהשליחה כבויה אי אפשר לשלוח הצעות מחיר ללקוח במייל.",
   MAIL_ENABLED: "שליחת מיילים פעילה",
   MAIL_ERROR: "השמירה נכשלה. נסו שוב.",
+  DRIVE_TITLE: "תיקיות Drive אוטומטיות",
+  DRIVE_SUBTITLE:
+    "כשהמתג כבוי פרויקט חדש נוצר בלי תיקיות Drive. אפשר ליצור אותן ידנית מכרטיס ה-Drive של הפרויקט.",
+  DRIVE_AUTO: "יצירת תיקיות Drive בעת פתיחת פרויקט",
   NEW_PASSWORD: "סיסמה חדשה",
   CURRENT_PASSWORD: "סיסמה נוכחית",
   CURRENT_PASSWORD_INCORRECT: "הסיסמה הנוכחית שגויה",

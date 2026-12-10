@@ -24,6 +24,12 @@ export const useStyles = () =>
       backgroundColor: glass.strong,
       gridTemplateColumns: `repeat(${itemCount}, 1fr)`,
     }),
+    sheet: {
+      gap: "6px",
+      padding: "16px",
+      display: "grid",
+      gridTemplateColumns: "repeat(3, 1fr)",
+    },
     item: ({ isActive }: { isActive: boolean }) => ({
       gap: "4px",
       fontSize: 12,

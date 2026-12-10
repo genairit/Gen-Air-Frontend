@@ -9,31 +9,33 @@ export const APP_NAVIGATION_ITEMS: INavigationItem[] = [
   { id: ROUTE_PATHS.TASKS, label: "משימות", icon: ICON_NAMES.TASKS },
   { id: ROUTE_PATHS.BOARD, label: "פרויקטים", icon: ICON_NAMES.PROJECTS },
   { id: ROUTE_PATHS.QUOTATIONS, label: "הצעות מחיר", icon: ICON_NAMES.DOCUMENT },
+  { id: ROUTE_PATHS.BOQS, label: "כתבי כמויות", icon: ICON_NAMES.DOCUMENT },
   { id: ROUTE_PATHS.CUSTOMERS, label: "לקוחות", icon: ICON_NAMES.CUSTOMER },
   { id: ROUTE_PATHS.CONTACTS, label: "אנשי קשר", icon: ICON_NAMES.CONTACTS },
   { id: ROUTE_PATHS.AIRFLOW, label: "מחשבון CFM", icon: ICON_NAMES.AIR },
   { id: ROUTE_PATHS.PLANS, label: "תוכניות", icon: ICON_NAMES.DOCUMENT },
-  { id: ROUTE_PATHS.ASSISTANT, label: "ג׳ני", icon: ICON_NAMES.AIR },
-  { id: ROUTE_PATHS.BOQS, label: "כתבי כמויות", icon: ICON_NAMES.DOCUMENT },
-  { id: ROUTE_PATHS.FINANCE, label: "כספים", icon: ICON_NAMES.INVOICE },
   { id: ROUTE_PATHS.STOCK, label: "מלאי במחסן", icon: ICON_NAMES.PROJECT_FOLDER },
   { id: ROUTE_PATHS.PURCHASING, label: "רכש", icon: ICON_NAMES.GDRIVE },
+  { id: ROUTE_PATHS.FINANCE, label: "כספים", icon: ICON_NAMES.INVOICE },
   { id: ROUTE_PATHS.CATALOGUE, label: "כרטיס פריט", icon: ICON_NAMES.HVAC },
+  { id: ROUTE_PATHS.ASSISTANT, label: "ג׳ני", icon: ICON_NAMES.AIR },
+  { id: ROUTE_PATHS.TRACKING, label: "דשבורד מעקב", icon: ICON_NAMES.TASKS },
   { id: ROUTE_PATHS.EMPLOYEES, label: "ניהול עובדים", icon: ICON_NAMES.CONTACTS },
-  { id: ROUTE_PATHS.TRACKING, label: "מעקב", icon: ICON_NAMES.TASKS },
   { id: ROUTE_PATHS.TRASH, label: "סל מחזור", icon: ICON_NAMES.DELETE },
   { id: ROUTE_PATHS.SETTINGS, label: "הגדרות", icon: ICON_NAMES.SETTINGS },
 ];
 
+const MOBILE_PRIMARY_IDS: string[] = [
+  ROUTE_PATHS.HOME,
+  ROUTE_PATHS.TASKS,
+  ROUTE_PATHS.BOARD,
+  ROUTE_PATHS.QUOTATIONS,
+];
+
+/** The phone bar shows the four daily pages; everything else (and the exit) goes to the "עוד" sheet. */
 export const MOBILE_NAVIGATION_ITEMS: INavigationItem[] = [
-  { id: ROUTE_PATHS.HOME, label: "התיקים שלי", icon: ICON_NAMES.HOME },
-  { id: ROUTE_PATHS.TASKS, label: "משימות", icon: ICON_NAMES.TASKS },
-  { id: ROUTE_PATHS.BOARD, label: "פרויקטים", icon: ICON_NAMES.PROJECTS },
-  { id: ROUTE_PATHS.CUSTOMERS, label: "לקוחות", icon: ICON_NAMES.CUSTOMER },
-  { id: ROUTE_PATHS.CONTACTS, label: "אנשי קשר", icon: ICON_NAMES.CONTACTS },
-  { id: ROUTE_PATHS.CATALOGUE, label: "כרטיס פריט", icon: ICON_NAMES.HVAC },
-  { id: ROUTE_PATHS.EMPLOYEES, label: "עובדים", icon: ICON_NAMES.CONTACTS },
-  { id: ROUTE_PATHS.SETTINGS, label: "הגדרות", icon: ICON_NAMES.SETTINGS },
+  ...MOBILE_PRIMARY_IDS.flatMap(id => APP_NAVIGATION_ITEMS.filter(item => item.id === id)),
+  ...APP_NAVIGATION_ITEMS.filter(item => !MOBILE_PRIMARY_IDS.includes(item.id)),
   { id: ROUTE_PATHS.LOGIN, label: "יציאה", icon: ICON_NAMES.LOGOUT },
 ];
 
@@ -49,7 +51,7 @@ export const PAGE_TITLE_BY_ROUTE: Record<string, string> = {
   [ROUTE_PATHS.FINANCE]: "כספים",
   [ROUTE_PATHS.DASHBOARD]: "לוח בקרה",
   [ROUTE_PATHS.TRASH]: "סל מחזור",
-  [ROUTE_PATHS.TRACKING]: "מעקב",
+  [ROUTE_PATHS.TRACKING]: "דשבורד מעקב",
   [ROUTE_PATHS.QUOTATION_CLONE]: "שכפול הצעת מחיר",
   [ROUTE_PATHS.PROJECT_QUOTATION_CREATE]: "הצעת מחיר חדשה",
   [ROUTE_PATHS.QUOTATION]: "הצעת מחיר",

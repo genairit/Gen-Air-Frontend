@@ -3,6 +3,7 @@ import type { TaskStatusType } from "../constants/task.constant";
 import type { UserRoleType } from "../constants/user-role.constant";
 import type { TaskSortType } from "../constants/task-sort.constant";
 import type { TaskType, ProtectedTaskType } from "../constants/task-type.constant";
+import type { ICaseItem } from "./engineering-file.interface";
 import type { IApiUser, IApiProjectReference, IApiCustomerReference } from "./api.interface";
 
 export interface IProjectParentCustomerSource {
@@ -56,6 +57,7 @@ export interface IApiTask {
   urgencyMarkedBy?: IApiUser | null;
   queueQuotation?: IQueueQuotation | null;
   customer?: IApiCustomerReference | null;
+  caseChecklist?: ICaseItem[];
 }
 
 export interface IProtectedTaskSlot {

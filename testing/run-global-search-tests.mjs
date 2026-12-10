@@ -21,6 +21,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/plan-files.test.ts",
+  output: "plan-files.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/project-phase.test.ts",
   output: "project-phase.test.mjs",
 });
@@ -113,6 +118,16 @@ await runBundledTest({
 await runBundledTest({
   input: "testing/quotation-send-checks.test.ts",
   output: "quotation-send-checks.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/follow-up-popup.test.ts",
+  output: "follow-up-popup.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/quotation-keyboard.test.ts",
+  output: "quotation-keyboard.test.mjs",
 });
 
 await runBundledTest({
@@ -213,4 +228,24 @@ await runBundledTest({
 await runBundledTest({
   input: "testing/task-unsent-quotation.test.ts",
   output: "task-unsent-quotation.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/catalogue-change.test.ts",
+  output: "catalogue-change.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/engineering-reference.test.ts",
+  output: "engineering-reference.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/stock-import.test.ts",
+  output: "stock-import.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/navigation-order.test.ts",
+  output: "navigation-order.test.mjs",
 });

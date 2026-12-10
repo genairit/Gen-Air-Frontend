@@ -7,6 +7,8 @@ export interface IProjectQuestionnaire {
   payHow: string;
   sprinklers: string;
   special: string;
+  coordinatorName: string;
+  coordinatorPhone: string;
 }
 
 export type ProjectQuestionnaireKeyType = keyof IProjectQuestionnaire;

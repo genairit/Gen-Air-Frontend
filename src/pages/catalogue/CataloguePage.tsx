@@ -2,14 +2,15 @@ import { Box } from "@mui/material";
 import { usePageStyles } from "../page.style";
 import Card from "../../components/Card/Card";
 import CatalogueItemForm from "./CatalogueItemForm";
-import CataloguePriceChangeCard from "./CataloguePriceChangeCard";
 import Button from "../../components/Button/Button";
 import CatalogueDirectory from "./CatalogueDirectory";
 import { useCatalogueStyles } from "./catalogue.style";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import { useSessionUser } from "../../store/session.store";
+import CatalogueChangeLogCard from "./CatalogueChangeLogCard";
 import { useCatalogueItem } from "../../hooks/catalogue.hook";
 import { useLocation, useSearchParams } from "react-router-dom";
+import CataloguePriceChangeCard from "./CataloguePriceChangeCard";
 import { catalogueDetailRows } from "./catalogue-display.utility";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import InlineError from "../../components/InlineError/InlineError";
@@ -137,6 +138,7 @@ const CataloguePage = () => {
         />
       </Box>
       {showingList && canManage && <CataloguePriceChangeCard />}
+      {showingList && canManage && <CatalogueChangeLogCard />}
       {loading && <LoadingState label="טוען פרטי פריט" />}
       {loadError && <InlineError message={getApiErrorMessage(detail.error)} />}
       {creating && <CatalogueItemForm onSaved={saved} onCancel={close} />}

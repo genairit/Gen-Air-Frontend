@@ -1,7 +1,8 @@
 import { Box } from "@mui/material";
 import BackupCard from "./BackupCard";
-import MailSwitchCard from "./MailSwitchCard";
 import PasswordCard from "./PasswordCard";
+import MailSwitchCard from "./MailSwitchCard";
+import DriveSwitchCard from "./DriveSwitchCard";
 import { usePageStyles } from "../../page.style";
 import Card from "../../../components/Card/Card";
 import Tabs from "../../../components/Tabs/Tabs";
@@ -10,6 +11,7 @@ import BoqPriceListCard from "./BoqPriceListCard";
 import TextSettingsCard from "./TextSettingsCard";
 import DriveTemplateCard from "./DriveTemplateCard";
 import { useSessionUser } from "../../../store/session.store";
+import EngineeringReferenceCard from "./EngineeringReferenceCard";
 import CardHeader from "../../../components/CardHeader/CardHeader";
 import { useColorMode } from "../../../context/color-mode.context";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -39,9 +41,11 @@ const SettingsContent = () => {
       </Card>
       {canManageSettings && <ListSettingsCard />}
       {canManageSettings && <MailSwitchCard />}
+      {canManageSettings && <DriveSwitchCard />}
       {canManageSettings && <BackupCard />}
       <DriveTemplateCard />
       {canEditBoq && <BoqPriceListCard />}
+      {canManageSettings && <EngineeringReferenceCard />}
       {canManageSettings &&
         TEXT_SETTING_GROUPS.map(group => <TextSettingsCard group={group} key={group.key} />)}
       <PasswordCard />

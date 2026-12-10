@@ -32,6 +32,7 @@ export interface ICatalogueItem {
   status: string;
   preference: string;
   description: string;
+  notForSale?: boolean;
   equipmentRole: string;
   includesRemote: boolean;
   equipmentTypes: string[];
@@ -119,6 +120,7 @@ export interface IQuotation {
   updatedAt: string;
   customerId: string;
   /** Printed on the customer PDF before the standard terms. */
+  title: string;
   customerNote: string;
   customerName?: string;
   internalNotes: string;
@@ -199,6 +201,7 @@ export interface IQuotationListQuery {
   search: string;
   mine?: boolean;
   archived?: boolean;
+  followUp?: boolean;
   batchCursor: string | null;
   status: TQuotationStatus | null;
 }
@@ -299,6 +302,7 @@ export interface IQuotationSavePayload extends Pick<
   | "apartmentOfferType"
   | "saleType"
   | "internalNotes"
+  | "title"
   | "customerNote"
 > {
   sections: IQuotationSaveSection[];
@@ -310,6 +314,8 @@ export interface IQuotationStatusCounts {
   review: number;
   approved: number;
   cancelled: number;
+  /** Sent to the customer 3+ days ago and still unanswered. */
+  followUp: number;
 }
 export interface IQuotationCircuit {
   id: string;

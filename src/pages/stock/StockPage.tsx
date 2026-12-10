@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Box } from "@mui/material";
 import { usePageStyles } from "../page.style";
 import { STOCK_STYLES } from "./StockPage.style";
+import Button from "../../components/Button/Button";
+import StockImportDialog from "./StockImportDialog";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import TextField from "../../components/TextField/TextField";
 import DataTable from "../../components/DataTable/DataTable";
@@ -9,6 +11,7 @@ import { useStockQuery } from "../../hooks/queries/stock.query";
 import EmptyState from "../../components/EmptyState/EmptyState";
 import type { IStockItem } from "../../interfaces/stock.interface";
 import InlineError from "../../components/InlineError/InlineError";
+import { useCanManageSettings } from "../../hooks/app-setting.hook";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import type { IDataTableColumn } from "../../interfaces/data-table.interface";
@@ -62,6 +65,12 @@ const StockPage = () => {
   const styles = usePageStyles();
   const [search, setSearch] = useState("");
   const query = useStockQuery();
+  const canImport = useCanManageSettings();
+  const [importing, setImporting] = useState(false);
+  const importAction = canImport ? (
+    <Button size="compact" text={STOCK_COPY.IMPORT} onClick={() => setImporting(true)} />
+  ) : undefined;
+  const dialog = importing && <StockImportDialog onClose={() => setImporting(false)} />;
 
   if (query.isPending) return <LoadingState label={STOCK_COPY.LOADING} />;
   if (query.isError) return <InlineError message={getApiErrorMessage(query.error)} />;
@@ -69,17 +78,22 @@ const StockPage = () => {
   const items = query.data;
   if (items.length === 0) {
     return (
-      <EmptyState
-        title={STOCK_COPY.EMPTY_TITLE}
-        icon={ICON_NAMES.PROJECT_FOLDER}
-        description={STOCK_COPY.EMPTY_DESCRIPTION}
-      />
+      <>
+        <EmptyState
+          action={importAction}
+          title={STOCK_COPY.EMPTY_TITLE}
+          icon={ICON_NAMES.PROJECT_FOLDER}
+          description={STOCK_COPY.EMPTY_DESCRIPTION}
+        />
+        {dialog}
+      </>
     );
   }
 
   const rows = filterStock(items, search);
   const toolbar = (
     <Box sx={STOCK_STYLES.search}>
+      {importAction}
       <TextField
         compact
         value={search}
@@ -92,19 +106,22 @@ const StockPage = () => {
   );
 
   return (
-    <DataTable
-      fitViewport
-      rows={rows}
-      toolbar={toolbar}
-      columns={COLUMNS}
-      getRowId={item => item.id}
-      minWidth={STOCK_TABLE_MIN_WIDTH}
-      footer={
-        <Box component="span" sx={styles.caption}>
-          {rows.length === 0 ? STOCK_COPY.NO_MATCH : `${rows.length} פריטים`}
-        </Box>
-      }
-    />
+    <>
+      {dialog}
+      <DataTable
+        fitViewport
+        rows={rows}
+        toolbar={toolbar}
+        columns={COLUMNS}
+        getRowId={item => item.id}
+        minWidth={STOCK_TABLE_MIN_WIDTH}
+        footer={
+          <Box component="span" sx={styles.caption}>
+            {rows.length === 0 ? STOCK_COPY.NO_MATCH : `${rows.length} פריטים`}
+          </Box>
+        }
+      />
+    </>
   );
 };
 

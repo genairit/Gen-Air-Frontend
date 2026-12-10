@@ -72,6 +72,8 @@ export const BOQ_COPY = {
   NEW: "כתב כמויות חדש",
   NAME: "שם",
   FLOOR: "קומה (לא חובה)",
+  BUILDING: "בניין (לא חובה)",
+  AREA: 'שטח (מ"ר)',
   SCOPE: "היקף",
   SAVE: "שמירה",
   DELETE: "מחיקה",
@@ -139,6 +141,7 @@ export const BOQ_STEPS = [
 ] as const;
 
 export const BOQ_WORKFLOW_COPY = {
+  ANSWERS_APPLIED: "עדכנתי את הכמויות לפי התשובות",
   SKETCH_APPROVE: "אישור סקיצה",
   SKETCH_APPROVED: "הסקיצה אושרה",
   SKETCH_REOPEN: "פתיחת הסקיצה מחדש",
@@ -153,4 +156,72 @@ export const BOQ_WORKFLOW_COPY = {
   PERMANENT: "כלל קבוע",
   OPEN_QUESTIONS: "שאלות פתוחות",
   NO_QUESTIONS: "אין שאלות",
+  SEEN: "מה ראיתי בתוכנית",
+  ASSUMED: "מה הנחתי בינתיים",
+  OPTIONS: "כפתורי תשובה (עד 3, מופרדים בפסיק)",
+  ANSWERED_BY: "נענתה ע״י",
+  PERMANENT_ADMIN: "כלל קבוע לכל הפרויקטים (מנהלים בלבד)",
+  EDIT: "עריכה",
+  DONE_EDIT: "סיום עריכה",
+  SEND_FOR_APPROVAL: "שליחה לאישור יוסי / תהילה",
+  SKETCH_BY: "הסקיצה אושרה ע״י",
+  FROZEN: "מחירון ננעל",
+} as const;
+
+export const BOQ_TABS = {
+  FILES: "files",
+  QUESTIONS: "questions",
+  SKETCH: "sketch",
+  FULL: "full",
+  SMOKE: "smoke",
+} as const;
+
+export const BOQ_TAB_LABELS = {
+  files: "חומר מהאדריכל",
+  questions: "שאלות",
+  sketch: "סקיצה",
+  full: "כתב מלא",
+  smoke: "תמחור סעיפים",
+} as const;
+
+export const BOQ_FILES_COPY = {
+  TITLE: "חומר מהאדריכל",
+  HINT: "כל הקבצים בתיקיית חומר מהאדריכל בדרייב, כולל תתי־תיקיות",
+  UPLOAD: "העלאת תוכניות",
+  REFRESH: "רענון",
+  NO_FOLDER: "לפרויקט אין תיקיית חומר מהאדריכל בדרייב. יוצרים או משייכים תיקייה בדף הפרויקט.",
+  EMPTY: "אין קבצים בתיקייה",
+  DWG_WARNING: "קובצי DWG לא נקראים. צריך לייצא אותם ל־PDF לאותה תיקייה:",
+  PDF: "PDF",
+  IMAGE: "תמונה",
+  DWG: "DWG",
+  OTHER: "קובץ",
+  READ_NOTE:
+    "קריאת התוכניות ע״י Claude ובניית סוגי הדירות והשאלות מהן עדיין לא מחוברת. את הסוגים והשאלות מזינים ידנית בלשוניות הבאות.",
+  LOAD_ERROR: "טעינת הקבצים נכשלה",
+  UPLOAD_ERROR: "ההעלאה נכשלה",
+} as const;
+
+export const BOQ_SKETCH_COPY = {
+  TITLE: "סקיצה לאישור",
+  HINT: "2 דירות שונות (עדיף פנטהאוז וטיפוסית)",
+  ALL_TYPES: "כל הדירות והטיפוסים",
+  IN_SKETCH: "בסקיצה",
+  NAME: "דירה / טיפוס",
+  BUILDING_FLOOR: "בניין / קומה",
+  SYSTEM: "מערכת",
+  COUNT: "דירות",
+  PER_APARTMENT: "לדירה",
+  TOTAL: "סה״כ",
+  ADD: "+ דירה",
+  DUPLICATE: "שכפול",
+  OPEN: "עריכה",
+  PICK_TWO: "מסמנים 2 דירות לסקיצה ברשימה למטה",
+  NO_TYPES: "עוד אין דירות. מוסיפים ידנית.",
+  FULL_LOCKED: "אין כתב מלא לפני אישור סקיצה",
+  FULL_LOCKED_HINT: "הסקיצה מאושרת קודם, ורק אחר כך מפיקים הצעה.",
+  FULL_TITLE: "כתב מלא",
+  DIALOG_TITLE: "סוג דירה",
+  CLOSE: "סגירה",
+  COPY_SUFFIX: " (עותק)",
 } as const;

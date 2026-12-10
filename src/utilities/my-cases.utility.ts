@@ -48,12 +48,17 @@ export const summarizeMyTasks = (tasks: IApiTask[], now: Date = new Date()) => (
 const caseKeyOf = (task: IApiTask) =>
   task.projectId ?? (task.customerId ? `customer:${task.customerId}` : `task:${task.id}`);
 
-export const projectKeyOf = (task: IApiTask) => task.projectId ?? NO_PROJECT_KEY;
+/** The building a task belongs to (an apartment task counts under its building), or the loose-task key. */
+export const projectKeyOf = (task: IApiTask) =>
+  task.project?.parentProject?.id ?? task.projectId ?? NO_PROJECT_KEY;
 
 export const projectFilterOptions = (tasks: IApiTask[]) => {
   const byKey = new Map<string, string>();
   tasks.forEach(task =>
-    byKey.set(projectKeyOf(task), task.project?.name ?? MY_CASES_COPY.NO_PROJECT),
+    byKey.set(
+      projectKeyOf(task),
+      task.project?.parentProject?.name ?? task.project?.name ?? MY_CASES_COPY.NO_PROJECT,
+    ),
   );
 
   return [...byKey.entries()]
@@ -98,3 +103,24 @@ export const groupMyCases = (tasks: IApiTask[], now: Date = new Date()): IMyCase
     })
     .sort((a, b) => b.updatedAt - a.updatedAt);
 };
+
+/** Apartments (and the whole building) that have my tasks inside one building: the second filter. */
+export const apartmentFilterOptions = (tasks: IApiTask[], buildingKey: string) => {
+  const byKey = new Map<string, string>();
+  tasks
+    .filter(task => projectKeyOf(task) === buildingKey)
+    .forEach(task =>
+      byKey.set(
+        task.projectId ?? NO_PROJECT_KEY,
+        task.project?.parentProject ? task.project.name : MY_CASES_COPY.WHOLE_PROJECT,
+      ),
+    );
+
+  return [...byKey.entries()]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, "he", { numeric: true }));
+};
+
+/** Slot chip label: the task type, with the open checklist items while the task has any. */
+export const openItemCount = (task: IApiTask) =>
+  (task.caseChecklist ?? []).filter(item => !item.done).length;

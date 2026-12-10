@@ -18,6 +18,10 @@ export const BOARD_COPY = {
   TABLE_TITLE: "תיקים",
   STATUS_FILTER: "סטטוס",
   TYPE_FILTER: "סוג תיק",
+  PHASE_FILTER: "שלב הפרויקט",
+  ALL_PHASES: "כל השלבים",
+  BUILDINGS_GROUP: "פרויקטי בנייה רוויה",
+  OTHER_GROUP: "פרויקטים נוספים",
   NO_RESULTS: "לא נמצאו תיקים שמתאימים לחיפוש או לשלב שנבחר",
   AUTO_LOAD_NOTE: "הרשימה נטענת אוטומטית בגלילה",
 } as const;

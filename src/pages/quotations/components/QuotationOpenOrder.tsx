@@ -21,11 +21,13 @@ interface Props {
   number: string;
   version: number;
   blocked: boolean;
+  /** Opens the confirmation at once (coming from the follow-up card). */
+  autoOpen?: boolean;
 }
 
 /** "Open an order" on an approved quote (prototype qOrder): confirm, create the order, go to it. */
-const QuotationOpenOrder: FC<Props> = ({ id, number, version, blocked }) => {
-  const [open, setOpen] = useState(false);
+const QuotationOpenOrder: FC<Props> = ({ id, number, version, blocked, autoOpen = false }) => {
+  const [open, setOpen] = useState(autoOpen && !blocked);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cache = useQueryClient();

@@ -1,14 +1,16 @@
 import {
   LARGE_ORDER_PRETAX,
   QUOTATION_SEND_CHECK_COPY,
+  QUOTATION_PAYMENT_CONFIRM_COPY,
 } from "../constants/quotation-send-check.constant";
 
+import { formatMoney } from "./project-billing.utility";
 import { isCreditLine } from "./quotation-credit.utility";
 import { isOptionLine } from "./quotation-document.utility";
 import { EQUIPMENT_ROLE } from "../constants/quotation.constant";
 import type { IQuotation } from "../interfaces/quotation.interface";
 import { isPipeLine, isStandardCredit } from "./quotation-line-price.utility";
-import { SALE_TYPES, SALE_TYPE_DETAILS } from "../constants/sale-type.constant";
+import { SALE_TYPES, SALE_TYPE_DETAILS, saleTypeLabel } from "../constants/sale-type.constant";
 
 const LARGE_COUNTERPART = {
   [SALE_TYPES.PRIVATE]: SALE_TYPES.LARGE,
@@ -30,7 +32,7 @@ const SPECIAL_NEEDS: [string, RegExp][] = [
 /** Add-ons that tend to get lost and payment terms that do not fit the amount; the sender confirms them before sending. */
 export const quotationSendChecks = (
   quotation: IQuotation,
-  options: { isApartment?: boolean; projectNotes?: string } = {},
+  options: { isApartment?: boolean; projectNotes?: string; mamadAnswer?: string } = {},
 ): string[] => {
   const lines = quotation.sections.flatMap(section => section.items);
   const priced = lines.filter(line => Number(line.quantity) > 0 && !isOptionLine(line));
@@ -45,13 +47,19 @@ export const quotationSendChecks = (
 
   if (hasEquipment && !hasPipe) checks.push(QUOTATION_SEND_CHECK_COPY.NO_PIPE);
 
+  const MAMAD_LINE = /ממ"ד|עומ"ר/;
+  const hasMamadLine = priced.some(line => MAMAD_LINE.test(line.description ?? ""));
+  if (hasEquipment && /עומ/.test(options.mamadAnswer ?? "") && !hasMamadLine) {
+    checks.push(QUOTATION_SEND_CHECK_COPY.NO_MAMAD);
+  }
+
   const hasCredit = lines.some(line => isCreditLine(line) || isStandardCredit(line));
   if (options.isApartment && priced.length > 0 && !hasCredit) {
     checks.push(QUOTATION_SEND_CHECK_COPY.NO_CREDIT);
   }
 
   if (options.projectNotes) {
-    const text = `${lines.map(line => line.description).join(" ")}`;
+    const text = `${lines.map(line => line.description).join(" ")} ${quotation.internalNotes ?? ""}`;
     for (const [name, pattern] of SPECIAL_NEEDS) {
       if (pattern.test(options.projectNotes) && !pattern.test(text)) {
         checks.push(QUOTATION_SEND_CHECK_COPY.SPECIAL_NEED(name));
@@ -73,3 +81,14 @@ export const quotationSendChecks = (
 
   return checks;
 };
+
+/** The payment terms shown to the sender before every send, with the amount in front of them (prototype qSaveSend). */
+export const quotationPaymentConfirmation = (quotation: IQuotation): string[] => [
+  QUOTATION_PAYMENT_CONFIRM_COPY.AMOUNT(
+    formatMoney(quotation.totals.pretax),
+    formatMoney(quotation.totals.total),
+  ),
+  quotation.saleType
+    ? QUOTATION_PAYMENT_CONFIRM_COPY.TERMS(saleTypeLabel(quotation.saleType))
+    : QUOTATION_PAYMENT_CONFIRM_COPY.NO_TERMS,
+];

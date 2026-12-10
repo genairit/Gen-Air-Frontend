@@ -18,7 +18,6 @@ import { useJennyDialog } from "../../../hooks/jenny-dialog.hook";
 import { PERMISSIONS } from "../../../constants/permission.constant";
 import InlineError from "../../../components/InlineError/InlineError";
 import { hasPermission } from "../../../utilities/permission.utility";
-import { getProjectKind, isAutomaticQuotationProject } from "../../../utilities/apartment.utility";
 import { useProjectQuery } from "../../../hooks/queries/project.query";
 import JennyChat from "../../../components/Jenny/components/JennyChat";
 import { focusConnectedElement } from "../../../utilities/focus.utility";
@@ -30,6 +29,7 @@ import { createProjectJennyContext } from "../../../utilities/jenny.utility";
 import { useThreadStyles } from "../../../components/Jenny/JennyThread.style";
 import EstimateProjectPicker from "../../engineering-estimates/components/EstimateProjectPicker";
 import BoardEstimateWorkflow from "../../engineering-estimates/components/BoardEstimateWorkflow";
+import { getProjectKind, isAutomaticQuotationProject } from "../../../utilities/apartment.utility";
 
 const BoardJenny = () => {
   const styles = useThreadStyles();

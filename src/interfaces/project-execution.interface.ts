@@ -37,6 +37,13 @@ export interface IExecutionRow {
   floor: number | null;
   marks: TExecutionMarks;
   apartment: string | null;
+  note?: string | null;
+  pipeIn?: string | null;
+}
+
+export interface IExecutionNotesInput {
+  note?: string | null;
+  pipeIn?: string | null;
 }
 
 export interface IExecutionTeamMember {
@@ -57,4 +64,18 @@ export interface IProjectExecution {
 export interface IExecutionMarksInput {
   itemKeys: string[];
   state: ExecutionMarkStateType | null;
+}
+
+export interface IExecutionDueStage {
+  pct: number;
+  due: number;
+  name: string;
+}
+
+/** The cumulative bill by the work done (the prototype's bill KPIs), before VAT. */
+export interface IExecutionDue {
+  due: number;
+  total: number;
+  withoutPrice: number;
+  stages: IExecutionDueStage[];
 }

@@ -24,12 +24,28 @@ export const useEngineeringFile = (projectId: string, enabled = true) => {
   const checklist = useMutation({
     mutationFn: ({ taskId, item }: { taskId: string; item: ICaseItem }) =>
       engineeringFileService.putItem(projectId, taskId, item),
-    onSuccess: () => client.invalidateQueries({ queryKey }),
+    onSuccess: () =>
+      Promise.all(
+        [queryKey, [QUERY_ROOTS.TASKS]].map(key => client.invalidateQueries({ queryKey: key })),
+      ),
   });
   const removeItem = useMutation({
     mutationFn: ({ taskId, itemId }: { taskId: string; itemId: string }) =>
       engineeringFileService.deleteItem(projectId, taskId, itemId),
-    onSuccess: () => client.invalidateQueries({ queryKey }),
+    onSuccess: () =>
+      Promise.all(
+        [queryKey, [QUERY_ROOTS.TASKS]].map(key => client.invalidateQueries({ queryKey: key })),
+      ),
   });
-  return { summary, start, checklist, removeItem };
+  const setHandler = useMutation({
+    mutationFn: ({ kind, userId }: { kind: "case" | "billing"; userId: string | null }) =>
+      engineeringFileService.setHandler(projectId, kind, userId),
+    onSuccess: () =>
+      Promise.all(
+        [queryKey, [QUERY_ROOTS.TASKS], [QUERY_ROOTS.TASK_COUNTS]].map(key =>
+          client.invalidateQueries({ queryKey: key }),
+        ),
+      ),
+  });
+  return { summary, start, checklist, removeItem, setHandler };
 };

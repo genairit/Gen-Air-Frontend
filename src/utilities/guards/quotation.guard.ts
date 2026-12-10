@@ -189,6 +189,7 @@ const hasQuotationIdentity = (value: { [field: string]: unknown }): boolean =>
     "brand",
     "paymentTermsNote",
     "internalNotes",
+    "title",
     "customerNote",
     "updatedAt",
   ]) &&
@@ -279,7 +280,9 @@ export const isQuotationStatusCounts = (value: unknown): value is IQuotationStat
   }
   const counts = [value.all, value.draft, value.review, value.approved, value.cancelled];
   return (
-    counts.every(count => typeof count === "number" && Number.isSafeInteger(count) && count >= 0) &&
+    [...counts, value.followUp].every(
+      count => typeof count === "number" && Number.isSafeInteger(count) && count >= 0,
+    ) &&
     value.all ===
       Number(value.draft) + Number(value.review) + Number(value.approved) + Number(value.cancelled)
   );

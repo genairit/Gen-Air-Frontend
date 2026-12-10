@@ -25,12 +25,16 @@ import { Box, useMediaQuery } from "@mui/material";
 import { useStyles } from "./CustomerProjects.style";
 import Button from "../../../components/Button/Button";
 import CustomerProjectsError from "./CustomerProjectsError";
+import { useSessionUser } from "../../../store/session.store";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import TextField from "../../../components/TextField/TextField";
 import DataTable from "../../../components/DataTable/DataTable";
+import { ROUTE_PATHS } from "../../../constants/routes.constant";
 import { TABS_VARIANTS } from "../../../constants/tabs.constant";
 import CustomerProjectMobileRow from "./CustomerProjectMobileRow";
 import CardHeader from "../../../components/CardHeader/CardHeader";
+import { PERMISSIONS } from "../../../constants/permission.constant";
+import { hasPermission } from "../../../utilities/permission.utility";
 import { useScrollReached } from "../../../hooks/scroll-reached.hook";
 import { SEARCH_DEBOUNCE_MS } from "../../../constants/search.constant";
 import { useDebouncedValue } from "../../../hooks/debounced-value.hook";
@@ -51,6 +55,7 @@ interface ICustomerProjectsCardProps {
 
 const CustomerProjectsCard: FC<ICustomerProjectsCardProps> = ({ customerId }) => {
   const navigate = useNavigate();
+  const canCreateProject = hasPermission(useSessionUser(), PERMISSIONS.PROJECTS_CREATE);
   const styles = useStyles();
   const isMobile = useMediaQuery(MOBILE_LAYOUT_QUERY);
   const [search, setSearch] = useState("");
@@ -106,6 +111,16 @@ const CustomerProjectsCard: FC<ICustomerProjectsCardProps> = ({ customerId }) =>
   const toolbar = (
     <Box sx={styles.toolbar}>
       <CardHeader icon={ICON_NAMES.BUILDING} title={CUSTOMER_PROJECT_COPY.TITLE} />
+      {canCreateProject && (
+        <Button
+          size="compact"
+          icon={ICON_NAMES.ADD}
+          text={CUSTOMER_PROJECT_COPY.NEW_PROJECT}
+          onClick={() =>
+            navigate(ROUTE_PATHS.NEW_PROJECT, { state: { initialCustomerId: customerId } })
+          }
+        />
+      )}
       <Box sx={styles.filters}>
         <Box sx={styles.search}>
           <TextField

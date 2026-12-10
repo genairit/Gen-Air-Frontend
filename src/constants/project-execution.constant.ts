@@ -16,6 +16,9 @@ export interface IExecutionStage {
 }
 
 export const EXECUTION_COPY = {
+  EXPORT: "ייצוא לאקסל",
+  EXPORT_FILE: "ביצוע",
+  EXPORT_ERROR: "ייצוא הקובץ נכשל",
   TITLE: "ביצוע",
   APARTMENT: "דירה",
   TEAM: "אנשי ביצוע",
@@ -46,6 +49,16 @@ export const EXECUTION_COPY = {
   DONE: "בוצע",
   NOT_RELEVANT: "לא רלוונטי",
   NOT_MARKED: "לא סומן",
+  NOTE_COLUMN: "הערות",
+  NOTE_ADD: "הוספת הערת ביצוע",
+  NOTE_TITLE: "הערות ביצוע",
+  NOTE_LABEL: "הערת ביצוע",
+  PIPE_LABEL: "מ״א צנרת פנים",
+  PIPE_INVALID: "יש להזין מספר",
+  SAVE_NOTE: "שמירה",
+  HISTORY: "מי סימן ומתי",
+  HISTORY_EMPTY: "עוד לא סומן כלום בדירה הזו",
+  STAGE_AMOUNT: "₪",
   SAVE_ERROR: "הסימון לא נשמר, נסו שוב",
   LOAD_ERROR: "טבלת הביצוע לא נטענה",
 } as const;

@@ -84,6 +84,16 @@ export const PRICE_IMPORT_PARSING = {
   CURRENCY: /[₪\s]+$/,
 } as const;
 
+export const EXECUTION_DUE_COPY = {
+  TITLE: "חשבון מצטבר לפי ביצוע",
+  HINT: "לפי תנאי התשלום והתקדמות הביצוע · ללא מע״מ",
+  TOTAL: "סך ההזמנות",
+  DUE: "מגיע עד עכשיו",
+  BILLED: "הוגש עד עכשיו",
+  NEXT: "יתרה לחשבון הבא",
+  WITHOUT_PRICE: (count: number) => `${count} דירות בלי מחיר מוסכם – אינן נספרות`,
+} as const;
+
 export const PROJECT_BILLING_COPY = {
   IMPORT_PRICES: "מחירון דירות מהיזם",
   IMPORT_TITLE: "עדכון מחירי דירות מהמחירון של היזם",

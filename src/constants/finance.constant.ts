@@ -4,6 +4,11 @@ export const FINANCE_COPY = {
   CLIENT: "לקוח",
   PROJECT: "פרויקט",
   PHASE: "שלב",
+  STAGE: "מצב",
+  HANDLER: "בטיפול",
+  FOLLOW_UP: "לטיפול ב־",
+  ALL_HANDLERS: "כל המטפלים",
+  HANDLER_FILTER: "סינון לפי מטפל",
   ORDERS: "הזמנות",
   PAID: "שולם",
   BALANCE: "יתרה",
@@ -28,16 +33,39 @@ export const UNSEEN_ORDERS_COPY = {
   ORDERED: (when: string, by: string): string => `נפתחה ${when}${by ? ` ע״י ${by}` : ""}`,
 } as const;
 
+export const COLLECTION_STAGE_LABELS = {
+  [FINANCE_FILTERS.EXECUTION]: "בביצוע",
+  [FINANCE_FILTERS.COLLECTION]: "גבייה",
+  [FINANCE_FILTERS.CLAIM]: "תביעה",
+  [FINANCE_FILTERS.FINISHED]: "הסתיים",
+} as const;
+
+export const COLLECTION_CARD_COPY = {
+  TITLE: "מצב גבייה",
+  HINT: "מופיע בדף הכספים: שלב, מי מטפל ומתי לחזור ללקוח",
+  STAGE: "שלב",
+  NO_STAGE: "ללא",
+  HANDLER: "מטפל/ת בגבייה",
+  FOLLOW_UP: "תאריך מעקב",
+  SAVE: "שמירה",
+  SAVED: "נשמר",
+} as const;
+
 export const FINANCE_FILTER_LABELS = {
   [FINANCE_FILTERS.NOW]: "לגבות עכשיו",
   [FINANCE_FILTERS.BALANCE]: "יש יתרה",
+  ...COLLECTION_STAGE_LABELS,
   [FINANCE_FILTERS.ALL]: "הכל",
 } as const;
 
 export const FINANCE_FILTER_ORDER = [
   FINANCE_FILTERS.NOW,
   FINANCE_FILTERS.BALANCE,
+  FINANCE_FILTERS.COLLECTION,
+  FINANCE_FILTERS.EXECUTION,
+  FINANCE_FILTERS.CLAIM,
+  FINANCE_FILTERS.FINISHED,
   FINANCE_FILTERS.ALL,
 ] as const;
 
-export const FINANCE_TABLE_MIN_WIDTH = 760;
+export const FINANCE_TABLE_MIN_WIDTH = 1000;

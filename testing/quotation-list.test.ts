@@ -20,7 +20,7 @@ const quotation = (over: Partial<IQuotation>): IQuotation =>
     ...over,
   }) as IQuotation;
 
-const counts = { all: 10, draft: 4, review: 2, approved: 1, cancelled: 3 };
+const counts = { all: 10, draft: 4, review: 2, approved: 1, cancelled: 3, followUp: 2 };
 
 test("open and all load every status, a status tab loads that status", () => {
   assert.equal(tabToServerStatus("open"), null);
@@ -59,4 +59,9 @@ test("client label joins customer and project, with a fallback", () => {
     quotationClientLabel(quotation({ projectName: null }), "ללא פרויקט"),
     "משה כהן · ללא פרויקט",
   );
+});
+
+test("the follow-up tab loads every status server-side flagged and counts the unanswered sent ones", () => {
+  assert.equal(tabToServerStatus("follow"), null);
+  assert.equal(countForTab(counts, "follow"), 2);
 });

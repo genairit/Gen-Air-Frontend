@@ -8,6 +8,7 @@ import {
 
 import { useState } from "react";
 import { Box } from "@mui/material";
+import PlanDrawer from "./PlanDrawer";
 import { Link } from "react-router-dom";
 import { usePageStyles } from "../page.style";
 import Tabs from "../../components/Tabs/Tabs";
@@ -26,14 +27,6 @@ import type { IDataTableColumn } from "../../interfaces/data-table.interface";
 import { countForPlanTab, filterPlans } from "../../utilities/plan-list.utility";
 import { DRAWING_STATUS_LABELS } from "../../constants/engineering-drawing.constant";
 import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
-
-const EXECUTION_STATUS_LABELS: Record<string, string> = {
-  draft: "טיוטה",
-  pending: "ממתינה לאישור",
-  approved: "אושרה",
-  returned: "הוחזרה",
-  cancelled: "בוטלה",
-};
 
 const TAB_ORDER = [PLAN_LIST_TABS.OPEN, PLAN_LIST_TABS.ALL, ...PLAN_LIST_STATUS_ORDER];
 
@@ -64,22 +57,16 @@ const COLUMNS: IDataTableColumn<IPlanListEntry>[] = [
     id: "status",
     track: "minmax(160px, 1.4fr)",
     header: PLAN_LIST_COPY.STATUS,
-    render: item => statusLabel(item.status),
+    render: item =>
+      item.hasDrift
+        ? `${statusLabel(item.status)} · ${PLAN_LIST_COPY.DRIFT}`
+        : statusLabel(item.status),
   },
   {
     id: "version",
     track: "minmax(70px, 0.5fr)",
     header: PLAN_LIST_COPY.VERSION,
     render: item => item.version,
-  },
-  {
-    id: "execution",
-    track: "minmax(110px, 0.9fr)",
-    header: PLAN_LIST_COPY.EXECUTION,
-    render: item =>
-      item.executionStatus
-        ? (EXECUTION_STATUS_LABELS[item.executionStatus] ?? item.executionStatus)
-        : "—",
   },
   {
     id: "owner",
@@ -103,6 +90,7 @@ const PlansPage = () => {
   const styles = usePageStyles();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<string>(PLAN_LIST_TABS.OPEN);
+  const [opened, setOpened] = useState<IPlanListEntry | null>(null);
   const query = usePlanListQuery();
 
   if (query.isPending) return <LoadingState label={PLAN_LIST_COPY.LOADING} />;
@@ -142,19 +130,26 @@ const PlansPage = () => {
   );
 
   return (
-    <DataTable
-      fitViewport
-      rows={rows}
-      toolbar={toolbar}
-      columns={COLUMNS}
-      getRowId={item => item.id}
-      minWidth={PLAN_LIST_TABLE_MIN_WIDTH}
-      footer={
-        <Box component="span" sx={styles.caption}>
-          {rows.length === 0 ? PLAN_LIST_COPY.NO_MATCH : `${rows.length} תוכניות`}
-        </Box>
-      }
-    />
+    <>
+      <DataTable
+        fitViewport
+        rows={rows}
+        toolbar={toolbar}
+        columns={COLUMNS}
+        onRowClick={setOpened}
+        getRowId={item => item.id}
+        minWidth={PLAN_LIST_TABLE_MIN_WIDTH}
+        getRowLabel={item =>
+          `${item.parentProjectName ?? item.projectName} · ${statusLabel(item.status)}`
+        }
+        footer={
+          <Box component="span" sx={styles.caption}>
+            {rows.length === 0 ? PLAN_LIST_COPY.NO_MATCH : `${rows.length} תוכניות`}
+          </Box>
+        }
+      />
+      {opened && <PlanDrawer plan={opened} onClose={() => setOpened(null)} />}
+    </>
   );
 };
 

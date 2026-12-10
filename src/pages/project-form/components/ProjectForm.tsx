@@ -68,6 +68,7 @@ import Chip from "../../../components/Chip/Chip";
 import ProjectRolesCard from "./ProjectRolesCard";
 import ProjectNotesCard from "./ProjectNotesCard";
 import TypeSwitchBanner from "./TypeSwitchBanner";
+import ProjectTamaFields from "./ProjectTamaFields";
 import ProjectAddressCard from "./ProjectAddressCard";
 import ProjectDetailsCard from "./ProjectDetailsCard";
 import Button from "../../../components/Button/Button";
@@ -124,6 +125,10 @@ const ProjectForm: FC<IProjectFormProps> = ({ mode, project }) => {
     !isEditMode && typeof location.state?.initialProjectTypeId === "string"
       ? location.state.initialProjectTypeId
       : null;
+  const initialCustomerId =
+    !isEditMode && typeof location.state?.initialCustomerId === "string"
+      ? location.state.initialCustomerId
+      : null;
   const draftUserId = !isEditMode ? (sessionUser?.id ?? null) : null;
   const [restoredDraft] = useState(() => readProjectDraft(draftUserId));
   const [wasDraftRestored, setWasDraftRestored] = useState(Boolean(restoredDraft));
@@ -132,6 +137,7 @@ const ProjectForm: FC<IProjectFormProps> = ({ mode, project }) => {
       restoredDraft ?? {
         ...toProjectFormValues(project),
         typeId: project?.projectTypeId ?? initialTypeId,
+        customerId: project?.customerId ?? initialCustomerId,
       },
   );
   const discardDraft = () => {
@@ -489,6 +495,7 @@ const ProjectForm: FC<IProjectFormProps> = ({ mode, project }) => {
           isSubmitAttempted={isSubmitAttempted}
         />
       </Box>
+      <ProjectTamaFields values={values} onChange={updateValues} />
       {canHaveApartments && (
         <ProjectNotesCard notes={values.notes} onChange={notes => updateValues({ notes })} />
       )}

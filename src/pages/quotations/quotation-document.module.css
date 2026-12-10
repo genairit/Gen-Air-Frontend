@@ -163,6 +163,16 @@
 .issuer {
   margin-block-start: 24px;
 }
+.issuerSignatureImage {
+  display: block;
+  max-block-size: 64px;
+  max-inline-size: 200px;
+  margin-block: 8px;
+}
+.issuerSignatureText {
+  white-space: pre-line;
+  margin-block: 4px;
+}
 .issuer strong {
   display: block;
 }

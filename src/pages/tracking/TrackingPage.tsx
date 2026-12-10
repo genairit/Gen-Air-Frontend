@@ -8,6 +8,8 @@ import { useState } from "react";
 import { Box } from "@mui/material";
 import { usePageStyles } from "../page.style";
 import Chip from "../../components/Chip/Chip";
+import TrackingMoreCard from "./TrackingMoreCard";
+import TrackingTasksCard from "./TrackingTasksCard";
 import { TRACKING_STYLES } from "./TrackingPage.style";
 import { ICON_NAMES } from "../../constants/icon.constant";
 import TextField from "../../components/TextField/TextField";
@@ -20,9 +22,9 @@ import { useTrackingQuery } from "../../hooks/queries/tracking.query";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { QUOTATION_STATUS_LABELS } from "../../constants/quotation.constant";
 import type { IDataTableColumn } from "../../interfaces/data-table.interface";
-import type { ITrackingEmployeeRow } from "../../interfaces/tracking.interface";
 import { FIELD_TYPES } from "../../components/TextField/constants/textfield.constants";
 import { TRACKING_COPY, TRACKING_TABLE_MIN_WIDTH } from "../../constants/tracking.constant";
+import type { ITrackingSelection, ITrackingEmployeeRow } from "../../interfaces/tracking.interface";
 
 const statusLabel = (status: string): string =>
   Object.entries(QUOTATION_STATUS_LABELS).find(([key]) => key === status)?.[1] ?? status;
@@ -33,6 +35,7 @@ const TrackingPage = () => {
   const [to, setTo] = useState("");
   const query = useTrackingQuery({ from, to });
   const [search, setSearch] = useState("");
+  const [selection, setSelection] = useState<ITrackingSelection | null>(null);
 
   if (query.isPending) return <LoadingState label={TRACKING_COPY.LOADING} />;
   if (query.isError) return <InlineError message={getApiErrorMessage(query.error)} />;
@@ -52,18 +55,24 @@ const TrackingPage = () => {
     );
   }
 
-  const count = (value: number | undefined) => (
-    <Box component="span" sx={value ? undefined : TRACKING_STYLES.zero}>
-      {value ?? "–"}
-    </Box>
-  );
+  const count = (value: number | undefined, pick?: ITrackingSelection) =>
+    value && pick ? (
+      <Box component="button" sx={TRACKING_STYLES.cell} onClick={() => setSelection(pick)}>
+        {value}
+      </Box>
+    ) : (
+      <Box component="span" sx={value ? undefined : TRACKING_STYLES.zero}>
+        {value ?? "–"}
+      </Box>
+    );
+  const assigneeOf = (row: ITrackingEmployeeRow) => (row.id === "none" ? null : row.id);
 
   const typeColumns = TASK_TYPE_VALUES.map(
     (type: TaskType): IDataTableColumn<ITrackingEmployeeRow> => ({
       id: type,
       track: "minmax(70px, 0.7fr)",
       header: TASK_TYPE_LABELS[type],
-      render: row => count(row.byType[type]),
+      render: row => count(row.byType[type], { assigneeId: assigneeOf(row), taskType: type }),
     }),
   );
 
@@ -78,7 +87,7 @@ const TrackingPage = () => {
       id: "total",
       track: "minmax(70px, 0.7fr)",
       header: TRACKING_COPY.TOTAL,
-      render: row => row.total,
+      render: row => count(row.total, { assigneeId: assigneeOf(row), taskType: null }),
     },
     {
       id: "urgent",
@@ -131,19 +140,22 @@ const TrackingPage = () => {
   );
 
   return (
-    <DataTable
-      fitViewport
-      rows={rows}
-      columns={columns}
-      toolbar={toolbar}
-      getRowId={row => row.id}
-      minWidth={TRACKING_TABLE_MIN_WIDTH}
-      footer={
-        <Box component="span" sx={styles.caption}>
-          {TRACKING_COPY.FOOTER}
-        </Box>
-      }
-    />
+    <Box sx={styles.stack({ gap: "16px" })}>
+      <DataTable
+        rows={rows}
+        columns={columns}
+        toolbar={toolbar}
+        getRowId={row => row.id}
+        minWidth={TRACKING_TABLE_MIN_WIDTH}
+        footer={
+          <Box component="span" sx={styles.caption}>
+            {TRACKING_COPY.FOOTER}
+          </Box>
+        }
+      />
+      {selection && <TrackingTasksCard selection={selection} onClear={() => setSelection(null)} />}
+      <TrackingMoreCard tracking={query.data} />
+    </Box>
   );
 };
 

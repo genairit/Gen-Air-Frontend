@@ -71,3 +71,20 @@ test("no actions on the catalogue", () => {
     [],
   );
 });
+
+test("a case-drawer action opens over the project page for people who can read projects and tasks", () => {
+  const reader = user(["projects.read", "tasks.read"]);
+  const actions = buildContextActions(reader, "/projects/p1", {
+    projectId: "p1",
+    customerId: null,
+  });
+  assert.deepEqual(
+    actions.map(action => action.id),
+    ["case"],
+  );
+  assert.equal(actions[0].to, "/projects/p1?case=1");
+  assert.deepEqual(
+    buildContextActions(reader, "/tasks", { projectId: null, customerId: null }),
+    [],
+  );
+});

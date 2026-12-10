@@ -102,6 +102,14 @@ export const engineeringFileService = {
       isItem,
     );
   },
+  async setHandler(projectId: string, kind: "case" | "billing", userId: string | null) {
+    const url = endpoint(projectId) + "/handler";
+    return ensureResponse(
+      url,
+      (await httpClient.put<unknown>(url, { kind, userId })).data,
+      (value): value is { moved: number } => isRecord(value) && typeof value.moved === "number",
+    );
+  },
   async deleteItem(projectId: string, taskId: string, itemId: string) {
     await httpClient.delete(`${endpoint(projectId)}/tasks/${taskId}/checklist/${itemId}`);
   },

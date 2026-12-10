@@ -1,4 +1,5 @@
 import type {
+  IExecutionNotesInput,
   IExecutionMarksInput,
   IExecutionTermsInput,
 } from "../../interfaces/project-execution.interface";
@@ -13,6 +14,12 @@ export const useProjectExecutionQuery = (projectId: string) =>
     queryFn: () => projectExecutionService.get(projectId),
   });
 
+export const useProjectExecutionDueQuery = (projectId: string) =>
+  useQuery({
+    queryKey: QUERY_KEYS.projectExecutionDue(projectId),
+    queryFn: () => projectExecutionService.getDue(projectId),
+  });
+
 /** Marks go to the apartment (row) the cell belongs to; the answer refreshes the building view too. */
 export const useExecutionMarksMutation = (projectId: string) => {
   const client = useQueryClient();
@@ -21,6 +28,16 @@ export const useExecutionMarksMutation = (projectId: string) => {
     mutationFn: ({ rowId, input }: { rowId: string; input: IExecutionMarksInput }) =>
       projectExecutionService.setMarks(rowId, input),
     onSettled: () => client.invalidateQueries({ queryKey: QUERY_KEYS.projectExecution(projectId) }),
+  });
+};
+
+export const useExecutionNotesMutation = (projectId: string) => {
+  const client = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ rowId, input }: { rowId: string; input: IExecutionNotesInput }) =>
+      projectExecutionService.setNotes(rowId, input),
+    onSuccess: () => client.invalidateQueries({ queryKey: QUERY_KEYS.projectExecution(projectId) }),
   });
 };
 

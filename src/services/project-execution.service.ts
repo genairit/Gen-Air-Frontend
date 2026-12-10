@@ -1,8 +1,10 @@
 import type {
   IExecutionRow,
+  IExecutionDue,
   IExecutionMark,
   IExecutionStage,
   IProjectExecution,
+  IExecutionNotesInput,
   IExecutionTermsInput,
   IExecutionMarksInput,
   IExecutionTeamMember,
@@ -23,6 +25,8 @@ const isRow = (value: unknown): value is IExecutionRow =>
   hasStringFields(value, ["name", "projectId"]) &&
   (value.floor === null || typeof value.floor === "number") &&
   (value.apartment === null || typeof value.apartment === "string") &&
+  (value.note == null || typeof value.note === "string") &&
+  (value.pipeIn == null || typeof value.pipeIn === "string") &&
   isRecord(value.marks) &&
   Object.values(value.marks).every(isMark);
 
@@ -37,6 +41,19 @@ const isStage = (value: unknown): value is IExecutionStage =>
     (item): item is { key: string; label: string } =>
       isRecord(item) && hasStringFields(item, ["key", "label"]),
   )(value.items);
+
+const isExecutionDue = (value: unknown): value is IExecutionDue =>
+  isRecord(value) &&
+  typeof value.due === "number" &&
+  typeof value.total === "number" &&
+  typeof value.withoutPrice === "number" &&
+  isArrayOf(
+    (stage): stage is IExecutionDue["stages"][number] =>
+      isRecord(stage) &&
+      typeof stage.due === "number" &&
+      typeof stage.pct === "number" &&
+      typeof stage.name === "string",
+  )(value.stages);
 
 const isExecution = (value: unknown): value is IProjectExecution =>
   isRecord(value) &&
@@ -55,6 +72,24 @@ class ProjectExecutionService {
     return ensureResponse(endpoint, response.data, isExecution);
   }
 
+  async getDue(projectId: string) {
+    const endpoint = API_ENDPOINTS.projectExecutionDue(projectId);
+    const response = await httpClient.get<unknown>(endpoint);
+    return ensureResponse(endpoint, response.data, isExecutionDue);
+  }
+
+  async export(projectId: string): Promise<Blob> {
+    const response = await httpClient.get<unknown>(
+      API_ENDPOINTS.projectExecutionExport(projectId),
+      {
+        responseType: "blob",
+      },
+    );
+    const blob = response.data;
+    if (!(blob instanceof Blob) || blob.size === 0) throw new Error("Invalid export response");
+    return blob;
+  }
+
   async setMarks(projectId: string, input: IExecutionMarksInput) {
     const endpoint = API_ENDPOINTS.projectExecutionMarks(projectId);
     const response = await httpClient.put<unknown>(endpoint, input);
@@ -63,6 +98,12 @@ class ProjectExecutionService {
 
   async setTerms(buildingId: string, input: IExecutionTermsInput) {
     const endpoint = API_ENDPOINTS.projectExecutionTerms(buildingId);
+    const response = await httpClient.put<unknown>(endpoint, input);
+    return ensureResponse(endpoint, response.data, isExecution);
+  }
+
+  async setNotes(projectId: string, input: IExecutionNotesInput) {
+    const endpoint = API_ENDPOINTS.projectExecutionNotes(projectId);
     const response = await httpClient.put<unknown>(endpoint, input);
     return ensureResponse(endpoint, response.data, isExecution);
   }

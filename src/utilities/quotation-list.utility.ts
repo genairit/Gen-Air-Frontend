@@ -8,7 +8,11 @@ import type { IQuotation, IQuotationStatusCounts } from "../interfaces/quotation
 
 /** The status sent to the server; "open" and "all" are not statuses, so they load everything. */
 export const tabToServerStatus = (tab: QuotationListTabType): TQuotationStatus | null =>
-  tab === QUOTATION_LIST_TABS.OPEN || tab === QUOTATION_LIST_TABS.ALL ? null : tab;
+  tab === QUOTATION_LIST_TABS.OPEN ||
+  tab === QUOTATION_LIST_TABS.FOLLOW ||
+  tab === QUOTATION_LIST_TABS.ALL
+    ? null
+    : tab;
 
 export const isOpenQuotation = (quotation: IQuotation) =>
   quotation.status !== QUOTATION_STATUS.CANCELLED;
@@ -19,6 +23,7 @@ export const filterQuotationsByTab = (quotations: IQuotation[], tab: QuotationLi
 export const countForTab = (counts: IQuotationStatusCounts | null, tab: QuotationListTabType) => {
   if (!counts) return undefined;
   if (tab === QUOTATION_LIST_TABS.ALL) return counts.all;
+  if (tab === QUOTATION_LIST_TABS.FOLLOW) return counts.followUp;
   if (tab === QUOTATION_LIST_TABS.OPEN) return counts.all - counts.cancelled;
 
   return counts[tab];
@@ -31,4 +36,6 @@ export const sumOpenPretax = (quotations: IQuotation[]) =>
     .reduce((sum, quotation) => sum + (Number(quotation.totals.pretax) || 0), 0);
 
 export const quotationClientLabel = (quotation: IQuotation, noProject: string) =>
-  [quotation.customerName, quotation.projectName ?? noProject].filter(Boolean).join(" · ");
+  [quotation.customerName, quotation.projectName ?? noProject, quotation.title]
+    .filter(Boolean)
+    .join(" · ");

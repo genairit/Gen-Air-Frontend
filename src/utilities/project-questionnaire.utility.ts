@@ -16,6 +16,11 @@ export const questionnaireFacts = (answers: Partial<IProjectQuestionnaire> | nul
     facts.push(`${QUESTIONNAIRE_LABELS.tenantChanges}: ${answers.tenantChanges}`);
   if (answers.lightingLowering)
     facts.push(`${QUESTIONNAIRE_LABELS.lightingLowering}: ${answers.lightingLowering}`);
+  if (answers.coordinatorName) {
+    facts.push(
+      `${QUESTIONNAIRE_LABELS.coordinatorName}: ${answers.coordinatorName}${answers.coordinatorPhone ? ` · ${answers.coordinatorPhone}` : ""}`,
+    );
+  }
   if (answers.special) facts.push(answers.special);
 
   return facts;

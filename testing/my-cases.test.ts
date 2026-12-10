@@ -1,8 +1,11 @@
 import {
   groupMyCases,
   isUrgentTask,
+  projectKeyOf,
+  openItemCount,
   summarizeMyTasks,
   projectFilterOptions,
+  apartmentFilterOptions,
 } from "../src/utilities/my-cases.utility.ts";
 
 import { test } from "node:test";
@@ -92,4 +95,23 @@ test("project filter lists each project once and a no-project entry", () => {
   assert.equal(options.length, 2);
   assert.ok(options.some(option => option.value === "p1"));
   assert.ok(options.some(option => option.value === "—"));
+});
+
+test("an apartment task counts under its building and feeds the apartment filter", () => {
+  const building = { id: "b1", name: "מגדל", code: "1" };
+  const apartment = { id: "a1", name: "דירה 3", code: "2", parentProject: building };
+  const tasks = [
+    task({
+      id: "x",
+      projectId: "a1",
+      project: apartment,
+      caseChecklist: [{ id: "i", text: "א", done: false }],
+    }),
+    task({ id: "y", projectId: "b1", project: building }),
+  ];
+  assert.equal(projectFilterOptions(tasks).length, 1);
+  assert.equal(projectKeyOf(tasks[0]), "b1");
+  const apartments = apartmentFilterOptions(tasks, "b1");
+  assert.deepEqual(apartments.map(option => option.value).sort(), ["a1", "b1"]);
+  assert.equal(openItemCount(tasks[0]), 1);
 });

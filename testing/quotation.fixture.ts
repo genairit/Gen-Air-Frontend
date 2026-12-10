@@ -20,6 +20,7 @@ export const quotationFixture = (): IQuotation => ({
   targetPretaxAmount: null,
   vatRate: "18",
   internalNotes: "",
+  title: "",
   customerNote: "",
   version: 1,
   updatedAt: "2026-10-31T00:00:00.000Z",

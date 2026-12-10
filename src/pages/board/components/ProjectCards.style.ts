@@ -13,6 +13,15 @@ export const styles = createStyles({
     minWidth: 0,
   },
   results: { display: "grid", gap: "10px", minWidth: 0, padding: "4px" },
+  group: { display: "grid", gap: "8px", minWidth: 0 },
+  groupTitle: {
+    gap: "8px",
+    margin: 0,
+    fontSize: 15,
+    fontWeight: 700,
+    display: "flex",
+    alignItems: "center",
+  },
   grid: {
     display: "grid",
     gap: "12px",
