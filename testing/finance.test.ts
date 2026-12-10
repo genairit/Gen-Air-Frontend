@@ -1,5 +1,6 @@
 import {
   sumFinance,
+  financeHandlers,
   filterFinanceRows,
   countFinanceFilter,
 } from "../src/utilities/finance.utility.ts";
@@ -18,6 +19,9 @@ const row = (over: Partial<IFinanceRow>): IFinanceRow => ({
   paid: 300,
   balance: 700,
   dueNow: 100,
+  stage: null,
+  handler: null,
+  followUpOn: null,
   ...over,
 });
 
@@ -39,4 +43,18 @@ test("totals skip unknown amounts", () => {
   assert.equal(sumFinance(rows, "orderTotal"), 2000);
   assert.equal(sumFinance(rows, "dueNow"), 100);
   assert.equal(sumFinance(rows, "balance"), 700);
+});
+
+test("filters by collection stage chip and by handler, and lists the handlers", () => {
+  const staged = [
+    row({ stage: "claim", handler: "דנה" }),
+    row({ projectId: "p2", stage: "collection", handler: "אבי" }),
+    row({ projectId: "p3", stage: "collection", handler: "דנה" }),
+  ];
+  assert.equal(filterFinanceRows(staged, "collection", "").length, 2);
+  assert.equal(filterFinanceRows(staged, "claim", "").length, 1);
+  assert.equal(filterFinanceRows(staged, "execution", "").length, 0);
+  assert.equal(filterFinanceRows(staged, "all", "", "דנה").length, 2);
+  assert.equal(countFinanceFilter(staged, "collection", "דנה"), 1);
+  assert.deepEqual(financeHandlers(staged), ["אבי", "דנה"]);
 });
