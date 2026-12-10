@@ -34,7 +34,9 @@ const ProjectPageHeader: FC<IProjectPageHeaderProps> = ({ project, children }) =
   const archive = useSetProjectArchivedMutation();
   const canArchive =
     hasPermission(sessionUser, PERMISSIONS.SETTINGS_MANAGE) && project.parentProjectId === null;
-  const stageControl = canChangeStage ? <ProjectStageSelector project={project} /> : null;
+  const isDone = project.phase === PROJECT_PHASES.DONE;
+  const stageControl =
+    canChangeStage && !isDone ? <ProjectStageSelector project={project} /> : null;
   const stageNote = project.archivedAt ? (
     <Box component="span">{PROJECT_PAGE_COPY.ARCHIVED_NOTICE}</Box>
   ) : project.phase === PROJECT_PHASES.DONE ? (
@@ -66,7 +68,7 @@ const ProjectPageHeader: FC<IProjectPageHeaderProps> = ({ project, children }) =
                 }
               />
             )}
-            {canEdit && (
+            {canEdit && !isDone && (
               <Button
                 icon={ICON_NAMES.EDIT}
                 size="compact"
