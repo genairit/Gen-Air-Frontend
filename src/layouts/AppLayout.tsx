@@ -26,12 +26,15 @@ import { useContextBar } from "../hooks/context-bar.hook";
 import BrandLogo from "../components/BrandLogo/BrandLogo";
 import { ROUTE_PATHS } from "../constants/routes.constant";
 import { toPerson } from "../utilities/mappers/user.mapper";
+import { PERMISSIONS } from "../constants/permission.constant";
+import { hasPermission } from "../utilities/permission.utility";
 import SidebarAction from "../components/Sidebar/SidebarAction";
 import { quotationService } from "../services/quotation.service";
 import ContextCrumbs from "../components/ContextBar/ContextCrumbs";
 import ContextActions from "../components/ContextBar/ContextActions";
 import { BRAND_LOGO_WIDTHS } from "../constants/brand-logo.constant";
 import { clearSessionAction } from "../actions/session-reset.action";
+import FollowUpPopup from "../components/FollowUpPopup/FollowUpPopup";
 import { buildGreetingSubtitle } from "../utilities/greeting.utility";
 import { QUOTATION_DETAIL_KEY } from "../constants/quotation.constant";
 import { switchActiveRoleAction } from "../actions/role-switch.action";
@@ -69,6 +72,8 @@ const AppLayout = () => {
     mobileItems.unshift(airflowNavigation);
   }
   const activeNavigationId = getActiveNavigationId(pathname);
+  const canSeeFollowUps = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_READ);
+  const isBilling = navigationItems.some(item => item.id === ROUTE_PATHS.FINANCE);
 
   const logout = () => {
     clearSessionAction();
@@ -154,6 +159,8 @@ const AppLayout = () => {
           onScrollCapture={recordScroll}
         >
           <Outlet />
+          {canSeeFollowUps && <FollowUpPopup kind="followups" />}
+          {isBilling && <FollowUpPopup kind="billing" />}
         </Box>
       </Box>
 

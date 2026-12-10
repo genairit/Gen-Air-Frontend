@@ -45,6 +45,8 @@ export const FOLLOW_UP_COPY = {
   TASK_WAITING_FOR: "ממתינה ל",
   TASK_SINCE: "מאז",
   KEEP_DRAFT: "להשאיר טיוטה",
+  CANCELLED: "בוטלה",
+  ORDER: "הזמנה",
   SNOOZE_DAYS: 3,
 } as const;
 

@@ -1,5 +1,6 @@
 import {
   QUOTATION_KIND,
+  QUOTATION_INTENT,
   QUOTATION_BRANDS,
   QUOTATION_QUERY_KEY,
   QUOTATION_ORDER_COPY,
@@ -146,7 +147,13 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
   const [focusVersion, setFocusVersion] = useState(0);
   const [originalCustomerId] = useState(initial.customerId);
   const [editingStatus, setEditingStatus] = useState<TQuotationStatus | null>(null);
-  const [confirmation, setConfirmation] = useState<TQuotationConfirmation | null>(null);
+  const intent = (location.state as { quotationIntent?: string } | null)?.quotationIntent;
+  // the follow-up card sends "cancelled" straight to the cancel dialog (prototype qCancel)
+  const [confirmation, setConfirmation] = useState<TQuotationConfirmation | null>(
+    intent === QUOTATION_INTENT.CANCEL && canCancel && initial.status !== QUOTATION_STATUS.CANCELLED
+      ? QUOTATION_CONFIRMATION.CANCEL
+      : null,
+  );
   const [cancellationReason, setCancellationReason] = useState("");
   const cancelReasonOptions = useListSetting(APP_SETTING_LIST_KEYS.CANCEL_REASONS);
   const [rejectionReason, setRejectionReason] = useState("");
@@ -502,6 +509,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
                     blocked={blocked}
                     number={quotation.number}
                     version={quotation.version}
+                    autoOpen={intent === QUOTATION_INTENT.ORDER}
                   />
                 )}
               {canCancelQuotation && (

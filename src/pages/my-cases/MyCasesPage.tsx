@@ -47,9 +47,7 @@ import { addDaysToDateInput } from "../../utilities/date.utility";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import InlineError from "../../components/InlineError/InlineError";
 import SelectField from "../../components/SelectField/SelectField";
-import { hasPermission } from "../../utilities/permission.utility";
 import { buildProjectTabPath } from "../../utilities/route.utility";
-import { QUOTATION_STATUS } from "../../constants/quotation.constant";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
 import { usePlanListQuery } from "../../hooks/queries/plan-list.query";
@@ -61,6 +59,8 @@ import { useAllBoqEstimatesQuery } from "../../hooks/queries/boq-estimate.query"
 import { GLOBAL_SEARCH_SHORTCUT_KEY } from "../../constants/global-search.constant";
 import { DRAWING_STATUS_LABELS } from "../../constants/engineering-drawing.constant";
 import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
+import { hasPermission, canCancelQuotation } from "../../utilities/permission.utility";
+import { QUOTATION_STATUS, QUOTATION_INTENT } from "../../constants/quotation.constant";
 
 const ALL = "";
 
@@ -77,6 +77,7 @@ const MyCasesPage = () => {
   const keepDraft = useKeepDraftMutation();
   const sessionUser = useSessionUser();
   const canUpdateQuotations = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_UPDATE);
+  const canCancelQuotations = canCancelQuotation(sessionUser);
   const canApprove = hasPermission(sessionUser, PERMISSIONS.QUOTATIONS_APPROVE);
   const inReview = useQuotationListQuery("", QUOTATION_STATUS.REVIEW, false);
   const canReadPlans = hasPermission(sessionUser, PERMISSIONS.EXECUTION_PLANS_READ);
@@ -281,6 +282,28 @@ const MyCasesPage = () => {
                     });
                   }}
                 />
+              )}
+              {notice.kind === "awaiting_customer" && canCancelQuotations && (
+                <>
+                  <Button
+                    size="compact"
+                    text={FOLLOW_UP_COPY.CANCELLED}
+                    onClick={() =>
+                      navigate(buildQuotationPath(notice.quotationId), {
+                        state: { quotationIntent: QUOTATION_INTENT.CANCEL },
+                      })
+                    }
+                  />
+                  <Button
+                    size="compact"
+                    text={FOLLOW_UP_COPY.ORDER}
+                    onClick={() =>
+                      navigate(buildQuotationPath(notice.quotationId), {
+                        state: { quotationIntent: QUOTATION_INTENT.ORDER },
+                      })
+                    }
+                  />
+                </>
               )}
               {notice.kind === "stale_draft" && canUpdateQuotations && (
                 <Button

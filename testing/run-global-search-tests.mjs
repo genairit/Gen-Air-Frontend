@@ -116,6 +116,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/follow-up-popup.test.ts",
+  output: "follow-up-popup.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/quotation-empty-draft.test.ts",
   output: "quotation-empty-draft.test.mjs",
 });

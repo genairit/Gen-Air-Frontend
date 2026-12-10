@@ -257,3 +257,6 @@ export const QUOTATION_DETAILS_COPY = {
 /** Catalogue status of an item marked not for sale; such a line is flagged red until it is replaced or removed. */
 export const QUOTATION_NO_SELL = "nosell";
 export const QUOTATION_NO_SELL_COPY = "⛔ מוצר לא למכירה – להחליף או למחוק";
+
+/** What the follow-up card asks the quotation page to do on arrival. */
+export const QUOTATION_INTENT = { CANCEL: "cancel", ORDER: "order" } as const;
