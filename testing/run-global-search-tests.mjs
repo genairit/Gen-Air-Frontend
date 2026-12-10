@@ -219,3 +219,8 @@ await runBundledTest({
   input: "testing/catalogue-change.test.ts",
   output: "catalogue-change.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/engineering-reference.test.ts",
+  output: "engineering-reference.test.mjs",
+});
