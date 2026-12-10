@@ -8,6 +8,8 @@ export interface ICaseItem {
   stage?: string | null;
   /** YYYY-MM-DD */
   due?: string | null;
+  doneAt?: string | null;
+  doneBy?: string | null;
 }
 
 export interface ICaseTask {

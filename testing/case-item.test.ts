@@ -42,3 +42,11 @@ test("meta shows the stage (not the general default) and the due date", () => {
   assert.equal(describeItemMeta(item("a", { stage: "כללי" })), "");
   assert.equal(describeItemMeta(item("a", { due: "2026-12-20" })), "2026-12-20");
 });
+
+test("a ticked item shows when and by whom it was done", () => {
+  assert.equal(
+    describeItemMeta({ id: "1", text: "א", done: true, doneAt: "2026-12-10", doneBy: "דנה" }),
+    "בוצע 2026-12-10 · דנה",
+  );
+  assert.equal(describeItemMeta({ id: "2", text: "ב", done: false, doneAt: "2026-12-10" }), "");
+});

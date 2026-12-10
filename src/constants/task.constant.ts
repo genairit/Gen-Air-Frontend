@@ -218,6 +218,9 @@ export const PROJECT_TASKS_COPY = {
   EXISTING_UNAVAILABLE: "משימה קיימת אינה זמינה",
   MANAGERS_ONLY: "מנהלים בלבד",
   EMPTY: "אין משימות עדיין",
+  ARCHIVE: "ארכיון",
+  ARCHIVE_COUNT: "משימות שהושלמו",
+  EXPAND: "עריכה מהירה",
 } as const;
 
 export const URGENCY_CHOICES = [
