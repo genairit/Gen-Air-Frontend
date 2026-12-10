@@ -78,7 +78,7 @@ export default function EngineeringDrawingSubmission({
               submission: {
                 driveFileId: fileId,
                 previousVersion: version,
-                note: note.trim() || undefined,
+                ...(note.trim() ? { note: note.trim() } : {}),
               },
             },
             { onSuccess: () => onSubmitted?.() },
