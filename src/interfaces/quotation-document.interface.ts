@@ -39,6 +39,11 @@ interface IQuotationDocumentTerms {
 
 type TPaymentTermLabels = Record<string, string>;
 
+export interface IQuotationIssuerSignature {
+  text: string | null;
+  imageUrl: string | null;
+}
+
 export interface IQuotationDocumentContext {
   title: string;
   printDate: string;
@@ -51,4 +56,5 @@ export interface IQuotationDocumentContext {
   paymentTermLabels: TPaymentTermLabels;
   recipient: IQuotationDocumentRecipient;
   recipientContext: IQuotationRecipientContext;
+  issuerSignature?: IQuotationIssuerSignature | null;
 }

@@ -46,7 +46,7 @@ export const useGlobalSearch = (rawQuery: string) => {
     staleTime: 15_000,
     queryKey: ["global-search", query, canCustomers, canProjects, canQuotations],
     queryFn: async ({ signal }) => {
-      const [customers, contacts, projects, quotations, catalogue] = await Promise.all([
+      const [customers, contacts, projects, apartments, quotations, catalogue] = await Promise.all([
         canCustomers
           ? settled(() => customerService.getByFilter({ search: query, prioritySyncStatus: null }))
           : [],
@@ -56,6 +56,7 @@ export const useGlobalSearch = (rawQuery: string) => {
               projectService.getByFilter({ search: query, managerId: null, projectTypeId: null }),
             )
           : [],
+        canProjects ? settled(() => projectService.searchApartments(query, signal)) : [],
         canQuotations
           ? settled(
               async () =>
@@ -107,6 +108,16 @@ export const useGlobalSearch = (rawQuery: string) => {
           group: GLOBAL_SEARCH_GROUPS.PROJECTS,
           subtitle: joinSubtitle([project.customer?.name, project.code]),
           to: generatePath(ROUTE_PATHS.PROJECT, { projectId: project.id }),
+        })),
+        ...apartments.map(apartment => ({
+          id: apartment.id,
+          group: GLOBAL_SEARCH_GROUPS.APARTMENTS,
+          title: joinSubtitle([apartment.buildingName, apartment.name]),
+          subtitle: joinSubtitle([apartment.tenantName]),
+          to: generatePath(ROUTE_PATHS.APARTMENT, {
+            projectId: apartment.buildingId,
+            apartmentId: apartment.id,
+          }),
         })),
         ...quotations.map(quotation => ({
           id: quotation.id,

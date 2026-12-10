@@ -229,3 +229,23 @@ await runBundledTest({
   input: "testing/task-unsent-quotation.test.ts",
   output: "task-unsent-quotation.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/catalogue-change.test.ts",
+  output: "catalogue-change.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/engineering-reference.test.ts",
+  output: "engineering-reference.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/stock-import.test.ts",
+  output: "stock-import.test.mjs",
+});
+
+await runBundledTest({
+  input: "testing/navigation-order.test.ts",
+  output: "navigation-order.test.mjs",
+});
