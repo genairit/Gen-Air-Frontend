@@ -107,6 +107,7 @@ export const quotationService = {
         ...query,
         mine: query.mine ? "true" : undefined,
         archived: query.archived ? "true" : undefined,
+        followUp: query.followUp ? "true" : undefined,
         batchSize: 20,
       },
     });

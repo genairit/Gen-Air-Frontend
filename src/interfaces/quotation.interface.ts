@@ -200,6 +200,7 @@ export interface IQuotationListQuery {
   search: string;
   mine?: boolean;
   archived?: boolean;
+  followUp?: boolean;
   batchCursor: string | null;
   status: TQuotationStatus | null;
 }
@@ -311,6 +312,8 @@ export interface IQuotationStatusCounts {
   review: number;
   approved: number;
   cancelled: number;
+  /** Sent to the customer 3+ days ago and still unanswered. */
+  followUp: number;
 }
 export interface IQuotationCircuit {
   id: string;

@@ -124,7 +124,13 @@ const QuotationsPage = () => {
   const [isNewOpen, setIsNewOpen] = useState(false);
   const canCreate = hasPermission(useSessionUser(), PERMISSIONS.QUOTATIONS_CREATE);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
-  const listQuery = useQuotationListQuery(debouncedSearch, tabToServerStatus(tab), mine, archived);
+  const listQuery = useQuotationListQuery(
+    debouncedSearch,
+    tabToServerStatus(tab),
+    mine,
+    archived,
+    tab === QUOTATION_LIST_TABS.FOLLOW,
+  );
   const countsQuery = useQuotationStatusCountsQuery(debouncedSearch, mine, archived);
 
   const loaded = (listQuery.data?.pages ?? []).flatMap(page => page.items);

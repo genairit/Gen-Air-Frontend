@@ -63,13 +63,14 @@ export const useQuotationListQuery = (
   status: TQuotationStatus | null,
   mine: boolean,
   archived = false,
+  followUp = false,
 ) =>
   useInfiniteQuery({
     initialPageParam: null as string | null,
     getNextPageParam: (page: IQuotationPage) => page.nextCursor,
-    queryKey: [...QUOTATION_QUERY_KEY, "list", search, status, mine, archived],
+    queryKey: [...QUOTATION_QUERY_KEY, "list", search, status, mine, archived, followUp],
     queryFn: ({ pageParam }) =>
-      quotationService.list({ search, status, mine, archived, batchCursor: pageParam }),
+      quotationService.list({ search, status, mine, archived, followUp, batchCursor: pageParam }),
   });
 export const useQuotationStatusCountsQuery = (search: string, mine: boolean, archived = false) =>
   useQuery({

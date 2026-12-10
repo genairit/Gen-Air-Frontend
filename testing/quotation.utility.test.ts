@@ -148,9 +148,9 @@ test("quotation cancellation history and status counts are validated", () => {
     isQuotation({ ...cancelled, cancelledFromStatus: QUOTATION_STATUS.CANCELLED }),
     false,
   );
-  assert.ok(isQuotationStatusCounts({ all: 4, draft: 1, review: 1, approved: 1, cancelled: 1 }));
+  assert.ok(isQuotationStatusCounts({ all: 4, draft: 1, review: 1, approved: 1, cancelled: 1, followUp: 0 }));
   assert.equal(
-    isQuotationStatusCounts({ all: 3, draft: 1, review: 1, approved: 1, cancelled: 1 }),
+    isQuotationStatusCounts({ all: 3, draft: 1, review: 1, approved: 1, cancelled: 1, followUp: 0 }),
     false,
   );
 });
