@@ -1,10 +1,11 @@
-import type { IBoqEstimateListItem } from "../interfaces/boq-estimate.interface";
 import type {
   IBoqParams,
   IBoqSettings,
   IBoqEstimate,
+  IBoqQuestion,
   IBoqPriceItem,
   IBoqSmokeItem,
+  IArchitectFiles,
   IBoqEstimateInput,
   IBoqModelMapEntry,
   IBoqEstimateResult,
@@ -13,6 +14,7 @@ import type {
 
 import { API_ENDPOINTS } from "../constants/api.constant";
 import { httpClient, ensureResponse } from "./http-client.service";
+import type { IBoqEstimateListItem } from "../interfaces/boq-estimate.interface";
 import { isRecord, isArrayOf, isNullableString } from "../utilities/guards/primitive.guard";
 
 const isResult = (value: unknown): value is IBoqEstimateResult =>
@@ -81,6 +83,25 @@ class BoqEstimateService {
     const endpoint = API_ENDPOINTS.boqPreview();
     const response = await httpClient.post<unknown>(endpoint, input);
     return ensureResponse(endpoint, response.data, isResult);
+  }
+
+  async rules() {
+    const endpoint = API_ENDPOINTS.boqRules();
+    const response = await httpClient.get<unknown>(endpoint);
+    return ensureResponse(endpoint, response.data, (value): value is IBoqQuestion[] =>
+      Array.isArray(value),
+    );
+  }
+
+  async architectFiles(id: string) {
+    const endpoint = API_ENDPOINTS.boqArchitectFiles(id);
+    const response = await httpClient.get<unknown>(endpoint);
+    return ensureResponse(
+      endpoint,
+      response.data,
+      (value): value is IArchitectFiles =>
+        isRecord(value) && Array.isArray(value.files) && Array.isArray(value.dwg),
+    );
   }
 
   async listAll() {

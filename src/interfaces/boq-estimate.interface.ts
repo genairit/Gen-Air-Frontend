@@ -82,6 +82,7 @@ export interface IBoqType {
   grS?: string;
   grR?: string;
   pipe?: string;
+  area?: number;
   floor?: string;
   count?: number;
   equip?: string;
@@ -89,6 +90,7 @@ export interface IBoqType {
   mamad?: boolean;
   heated?: number;
   planned?: string;
+  building?: string;
   ductSegs?: string;
   system: TBoqSystem;
   units?: IBoqUnit[];
@@ -110,9 +112,40 @@ export type TBoqProjectPrices = Record<string, number | string>;
 
 export interface IBoqQuestion {
   id: string;
+  /** Who answered and when (stamped by the server). */
+  by?: string;
+  at?: string;
   title: string;
+  /** What the reader saw in the plan, and what was assumed until it is answered. */
+  seen?: string;
   answer?: string;
+  assumed?: string;
+  /** Up to three answer buttons. */
+  options?: string[];
   permanent?: boolean;
+}
+
+export interface IBoqSketch {
+  by?: string;
+  /** The two apartments (types) chosen for the sketch. */
+  ids?: string[];
+  approved: boolean;
+  approvedAt?: string;
+}
+
+export type TArchitectFileKind = "pdf" | "image" | "dwg" | "other";
+export interface IArchitectFile {
+  id: string;
+  url: string;
+  path: string;
+  title: string;
+  modified: string | null;
+  kind: TArchitectFileKind;
+}
+export interface IArchitectFiles {
+  dwg: string[];
+  folderId: string | null;
+  files: IArchitectFile[];
 }
 
 export interface IBoqEstimateData {
@@ -120,11 +153,13 @@ export interface IBoqEstimateData {
   step?: number;
   notes?: string;
   types: IBoqType[];
+  sketch?: IBoqSketch;
   openPrice?: string[];
   scale?: "1:50" | "1:100";
   questions?: IBoqQuestion[];
-  sketch?: { approved: boolean; approvedAt?: string };
   params?: Partial<IBoqParams>;
+  /** Set when a quote was produced: the price list is then frozen into the estimate. */
+  frozenPrices?: IBoqPriceItem[];
   projPrices?: TBoqProjectPrices;
   smoke?: { margin?: number; rows?: ISmokeRow[] };
 }
@@ -207,13 +242,13 @@ export interface IBoqQuotationResult {
 export interface IBoqEstimateListItem {
   id: string;
   name: string;
-  scope: TBoqScope;
   step: number;
   total: number;
+  scope: TBoqScope;
   projectId: string;
   updatedAt: string;
   openQuestions: number;
   missingPrices: number;
-  projectName: string | null;
   ownerName: string | null;
+  projectName: string | null;
 }

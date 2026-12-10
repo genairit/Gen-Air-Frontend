@@ -1,12 +1,7 @@
 import {
-  withType,
-  newBoqType,
-  withoutType,
-  stepAfterQuestions,
-} from "../../../../utilities/boq-estimate.utility";
-
-import {
   BOQ_COPY,
+  BOQ_TABS,
+  BOQ_TAB_LABELS,
   BOQ_SCOPE_LABELS,
   BOQ_WORKFLOW_COPY,
 } from "../../../../constants/boq-estimate.constant";
@@ -30,14 +25,18 @@ import {
 
 import type { FC } from "react";
 import { Box } from "@mui/material";
+import BoqFullTab from "./BoqFullTab";
 import BoqWorkflow from "./BoqWorkflow";
 import { useMemo, useState } from "react";
 import BoqTextField from "./BoqTextField";
 import BoqQuestions from "./BoqQuestions";
-import BoqTypeEditor from "./BoqTypeEditor";
+import BoqSketchTab from "./BoqSketchTab";
 import { useNavigate } from "react-router-dom";
 import BoqSmokeSection from "./BoqSmokeSection";
 import BoqProjectPrices from "./BoqProjectPrices";
+import BoqArchitectFiles from "./BoqArchitectFiles";
+import Tabs from "../../../../components/Tabs/Tabs";
+import Chip from "../../../../components/Chip/Chip";
 import { usePageStyles } from "../../../page.style";
 import Card from "../../../../components/Card/Card";
 import Button from "../../../../components/Button/Button";
@@ -51,6 +50,7 @@ import SelectField from "../../../../components/SelectField/SelectField";
 import { formatMoney } from "../../../../utilities/project-billing.utility";
 import { boqEstimateService } from "../../../../services/boq-estimate.service";
 import { FileDownloadManager } from "../../../../managers/file-download.manager";
+import { withType, stepAfterQuestions } from "../../../../utilities/boq-estimate.utility";
 import { FIELD_TYPES } from "../../../../components/TextField/constants/textfield.constants";
 
 interface IBoqEstimateEditorProps {
@@ -83,7 +83,9 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
   const result = preview.data ?? estimate.result;
   const prices = settings.data?.prices ?? [];
   const showSmoke = SMOKE_SCOPES.includes(scope);
-  const showTypes = scope !== "smokeonly";
+  const canApprove = hasPermission(sessionUser, PERMISSIONS.SETTINGS_MANAGE);
+  const [tab, setTab] = useState<string>(BOQ_TABS.FILES);
+  const openQuestions = (data.questions ?? []).filter(question => !question.answer).length;
 
   const save = () => {
     setFailed(null);
@@ -197,6 +199,7 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
             onChange={event => setScope(event.target.value as TBoqScope)}
           />
         </Box>
+        {data.frozenPrices && <Chip label={BOQ_WORKFLOW_COPY.FROZEN} />}
         <Box sx={styles.row({ gap: "12px" })}>
           <SelectField
             items={SCALE_ITEMS}
@@ -216,31 +219,6 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
             onChange={notes => setData({ ...data, notes })}
           />
         </Box>
-        <Box sx={styles.row({ gap: "8px" })}>
-          {data.sketch?.approved && <Box component="b">{BOQ_WORKFLOW_COPY.SKETCH_APPROVED}</Box>}
-          {canManage && (
-            <Button
-              size={BUTTON_SIZES.COMPACT}
-              variant={BUTTON_VARIANTS.SECONDARY}
-              text={
-                data.sketch?.approved
-                  ? BOQ_WORKFLOW_COPY.SKETCH_REOPEN
-                  : BOQ_WORKFLOW_COPY.SKETCH_APPROVE
-              }
-              onClick={() =>
-                setData(
-                  data.sketch?.approved
-                    ? { ...data, sketch: { approved: false } }
-                    : {
-                        ...data,
-                        step: Math.max(data.step ?? 1, 7),
-                        sketch: { approved: true, approvedAt: new Date().toISOString() },
-                      },
-                )
-              }
-            />
-          )}
-        </Box>
         <BoqWorkflow
           step={data.step ?? 1}
           disabled={!canManage}
@@ -255,43 +233,76 @@ const BoqEstimateEditor: FC<IBoqEstimateEditorProps> = ({ estimate, canManage, o
           />
         )}
       </Card>
-      <BoqQuestions
-        step={data.step}
-        disabled={!canManage}
-        questions={data.questions ?? []}
-        onApplied={() => setData({ ...data, step: 5 })}
-        onChange={questions =>
-          setData({
-            ...data,
-            questions,
-            step: stepAfterQuestions(data.step, data.questions ?? [], questions),
-          })
-        }
+      <Tabs
+        activeId={tab}
+        onChange={setTab}
+        ariaLabel={BOQ_COPY.TAB_TITLE}
+        items={[
+          { id: BOQ_TABS.FILES, label: BOQ_TAB_LABELS.files },
+          {
+            id: BOQ_TABS.QUESTIONS,
+            label: BOQ_TAB_LABELS.questions,
+            count: openQuestions || undefined,
+          },
+          { id: BOQ_TABS.SKETCH, label: BOQ_TAB_LABELS.sketch },
+          { id: BOQ_TABS.FULL, label: BOQ_TAB_LABELS.full },
+          ...(showSmoke
+            ? [
+                {
+                  id: BOQ_TABS.SMOKE,
+                  label: BOQ_TAB_LABELS.smoke,
+                  count: result.smokeTotal > 0 ? formatMoney(result.smokeTotal) : undefined,
+                },
+              ]
+            : []),
+        ]}
       />
-      {showTypes &&
-        data.types.map(type => (
-          <BoqTypeEditor
-            type={type}
-            key={type.id}
-            scope={scope}
-            prices={prices}
-            disabled={!canManage}
-            onRemove={() => setData(withoutType(data, type.id))}
-            result={result.types.find(entry => entry.id === type.id)}
-            onChange={patch => setData(withType(data, type.id, patch))}
-          />
-        ))}
-      {showTypes && (
-        <Box sx={styles.row({})}>
-          <Button
-            disabled={!canManage}
-            text={BOQ_COPY.ADD_TYPE}
-            variant={BUTTON_VARIANTS.SECONDARY}
-            onClick={() => setData({ ...data, types: [...data.types, newBoqType()] })}
-          />
-        </Box>
+      {tab === BOQ_TABS.FILES && (
+        <BoqArchitectFiles estimateId={estimate.id} projectId={estimate.projectId} />
       )}
-      {showSmoke && (
+      {tab === BOQ_TABS.QUESTIONS && (
+        <BoqQuestions
+          step={data.step}
+          disabled={!canManage}
+          canMakePermanent={canApprove}
+          questions={data.questions ?? []}
+          onApplied={() => setData({ ...data, step: 5 })}
+          onChange={questions =>
+            setData({
+              ...data,
+              questions,
+              step: stepAfterQuestions(data.step, data.questions ?? [], questions),
+            })
+          }
+        />
+      )}
+      {tab === BOQ_TABS.SKETCH && (
+        <BoqSketchTab
+          data={data}
+          scope={scope}
+          prices={prices}
+          result={result}
+          onChange={setData}
+          canManage={canManage}
+          canApprove={canApprove}
+        />
+      )}
+      {tab === BOQ_TABS.FULL && (
+        <BoqFullTab
+          data={data}
+          scope={scope}
+          result={result}
+          disabled={!canManage}
+          onRemoveLine={(typeId, code) =>
+            setData(
+              withType(data, typeId, {
+                removed: [...(data.types.find(type => type.id === typeId)?.removed ?? []), code],
+              }),
+            )
+          }
+        />
+      )}
+      {tab === BOQ_TABS.SMOKE && showSmoke && (
         <BoqSmokeSection
           data={data}
           lines={result.smoke}

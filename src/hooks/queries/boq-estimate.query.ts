@@ -92,3 +92,18 @@ export const useBoqPreviewQuery = (input: IBoqEstimateInput) => {
     placeholderData: keepPreviousData,
   });
 };
+
+/** Standing rules from every project: answered questions marked permanent. */
+export const useBoqRulesQuery = (enabled = true) =>
+  useQuery({
+    enabled,
+    queryKey: QUERY_KEYS.boqRules(),
+    queryFn: () => boqEstimateService.rules(),
+  });
+
+/** The architect's material of an estimate (the project's architect folder, sub-folders included). */
+export const useBoqArchitectFilesQuery = (id: string) =>
+  useQuery({
+    queryKey: QUERY_KEYS.boqArchitectFiles(id),
+    queryFn: () => boqEstimateService.architectFiles(id),
+  });
