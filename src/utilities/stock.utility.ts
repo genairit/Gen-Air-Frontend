@@ -18,3 +18,8 @@ export const formatStockQuantity = (quantity: string | null) => {
 
   return Number.isFinite(value) ? String(value) : quantity;
 };
+
+/** The import button is enabled only for a clean preview that has rows. */
+export const canConfirmStockImport = (
+  result: { dryRun: boolean; failed: number; total: number } | null,
+): boolean => result !== null && result.dryRun && result.failed === 0 && result.total > 0;

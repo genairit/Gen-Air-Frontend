@@ -1,5 +1,3 @@
-import { STOCK_COPY as COPY, STOCK_IMPORT_TEMPLATE_FILENAME } from "../../constants/stock.constant";
-
 import type { FC } from "react";
 import { useRef, useState } from "react";
 import { Box, ButtonBase } from "@mui/material";
@@ -8,11 +6,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import CheckBox from "../../components/CheckBox/CheckBox";
 import { QUERY_KEYS } from "../../constants/query-key.constant";
 import InlineError from "../../components/InlineError/InlineError";
+import { canConfirmStockImport } from "../../utilities/stock.utility";
 import GenericPopup from "../../components/GenericPopup/GenericPopup";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
 import { stockImportService } from "../../services/stock-import.service";
 import { FileDownloadManager } from "../../managers/file-download.manager";
 import type { IStockImportResult } from "../../interfaces/stock-import.interface";
+import { STOCK_COPY as COPY, STOCK_IMPORT_TEMPLATE_FILENAME } from "../../constants/stock.constant";
 
 interface IStockImportDialogProps {
   onClose: () => void;
@@ -63,7 +63,7 @@ const StockImportDialog: FC<IStockImportDialogProps> = ({ onClose }) => {
   };
 
   const committed = result !== null && !result.dryRun;
-  const canConfirm = result?.dryRun === true && result.failed === 0 && result.total > 0;
+  const canConfirm = canConfirmStockImport(result);
 
   return (
     <GenericPopup

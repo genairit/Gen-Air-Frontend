@@ -224,3 +224,8 @@ await runBundledTest({
   input: "testing/engineering-reference.test.ts",
   output: "engineering-reference.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/stock-import.test.ts",
+  output: "stock-import.test.mjs",
+});
