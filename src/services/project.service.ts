@@ -9,8 +9,25 @@ import { httpClient, ensureResponse } from "./http-client.service";
 import { PROJECT_BOARD_PAGE_SIZE } from "../constants/board.constant";
 import { toStageMovePayload } from "../utilities/stage-reason.utility";
 import { API_ENDPOINTS, API_PAGE_SIZE } from "../constants/api.constant";
+import { isRecord, isArrayOf } from "../utilities/guards/primitive.guard";
 import type { ProjectPhaseType } from "../constants/project-phase.constant";
 import { isApiProject, isCursorPageOf, isProjectStageCounts } from "../utilities/guards/api.guard";
+
+export interface IApartmentSearchHit {
+  id: string;
+  name: string;
+  buildingId: string;
+  buildingName: string;
+  tenantName: string | null;
+}
+
+const isApartmentHit = (value: unknown): value is IApartmentSearchHit =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  typeof value.name === "string" &&
+  typeof value.buildingId === "string" &&
+  typeof value.buildingName === "string" &&
+  (value.tenantName === null || typeof value.tenantName === "string");
 
 const toQueryParams = ({ search, managerId, projectTypeId, archived, phase }: IProjectQuery) => ({
   phase: phase ?? undefined,
@@ -28,6 +45,19 @@ class ProjectService {
 
     return ensureResponse(API_ENDPOINTS.PROJECTS, response.data, isCursorPageOf(isApiProject))
       .items;
+  }
+
+  async searchApartments(search: string, signal?: AbortSignal) {
+    const response = await httpClient.get<unknown>(API_ENDPOINTS.PROJECT_APARTMENT_SEARCH, {
+      signal,
+      params: { search },
+    });
+
+    return ensureResponse(
+      API_ENDPOINTS.PROJECT_APARTMENT_SEARCH,
+      response.data,
+      isArrayOf(isApartmentHit),
+    );
   }
 
   async getPage(query: IProjectPageQuery, batchCursor: string | null) {

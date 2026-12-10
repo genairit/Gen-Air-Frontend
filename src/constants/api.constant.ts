@@ -10,6 +10,7 @@ export const API_ENDPOINTS = {
   QUOTATIONS: "/quotation",
   QUOTATION_SCAN: "/quotation-scan",
   PROJECT_IMPORT: "/project-import",
+  PROJECT_APARTMENT_SEARCH: "/project/apartment-search",
   USER_PROFILE: "/user-profile",
   ACTIVITY_NOTE: "/activity-log/note",
   ACTIVITY_ENTITY_NOTE: "/activity-log/entity-note",
