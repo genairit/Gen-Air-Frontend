@@ -117,6 +117,8 @@ export const API_ENDPOINTS = {
   DRIVE_TEMPLATE_FOLDERS: "/drive-template-folder",
   NAV_COUNTS: "/nav-counts",
   STOCK: "/stock",
+  STOCK_IMPORT: "/stock/import",
+  STOCK_IMPORT_TEMPLATE: "/stock/import-template",
   PURCHASING_FOLDERS: "/project-drive/purchasing",
   DRIVE_LINK_CANDIDATES: "/project-drive/link-candidates",
   ENGINEERING_DRAWINGS: "/engineering-drawings",
