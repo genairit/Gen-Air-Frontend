@@ -8,6 +8,7 @@ import {
 
 import { Box } from "@mui/material";
 import { useState, type FC } from "react";
+import CopyFromProject from "./CopyFromProject";
 import { usePageStyles } from "../../../page.style";
 import Card from "../../../../components/Card/Card";
 import Button from "../../../../components/Button/Button";
@@ -76,8 +77,19 @@ const BuildingQuestionnaireCard: FC<IBuildingQuestionnaireCardProps> = ({
         {select("payWith", PAY_WITH_OPTIONS)}
         {text("payHow")}
         {select("sprinklers", SPRINKLER_OPTIONS)}
+        {text("coordinatorName")}
+        <TextField
+          isLtr
+          disabled={!canEdit}
+          type={FIELD_TYPES.TEXT}
+          validator={validateFreeText}
+          value={draft.coordinatorPhone ?? ""}
+          title={QUESTIONNAIRE_LABELS.coordinatorPhone}
+          onChange={value => set("coordinatorPhone", value)}
+        />
       </Box>
       {text("special", true)}
+      {canEdit && <CopyFromProject projectId={projectId} onCopy={answers => setDraft(answers)} />}
       {canEdit && (
         <Box sx={styles.row({})}>
           <Button
