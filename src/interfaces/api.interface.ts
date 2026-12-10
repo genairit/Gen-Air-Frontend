@@ -143,6 +143,8 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   projectTypeId: string;
   apartmentCount?: number;
   collectedPercent?: number | null;
+  orderTotal?: number | null;
+  paidTotal?: number | null;
   hasOwnLighting?: boolean;
   stage?: IApiProjectStage;
   customerId: string | null;
