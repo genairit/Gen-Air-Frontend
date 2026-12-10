@@ -1,5 +1,6 @@
 import type {
   IExecutionRow,
+  IExecutionDue,
   IExecutionMark,
   IExecutionStage,
   IProjectExecution,
@@ -38,6 +39,19 @@ const isStage = (value: unknown): value is IExecutionStage =>
       isRecord(item) && hasStringFields(item, ["key", "label"]),
   )(value.items);
 
+const isExecutionDue = (value: unknown): value is IExecutionDue =>
+  isRecord(value) &&
+  typeof value.due === "number" &&
+  typeof value.total === "number" &&
+  typeof value.withoutPrice === "number" &&
+  isArrayOf(
+    (stage): stage is IExecutionDue["stages"][number] =>
+      isRecord(stage) &&
+      typeof stage.due === "number" &&
+      typeof stage.pct === "number" &&
+      typeof stage.name === "string",
+  )(value.stages);
+
 const isExecution = (value: unknown): value is IProjectExecution =>
   isRecord(value) &&
   typeof value.buildingId === "string" &&
@@ -53,6 +67,12 @@ class ProjectExecutionService {
     const endpoint = API_ENDPOINTS.projectExecution(projectId);
     const response = await httpClient.get<unknown>(endpoint);
     return ensureResponse(endpoint, response.data, isExecution);
+  }
+
+  async getDue(projectId: string) {
+    const endpoint = API_ENDPOINTS.projectExecutionDue(projectId);
+    const response = await httpClient.get<unknown>(endpoint);
+    return ensureResponse(endpoint, response.data, isExecutionDue);
   }
 
   async export(projectId: string): Promise<Blob> {

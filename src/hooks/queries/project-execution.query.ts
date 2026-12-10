@@ -13,6 +13,12 @@ export const useProjectExecutionQuery = (projectId: string) =>
     queryFn: () => projectExecutionService.get(projectId),
   });
 
+export const useProjectExecutionDueQuery = (projectId: string) =>
+  useQuery({
+    queryKey: QUERY_KEYS.projectExecutionDue(projectId),
+    queryFn: () => projectExecutionService.getDue(projectId),
+  });
+
 /** Marks go to the apartment (row) the cell belongs to; the answer refreshes the building view too. */
 export const useExecutionMarksMutation = (projectId: string) => {
   const client = useQueryClient();

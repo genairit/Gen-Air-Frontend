@@ -102,6 +102,7 @@ export const QUERY_KEYS = {
   projectQuestionnaire: (projectId: string) => ["project-questionnaire", projectId],
   projectProgress: (projectId: string) => ["project-progress", projectId],
   projectExecution: (projectId: string) => ["project-execution", projectId],
+  projectExecutionDue: (projectId: string) => ["project-execution", projectId, "due"],
   boqSettings: () => ["boq-settings"],
   cataloguePriceChanges: () => ["catalogue-price-changes"],
   boqEstimatesAll: () => ["boq-estimates", "all"],
