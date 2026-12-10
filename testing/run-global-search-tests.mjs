@@ -214,3 +214,8 @@ await runBundledTest({
   input: "testing/task-unsent-quotation.test.ts",
   output: "task-unsent-quotation.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/catalogue-change.test.ts",
+  output: "catalogue-change.test.mjs",
+});

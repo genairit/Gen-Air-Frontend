@@ -79,6 +79,7 @@ export const API_ENDPOINTS = {
   CUSTOMER_DUPLICATES: "/customer/duplicates",
   customerById: (customerId: string) => `/customer/${customerId}`,
   projectQuestionnaire: (projectId: string) => `/project/${projectId}/questionnaire`,
+  catalogueChangeLog: () => "/catalogue-item/change-log",
   cataloguePriceChange: () => "/catalogue-price-change",
   cataloguePriceChangePreview: () => "/catalogue-price-change/preview",
   cataloguePriceChangeUndo: (id: string) => `/catalogue-price-change/${id}/undo`,
