@@ -229,3 +229,8 @@ await runBundledTest({
   input: "testing/stock-import.test.ts",
   output: "stock-import.test.mjs",
 });
+
+await runBundledTest({
+  input: "testing/navigation-order.test.ts",
+  output: "navigation-order.test.mjs",
+});
