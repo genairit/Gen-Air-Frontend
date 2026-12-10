@@ -17,6 +17,7 @@ export type TCatalogueItemChanges = Pick<
   | "equipmentRole"
   | "includesRemote"
   | "includesThermostat"
+  | "notForSale"
 >;
 export type TCatalogueCreate = TCatalogueItemChanges &
   Pick<ICatalogueItem, "sku" | "brand" | "systemType">;

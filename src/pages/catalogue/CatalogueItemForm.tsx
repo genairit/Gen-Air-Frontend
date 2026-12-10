@@ -164,6 +164,12 @@ const CatalogueItemForm = ({ item, onCancel, onSaved }: ICatalogueItemFormProps)
               value={form.includesThermostat}
               onChange={value => change({ includesThermostat: value })}
             />
+            <CheckBox
+              disabled={locked}
+              value={form.notForSale ?? false}
+              text="לא למכירה (לא יוצע בהצעות)"
+              onChange={value => change({ notForSale: value })}
+            />
           </Box>
         </Box>
       </Box>

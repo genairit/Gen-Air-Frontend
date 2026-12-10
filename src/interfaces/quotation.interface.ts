@@ -32,6 +32,7 @@ export interface ICatalogueItem {
   status: string;
   preference: string;
   description: string;
+  notForSale?: boolean;
   equipmentRole: string;
   includesRemote: boolean;
   equipmentTypes: string[];

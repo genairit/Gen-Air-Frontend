@@ -72,6 +72,7 @@ export const createCatalogueForm = (item?: ICatalogueItem): TCatalogueForm => ({
   equipmentRole: item?.equipmentRole ?? EQUIPMENT_ROLE.OTHER,
   includesRemote: item?.includesRemote ?? false,
   includesThermostat: item?.includesThermostat ?? false,
+  notForSale: item?.notForSale ?? false,
 });
 
 export const validateCatalogueForm = (
@@ -107,6 +108,7 @@ export const toCatalogueChanges = (form: TCatalogueForm): TCatalogueItemChanges 
   equipmentRole: form.equipmentRole,
   includesRemote: form.includesRemote,
   includesThermostat: form.includesThermostat,
+  notForSale: form.notForSale,
 });
 
 export const changedCatalogueFields = (
