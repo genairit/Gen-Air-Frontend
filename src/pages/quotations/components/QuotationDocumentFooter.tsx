@@ -99,6 +99,19 @@ const QuotationDocumentFooter: FC<IQuotationDocumentFooterProps> = ({ quotation,
       </Box>
       <Box component="footer" className={styles.issuer}>
         בברכה: {context.issuerName}
+        {context.issuerSignature?.imageUrl && (
+          <Box
+            component="img"
+            alt={`חתימת ${context.issuerName}`}
+            src={context.issuerSignature.imageUrl}
+            className={styles.issuerSignatureImage}
+          />
+        )}
+        {context.issuerSignature?.text && (
+          <Box component="div" className={styles.issuerSignatureText}>
+            {context.issuerSignature.text}
+          </Box>
+        )}
         <Box component="strong">{context.company.name}</Box>
       </Box>
     </>
