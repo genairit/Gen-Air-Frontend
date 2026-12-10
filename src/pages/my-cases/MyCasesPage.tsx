@@ -8,8 +8,10 @@ import {
 import {
   groupMyCases,
   projectKeyOf,
+  openItemCount,
   summarizeMyTasks,
   projectFilterOptions,
+  apartmentFilterOptions,
 } from "../../utilities/my-cases.utility";
 
 import {
@@ -28,8 +30,8 @@ import {
   useSnoozeFollowUpMutation,
 } from "../../hooks/queries/follow-up.query";
 
-import { useState } from "react";
 import { Box } from "@mui/material";
+import { Fragment, useState } from "react";
 import Card from "../../components/Card/Card";
 import Chip from "../../components/Chip/Chip";
 import { usePageStyles } from "../page.style";
@@ -54,6 +56,7 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
 import { usePlanListQuery } from "../../hooks/queries/plan-list.query";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
+import ProjectTaskInline from "../project/components/ProjectTaskInline";
 import { PROJECT_TABS } from "../../constants/project-workspace.constant";
 import { useQuotationListQuery } from "../../hooks/queries/quotation.query";
 import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
@@ -69,6 +72,8 @@ const MyCasesPage = () => {
   const page = usePageStyles();
   const navigate = useNavigate();
   const [projectKey, setProjectKey] = useState(ALL);
+  const [apartmentKey, setApartmentKey] = useState(ALL);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const { data: tasks = [], isLoading, isError } = useMyOpenTasks();
   const followUpData = useFollowUpsQuery().data;
   const followUps = followUpData?.quotations ?? [];
@@ -106,7 +111,15 @@ const MyCasesPage = () => {
 
   const options = projectFilterOptions(tasks);
   const activeKey = options.some(option => option.value === projectKey) ? projectKey : ALL;
-  const visible = tasks.filter(task => !activeKey || projectKeyOf(task) === activeKey);
+  const apartments = activeKey ? apartmentFilterOptions(tasks, activeKey) : [];
+  const activeApartment = apartments.some(option => option.value === apartmentKey)
+    ? apartmentKey
+    : ALL;
+  const visible = tasks.filter(
+    task =>
+      (!activeKey || projectKeyOf(task) === activeKey) &&
+      (!activeApartment || (task.projectId ?? "—") === activeApartment),
+  );
   const counts = summarizeMyTasks(visible);
   const cases = groupMyCases(visible);
   const openCase = (item: (typeof cases)[number]) =>
@@ -121,17 +134,32 @@ const MyCasesPage = () => {
     [counts.urgent, MY_CASES_COPY.TILE_URGENT],
     [counts.waiting, MY_CASES_COPY.TILE_WAITING],
     [counts.approval, MY_CASES_COPY.TILE_APPROVAL],
+    [followUpData?.openDrafts ?? 0, MY_CASES_COPY.TILE_QUOTES_WAITING],
+    [
+      followUps.filter(notice => notice.kind === "awaiting_customer").length,
+      MY_CASES_COPY.TILE_QUOTES_FOLLOW,
+    ],
   ] as const;
+  const toggle = (id: string) =>
+    setExpanded(current => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const renderChip = (task: IApiTask) => (
     <Box
       key={task.id}
       type="button"
       component="button"
       sx={styles.taskChip}
-      onClick={() => navigate(buildTaskPath(task.id))}
+      onClick={() => toggle(task.id)}
+      aria-expanded={expanded.has(task.id)}
     >
       <TaskTypeChip taskType={task.taskType} />
       <TaskStatusChip status={task.status} />
+      {openItemCount(task) > 0 && (
+        <Chip variant={CHIP_VARIANTS.PLAIN} label={`${openItemCount(task)}`} />
+      )}
     </Box>
   );
 
@@ -139,7 +167,18 @@ const MyCasesPage = () => {
     <Box sx={page.page}>
       <Box sx={styles.tiles}>
         {tiles.map(([value, label]) => (
-          <Card key={label} ariaLabel={label} onClick={() => navigate(ROUTE_PATHS.TASKS)}>
+          <Card
+            key={label}
+            ariaLabel={label}
+            onClick={() =>
+              navigate(
+                label === MY_CASES_COPY.TILE_QUOTES_WAITING ||
+                  label === MY_CASES_COPY.TILE_QUOTES_FOLLOW
+                  ? ROUTE_PATHS.QUOTATIONS
+                  : ROUTE_PATHS.TASKS,
+              )
+            }
+          >
             <Box component="b" sx={styles.tileValue}>
               {value}
             </Box>
@@ -337,10 +376,33 @@ const MyCasesPage = () => {
                 compact
                 value={activeKey}
                 ariaLabel={MY_CASES_COPY.PROJECT_FILTER_LABEL}
-                onChange={event => setProjectKey(event.target.value)}
                 items={[{ value: ALL, label: MY_CASES_COPY.ALL_PROJECTS }, ...options]}
+                onChange={event => {
+                  setProjectKey(event.target.value);
+                  setApartmentKey(ALL);
+                }}
               />
             </Box>
+          )}
+          {activeKey && apartments.length > 1 && (
+            <Box sx={styles.filter}>
+              <SelectField
+                compact
+                value={activeApartment}
+                ariaLabel={MY_CASES_COPY.APARTMENT_FILTER_LABEL}
+                onChange={event => setApartmentKey(event.target.value)}
+                items={[{ value: ALL, label: MY_CASES_COPY.ALL_APARTMENTS }, ...apartments]}
+              />
+            </Box>
+          )}
+          {activeKey && (
+            <Button
+              text={MY_CASES_COPY.CLEAR}
+              onClick={() => {
+                setProjectKey(ALL);
+                setApartmentKey(ALL);
+              }}
+            />
           )}
           <Box sx={styles.spacer} />
           <Button
@@ -376,18 +438,31 @@ const MyCasesPage = () => {
                 <Chip label={`${items.length}`} variant={CHIP_VARIANTS.PLAIN} />
               </Box>
               {items.map(item => (
-                <Box key={item.key} sx={styles.caseRow}>
-                  <Box
-                    type="button"
-                    component="button"
-                    sx={styles.caseHead}
-                    onClick={() => openCase(item)}
-                  >
-                    <Box sx={styles.caseTitle}>{item.title}</Box>
-                    {item.place && <Box sx={styles.casePlace}>{item.place}</Box>}
+                <Fragment key={item.key}>
+                  <Box sx={styles.caseRow}>
+                    <Box
+                      type="button"
+                      component="button"
+                      sx={styles.caseHead}
+                      onClick={() => openCase(item)}
+                    >
+                      <Box sx={styles.caseTitle}>{item.title}</Box>
+                      {item.place && <Box sx={styles.casePlace}>{item.place}</Box>}
+                    </Box>
+                    <Box sx={styles.chips}>{item.tasks.map(renderChip)}</Box>
                   </Box>
-                  <Box sx={styles.chips}>{item.tasks.map(renderChip)}</Box>
-                </Box>
+                  {item.tasks
+                    .filter(task => expanded.has(task.id))
+                    .map(task => (
+                      <Box key={task.id} sx={styles.inline}>
+                        <ProjectTaskInline
+                          task={task}
+                          projectId={task.projectId ?? ""}
+                          canEdit={Boolean(task.projectId)}
+                        />
+                      </Box>
+                    ))}
+                </Fragment>
               ))}
             </Box>
           );

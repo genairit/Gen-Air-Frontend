@@ -61,4 +61,10 @@ export const MY_CASES_COPY = {
   TILE_WAITING: "מחכות לתשובה",
   TILE_APPROVAL: "נשלחו לאישור",
   PROJECT_FILTER_LABEL: "סינון לפי פרויקט",
+  APARTMENT_FILTER_LABEL: "סינון לפי דירה",
+  ALL_APARTMENTS: "כל הדירות",
+  WHOLE_PROJECT: "כל הפרויקט",
+  CLEAR: "ניקוי",
+  TILE_QUOTES_WAITING: "הצעות שמחכות לי",
+  TILE_QUOTES_FOLLOW: "הצעות למעקב מול לקוח",
 } as const;

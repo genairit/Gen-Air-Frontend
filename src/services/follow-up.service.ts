@@ -16,7 +16,10 @@ const isTaskNotice = (value: unknown): value is IFollowUps["tasks"][number] =>
   (value.projectName === null || typeof value.projectName === "string");
 
 const isFollowUps = (value: unknown): value is IFollowUps =>
-  isRecord(value) && isArrayOf(isNotice)(value.quotations) && isArrayOf(isTaskNotice)(value.tasks);
+  isRecord(value) &&
+  isArrayOf(isNotice)(value.quotations) &&
+  isArrayOf(isTaskNotice)(value.tasks) &&
+  (value.openDrafts === undefined || typeof value.openDrafts === "number");
 
 class FollowUpService {
   async mine() {
