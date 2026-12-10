@@ -1,5 +1,4 @@
 import { Box } from "@mui/material";
-import { useState, type FC } from "react";
 import QuotationLine from "./QuotationLine";
 import styles from "../quotation-items.module.css";
 import QuotationDecimalInput from "./QuotationDecimalInput";
@@ -9,8 +8,10 @@ import { useFocusAddedInput } from "../../../hooks/focus-added-input.hook";
 import { isCreditLine } from "../../../utilities/quotation-credit.utility";
 import { isOptionLine } from "../../../utilities/quotation-document.utility";
 import type { IQuotationLine } from "../../../interfaces/quotation.interface";
+import { useState, type FC, type FocusEvent, type KeyboardEvent } from "react";
 import { useDeveloperPercent } from "../../../contexts/quotation-pricing.context";
 import { markAddedWords } from "../../../utilities/quotation-description.utility";
+import { focusNextLineInput } from "../../../utilities/quotation-keyboard.utility";
 import { quotationDecimalInput } from "../../../utilities/quotation-presentation.utility";
 import { QUOTATION_NO_SELL, QUOTATION_NO_SELL_COPY } from "../../../constants/quotation.constant";
 
@@ -67,12 +68,31 @@ const QuotationItemRow: FC<IQuotationItemRowProps> = ({
   ]
     .filter(Boolean)
     .join(" · ");
+  const moveOnEnter = (event: KeyboardEvent<HTMLElement>): void => {
+    const target = event.target;
+    if (
+      event.key !== "Enter" ||
+      !(target instanceof HTMLInputElement) ||
+      target.type !== "number"
+    ) {
+      return;
+    }
+    event.preventDefault();
+    focusNextLineInput(target);
+  };
+  const selectNumberInput = (event: FocusEvent<HTMLElement>): void => {
+    if (event.target instanceof HTMLInputElement && event.target.type === "number") {
+      event.target.select();
+    }
+  };
   return (
     <>
       <Box
         component="tr"
         className={styles.item}
+        onKeyDown={moveOnEnter}
         data-role={line.equipmentRole}
+        onFocusCapture={selectNumberInput}
         data-missing-price={
           !readOnly &&
           ((priceNeedsReview && Number(line.quantity) > 0) ||

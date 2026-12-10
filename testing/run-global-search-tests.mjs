@@ -121,6 +121,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/quotation-keyboard.test.ts",
+  output: "quotation-keyboard.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/quotation-empty-draft.test.ts",
   output: "quotation-empty-draft.test.mjs",
 });
