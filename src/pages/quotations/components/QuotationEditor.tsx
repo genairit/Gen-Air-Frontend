@@ -832,6 +832,9 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
           empty={emptyDraft}
           version={quotation.version}
           onSubmitForReview={() => editor.transition(QUOTATION_STATUS.REVIEW)}
+          onCancel={
+            canCancelQuotation ? () => setConfirmation(QUOTATION_CONFIRMATION.CANCEL) : undefined
+          }
         />
       )}
       {blocker.state === "blocked" && navigationPending && (

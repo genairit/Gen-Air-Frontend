@@ -19,6 +19,7 @@ export const QUOTATION_LEAVE_COPY = {
   TEXT: "ביציאה בוחרים סטטוס. טיוטה תקפוץ למי שבטיפולה בעוד 3 ימים, כדי שלא תיעלם.",
   KEEP: "להשאיר טיוטה",
   SUBMIT: "שליחה לאישור",
+  CANCEL: "בוטלה – ביטול ההצעה",
 } as const;
 export const QUOTATION_ORDER_COPY = {
   BUTTON: "פתיחת הזמנה לביצוע",
