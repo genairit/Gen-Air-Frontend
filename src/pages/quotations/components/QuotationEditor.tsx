@@ -67,6 +67,7 @@ import { formatDateInputDisplay } from "../../../utilities/date.utility";
 import NoticeBanner from "../../../components/NoticeBanner/NoticeBanner";
 import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { QUOTATION_STATUS } from "../../../constants/quotation.constant";
+import { getProjectKind } from "../../../utilities/project-phase.utility";
 import { useQuotationEditor } from "../../../hooks/quotation-editor.hook";
 import { useHashTargetFocus } from "../../../hooks/hash-target-focus.hook";
 import { PROJECT_PHASES } from "../../../constants/project-phase.constant";
@@ -101,6 +102,7 @@ import { useQuotationSheet, QUOTATION_SHEET_COPY } from "../../../hooks/quotatio
 import { quotationCancellationView } from "../../../utilities/quotation-cancellation.utility";
 import { useQuotationApartmentSharing } from "../../../hooks/quotation-apartment-sharing.hook";
 import { useQuotationDeletedNavigation } from "../../../hooks/quotation-deleted-navigation.hook";
+import { useProjectQuestionnaireQuery } from "../../../hooks/queries/project-questionnaire.query";
 import { quotationActionAvailabilityMessage } from "../../../utilities/quotation-lifecycle.utility";
 import ValidationMessageText from "../../../components/ValidationMessageText/ValidationMessageText";
 import { NOTICE_VARIANTS } from "../../../vendor/smartbase/components/NoticeCard/constants/notice-card.constant";
@@ -166,6 +168,10 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
     onChange: update,
   });
   const project = useProjectQuery(quotation.primaryProject?.id ?? null);
+  const questionnaireBuildingId =
+    project.data?.parentProjectId ??
+    (project.data && getProjectKind(project.data) === "building" ? project.data.id : null);
+  const questionnaire = useProjectQuestionnaireQuery(questionnaireBuildingId);
   const projectDone = project.data?.phase === PROJECT_PHASES.DONE;
   const disabled =
     !editable ||
@@ -799,6 +805,7 @@ const QuotationEditor: FC<IQuotationEditorProps> = ({
         }
         checks={quotationSendChecks(quotation, {
           isApartment: quotation.primaryProject?.kind === QUOTATION_PROJECT_KIND.APARTMENT,
+          mamadAnswer: questionnaire.data?.answers?.mamad,
           projectNotes: [project.data?.notes, project.data?.parentNotes].filter(Boolean).join(" "),
         })}
       />

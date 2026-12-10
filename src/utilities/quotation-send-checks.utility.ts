@@ -30,7 +30,7 @@ const SPECIAL_NEEDS: [string, RegExp][] = [
 /** Add-ons that tend to get lost and payment terms that do not fit the amount; the sender confirms them before sending. */
 export const quotationSendChecks = (
   quotation: IQuotation,
-  options: { isApartment?: boolean; projectNotes?: string } = {},
+  options: { isApartment?: boolean; projectNotes?: string; mamadAnswer?: string } = {},
 ): string[] => {
   const lines = quotation.sections.flatMap(section => section.items);
   const priced = lines.filter(line => Number(line.quantity) > 0 && !isOptionLine(line));
@@ -45,13 +45,21 @@ export const quotationSendChecks = (
 
   if (hasEquipment && !hasPipe) checks.push(QUOTATION_SEND_CHECK_COPY.NO_PIPE);
 
+  const MAMAD_LINE = /ממ"ד|עומ"ר/;
+  const hasMamadLine = priced.some(
+    line => line.category === 'ממ"ד' || MAMAD_LINE.test(line.description ?? ""),
+  );
+  if (hasEquipment && /עומ/.test(options.mamadAnswer ?? "") && !hasMamadLine) {
+    checks.push(QUOTATION_SEND_CHECK_COPY.NO_MAMAD);
+  }
+
   const hasCredit = lines.some(line => isCreditLine(line) || isStandardCredit(line));
   if (options.isApartment && priced.length > 0 && !hasCredit) {
     checks.push(QUOTATION_SEND_CHECK_COPY.NO_CREDIT);
   }
 
   if (options.projectNotes) {
-    const text = `${lines.map(line => line.description).join(" ")}`;
+    const text = `${lines.map(line => line.description).join(" ")} ${quotation.internalNotes ?? ""}`;
     for (const [name, pattern] of SPECIAL_NEEDS) {
       if (pattern.test(options.projectNotes) && !pattern.test(text)) {
         checks.push(QUOTATION_SEND_CHECK_COPY.SPECIAL_NEED(name));

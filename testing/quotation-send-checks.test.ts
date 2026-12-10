@@ -59,3 +59,22 @@ test("a need written in the project notes must have a line in the quote", () => 
   } as unknown as IQuotation;
   assert.equal(quotationSendChecks(covered, { projectNotes: "צריך מנוף לגג" }).length, 0);
 });
+
+test("a building with an עומ״ר device needs a ממ״ד line when the quote has equipment", () => {
+  const withEquipment = quote(["indoor", "pipe"], "5000", null);
+  const answer = 'עומ"ר';
+  assert.equal(quotationSendChecks(withEquipment, { mamadAnswer: answer }).length, 1);
+  assert.equal(quotationSendChecks(withEquipment, { mamadAnswer: "" }).length, 0);
+  const withMamad = {
+    ...withEquipment,
+    sections: [
+      {
+        items: [
+          ...(withEquipment.sections[0].items as object[]),
+          { ...line("none"), description: 'התקנת ממ"ד' },
+        ],
+      },
+    ],
+  } as unknown as IQuotation;
+  assert.equal(quotationSendChecks(withMamad, { mamadAnswer: answer }).length, 0);
+});
