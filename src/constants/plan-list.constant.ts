@@ -22,7 +22,7 @@ export const PLAN_LIST_COPY = {
   PROJECT: "פרויקט",
   LOCATION: "מיקום",
   WHOLE_PROJECT: "כל הפרויקט",
-  EXECUTION: "בדיקת ביצוע",
+  DRIFT: "שינוי בדרייב",
   STATUS: "סטטוס",
   VERSION: "גרסה",
   OWNER: "בטיפול",
