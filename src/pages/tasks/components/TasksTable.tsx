@@ -17,7 +17,6 @@ import {
   TASK_SORT_OPTIONS,
 } from "../../../constants/task-sort.constant";
 
-import { type FC } from "react";
 import TaskMobileRow from "./TaskMobileRow";
 import { useStyles } from "./TasksTable.style";
 import { usePageStyles } from "../../page.style";
@@ -25,12 +24,15 @@ import Tabs from "../../../components/Tabs/Tabs";
 import Card from "../../../components/Card/Card";
 import { Box, useMediaQuery } from "@mui/material";
 import Button from "../../../components/Button/Button";
+import { type FC, type MouseEvent, useState } from "react";
+import MyCaseSections from "../../my-cases/MyCaseSections";
 import { useSessionUser } from "../../../store/session.store";
 import { ICON_NAMES } from "../../../constants/icon.constant";
 import TextField from "../../../components/TextField/TextField";
 import DataTable from "../../../components/DataTable/DataTable";
 import NextPage from "../../../components/ScrollingList/NextPage";
 import { toTaskSort } from "../../../utilities/task-sort.utility";
+import { groupMyCases } from "../../../utilities/my-cases.utility";
 import type { IApiTask } from "../../../interfaces/task.interface";
 import { buildQueueRowPath } from "../../../utilities/task.utility";
 import { isTaskStatus } from "../../../utilities/guards/task.guard";
@@ -43,11 +45,13 @@ import { useDebouncedValue } from "../../../hooks/debounced-value.hook";
 import { MOBILE_LAYOUT_QUERY } from "../../../constants/layout.constant";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
+import ProjectTaskInline from "../../project/components/ProjectTaskInline";
 import ScrollingList from "../../../components/ScrollingList/ScrollingList";
 import { retryTaskQueriesAction } from "../../../actions/task-query.action";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useClaimTaskMutation } from "../../../hooks/mutations/task.mutation";
 import { buildTaskColumns, TASK_TABLE_MIN_WIDTH } from "../columns/task-columns";
+import { buildProjectPath, buildCustomerPath } from "../../../utilities/route.utility";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { useMyTasksQuery, useMyTaskCountsQuery } from "../../../hooks/queries/task.query";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
@@ -91,6 +95,8 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
   const tasksQuery = useMyTasksQuery(query);
   const countsQuery = useMyTaskCountsQuery();
   const claimMutation = useClaimTaskMutation();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const isGrouped = params.get("group") === "cases";
 
   const tasks = (tasksQuery.data?.pages ?? []).flatMap(page => page.items);
   const counts = countsQuery.data ?? null;
@@ -165,6 +171,11 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
             onChange={event => setParam("sort", toTaskSort(event.target.value), TASK_SORTS.DEFAULT)}
           />
         </Box>
+        <Button
+          onClick={() => setParam("group", isGrouped ? "" : "cases")}
+          variant={isGrouped ? BUTTON_VARIANTS.PRIMARY : BUTTON_VARIANTS.NEUTRAL}
+          text={isGrouped ? TASKS_PAGE_COPY.UNGROUP : TASKS_PAGE_COPY.GROUP_BY_CASE}
+        />
       </Box>
       <Box sx={tableStyles.filters}>
         <Tabs
@@ -204,6 +215,28 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
     </Box>
   );
 
+  if (isGrouped) {
+    const openCase = (item: ReturnType<typeof groupMyCases>[number]) =>
+      navigate(
+        item.projectId
+          ? buildProjectPath(item.projectId)
+          : item.customerId
+            ? buildCustomerPath(item.customerId)
+            : getPath(item.tasks[0]),
+      );
+
+    return (
+      <Card gap="16px" ariaLabel={TASKS_PAGE_COPY.TITLE} sx={{ maxHeight: "100%", minHeight: 0 }}>
+        {toolbar}
+        <ScrollingList>
+          <MyCaseSections onOpen={openCase} cases={groupMyCases(tasks)} />
+          <NextPage query={tasksQuery} />
+        </ScrollingList>
+        {footer}
+      </Card>
+    );
+  }
+
   if (isMobile) {
     return (
       <Card gap="16px" ariaLabel={TASKS_PAGE_COPY.TITLE} sx={{ maxHeight: "100%", minHeight: 0 }}>
@@ -230,7 +263,28 @@ const TasksTable: FC<ITasksTableProps> = ({ canClaim, onEdit }) => {
       onRowClick={openTask}
       minWidth={TASK_TABLE_MIN_WIDTH}
       ariaLabel={TASKS_PAGE_COPY.TITLE}
+      isRowExpanded={task => task.id === expandedId}
       endAdornment={<NextPage query={tasksQuery} />}
+      getExpansionId={task => `task-inline-${task.id}`}
+      renderRowExpansion={task =>
+        task.id === expandedId && task.projectId ? (
+          <ProjectTaskInline task={task} projectId={task.projectId} canEdit={onEdit !== null} />
+        ) : null
+      }
+      renderRowAction={task =>
+        task.projectId && onEdit ? (
+          <Button
+            size="compact"
+            variant={BUTTON_VARIANTS.NEUTRAL}
+            text={task.id === expandedId ? "−" : "+"}
+            ariaLabel={`${TASKS_PAGE_COPY.QUICK_EDIT}: ${task.title}`}
+            onClick={(event: MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              setExpandedId(current => (current === task.id ? null : task.id));
+            }}
+          />
+        ) : null
+      }
     />
   );
 };

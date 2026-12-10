@@ -143,6 +143,8 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   projectTypeId: string;
   apartmentCount?: number;
   collectedPercent?: number | null;
+  orderTotal?: number | null;
+  paidTotal?: number | null;
   hasOwnLighting?: boolean;
   stage?: IApiProjectStage;
   customerId: string | null;
@@ -158,6 +160,8 @@ export interface IApiProject extends IApiProjectCustomerDetails, IApiProjectInta
   customer?: IApiCustomer | null;
   parentProjectId: string | null;
   phase?: ProjectPhaseType | null;
+  isTama?: boolean;
+  tamaNotes?: string | null;
   apartmentCredit?: string | null;
   prioritySyncedAt: string | null;
   customerBuilding?: string | null;

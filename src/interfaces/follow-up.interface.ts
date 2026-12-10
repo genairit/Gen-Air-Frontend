@@ -20,5 +20,7 @@ export interface ITaskFollowUpNotice {
 
 export interface IFollowUps {
   quotations: IFollowUpNotice[];
+  /** My quotations still in draft. */
+  openDrafts?: number;
   tasks: ITaskFollowUpNotice[];
 }

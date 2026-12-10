@@ -102,6 +102,9 @@ export const TASK_TYPE_FILTER_COPY = {
 } as const;
 
 export const TASKS_PAGE_COPY = {
+  GROUP_BY_CASE: "קיבוץ לתיקים",
+  UNGROUP: "תצוגת רשימה",
+  QUICK_EDIT: "עריכה מהירה",
   SEARCH_LABEL: "חיפוש משימות",
   FILTER_LABEL: "סינון משימות",
   TITLE: "המשימות שלי",
@@ -218,6 +221,9 @@ export const PROJECT_TASKS_COPY = {
   EXISTING_UNAVAILABLE: "משימה קיימת אינה זמינה",
   MANAGERS_ONLY: "מנהלים בלבד",
   EMPTY: "אין משימות עדיין",
+  ARCHIVE: "ארכיון",
+  ARCHIVE_COUNT: "משימות שהושלמו",
+  EXPAND: "עריכה מהירה",
 } as const;
 
 export const URGENCY_CHOICES = [

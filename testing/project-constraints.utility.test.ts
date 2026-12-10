@@ -323,3 +323,30 @@ test("project lighting guard rejects partial, inconsistent and nonfinite API val
     }
   }
 });
+
+test("TAMA switch and rules note travel in the project payload and clear when switched off", () => {
+  const values = { ...makeValues(), customerId: "c1", isTama: true, tamaNotes: " חיזוק קודם " };
+  const submission = {
+    values,
+    canHaveApartments: true,
+    fieldSet: null,
+    originalIntake: null,
+  };
+  const on = toProjectPayload(submission);
+  assert.equal(on?.isTama, true);
+  assert.equal(on?.tamaNotes, "חיזוק קודם");
+
+  const off = toProjectPayload({ ...submission, values: { ...values, isTama: false } });
+  assert.equal(off?.isTama, false);
+  assert.equal(off?.tamaNotes, null);
+  assert.equal(toProjectFormValues({ ...project, isTama: true, tamaNotes: "x" }).tamaNotes, "x");
+});
+
+test("the paid-versus-order-total meter caps at 100% and hides without an order", async () => {
+  const { toPaidMeter } = await import("../src/utilities/project-meter.utility");
+  assert.equal(toPaidMeter({ orderTotal: null, paidTotal: 5 }), null);
+  assert.equal(toPaidMeter({ orderTotal: 0 }), null);
+  assert.equal(toPaidMeter({ orderTotal: 200, paidTotal: 50 })?.percent, 25);
+  assert.equal(toPaidMeter({ orderTotal: 100, paidTotal: 150 })?.percent, 100);
+  assert.equal(toPaidMeter({ orderTotal: 100 })?.percent, 0);
+});

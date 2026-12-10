@@ -28,6 +28,7 @@ import { ROUTE_PATHS } from "../constants/routes.constant";
 import { toPerson } from "../utilities/mappers/user.mapper";
 import { PERMISSIONS } from "../constants/permission.constant";
 import { hasPermission } from "../utilities/permission.utility";
+import CaseDrawer from "../components/CaseDrawer/CaseDrawer";
 import SidebarAction from "../components/Sidebar/SidebarAction";
 import { quotationService } from "../services/quotation.service";
 import ContextCrumbs from "../components/ContextBar/ContextCrumbs";
@@ -43,16 +44,20 @@ import { withNavigationCounts } from "../utilities/navigation-count.utility";
 import { refreshSessionUserAction } from "../actions/session-refresh.action";
 import { Outlet, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { SessionBroadcastManager } from "../managers/session-broadcast.manager";
+import { CASE_DRAWER_PARAM, resolveContextRoute } from "../utilities/context-bar.utility";
 import { useWorkspaceScrollRestoration } from "../hooks/workspace-scroll-restoration.hook";
 import { filterNavigationByPermissions } from "../utilities/navigation-permission.utility";
 
 const AppLayout = () => {
   const styles = useStyles();
   const navigate = useNavigate();
-  const { pathname, state } = useLocation();
+  const { pathname, state, search } = useLocation();
   const { viewport, recordScroll } = useWorkspaceScrollRestoration();
   const sessionUser = useSessionUser();
   const contextBar = useContextBar();
+  const caseProjectId = new URLSearchParams(search).get(CASE_DRAWER_PARAM)
+    ? resolveContextRoute(pathname).projectId
+    : null;
   const quotationId = matchPath(ROUTE_PATHS.QUOTATION, pathname)?.params.quotationId ?? "";
   const { data: quotationProjectId } = useQuery({
     enabled: false,
@@ -162,6 +167,12 @@ const AppLayout = () => {
           {canSeeFollowUps && <FollowUpPopup kind="followups" />}
           {isBilling && <FollowUpPopup kind="billing" />}
         </Box>
+        {caseProjectId && (
+          <CaseDrawer
+            projectId={caseProjectId}
+            onClose={() => navigate({ pathname, search: "" }, { replace: true })}
+          />
+        )}
       </Box>
 
       <MobileBottomNav

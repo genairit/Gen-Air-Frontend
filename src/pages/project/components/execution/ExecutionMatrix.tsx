@@ -1,7 +1,9 @@
 import {
+  stageAmount,
   nextMarkState,
   stageMarksInput,
   isStageComplete,
+  executionHistory,
   executionProgress,
   executionRowLabel,
 } from "../../../../utilities/project-execution.utility";
@@ -27,17 +29,22 @@ import { Box, Tooltip } from "@mui/material";
 import { usePageStyles } from "../../../page.style";
 import Chip from "../../../../components/Chip/Chip";
 import Card from "../../../../components/Card/Card";
+import ExecutionNoteDialog from "./ExecutionNoteDialog";
 import Button from "../../../../components/Button/Button";
 import { ICON_NAMES } from "../../../../constants/icon.constant";
 import DataTable from "../../../../components/DataTable/DataTable";
 import CardHeader from "../../../../components/CardHeader/CardHeader";
 import EmptyState from "../../../../components/EmptyState/EmptyState";
 import InlineError from "../../../../components/InlineError/InlineError";
+import { formatMoney } from "../../../../utilities/project-billing.utility";
 import { getApiErrorMessage } from "../../../../utilities/api-error.utility";
 import { FileDownloadManager } from "../../../../managers/file-download.manager";
 import type { IDataTableColumn } from "../../../../interfaces/data-table.interface";
 import { projectExecutionService } from "../../../../services/project-execution.service";
-import { useExecutionMarksMutation } from "../../../../hooks/queries/project-execution.query";
+import {
+  useExecutionMarksMutation,
+  useProjectExecutionDueQuery,
+} from "../../../../hooks/queries/project-execution.query";
 
 interface IExecutionMatrixProps {
   projectId: string;
@@ -61,6 +68,9 @@ const ExecutionMatrix: FC<IExecutionMatrixProps> = ({ projectId, execution }) =>
   const styles = usePageStyles();
   const [exportFailed, setExportFailed] = useState(false);
   const mutation = useExecutionMarksMutation(projectId);
+  const due = useProjectExecutionDueQuery(projectId).data;
+  const [noteRow, setNoteRow] = useState<IExecutionRow | null>(null);
+  const [historyId, setHistoryId] = useState<string | null>(null);
   const { canMark } = execution;
 
   const stageCell = (row: IExecutionRow, stage: IExecutionStage) => (
@@ -108,15 +118,49 @@ const ExecutionMatrix: FC<IExecutionMatrixProps> = ({ projectId, execution }) =>
         <Box sx={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <Box component="b">{executionRowLabel(row)}</Box>
           <Chip label={`${executionProgress(row.marks, execution.stages)}%`} />
+          <Button
+            size={BUTTON_SIZES.COMPACT}
+            text={EXECUTION_COPY.HISTORY}
+            variant={BUTTON_VARIANTS.NEUTRAL}
+            ariaLabel={`${EXECUTION_COPY.HISTORY}: ${executionRowLabel(row)}`}
+            onClick={() =>
+              setHistoryId(current => (current === row.projectId ? null : row.projectId))
+            }
+          />
         </Box>
       ),
     },
     ...execution.stages.map(stage => ({
       id: stage.id,
-      header: `${stage.name} ${stage.pct}%`,
+      header:
+        due && due.total > 0
+          ? `${stage.name} ${stage.pct}% · ${formatMoney(stageAmount(due.total, stage.pct))}`
+          : `${stage.name} ${stage.pct}%`,
       track: "minmax(190px, 1.4fr)",
       render: (row: IExecutionRow) => stageCell(row, stage),
     })),
+    {
+      id: "note",
+      header: EXECUTION_COPY.NOTE_COLUMN,
+      track: "minmax(120px, 0.6fr)",
+      render: (row: IExecutionRow) => (
+        <Box sx={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          {row.note && <Box component="span">{row.note}</Box>}
+          {row.pipeIn && (
+            <Box component="span">{`${EXECUTION_COPY.PIPE_LABEL}: ${row.pipeIn}`}</Box>
+          )}
+          {canMark && (
+            <Button
+              size={BUTTON_SIZES.COMPACT}
+              onClick={() => setNoteRow(row)}
+              variant={BUTTON_VARIANTS.NEUTRAL}
+              text={row.note || row.pipeIn ? "📝" : EXECUTION_COPY.NOTE_ADD}
+              ariaLabel={`${EXECUTION_COPY.NOTE_ADD}: ${executionRowLabel(row)}`}
+            />
+          )}
+        </Box>
+      ),
+    },
   ];
 
   return (
@@ -153,6 +197,29 @@ const ExecutionMatrix: FC<IExecutionMatrixProps> = ({ projectId, execution }) =>
           rows={execution.rows}
           getRowId={row => row.projectId}
           ariaLabel={EXECUTION_COPY.TITLE}
+          isRowExpanded={row => row.projectId === historyId}
+          renderRowExpansion={row =>
+            row.projectId === historyId ? (
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", padding: "4px 2px" }}>
+                {executionHistory(row.marks, execution.stages).map(entry => (
+                  <Box component="span" key={`${entry.stage}-${entry.label}`}>
+                    {`${entry.state === "done" ? "✔" : "—"} ${entry.label} · ${entry.by || "—"} · ${new Date(entry.at).toLocaleString("he-IL")}`}
+                  </Box>
+                ))}
+                {Object.keys(row.marks).length === 0 && (
+                  <Box component="span">{EXECUTION_COPY.HISTORY_EMPTY}</Box>
+                )}
+              </Box>
+            ) : null
+          }
+        />
+      )}
+      {noteRow && (
+        <ExecutionNoteDialog
+          row={noteRow}
+          buildingId={projectId}
+          onClose={() => setNoteRow(null)}
+          title={executionRowLabel(noteRow)}
         />
       )}
     </Card>

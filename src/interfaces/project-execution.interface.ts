@@ -37,6 +37,13 @@ export interface IExecutionRow {
   floor: number | null;
   marks: TExecutionMarks;
   apartment: string | null;
+  note?: string | null;
+  pipeIn?: string | null;
+}
+
+export interface IExecutionNotesInput {
+  note?: string | null;
+  pipeIn?: string | null;
 }
 
 export interface IExecutionTeamMember {

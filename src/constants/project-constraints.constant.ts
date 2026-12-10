@@ -12,6 +12,10 @@ export const PROJECT_CONSTRAINT_COPY = {
   HEIGHT_INVALID: "הערך חייב להיות מספר (ללא אותיות)",
   HEIGHT_PLACEHOLDER: "לדוגמה: 25",
   HEIGHT_UNIT: "ס״מ",
+  TAMA_TITLE: "פרויקט תמ״א 38",
+  TAMA_SUBTITLE: "התיק הוא חלק מפרויקט תמ״א, עם כללי עבודה משלו",
+  TAMA_NOTES_LABEL: "כללי תמ״א לתיק",
+  TAMA_NOTES_HINT: "למשל: חיזוק לפני תוספת קומות, דירות חדשות בנפרד",
 } as const;
 
 export const PROJECT_CONSTRAINTS = {

@@ -2,7 +2,8 @@ export const PROJECT_PAGE_COPY = {
   EDIT: "עריכת תיק",
   ARCHIVE: "העברה לארכיון",
   UNARCHIVE: "החזרה לפעילים",
-  DONE_NOTICE: "הפרויקט הסתיים – התוכניות וההזמנות נעולות לשינוי.",
+  DONE_NOTICE:
+    "הפרויקט הסתיים – התיק נעול: פרטים, שלבים, משימות, תוכניות והזמנות. לשינוי יש להחזיר את שלב הפרויקט.",
   ARCHIVED_NOTICE: "הפרויקט בארכיון – לא מופיע ברשימות. הכול נשמר.",
   STAGE_TITLE: "שלב התיק",
   TEAM_TITLE: "צוות התיק המוקצה",
@@ -52,4 +53,5 @@ export const PROJECT_RULES_COPY = {
   BUILDING: "הערות הבניין",
   NOTES: "הערות התיק",
   LOWERING: "הנמכה לתאורה",
+  TAMA: "תמ״א 38",
 } as const;

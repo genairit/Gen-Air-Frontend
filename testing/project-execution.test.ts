@@ -1,10 +1,13 @@
 import {
+  stageAmount,
   termsInputOf,
+  isPipeMetres,
   nextMarkState,
   stageDraftsOf,
   draftTotalPct,
   isStageComplete,
   stageMarksInput,
+  executionHistory,
   executionProgress,
   executionRowLabel,
 } from "../src/utilities/project-execution.utility.ts";
@@ -93,4 +96,27 @@ test("editing drafts: items are lines, empty stages are dropped, percentages are
   ]);
   assert.equal(draftTotalPct(drafts), 240);
   assert.equal(stageDraftsOf([evaporators])[0].itemsText, "e\nf");
+});
+
+test("stage amount is the building total times the stage percent", () => {
+  assert.equal(stageAmount(100000, 25), 25000);
+  assert.equal(stageAmount(1000, 33), 330);
+});
+
+test("pipe metres accepts empty or a plain number only", () => {
+  assert.equal(isPipeMetres(""), true);
+  assert.equal(isPipeMetres("12.5"), true);
+  assert.equal(isPipeMetres("12m"), false);
+});
+
+test("history lists the marked items newest first with who marked them", () => {
+  const stages = [{ ...EXECUTION_STAGES[0] }];
+  const keys = stages[0].items.map((entry: { key: string }) => entry.key);
+  const marks = {
+    [keys[0]]: { state: "done" as const, by: "דנה", at: "2026-12-08T10:00:00Z" },
+    [keys[1]]: { state: "done" as const, by: "רן", at: "2026-12-09T10:00:00Z" },
+  };
+  const history = executionHistory(marks, stages as never);
+  assert.equal(history.length, 2);
+  assert.equal(history[0].by, "רן");
 });

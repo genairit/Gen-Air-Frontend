@@ -68,6 +68,7 @@ import Chip from "../../../components/Chip/Chip";
 import ProjectRolesCard from "./ProjectRolesCard";
 import ProjectNotesCard from "./ProjectNotesCard";
 import TypeSwitchBanner from "./TypeSwitchBanner";
+import ProjectTamaFields from "./ProjectTamaFields";
 import ProjectAddressCard from "./ProjectAddressCard";
 import ProjectDetailsCard from "./ProjectDetailsCard";
 import Button from "../../../components/Button/Button";
@@ -494,6 +495,7 @@ const ProjectForm: FC<IProjectFormProps> = ({ mode, project }) => {
           isSubmitAttempted={isSubmitAttempted}
         />
       </Box>
+      <ProjectTamaFields values={values} onChange={updateValues} />
       {canHaveApartments && (
         <ProjectNotesCard notes={values.notes} onChange={notes => updateValues({ notes })} />
       )}

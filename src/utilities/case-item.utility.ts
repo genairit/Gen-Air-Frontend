@@ -16,6 +16,10 @@ export const sortCaseItems = (items: ICaseItem[]): ICaseItem[] =>
     .map(({ item }) => item);
 
 export const describeItemMeta = (item: ICaseItem): string =>
-  [item.stage && item.stage !== "כללי" ? item.stage : "", item.due ?? ""]
+  [
+    item.stage && item.stage !== "כללי" ? item.stage : "",
+    item.due ?? "",
+    item.done && item.doneAt ? `בוצע ${item.doneAt}${item.doneBy ? ` · ${item.doneBy}` : ""}` : "",
+  ]
     .filter(Boolean)
     .join(" · ");

@@ -28,6 +28,9 @@ const ProjectRulesBar: FC<IProjectRulesBarProps> = ({ project }) => {
           project.generalLightingCeilingLoweringHeight ?? ""
         } ${PROJECT_CONSTRAINT_COPY.HEIGHT_UNIT}`.trim()
       : null,
+    project.isTama
+      ? `${PROJECT_RULES_COPY.TAMA}${project.tamaNotes?.trim() ? `: ${project.tamaNotes.trim()}` : ""}`
+      : null,
     ...facts,
   ].filter((line): line is string => line !== null);
 

@@ -4,6 +4,7 @@ import type {
   IExecutionMark,
   IExecutionStage,
   IProjectExecution,
+  IExecutionNotesInput,
   IExecutionTermsInput,
   IExecutionMarksInput,
   IExecutionTeamMember,
@@ -24,6 +25,8 @@ const isRow = (value: unknown): value is IExecutionRow =>
   hasStringFields(value, ["name", "projectId"]) &&
   (value.floor === null || typeof value.floor === "number") &&
   (value.apartment === null || typeof value.apartment === "string") &&
+  (value.note == null || typeof value.note === "string") &&
+  (value.pipeIn == null || typeof value.pipeIn === "string") &&
   isRecord(value.marks) &&
   Object.values(value.marks).every(isMark);
 
@@ -95,6 +98,12 @@ class ProjectExecutionService {
 
   async setTerms(buildingId: string, input: IExecutionTermsInput) {
     const endpoint = API_ENDPOINTS.projectExecutionTerms(buildingId);
+    const response = await httpClient.put<unknown>(endpoint, input);
+    return ensureResponse(endpoint, response.data, isExecution);
+  }
+
+  async setNotes(projectId: string, input: IExecutionNotesInput) {
+    const endpoint = API_ENDPOINTS.projectExecutionNotes(projectId);
     const response = await httpClient.put<unknown>(endpoint, input);
     return ensureResponse(endpoint, response.data, isExecution);
   }

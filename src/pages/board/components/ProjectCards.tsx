@@ -17,6 +17,7 @@ import ProgressBar from "../../../components/ProgressBar/ProgressBar";
 import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import AvatarStack from "../../../components/AvatarStack/AvatarStack";
+import { toPaidMeter } from "../../../utilities/project-meter.utility";
 import ProjectPhasePill from "../../project/components/ProjectPhasePill";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
@@ -53,6 +54,7 @@ const ProjectCard = ({ project, onStageClick, canEditPhase = false }: IProjectCa
   const path = building
     ? buildProjectTabPath(project.id, PROJECT_TABS.apartments.id)
     : buildProjectPath(project.id);
+  const paidMeter = toPaidMeter(project);
   const stageChip = project.stage && (
     <Chip
       label={formatStageLabel(project.stage.name)}
@@ -78,14 +80,24 @@ const ProjectCard = ({ project, onStageClick, canEditPhase = false }: IProjectCa
       {customer && <Box sx={styles.customer}>{customer}</Box>}
       {displayAddress && <Box sx={styles.address}>{displayAddress}</Box>}
       <ProjectPhasePill project={project} canEdit={canEditPhase} />
-      {typeof project.collectedPercent === "number" && (
+      {paidMeter ? (
         <ProgressBar
           size="small"
-          title="שלבי גבייה שהושגו"
-          value={project.collectedPercent}
-          caption={`${project.collectedPercent}%`}
-          ariaLabel={`נגבה ${project.collectedPercent}%`}
+          title={paidMeter.title}
+          value={paidMeter.percent}
+          caption={paidMeter.caption}
+          ariaLabel={paidMeter.title}
         />
+      ) : (
+        typeof project.collectedPercent === "number" && (
+          <ProgressBar
+            size="small"
+            title="שלבי גבייה שהושגו"
+            value={project.collectedPercent}
+            caption={`${project.collectedPercent}%`}
+            ariaLabel={`נגבה ${project.collectedPercent}%`}
+          />
+        )
       )}
       <Box sx={styles.footer}>
         {onStageClick && stageChip ? (

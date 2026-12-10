@@ -17,12 +17,19 @@ export const QUESTIONNAIRE_LABELS: Record<ProjectQuestionnaireKeyType, string> =
   payHow: "איך מתבצע התשלום",
   sprinklers: "ספרינקלרים בדירה",
   special: "מלל חופשי",
+  coordinatorName: "איש קשר מתאם בבניין",
+  coordinatorPhone: "טלפון המתאם",
 };
 
 export const QUESTIONNAIRE_COPY = {
   TITLE: "שאלון פרויקט",
   SUBTITLE: "התשובות מופיעות בכל דירה בבניין, ליד הערות הבניין.",
   SAVE: "שמירת השאלון",
+  COPY_FROM: "העתקה מפרויקט אחר",
+  COPY_NONE: "בחירת בניין להעתקה",
+  COPY_BUTTON: "העתקת התשובות",
+  COPY_EMPTY: "לבניין שנבחר אין שאלון שמור",
+  COPY_HINT: "התשובות עוברות לטופס; הן נשמרות רק אחרי שמירת השאלון.",
   SAVED: "השאלון נשמר",
   LOAD_ERROR: "טעינת השאלון נכשלה",
   NOT_ANSWERED: "לא נבחר",

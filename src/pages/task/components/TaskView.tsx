@@ -12,11 +12,13 @@ import { useNavigate } from "react-router-dom";
 import TaskUrgencyCard from "./TaskUrgencyCard";
 import TaskDetailsCard from "./TaskDetailsCard";
 import TaskHistoryCard from "./TaskHistoryCard";
+import Card from "../../../components/Card/Card";
 import { usePageStyles } from "../../page.style";
 import Button from "../../../components/Button/Button";
 import { type FC, lazy, Suspense, useState } from "react";
 import { useSessionUser } from "../../../store/session.store";
 import { useListSettings } from "../../../hooks/app-setting.hook";
+import CardHeader from "../../../components/CardHeader/CardHeader";
 import { TASK_TYPES } from "../../../constants/task-type.constant";
 import TaskFormPopup from "../../task-form/components/TaskFormPopup";
 import { PERMISSIONS } from "../../../constants/permission.constant";
@@ -27,6 +29,7 @@ import { useTaskQuotations } from "../../../hooks/task-quotation.hook";
 import EntityLogCard from "../../../components/EntityLog/EntityLogCard";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
+import ProjectTaskInline from "../../project/components/ProjectTaskInline";
 import { TaskPlanDoneDialog, TaskSendNextDialog } from "./TaskCloseDialogs";
 import { isUnsentQuotation } from "../../../utilities/task-quotation.utility";
 import { TASK_STATUSES, isAwaitingAnswer } from "../../../constants/task.constant";
@@ -141,9 +144,9 @@ const TaskView: FC<ITaskViewProps> = ({
       )}
       {closing === "plan" && (
         <TaskPlanDoneDialog
+          projectId={task.projectId}
           onConfirm={recordPlanClose}
           context={getTaskLinkName(task)}
-          projectId={task.projectId}
           checklist={lists.planChecklist}
           onClose={() => setClosing(null)}
         />
@@ -170,6 +173,17 @@ const TaskView: FC<ITaskViewProps> = ({
           canAssign={canAssign}
           onClose={() => setIsEditing(false)}
         />
+      )}
+      {task.projectId && (
+        <Card gap="8px" ariaLabel="פריטי המשימה">
+          <CardHeader title="פריטי המשימה" />
+          <ProjectTaskInline
+            task={task}
+            checklistOnly
+            canEdit={canEdit}
+            projectId={task.projectId}
+          />
+        </Card>
       )}
       <TaskHistoryCard taskId={task.id} />
       <EntityLogCard entityType="task" entityId={task.id} canAddNote={canEdit} />

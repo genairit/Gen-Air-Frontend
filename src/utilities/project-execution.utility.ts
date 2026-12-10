@@ -80,3 +80,20 @@ export const termsInputOf = (drafts: IExecutionStageDraft[]): IExecutionTermsInp
     }))
     .filter(stage => stage.name && stage.items.length > 0),
 });
+
+/** Every marked item of a row, newest first: who marked it and when (the history under the row). */
+export const executionHistory = (marks: TExecutionMarks, stages: IExecutionStage[]) =>
+  stages
+    .flatMap(stage =>
+      stage.items.flatMap(item => {
+        const mark = marks[item.key];
+        return mark ? [{ stage: stage.name, label: item.label, ...mark }] : [];
+      }),
+    )
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+
+/** Amount of a stage out of the building's agreed total (before VAT), rounded to whole shekels. */
+export const stageAmount = (total: number, pct: number): number => Math.round((total * pct) / 100);
+
+export const isPipeMetres = (value: string): boolean =>
+  value.trim() === "" || /^\d+(\.\d+)?$/.test(value.trim());

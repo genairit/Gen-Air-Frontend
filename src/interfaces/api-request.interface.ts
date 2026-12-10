@@ -43,6 +43,8 @@ export interface IProjectPayload
   members: IProjectMemberAssignment[];
   hasGeneralLightingCeilingLowering?: boolean;
   generalLightingCeilingLoweringHeight?: number | null;
+  isTama?: boolean;
+  tamaNotes?: string | null;
   contacts?: { contactId: string; role: string | null; isPrimary: boolean }[];
 }
 
