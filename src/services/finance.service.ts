@@ -9,13 +9,16 @@ import {
 
 import { API_ENDPOINTS } from "../constants/api.constant";
 import { httpClient, ensureResponse } from "./http-client.service";
-import type { IFinanceRow, IFinanceMonth } from "../interfaces/finance.interface";
+import type { IFinanceRow, IFinanceMonth, ICollectionPatch } from "../interfaces/finance.interface";
 
 const isFinanceRow = (value: unknown): value is IFinanceRow =>
   isRecord(value) &&
   hasStringFields(value, ["projectId", "projectName"]) &&
   isNullableString(value.customerName) &&
   isNullableString(value.phase) &&
+  isNullableString(value.stage) &&
+  isNullableString(value.handler) &&
+  isNullableString(value.followUpOn) &&
   isNullableNumber(value.orderTotal) &&
   isNumber(value.submitted) &&
   isNumber(value.paid) &&
@@ -32,6 +35,10 @@ class FinanceService {
   async monthly() {
     const response = await httpClient.get<unknown>(API_ENDPOINTS.FINANCE_MONTHLY);
     return ensureResponse(API_ENDPOINTS.FINANCE_MONTHLY, response.data, isArrayOf(isFinanceMonth));
+  }
+
+  async updateCollection(projectId: string, patch: ICollectionPatch) {
+    await httpClient.patch<unknown>(API_ENDPOINTS.financeCollection(projectId), patch);
   }
 
   async list() {

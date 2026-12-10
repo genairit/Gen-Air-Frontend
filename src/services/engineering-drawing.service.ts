@@ -36,7 +36,13 @@ const isDrawing = (x: unknown): x is IEngineeringDrawing =>
   isNullableNumber(x.quotationVersion) &&
   isNumber(x.version) &&
   strings(x.checklist) &&
-  isArrayOf(isEvent)(x.events);
+  isArrayOf(isEvent)(x.events) &&
+  isRecord(x.files) &&
+  Array.isArray(x.fileHistory) &&
+  strings(x.checks) &&
+  Array.isArray(x.driftAcks) &&
+  Array.isArray(x.sends) &&
+  (x.driveDrift === null || Array.isArray(x.driveDrift));
 const path = (projectId: string) => `/engineering-drawings/${projectId}`;
 
 export const drawingService = {
@@ -55,6 +61,21 @@ export const drawingService = {
   async decide(projectId: string, id: string, input: IDrawingDecision) {
     const url = path(projectId) + `/${id}/decision`;
     return ensureResponse(url, (await httpClient.post<unknown>(url, input)).data, isDrawing);
+  },
+  async sync(projectId: string, id: string) {
+    const url = path(projectId) + `/${id}/sync`;
+    return ensureResponse(url, (await httpClient.post<unknown>(url)).data, isDrawing);
+  },
+  async saveChecks(projectId: string, id: string, checks: string[]) {
+    const url = path(projectId) + `/${id}/checks`;
+    return ensureResponse(url, (await httpClient.put<unknown>(url, { checks })).data, isDrawing);
+  },
+  async acknowledgeDrift(projectId: string, id: string) {
+    const url = path(projectId) + `/${id}/drift-ack`;
+    return ensureResponse(url, (await httpClient.post<unknown>(url)).data, isDrawing);
+  },
+  async cancel(projectId: string, id: string) {
+    await httpClient.delete(path(projectId) + `/${id}`);
   },
   async pdf(projectId: string, id: string, signal: AbortSignal) {
     return (

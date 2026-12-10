@@ -1,4 +1,5 @@
 import {
+  useBoqRulesQuery,
   useBoqEstimatesQuery,
   useBoqEstimateMutations,
 } from "../../../hooks/queries/boq-estimate.query";
@@ -43,6 +44,7 @@ const ProjectBoqEstimates: FC<IProjectBoqEstimatesProps> = ({ projectId }) => {
   const user = useSessionUser();
   const canManage = hasPermission(user, PERMISSIONS.PROJECT_BOQ_MANAGE);
   const query = useBoqEstimatesQuery(projectId);
+  const rules = useBoqRulesQuery(canManage);
   const { create } = useBoqEstimateMutations(projectId);
   const [openId, setOpenId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -69,7 +71,7 @@ const ProjectBoqEstimates: FC<IProjectBoqEstimatesProps> = ({ projectId }) => {
       {
         name: name.trim() || BOQ_COPY.TAB_TITLE,
         scope,
-        data: emptyBoqData(permanentRules(query.data)),
+        data: emptyBoqData(permanentRules(rules.data ?? [])),
       },
       {
         onSuccess: created => {

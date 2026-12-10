@@ -70,7 +70,7 @@ const BoqTypeEditor: FC<IBoqTypeEditorProps> = ({
   }));
   const pickable = [{ value: NONE, label: "בחירת פריט" }, ...choices];
   const text = (
-    key: "name" | "floor" | "pipe" | "ductSegs" | "grS" | "grR" | "planned",
+    key: "name" | "floor" | "building" | "pipe" | "ductSegs" | "grS" | "grR" | "planned",
     title: string,
   ) => (
     <BoqTextField
@@ -81,7 +81,7 @@ const BoqTypeEditor: FC<IBoqTypeEditorProps> = ({
       onChange={value => onChange({ [key]: value })}
     />
   );
-  const number = (key: "count" | "bends" | "ga" | "heated", title: string) => (
+  const number = (key: "count" | "bends" | "ga" | "heated" | "area", title: string) => (
     <BoqTextField
       title={title}
       disabled={disabled}
@@ -109,7 +109,9 @@ const BoqTypeEditor: FC<IBoqTypeEditorProps> = ({
       />
       <Box sx={styles.row({ gap: "12px" })}>
         {text("name", BOQ_COPY.NAME)}
+        {text("building", BOQ_COPY.BUILDING)}
         {text("floor", BOQ_COPY.FLOOR)}
+        {number("area", BOQ_COPY.AREA)}
         {number("count", BOQ_COPY.MODEL_COUNT)}
         <SelectField
           title="מערכת"

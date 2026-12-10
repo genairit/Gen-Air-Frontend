@@ -21,6 +21,11 @@ await runBundledTest({
 });
 
 await runBundledTest({
+  input: "testing/plan-files.test.ts",
+  output: "plan-files.test.mjs",
+});
+
+await runBundledTest({
   input: "testing/project-phase.test.ts",
   output: "project-phase.test.mjs",
 });

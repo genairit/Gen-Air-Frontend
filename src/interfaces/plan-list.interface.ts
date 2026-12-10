@@ -6,7 +6,7 @@ export interface IPlanListEntry {
   projectName: string;
   parentProjectId: string | null;
   parentProjectName: string | null;
-  executionStatus: string | null;
+  hasDrift: boolean;
   submitterName: string;
   updatedAt: string | null;
 }

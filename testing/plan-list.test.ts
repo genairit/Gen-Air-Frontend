@@ -9,7 +9,7 @@ const plan = (over: Partial<IPlanListEntry>): IPlanListEntry => ({
   projectName: "מגדלי הים",
   parentProjectId: null,
   parentProjectName: null,
-  executionStatus: null,
+  hasDrift: false,
   status: "review",
   version: 1,
   submitterName: "דנה כהן",

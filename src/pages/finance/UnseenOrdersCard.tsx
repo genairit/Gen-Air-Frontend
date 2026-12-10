@@ -1,3 +1,8 @@
+import {
+  useUnseenOrdersQuery,
+  useMarkOrderSeenMutation,
+} from "../../hooks/queries/unseen-orders.query";
+
 import type { FC } from "react";
 import { Box } from "@mui/material";
 import Card from "../../components/Card/Card";
@@ -8,10 +13,6 @@ import CardHeader from "../../components/CardHeader/CardHeader";
 import { buildQuotationPath } from "../../utilities/route.utility";
 import { UNSEEN_ORDERS_COPY } from "../../constants/finance.constant";
 import { BUTTON_VARIANTS } from "../../components/Button/constants/button.constants";
-import {
-  useUnseenOrdersQuery,
-  useMarkOrderSeenMutation,
-} from "../../hooks/queries/unseen-orders.query";
 
 /** "New order" notice for the billing department (prototype showBillingAlerts): opening or acknowledging marks it seen. */
 const UnseenOrdersCard: FC = () => {

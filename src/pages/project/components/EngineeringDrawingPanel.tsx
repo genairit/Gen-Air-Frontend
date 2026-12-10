@@ -1,4 +1,5 @@
 import {
+  usePlanActions,
   useDrawingMutation,
   useEngineeringDrawingsQuery,
 } from "../../../hooks/queries/engineering-drawing.query";
@@ -16,9 +17,14 @@ import { hasPermission } from "../../../utilities/permission.utility";
 import InlineError from "../../../components/InlineError/InlineError";
 import SelectField from "../../../components/SelectField/SelectField";
 import LoadingState from "../../../components/LoadingState/LoadingState";
+import GenericPopup from "../../../components/GenericPopup/GenericPopup";
 import { getApiErrorMessage } from "../../../utilities/api-error.utility";
 import EngineeringDrawingSubmission from "./EngineeringDrawingSubmission";
-import { DRAWING_STATUS_LABELS } from "../../../constants/engineering-drawing.constant";
+import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
+import {
+  PLAN_DRAWER_COPY,
+  DRAWING_STATUS_LABELS,
+} from "../../../constants/engineering-drawing.constant";
 
 export default function EngineeringDrawingPanel({
   projectId,
@@ -29,6 +35,8 @@ export default function EngineeringDrawingPanel({
 }) {
   const query = useEngineeringDrawingsQuery(projectId);
   const start = useDrawingMutation(projectId);
+  const { cancel } = usePlanActions(projectId);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const [selected, setSelected] = useState("");
   const [openVersion, setOpenVersion] = useState<number | null>(null);
   const canSubmit = hasPermission(useSessionUser(), PERMISSIONS.EXECUTION_PLANS_SUBMIT);
@@ -88,6 +96,38 @@ export default function EngineeringDrawingPanel({
           onClick={() => start.mutate({ start: true })}
         />
       )}
+      {canSubmit &&
+        latest &&
+        latest.status !== "executing" &&
+        latest.sends.length === 0 &&
+        (!selected || active.id === latest.id) && (
+          <Button
+            disabled={cancel.isPending}
+            text={PLAN_DRAWER_COPY.CANCEL}
+            variant={BUTTON_VARIANTS.NEUTRAL}
+            onClick={() => setConfirmCancel(true)}
+          />
+        )}
+      {confirmCancel && (
+        <GenericPopup
+          open
+          maxWidth="sm"
+          closeAfterAction
+          title={PLAN_DRAWER_COPY.CANCEL_TITLE}
+          onClose={() => setConfirmCancel(false)}
+          content={<Box component="p">{PLAN_DRAWER_COPY.CANCEL_TEXT}</Box>}
+          buttons={{
+            primary: {
+              text: PLAN_DRAWER_COPY.CANCEL,
+              onClick: async () => {
+                await cancel.mutateAsync(latest.id);
+              },
+            },
+            secondary: { text: "חזרה", onClick: () => setConfirmCancel(false) },
+          }}
+        />
+      )}
+      {cancel.isError && <InlineError message={getApiErrorMessage(cancel.error)} />}
       {start.isError && <InlineError message={getApiErrorMessage(start.error)} />}
       {canCreate && latest && (
         <Button
