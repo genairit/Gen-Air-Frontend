@@ -8,7 +8,6 @@ import {
 import {
   groupMyCases,
   projectKeyOf,
-  openItemCount,
   summarizeMyTasks,
   projectFilterOptions,
   apartmentFilterOptions,
@@ -20,8 +19,6 @@ import {
   BOQ_QUEUE_COPY,
   PLAN_QUEUE_COPY,
   APPROVAL_QUEUE_COPY,
-  MY_CASE_SECTION_ORDER,
-  MY_CASE_SECTION_LABELS,
 } from "../../constants/my-cases.constant";
 
 import {
@@ -30,11 +27,12 @@ import {
   useSnoozeFollowUpMutation,
 } from "../../hooks/queries/follow-up.query";
 
+import { useState } from "react";
 import { Box } from "@mui/material";
-import { Fragment, useState } from "react";
 import Card from "../../components/Card/Card";
 import Chip from "../../components/Chip/Chip";
 import { usePageStyles } from "../page.style";
+import MyCaseSections from "./MyCaseSections";
 import { useNavigate } from "react-router-dom";
 import { useStyles } from "./MyCasesPage.style";
 import Button from "../../components/Button/Button";
@@ -44,7 +42,6 @@ import { CHIP_VARIANTS } from "../../constants/chip.constant";
 import { ROUTE_PATHS } from "../../constants/routes.constant";
 import { useMyOpenTasks } from "../../hooks/my-open-tasks.hook";
 import EmptyState from "../../components/EmptyState/EmptyState";
-import type { IApiTask } from "../../interfaces/task.interface";
 import { addDaysToDateInput } from "../../utilities/date.utility";
 import { PERMISSIONS } from "../../constants/permission.constant";
 import InlineError from "../../components/InlineError/InlineError";
@@ -53,13 +50,10 @@ import { hasPermission } from "../../utilities/permission.utility";
 import { buildProjectTabPath } from "../../utilities/route.utility";
 import { QUOTATION_STATUS } from "../../constants/quotation.constant";
 import LoadingState from "../../components/LoadingState/LoadingState";
-import TaskTypeChip from "../../components/TaskTypeChip/TaskTypeChip";
 import { usePlanListQuery } from "../../hooks/queries/plan-list.query";
 import { getApiErrorMessage } from "../../utilities/api-error.utility";
-import ProjectTaskInline from "../project/components/ProjectTaskInline";
 import { PROJECT_TABS } from "../../constants/project-workspace.constant";
 import { useQuotationListQuery } from "../../hooks/queries/quotation.query";
-import TaskStatusChip from "../../components/TaskStatusChip/TaskStatusChip";
 import { useAllBoqEstimatesQuery } from "../../hooks/queries/boq-estimate.query";
 import { GLOBAL_SEARCH_SHORTCUT_KEY } from "../../constants/global-search.constant";
 import { DRAWING_STATUS_LABELS } from "../../constants/engineering-drawing.constant";
@@ -73,7 +67,6 @@ const MyCasesPage = () => {
   const navigate = useNavigate();
   const [projectKey, setProjectKey] = useState(ALL);
   const [apartmentKey, setApartmentKey] = useState(ALL);
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const { data: tasks = [], isLoading, isError } = useMyOpenTasks();
   const followUpData = useFollowUpsQuery().data;
   const followUps = followUpData?.quotations ?? [];
@@ -140,29 +133,6 @@ const MyCasesPage = () => {
       MY_CASES_COPY.TILE_QUOTES_FOLLOW,
     ],
   ] as const;
-  const toggle = (id: string) =>
-    setExpanded(current => {
-      const next = new Set(current);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-  const renderChip = (task: IApiTask) => (
-    <Box
-      key={task.id}
-      type="button"
-      component="button"
-      sx={styles.taskChip}
-      onClick={() => toggle(task.id)}
-      aria-expanded={expanded.has(task.id)}
-    >
-      <TaskTypeChip taskType={task.taskType} />
-      <TaskStatusChip status={task.status} />
-      {openItemCount(task) > 0 && (
-        <Chip variant={CHIP_VARIANTS.PLAIN} label={`${openItemCount(task)}`} />
-      )}
-    </Box>
-  );
-
   return (
     <Box sx={page.page}>
       <Box sx={styles.tiles}>
@@ -425,48 +395,7 @@ const MyCasesPage = () => {
           />
         )}
 
-        {MY_CASE_SECTION_ORDER.map(section => {
-          const items = cases.filter(item => item.section === section);
-          if (items.length === 0) return null;
-
-          return (
-            <Box key={section}>
-              <Box sx={styles.sectionHeader}>
-                <Box component="b" sx={styles.sectionTitle}>
-                  {MY_CASE_SECTION_LABELS[section]}
-                </Box>
-                <Chip label={`${items.length}`} variant={CHIP_VARIANTS.PLAIN} />
-              </Box>
-              {items.map(item => (
-                <Fragment key={item.key}>
-                  <Box sx={styles.caseRow}>
-                    <Box
-                      type="button"
-                      component="button"
-                      sx={styles.caseHead}
-                      onClick={() => openCase(item)}
-                    >
-                      <Box sx={styles.caseTitle}>{item.title}</Box>
-                      {item.place && <Box sx={styles.casePlace}>{item.place}</Box>}
-                    </Box>
-                    <Box sx={styles.chips}>{item.tasks.map(renderChip)}</Box>
-                  </Box>
-                  {item.tasks
-                    .filter(task => expanded.has(task.id))
-                    .map(task => (
-                      <Box key={task.id} sx={styles.inline}>
-                        <ProjectTaskInline
-                          task={task}
-                          projectId={task.projectId ?? ""}
-                          canEdit={Boolean(task.projectId)}
-                        />
-                      </Box>
-                    ))}
-                </Fragment>
-              ))}
-            </Box>
-          );
-        })}
+        <MyCaseSections cases={cases} onOpen={openCase} />
       </Card>
     </Box>
   );

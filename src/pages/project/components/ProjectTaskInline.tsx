@@ -1,3 +1,20 @@
+import {
+  PROJECT_TASKS_COPY,
+  TASK_STATUS_LABELS,
+  TASK_STATUS_VALUES,
+} from "../../../constants/task.constant";
+
+import {
+  sortCaseItems,
+  isItemOverdue,
+  describeItemMeta,
+} from "../../../utilities/case-item.utility";
+
+import {
+  useUpdateTaskStatusMutation,
+  useUpdateTaskUrgencyMutation,
+} from "../../../hooks/mutations/task.mutation";
+
 import { Box } from "@mui/material";
 import { usePageStyles } from "../../page.style";
 import { useRef, useState, type FC } from "react";
@@ -15,29 +32,22 @@ import { useEngineeringFile } from "../../../hooks/engineering-file.hook";
 import { CommandIdentityManager } from "../../../managers/command-identity.manager";
 import { BUTTON_VARIANTS } from "../../../components/Button/constants/button.constants";
 import { FIELD_TYPES } from "../../../components/TextField/constants/textfield.constants";
-import {
-  sortCaseItems,
-  isItemOverdue,
-  describeItemMeta,
-} from "../../../utilities/case-item.utility";
-import {
-  PROJECT_TASKS_COPY,
-  TASK_STATUS_LABELS,
-  TASK_STATUS_VALUES,
-} from "../../../constants/task.constant";
-import {
-  useUpdateTaskStatusMutation,
-  useUpdateTaskUrgencyMutation,
-} from "../../../hooks/mutations/task.mutation";
 
 interface IProjectTaskInlineProps {
   task: IApiTask;
   canEdit: boolean;
   projectId: string;
+  /** Hide the status / urgent buttons and the open link (the task page has its own). */
+  checklistOnly?: boolean;
 }
 
 /** Inline editor under a task row (prototype tInlHost): status, urgency and the task's own checklist. */
-const ProjectTaskInline: FC<IProjectTaskInlineProps> = ({ task, projectId, canEdit }) => {
+const ProjectTaskInline: FC<IProjectTaskInlineProps> = ({
+  task,
+  projectId,
+  canEdit,
+  checklistOnly = false,
+}) => {
   const styles = usePageStyles();
   const today = getTodayInputValue();
   const lists = useListSettings();
@@ -77,7 +87,7 @@ const ProjectTaskInline: FC<IProjectTaskInlineProps> = ({ task, projectId, canEd
 
   return (
     <Box role="group" sx={styles.stack({ gap: "10px" })} aria-label={`${task.title} – עריכה מהירה`}>
-      {canEdit && (
+      {canEdit && !checklistOnly && (
         <Box aria-label="סטטוס" sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
           {TASK_STATUS_VALUES.map(value => (
             <Button
@@ -100,7 +110,7 @@ const ProjectTaskInline: FC<IProjectTaskInlineProps> = ({ task, projectId, canEd
           />
         </Box>
       )}
-      {task.description && <Box component="span">{task.description}</Box>}
+      {!checklistOnly && task.description && <Box component="span">{task.description}</Box>}
       {sortCaseItems(items).map(item => (
         <Box key={item.id} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <CheckBox
@@ -176,9 +186,11 @@ const ProjectTaskInline: FC<IProjectTaskInlineProps> = ({ task, projectId, canEd
           </Box>
         </Box>
       )}
-      <Box component={RouterLink} to={buildTaskPath(task.id)}>
-        {PROJECT_TASKS_COPY.OPEN_CREATED}
-      </Box>
+      {!checklistOnly && (
+        <Box component={RouterLink} to={buildTaskPath(task.id)}>
+          {PROJECT_TASKS_COPY.OPEN_CREATED}
+        </Box>
+      )}
       {error && <InlineError message={getApiErrorMessage(error)} />}
     </Box>
   );

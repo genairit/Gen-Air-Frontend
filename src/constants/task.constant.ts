@@ -102,6 +102,9 @@ export const TASK_TYPE_FILTER_COPY = {
 } as const;
 
 export const TASKS_PAGE_COPY = {
+  GROUP_BY_CASE: "קיבוץ לתיקים",
+  UNGROUP: "תצוגת רשימה",
+  QUICK_EDIT: "עריכה מהירה",
   SEARCH_LABEL: "חיפוש משימות",
   FILTER_LABEL: "סינון משימות",
   TITLE: "המשימות שלי",
