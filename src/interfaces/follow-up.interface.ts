@@ -9,6 +9,16 @@ export interface IFollowUpNotice {
   customerName: string | null;
 }
 
+/** A task of mine waiting for an answer whose follow-up date has come. */
+export interface ITaskFollowUpNotice {
+  title: string;
+  since: string;
+  taskId: string;
+  waitingFor: string | null;
+  projectName: string | null;
+}
+
 export interface IFollowUps {
   quotations: IFollowUpNotice[];
+  tasks: ITaskFollowUpNotice[];
 }

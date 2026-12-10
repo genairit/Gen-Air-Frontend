@@ -41,6 +41,9 @@ export const FOLLOW_UP_COPY = {
   STALE_DRAFT_HINT: "לא נערכה 3 ימים",
   AWAITING_HINT: "נשלחה",
   STILL_WAITING: "עדיין מחכה",
+  TASK_WAITING: "משימה ממתינה לתשובה",
+  TASK_WAITING_FOR: "ממתינה ל",
+  TASK_SINCE: "מאז",
   KEEP_DRAFT: "להשאיר טיוטה",
   SNOOZE_DAYS: 3,
 } as const;

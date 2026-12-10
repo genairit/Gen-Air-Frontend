@@ -70,7 +70,9 @@ const MyCasesPage = () => {
   const navigate = useNavigate();
   const [projectKey, setProjectKey] = useState(ALL);
   const { data: tasks = [], isLoading, isError } = useMyOpenTasks();
-  const followUps = useFollowUpsQuery().data?.quotations ?? [];
+  const followUpData = useFollowUpsQuery().data;
+  const followUps = followUpData?.quotations ?? [];
+  const taskFollowUps = followUpData?.tasks ?? [];
   const snooze = useSnoozeFollowUpMutation();
   const keepDraft = useKeepDraftMutation();
   const sessionUser = useSessionUser();
@@ -237,13 +239,16 @@ const MyCasesPage = () => {
         </Card>
       )}
 
-      {followUps.length > 0 && (
+      {followUps.length + taskFollowUps.length > 0 && (
         <Card gap="8px">
           <Box sx={styles.sectionHeader}>
             <Box component="b" sx={styles.sectionTitle}>
               {FOLLOW_UP_COPY.TITLE}
             </Box>
-            <Chip label={`${followUps.length}`} variant={CHIP_VARIANTS.PLAIN} />
+            <Chip
+              variant={CHIP_VARIANTS.PLAIN}
+              label={`${followUps.length + taskFollowUps.length}`}
+            />
           </Box>
           {snooze.isError && <InlineError message={getApiErrorMessage(snooze.error)} />}
           {followUps.map(notice => (
@@ -293,6 +298,28 @@ const MyCasesPage = () => {
                     : FOLLOW_UP_COPY.AWAITING_CUSTOMER
                 }
               />
+            </Box>
+          ))}
+          {taskFollowUps.map(notice => (
+            <Box sx={styles.caseRow} key={notice.taskId}>
+              <Box
+                type="button"
+                component="button"
+                sx={styles.caseHead}
+                onClick={() => navigate(buildTaskPath(notice.taskId))}
+              >
+                <Box sx={styles.caseTitle}>{notice.title}</Box>
+                <Box sx={styles.casePlace}>
+                  {[
+                    notice.projectName,
+                    notice.waitingFor && `${FOLLOW_UP_COPY.TASK_WAITING_FOR}${notice.waitingFor}`,
+                    `${FOLLOW_UP_COPY.TASK_SINCE} ${new Date(notice.since).toLocaleDateString("he-IL")}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </Box>
+              </Box>
+              <Chip variant={CHIP_VARIANTS.ALERT} label={FOLLOW_UP_COPY.TASK_WAITING} />
             </Box>
           ))}
         </Card>

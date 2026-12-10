@@ -9,8 +9,14 @@ const isNotice = (value: unknown): value is IFollowUps["quotations"][number] =>
   (value.kind === "stale_draft" || value.kind === "awaiting_customer") &&
   (value.sourceVersion === null || typeof value.sourceVersion === "number");
 
+const isTaskNotice = (value: unknown): value is IFollowUps["tasks"][number] =>
+  isRecord(value) &&
+  hasStringFields(value, ["taskId", "title", "since"]) &&
+  (value.waitingFor === null || typeof value.waitingFor === "string") &&
+  (value.projectName === null || typeof value.projectName === "string");
+
 const isFollowUps = (value: unknown): value is IFollowUps =>
-  isRecord(value) && isArrayOf(isNotice)(value.quotations);
+  isRecord(value) && isArrayOf(isNotice)(value.quotations) && isArrayOf(isTaskNotice)(value.tasks);
 
 class FollowUpService {
   async mine() {
